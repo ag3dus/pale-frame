@@ -64,7 +64,7 @@ function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&pa
  const firm=p.pw&&p.sw>POWER.poise&&p.sw<POWER.hit+.1; // deep in a power attack nothing knocks you out of it
  if(blocked&&p.hp>0)return;
  if(!soft){p.inv_t=firm?.35:.6;p.kt=0;p.par=0;p.sr=PACE.sta.rest;if(!firm){p.fx=.32;p.gd=0;if(p.sw>=0&&p.sw<hitAt(p)&&D.w.kind!=='gun')p.sw=-1}fx.stop(.04);const a=atan2(p.y-fy,p.x-fx_);p.vx+=cos(a)*130;p.vy+=sin(a)*130;fx.shake(5);snd('ouch');fx.num(p.x,p.y-12,round(d),'#ff5a4a');fx.blood(p.x,p.y,a,9,16)}
- fx.hurt();if(p.hp<=0){p.hp=0;p.over=1;fx.bits(p.x,p.y,['#7b7e75','#565950'],24);fx.blood(p.x,p.y,random()*6,70,14);fx.pool(p.x,p.y+4,13);fx.shake(9);snd('boom');if(random()<.5)scream();const lost=floor(p.scrap*.1);p.scrap-=lost;setTimeout(()=>S&&S.p===p&&onDeath(lost),1100)}}
+ if(!soft||(p.sf||0)<S.time){p.sf=S.time+.3;fx.hurt()}if(p.hp<=0){p.hp=0;p.over=1;fx.bits(p.x,p.y,['#7b7e75','#565950'],24);fx.blood(p.x,p.y,random()*6,70,14);fx.pool(p.x,p.y+4,13);fx.shake(9);snd('boom');if(random()<.5)scream();const lost=floor(p.scrap*.1);p.scrap-=lost;setTimeout(()=>S&&S.p===p&&onDeath(lost),1100)}}
 function hurtFoe(e,d,o={}){if(e.dead||e.st==='under')return 0;const f=FOES[e.k];
  if(o.from&&!o.env&&shieldUp(e)&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))<SHIELD.arc){const x=e.x+cos(e.dir)*10,y=e.y+sin(e.dir)*10;e.sh=(S.time<e.shT?e.sh:0)+(o.heavy||o.fin?9:o.from===S.p?1:.5);e.shT=S.time+SHIELD.mend;
   if(e.sh>=SHIELD.hits){e.sh=0;e.stun=max(e.stun,SHIELD.open*(e.el?.75:1));e.vx+=cos(e.dir+PI)*90;e.vy+=sin(e.dir+PI)*90;fx.bits(x,y-8,['#a3a59b','#fff','#6d7069'],14);fx.sparks(x,y-14,e.dir,10);fx.stop(.05);fx.shake(3.5);fx.num(e.x,e.y-34,'Shield down','#ffd9a0');snd('smash')} // knocked aside: this blow goes all the way in
@@ -179,11 +179,11 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
    if(i.k==='heal'&&p.hp>=D.hp)return true;if(d<44){const f=min(1,dt*9);i.x+=(p.x-i.x)*f;i.y+=(p.y-i.y)*f}
    if(d<9){if(i.k==='scrap')p.scrap+=i.n;else p.hp=min(D.hp,p.hp+D.hp*.18);snd('coin');return false}return true});
  }
- if(w)foesStep(dt);
+ if(w){hazardStep(dt);foesStep(dt)}
  const blow=s=>S.booms.push({x:s.x,y:s.y,t:0,r:s.he,d:s.d,b:s.b,mine:1,hot:0});
  // shots
  S.shots=S.shots.filter(s=>{if(s.foe&&!w)return true;s.life-=dt;s.ghost-=dt;fly(s,dt);const n=ceil(hypot(s.vx,s.vy)*dt/5);for(let k=0;k<n;k++){s.x+=s.vx*dt/n;s.y+=s.vy*dt/n;const i=floor(s.x/T),j=floor(s.y/T);
-   if(solid(i,j)&&s.ghost<=0){if(s.he){blow(s);return false}if(at(i,j)>0)hurtTile(i,j,s.b,!s.foe);fx.bits(s.x,s.y,['#fff','#ffd98a'],2);if(s.wall>0&&!solid(i,j)){s.wall--;s.d*=.85;continue}return false}
+   if(stops(i,j)&&s.ghost<=0){if(s.he){blow(s);return false}if(at(i,j)>0)hurtTile(i,j,s.b,!s.foe);fx.bits(s.x,s.y,['#fff','#ffd98a'],2);if(s.wall>0&&!solid(i,j)){s.wall--;s.d*=.85;continue}return false}
    if(s.foe){if(!p.over&&grazes(s)){if(p.dash>0||parryShot(s))continue;hurtHero(s.d,s.x-s.vx,s.y-s.vy);return false}}
    else for(const e of S.E)if(!e.dead&&e.st!=='under'&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1){if(e.lh===s.id)continue;if(s.he){blow(s);return false}e.lh=s.id;const L=locks.get(s),blind=s.back&&(e.st==='idle'||e.stun>0||cos(atan2(s.vy,s.vx)-e.dir)>.4);hurtFoe(e,s.d*(blind?s.back:1),{from:{x:s.x-s.vx*.1,y:s.y-s.vy*.1},kb:s.kb,tear:s.tear,part:L&&L.e===e?L.part:null,z:s.z,quietly:s.quiet,stun:s.stun});if(blind)fx.num(e.x,e.y-46,'Blindside','#e8b45a');if(s.hook)reel(e);snd('flesh');if(!(--s.pc>0))return false;s.d*=.75}}if(s.life<=0&&s.he)blow(s);return s.life>0});
  // live fields and cut cables

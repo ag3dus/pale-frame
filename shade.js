@@ -7,8 +7,7 @@ const GLOW0=[...GLOWS];function ownLight(eye,jnt){const n=c=>parseInt(c.slice(1)
 const JOINTED=new Set;for(const r of['joint','flesh',...Object.values(MECH).map(m=>m.jt)])for(const c of(RAMP[r]||[]).slice(0,3))JOINTED.add(parseInt(c.slice(1),16));const JOINT0=[...JOINTED];
 let lampsNow=[];                         // lamps burning this frame, with their strength
 function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5)=>{const dx=lx-x,dy=ly-y,d=hypot(dx,dy);if(d>=r)return;const i=I*(1-d/r)**1.2;if(i<.05)return;const n=hypot(dx,dy*1.1,z*40)||1;L.push({x:dx/n,y:dy*1.1/n,z:z*40/n,i,c})};
- const lc=LAMPC[S.zone].split(',').map(v=>v/200);
- for(const[l,a]of lampsNow)if(hypot(l.x-x,l.y-y)<l.r&&(l.path||lampLight(l))&&l.path&&sc.isPointInPath(l.path,x,y))add(l.x,l.y-14,l.r*1.15,1.5*a,lc,.45);
+  for(const[l,a]of lampsNow)if(hypot(l.x-x,l.y-y)<l.r&&(l.path||lampLight(l))&&l.path&&sc.isPointInPath(l.path,x,y))l.k==='sky'?add(l.x,l.y-8,l.r*1.15,.8*a,lampC(l).split(',').map(v=>v/200),1.1):add(l.x,l.y-14,l.r*1.15,1.5*a,lampC(l).split(',').map(v=>v/200),.45);
  for(const b of blasts)add(b.x,b.y-8,b.r*3.6,2.4,[1.35,.95,.55]);
  for(const c of clashes)add(c.x,c.y,[70,110,170][c.n],2*clashLight(c),[1.3,1.02,.7],.35);
  for(const q of flashL)add(q.x,q.y,q.r*2.2,1.8,[1.3,1,.65]);

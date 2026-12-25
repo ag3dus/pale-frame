@@ -6,19 +6,19 @@ const T=16;                       // tile size in pixels
 const pow=l=>1.15**(l-1);         // how hard everything scales per level
 
 // Blocks. hp = hits from a basic weapon. Infinity = outer hull, never breaks.
-const ROCK=1,PANEL=2,CONC=3,CRATE=4,TANK=5,VEIN=6,PIPE=7,HULL=8,GATE=9,MACH=10;
-const MAT={[ROCK]:{hp:1.5},[PANEL]:{hp:2},[CONC]:{hp:6},[CRATE]:{hp:1},[TANK]:{hp:1},[VEIN]:{hp:2},[PIPE]:{hp:1},[HULL]:{hp:Infinity},[GATE]:{hp:Infinity},[MACH]:{hp:3}};
+const ROCK=1,PANEL=2,CONC=3,CRATE=4,TANK=5,VEIN=6,PIPE=7,HULL=8,GATE=9,MACH=10,STEEL=11,FENCE=12,GLASS=13,MEAT=14,FUEL=15,COIL=16,STUFF=17;
+const MAT={[ROCK]:{hp:1.5},[PANEL]:{hp:2},[CONC]:{hp:6},[CRATE]:{hp:1},[TANK]:{hp:1},[VEIN]:{hp:2},[PIPE]:{hp:1},[HULL]:{hp:Infinity},[GATE]:{hp:Infinity},[MACH]:{hp:3},[STEEL]:{hp:3.5},[FENCE]:{hp:.7},[GLASS]:{hp:.4},[MEAT]:{hp:1.2},[FUEL]:{hp:1.4},[COIL]:{hp:2.4},[STUFF]:{hp:.6}};
 
 const ZONES=[
- {name:'Relay Yards',job:'The quiet end of the line. Nobody has swept the ash out in years.',amb:'#0b0e0c',dark:.8,
+ {name:'Relay Yards',job:'The quiet end of the line. Nobody has swept the ash out in years.',amb:'#10151a',dark:.52,
   floor:['#4f5049','#53544c','#4a4b45'],joint:'#37382f',hi:'#5f6057',ground:['#45443b','#4c4a40','#3c3b33'],
   rock:['#6a675a','#817d6d','#434137'],panel:['#8f8d80','#a8a595','#55544a','#77756a'],accent:'#8f6d33',
   foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2,hound:2},boss:'foreman'},
- {name:'Generator Halls',job:'Where the power is made. Half the roof is down and it is still spinning.',amb:'#0f0a07',dark:.81,
+ {name:'Generator Halls',job:'Where the power is made. Half the roof is down and it is still spinning.',amb:'#0f0b09',dark:.68,
   floor:['#50473d','#554b40','#4a4239'],joint:'#352e26',hi:'#61574a',ground:['#463c32','#4e4338','#3b332a'],
   rock:['#6e5c4a','#85705a','#42372c'],panel:['#87796a','#a0917f','#4d443a','#6f6457'],accent:'#96622f',
   foes:{tick:3,welder:3,riveter:2,kettle:2,breacher:2,bulwark:3,drone:3,longblade:2,twinblade:3,hare:2,whitehare:2,hound:2,mule:2},boss:'governor'},
- {name:'The Shaft',job:'Nine kilometres down, where the rock itself glows.',amb:'#060605',dark:.84,
+ {name:'The Shaft',job:'Nine kilometres down, where the rock itself glows.',amb:'#080706',dark:.76,
   floor:['#3f3f3c','#444440','#3a3a37'],joint:'#292925',hi:'#50504b',ground:['#33322f','#3a3935','#2b2a27'],
   rock:['#4e4c47','#66635c','#2e2c29'],panel:['#6d6b63','#84817a','#3d3c37','#595750'],accent:'#8a4a28',lava:1,
   foes:{tick:3,welder:2,riveter:2,kettle:3,breacher:2,bulwark:3,drone:3,longblade:3,twinblade:4,hare:3,whitehare:3,hound:3,mule:3},boss:'deepwell'}];
@@ -212,6 +212,10 @@ const JOBS=[
  {id:'smash',text:'Clear blocks',need:160},{id:'scald',text:'Scrap machines with shocks or blasts',need:8},
  {id:'elite',text:'Scrap marked machines',need:3},{id:'limbs',text:'Take machines apart',need:10},{id:'vault',text:'Dig into a sealed vault',need:1}];
 const RADIO={
+ train:'Hear that horn? One line down there still runs, and nobody drives it. Red rails mean get off the rails.',
+ water:'Water carries it. Everything standing in there just found out.',
+ lava:'Get out of that. Your plate melts at nine hundred and that is hotter.',
+ fuel:'Tank car. Run.',
  0:'Oda here. The Yards went quiet nine days ago and the machines kept working. Throw the three breakers and the bulkhead will open.',
  1:'Generator Halls. Governor is still up, and it is still governing. Mind the shields. They drop when the machine swings, and one heavy hit knocks them aside.',
  2:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',

@@ -1,10 +1,13 @@
 // ===== LIGHT: line of sight, cast shadows, wall lamps and the fog of war. Draws only, never changes the rules =====
+// you are taller than a crate: light and eyes go over low things, and through glass and wire
+const SEEOVER=new Set([CRATE,TANK,FENCE,GLASS,STUFF,MEAT]),opaque=(x,y)=>{const m=at(x,y);return m!==0&&!SEEOVER.has(m)&&!(m===STEEL&&TALL[builtOn(x,y)?.k])};
 const VIEWR=250,vt=new Uint8Array(W*H);         // vt = tiles the hero can see right now
 const fogc=mk(10,10),fg=fogc.getContext('2d'),seenC=mk(W,H),sc=seenC.getContext('2d');
 // Fan of rays from a point, stopped by blocks. mark collects every open tile the rays cross.
-function fan(x0,y0,R,N,mark){const P=new Float32Array(N*2),i0=floor(x0/T),j0=floor(y0/T);mark.add(j0*W+i0);
+const walled=(x,y)=>{const m=at(x,y);return m!==0&&(m<=PANEL||m===CONC||m===HULL||m===GATE||m===PIPE||m===VEIN)};
+function fan(x0,y0,R,N,mark,stop=opaque){const P=new Float32Array(N*2),i0=floor(x0/T),j0=floor(y0/T);mark.add(j0*W+i0);
  for(let k=0;k<N;k++){const a=k/N*PI*2,dx=cos(a)||1e-9,dy=sin(a)||1e-9,sx=dx>0?1:-1,sy=dy>0?1:-1,ax=T/abs(dx),ay=T/abs(dy);let i=i0,j=j0,tx=((i+(dx>0))*T-x0)/dx,ty=((j+(dy>0))*T-y0)/dy,t=0;
-  for(;;){if(tx<ty){t=tx;tx+=ax;i+=sx}else{t=ty;ty+=ay;j+=sy}if(t>=R){t=R;break}if(solid(i,j))break;mark.add(j*W+i)}P[k*2]=x0+dx*t;P[k*2+1]=y0+dy*t}
+  for(;;){if(tx<ty){t=tx;tx+=ax;i+=sx}else{t=ty;ty+=ay;j+=sy}if(t>=R){t=R;break}if(stop(i,j))break;mark.add(j*W+i)}P[k*2]=x0+dx*t;P[k*2+1]=y0+dy*t}
  return P}
 // blocks that face any of those open tiles are lit as whole blocks, so rooms keep their walls
 function faces(open){const w=new Set;for(const n of open){const x=n%W,y=(n-x)/W;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((i||j)&&at(x+i,y+j)>0)w.add((y+j)*W+x+i)}return w}
@@ -20,13 +23,18 @@ const explored=()=>{let a=0,b=0;for(let i=0;i<W*H;i++)if(S.fl[i]){b++;a+=S.seen[
 
 // lamps hang on the top wall of a room. Break the wall and the lamp goes with it.
 let lamps=[];
-function hangLamps(){lamps=[];losOld=true;for(const r of S.rooms){const n=r.k==='depot'?2:r.k==='vault'?1:r.w>12?2:1;for(let q=0;q<n;q++){const u=rnd(r.x+q,r.y,71);if(r.k==='room'&&u<.3)continue;const x=r.x+floor(r.w*(n>1?q?.75:.25:.5));lamps.push({x:x*T+8,y:(r.y+1)*T+3,wx:x,wy:r.y,r:r.k==='depot'?150:125,f:u<.5&&r.k==='room',s:u*40})}}
- for(const[a,b]of[[.28,0],[.72,0]])lamps.push({x:floor(AR.x+AR.w*a)*T+8,y:(AR.y+2)*T+3,wx:floor(AR.x+AR.w*a),wy:AR.y+1,r:210,s:1});fogPaint()}
-const LAMPC=['224,176,112','232,150,84','226,112,70'];
-function lampLight(l){if(!solid(l.wx,l.wy)||solid(l.wx,l.wy+1))return 0;if(!l.path){const o=new Set;l.path=litPath(fan(l.x,l.y,l.r,300,o),faces(o))}
+// kinds: wall = under the top wall, mast = on a post, sky = a hole in the roof, tube = a work light, lava and pod make their own
+const LAMPK={wall:{r:128},mast:{r:150},pylon:{r:0},sky:{r:150,c:'150,168,186'},tube:{r:100,c:'150,196,180'},lava:{r:74,c:'238,104,38'},pod:{r:66,c:'226,104,58'}};
+const wallLamp=(x,y,s,r,f)=>({k:'wall',x:x*T+8,y:(y+1)*T+3,wx:x,wy:y,r,s,f});
+function hangLamps(){mapBuilt();lamps=[];losOld=true;
+ if(S.lm)S.lm.forEach((q,i)=>{const K_=LAMPK[q.k],u=rnd(q.x*3|0,q.y*3|0,71);if(!K_?.r)return;lamps.push(q.k==='wall'?wallLamp(q.x,q.y,u*40,K_.r,u<.14):{k:q.k,x:(q.x+.5)*T,y:(q.y+.5)*T,wx:q.wx??q.x,wy:q.wy??q.y,r:K_.r,c:K_.c,s:u*40,f:q.k==='mast'&&u<.2})});
+ else for(const r of S.rooms){const n=r.k==='depot'?2:r.k==='vault'?1:r.w>12?2:1;for(let q=0;q<n;q++){const u=rnd(r.x+q,r.y,71);if(r.k==='room'&&u<.3)continue;lamps.push(wallLamp(r.x+floor(r.w*(n>1?q?.75:.25:.5)),r.y,u*40,r.k==='depot'?150:125,u<.5&&r.k==='room'))}}
+ for(const a of[.28,.72])lamps.push({...wallLamp(floor(AR.x+AR.w*a),AR.y+1,1,210)});fogPaint()}
+const LAMPC=['224,176,112','232,150,84','226,112,70'],lampC=l=>l.c||LAMPC[S.zone];
+function lampLight(l){if(l.k==='wall'?!solid(l.wx,l.wy)||solid(l.wx,l.wy+1):(l.k==='mast'||l.k==='pod')&&!solid(l.wx,l.wy))return 0;if(l.k==='lava'||l.k==='pod'){if(!l.path){const o=new Set;l.path=litPath(fan(l.x,l.y,l.r,120,o),faces(o))}return still?.8:.78+.14*sin(clock*1.7+l.s)}if(!l.path){const o=new Set;l.path=litPath(fan(l.x,l.y,l.r,300,o,l.k==='sky'?walled:opaque),faces(o))}
  return l.f&&!still?(sin(clock*2+l.s)+sin(clock*13+l.s)*.5>.9?.25:.8+.12*sin(clock*31+l.s)):1}
 function lightMoved(x,y){losOld=true;for(const l of lamps)if(abs(l.x-x*T)<l.r+T&&abs(l.y-y*T)<l.r+T)l.path=null}
-function drawLamp(l){const on=lampLight(l)>.5,y=l.wy*T+9;if(!solid(l.wx,l.wy))return;box(INK,l.x-4,y-1,8,6);box('#565950',l.x-3,y,6,1);box(on?'#f3dcae':'#4a4638',l.x-3,y+1,6,2);box(on?`rgb(${LAMPC[S.zone]})`:'#33322a',l.x-2,y+3,4,1)}
+function drawLamp(l){if(l.k!=='wall')return;const on=lampLight(l)>.5,y=l.wy*T+9;if(!solid(l.wx,l.wy))return;box(INK,l.x-4,y-1,8,6);box('#565950',l.x-3,y,6,1);box(on?'#f3dcae':'#4a4638',l.x-3,y+1,6,2);box(on?`rgb(${lampC(l)})`:'#33322a',l.x-2,y+3,4,1)}
 
 // long shadows thrown by machines, away from whatever is lighting them
 const silC=new WeakMap;
@@ -42,9 +50,9 @@ function drawLight(ox,oy){const p=S.p,Z=ZONES[S.zone];look();const near=lamps.fi
  {const n=720,c=round((p.face%(PI*2)+PI*2)%(PI*2)/(PI*2)*n),w=58,q=new Path2D;q.moveTo(p.x,p.y);for(let k=-w;k<=w;k++){const i=((c+k)%n+n)%n;q.lineTo(los.P[i*2]+cos(i/n*PI*2)*9,los.P[i*2+1]+sin(i/n*PI*2)*9)}dg.fillStyle=radial(dg,p.x,p.y,245,[[0,K_(.8)],[.7,K_(.5)],[1,K_(0)]]);dg.fill(q)} // headlamp
  lampsNow=near;for(const[l,a]of near){dg.globalAlpha=a;dg.fillStyle=radial(dg,l.x,l.y,l.r,[[0,K_(1)],[.45,K_(.7)],[1,K_(0)]]);dg.fill(l.path)}
  dg.globalAlpha=1;const lt=(x,y,r,a=1)=>{if(x<ox-r||y<oy-r||x>ox+VW+r||y>oy+VH+r)return;dg.globalAlpha=a;dg.drawImage(glow,x-r,y-r,r*2,r*2)};
- for(const o of S.props)if(!o.done||o.k==='valve')lt(o.x,o.y,o.k==='depot'?90:o.k==='lift'?80:42);for(const j of S.jets)lt(j.x,j.y,48+(still?0:random()*16));for(const c of S.clouds)lt(c.x,c.y,c.r*1.3);for(const s of S.shots)lt(s.x,s.y-GUNZ,18);for(const b of blasts)lt(b.x,b.y,b.r*2.4);for(const q of flashL)lt(q.x,q.y,q.r);for(const c of clashes)lt(c.x,c.y,[40,75,130][c.n],clashLight(c));for(const m of S.marks)lt(m.x,m.y,m.r*1.6);if(S.boss===1){lt(mid(AR).x,mid(AR).y,230,.6);for(const e of S.E)if(FOES[e.k].boss)lt(e.x,e.y-14,95,.75)}
+ for(const o of S.props)if(!o.done||o.k==='valve')lt(o.x,o.y,o.k==='depot'?90:o.k==='lift'?80:42);for(const j of S.jets)lt(j.x,j.y,48+(still?0:random()*16));for(const c of S.clouds)lt(c.x,c.y,c.r*1.3);for(const s of S.shots)lt(s.x,s.y-GUNZ,18);for(const b of blasts)lt(b.x,b.y,b.r*2.4);for(const q of flashL)lt(q.x,q.y,q.r);for(const c of clashes)lt(c.x,c.y,[40,75,130][c.n],clashLight(c));for(const m of S.marks)lt(m.x,m.y,m.r*1.6);if(S.train?.on){const R=S.train;lt(R.x+R.d*50,R.y,120);for(let q=0;q<R.L;q+=60)lt(R.x-R.d*q,R.y,54,.55)}if(S.boss===1){lt(mid(AR).x,mid(AR).y,230,.6);for(const e of S.E)if(FOES[e.k].boss)lt(e.x,e.y-14,95,.75)}
  g.setTransform(1,0,0,1,0,0);g.drawImage(dk,0,0);g.translate(-ox,-oy);
- g.globalCompositeOperation='lighter';for(const[l,a]of near){g.globalAlpha=a;g.fillStyle=radial(g,l.x,l.y,l.r,[[0,`rgba(${LAMPC[S.zone]},.24)`],[.5,`rgba(${LAMPC[S.zone]},.08)`],[1,`rgba(${LAMPC[S.zone]},0)`]]);g.fill(l.path)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+ g.globalCompositeOperation='lighter';for(const[l,a]of near){g.globalAlpha=a;g.fillStyle=radial(g,l.x,l.y,l.r,[[0,`rgba(${lampC(l)},.24)`],[.5,`rgba(${lampC(l)},.08)`],[1,`rgba(${lampC(l)},0)`]]);g.fill(l.path)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 function drawFog(ox,oy){fg.setTransform(1,0,0,1,0,0);fg.globalCompositeOperation='source-over';fg.globalAlpha=1;fg.fillStyle='#0a0b08';fg.fillRect(0,0,VW,VH);fg.globalCompositeOperation='destination-out';fg.translate(-ox,-oy);fg.globalAlpha=.42;fg.imageSmoothingEnabled=true;fg.drawImage(seenC,0,0,W*T,H*T);fg.globalAlpha=1;fg.fillStyle='#000';fg.fill(los.path);if(S.boss===1){fg.globalAlpha=.94;fg.fillRect(AR.x*T,AR.y*T,AR.w*T,AR.h*T)}
  g.setTransform(1,0,0,1,0,0);g.drawImage(fogc,0,0);g.translate(-ox,-oy)}
 

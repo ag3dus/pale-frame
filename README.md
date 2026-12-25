@@ -1,6 +1,6 @@
 # Pale Frame
 
-A top-down pixel art action RPG that runs in the browser. You pilot a biomechanical mech through three generated industrial zones, take enemy machines apart, and graft their limbs onto your own frame.
+A top-down pixel art action RPG that runs in the browser. You pilot a biomechanical mech through three generated industrial stages, take enemy machines apart, and graft their limbs onto your own frame.
 
 ## Play
 
@@ -68,6 +68,22 @@ Most arms end in a hand that can hold any weapon. Four of them end in a weapon i
 
 Machines come light, standard and heavy, and so do their parts. Light parts shrink you and heavy ones build you up, a little with every part you wear. A bigger rig has more health and moves a little slower.
 
+## Stages
+
+Every stage is generated fresh each time, and almost everything in it breaks.
+
+| Stage | What it is |
+| --- | --- |
+| Relay Yards | An open rail yard with freight cars, containers and signal houses. One line still runs: when its rails glow red, get off them |
+| Generator Halls | A few enormous rooms full of turbines and transformers, with flooded floors and glass control rooms |
+| The Shaft | Caves cut by a boring machine, with lava, conveyor belts and growth on the rock |
+
+Some of what breaks can be used:
+
+- Tank cars blow up half a second after you break them, and set off the ones beside them.
+- Broken transformers and cut cables electrify any water they touch.
+- Lamp posts and pylons fall away from the blow that broke them, and crush whatever they land on.
+
 ## Machines
 
 Most of what walks down there stands on two legs. Hounds do not: they circle in packs and pounce from a crouch. Mules carry a mortar that lobs shells over walls, and stamp on whatever gets close.
@@ -87,7 +103,9 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | File | What is in it |
 | --- | --- |
 | `data.js` | Every number and table you would want to tune |
-| `world.js` | Map generation and tiles |
+| `world.js`, `maps.js` | Map generation, the layout of each stage, and tiles |
+| `place.js` | What the stages are made of: floors, rock, and everything built on them |
+| `hazard.js` | The train, live water, lava, belts, and the towers you can bring down |
 | `sim.js` | Rules: hero, machines, bosses, loot, progress |
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
@@ -98,7 +116,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `pose.js`, `view.js` | Key poses for every swing, animation, and drawing |
 | `rig.js` | The machines' joints, blows, and the floor warning that shows where a blow will pass |
 | `beasts.js` | The four-legged machines, the scouts and the flyers, and their gaits |
-| `light.js`, `shade.js` | Lamps, fog of war, per-pixel lighting, shadows |
+| `light.js`, `shade.js`, `relief.js` | Lamps, fog of war, shadows, and per-pixel lighting of the machines and of the stage (on the graphics chip, through WebGL) |
 | `cut.js` | Slow-motion slicing |
 | `sound.js`, `modem.js`, `music.js` | Synthesized sound effects, the machines' modem screams, and the chiptune soundtrack |
 | `ui.js`, `title.js`, `font.js` | Menus, the title screen, the pixel font of the damage numbers |
