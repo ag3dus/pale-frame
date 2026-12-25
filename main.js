@@ -27,9 +27,9 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||$('title').cla
  if(PK[c]){e.preventDefault();openPanel(PK[c]);return}
  if(KEYS[c]){key[KEYS[c]]=1;if(aim.on&&performance.now()-aim.t>5000)aim.on=0}
  else if(e.repeat){if(c==='Space')e.preventDefault();return}
- else if(c==='KeyJ'){aim.on=0;if(!e.repeat)press('l',1)}else if(c==='Space'){if(!e.repeat)want.dash=1}else if(c==='KeyQ')want.kit=1;else if(c==='KeyE')want.use=1;else if(c==='KeyC'||c==='KeyV')want.par=1;else if(c==='KeyF')want.cut=1;else if(c==='KeyR')want.load=1;else if(c==='KeyL'){aim.on=0;if(!e.repeat)press('r',1)}
+ else if(c==='KeyJ'){aim.on=0;if(!e.repeat)press('l',1)}else if(c==='Space'){want.dash=1;key.run=1}else if(c==='KeyQ')want.kit=1;else if(c==='KeyE')want.use=1;else if(c==='KeyC'||c==='KeyV'){want.par=1;key.par=1}else if(c==='ShiftLeft'||c==='ShiftRight')key.run=1;else if(c==='KeyF')want.cut=1;else if(c==='KeyR')want.load=1;else if(c==='KeyL'){aim.on=0;if(!e.repeat)press('r',1)}
  else if(/^Digit[1-5]$/.test(c)){const k=Object.keys(SKILLS)[c[5]-1];S.p.sk[k]?want.cast=k:toast(`${SKILLS[k].name} is not learned yet`)}else return;e.preventDefault()});
-addEventListener('keyup',e=>{if(KEYS[e.code])key[KEYS[e.code]]=0;if(e.code==='KeyJ')held=false;if(e.code==='KeyL')held2=false});
+addEventListener('keyup',e=>{if(KEYS[e.code])key[KEYS[e.code]]=0;if(e.code==='KeyJ')held=false;if(e.code==='KeyL')held2=false;if(e.code==='KeyC'||e.code==='KeyV')key.par=0;if(e.code==='Space'||e.code.startsWith('Shift'))key.run=0});
 const point=e=>{aim.x=e.clientX/innerWidth*VW;aim.y=e.clientY/innerHeight*VH;aim.on=1;aim.t=performance.now()};
 // Left button swings every melee weapon, right button fires every gun, whichever hand holds them. Carry only one kind and both buttons use it.
 const down={l:0,r:0};
@@ -44,7 +44,7 @@ cv.addEventListener('pointerdown',e=>{if(paused)return;e.preventDefault();docume
 addEventListener('pointerup',e=>{if(cut&&cut.down){cutUp(e);if(e.pointerType!=='mouse')aim.on=0}});addEventListener('contextmenu',e=>e.preventDefault());
 const st=$('stick'),nub=st.firstElementChild,mv=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const m=max(1,hypot(x,y));stick.x=x/m;stick.y=y/m;nub.style.transform=`translate(${stick.x*34}px,${stick.y*34}px)`};
 st.onpointerdown=e=>{aim.on=0;st.setPointerCapture(e.pointerId);mv(e)};st.onpointermove=e=>{if(st.hasPointerCapture(e.pointerId))mv(e)};st.onlostpointercapture=()=>{stick.x=stick.y=0;nub.style.transform=''};
-$('thit').onpointerdown=e=>{aim.on=0;$('thit').setPointerCapture(e.pointerId);press('l',1)};$('thit').onlostpointercapture=()=>press('l',0);$('tdash').onpointerdown=()=>want.dash=1;$('tpar').onpointerdown=()=>want.par=1;$('thit2').onpointerdown=e=>{aim.on=0;$('thit2').setPointerCapture(e.pointerId);press('r',1)};$('thit2').onlostpointercapture=()=>press('r',0);
+$('thit').onpointerdown=e=>{aim.on=0;$('thit').setPointerCapture(e.pointerId);press('l',1)};$('thit').onlostpointercapture=()=>press('l',0);for(const[id,w,k]of[['tdash','dash','run'],['tpar','par','par']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);want[w]=1;key[k]=1};b.onlostpointercapture=()=>key[k]=0}$('thit2').onpointerdown=e=>{aim.on=0;$('thit2').setPointerCapture(e.pointerId);press('r',1)};$('thit2').onlostpointercapture=()=>press('r',0);
 $('use').onpointerdown=e=>{e.stopPropagation();want.use=1};$('cutb').onpointerdown=e=>{e.stopPropagation();want.cut=1};$('mini').onclick=()=>openPanel('map');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));
 addEventListener('blur',()=>{for(const k in key)key[k]=0;held=held2=false;down.l=down.r=0;if(!paused&&!S.p.over)openPanel('menu')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('title').classList.contains('on'))save()});

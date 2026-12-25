@@ -13,10 +13,13 @@ Progress is saved in the browser, on the device you play on.
 | Action | Mouse and keyboard |
 | --- | --- |
 | Move | WASD or arrow keys |
-| Melee | Left click, or J |
+| Melee, with every melee weapon you carry at once | Left click, or J |
+| Power attack, with a single melee weapon | Hold left and right click together |
 | Shoot | Right click, or L |
 | Dodge | Space |
+| Sprint | Hold Shift, or keep holding Space after a dodge |
 | Parry | Middle click, C, or V |
+| Guard | Keep holding the parry button |
 | Rip a part off, use | E |
 | Slow-motion slicing on a nearly dead machine | F |
 | Repair kit | Q |
@@ -38,7 +41,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `sim.js` | Rules: hero, machines, bosses, loot, progress |
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
 | `fight.js`, `clash.js` | Parrying, attack warnings, weak spots, impact frames |
-| `mechs.js`, `view.js` | Bodies, animation, and drawing |
+| `mechs.js`, `pose.js`, `view.js` | Bodies, key poses for every swing, animation, and drawing |
 | `light.js`, `shade.js` | Lamps, fog of war, per-pixel lighting, shadows |
 | `cut.js` | Slow-motion slicing |
 | `sound.js`, `music.js` | Synthesized sound effects and the chiptune soundtrack |

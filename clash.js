@@ -1,14 +1,8 @@
 // ===== CLASH: what a parry looks like. The rules are in fight.js, the numbers are PARRY in data.js =====
-// ---- the pose: drop low behind the weapon, meet the blow, smash it aside, stand wide open for a moment ----
-// Four angles for each view: at rest, guard, contact, thrown wide. They keep turning one way, so the weapon never doubles back.
-const SWEEP={side:[2.66,1.15,.25,-2.05],front:[1.05,-.95,-.1,2.1],back:[2.09,-1,-.1,1.75]},outQ=u=>1-(1-clamp(u,0,1))**3;
-const sweepOf=(w,F,s)=>{const side=abs(cos(F))>.5,up=sin(F)<0,q=SWEEP[side?'side':up?'back':'front'],a0=w.kind!=='arc'?0:w===WEAPONS.claw?(side?.8:up?-.05:.77):q[0];return{side,A:o=>side?F+s*o:F-s*o,a0,a1:side&&a0===q[0]?a0-PI*2:a0,g:q[1],m:q[2],e:q[3]}};
+// Your side of it is posed in pose.js (raise, meet, wide). This is the clash and what it does to them.
+const outQ=u=>1-(1-clamp(u,0,1))**3;
 // the rules tick 60 times a second, so in slow motion the drawing fills in the time between two ticks
 const between=()=>slowT>0&&freeze<=0?acc:0;
-const sweptTo=(q,u)=>q.A(mix(q.e,q.a1,ease(u,.68,1))); // on the way back down from a parry
-function parryPose(p,w,F,s){const q=sweepOf(w,F,s),r={a:0,out:3,up:0,fr:'',hot:0,beat:p.pf>0},low=q.side&&q.a1!==q.a0?-3:3;
- if(p.pf>0){const u=1-max(0,p.pf-between())/PARRY.beat,k=outQ(u/.24),d=ease(u,.68,1);r.a=u>.68?sweptTo(q,u):q.A(mix(q.m,q.e,k));r.out=mix(mix(13,5,k),low,d);r.up=mix(mix(2,q.side?9:4,k),0,d);r.hot=u>0&&u<.32;r.fr=u<.04?'g1':u<.66?'g2':'';return r}
- const t=PARRY.t-p.par,k=t<D.par?outQ(t/.075):1-ease(t,D.par,PARRY.t);r.a=q.A(mix(q.a0,q.g,k));r.out=mix(low,9,k);r.up=q.side?-k:k;r.hot=t<.075;r.fr=k>.35?'g0':'';return r}
 // how far a parried machine is thrown open: up in a tenth of a second, then it sags
 const reelT=e=>PARRY.reel-e.rk+(e.rk<PARRY.reel?between():0),reelOf=e=>e.rk>0?outQ(reelT(e)/.1)*min(1,e.rk/.16):0;
 const hopOf=e=>e.rk>0&&!FOES[e.k].boss&&!FOES[e.k].fly?sin(clamp(reelT(e)/.3,0,1)*PI)*6:0;

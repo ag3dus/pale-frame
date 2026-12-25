@@ -27,35 +27,53 @@ const bigMag=w=>w.mag&&rank('mag')?{...w,mag:ceil(w.mag*(1+.2*rank('mag')))}:w; 
 function armStats(g){const p=S.p,two=!p.eq.weapon2;D.two=two;D.arms=[];
  HANDS.forEach((k,i)=>{const it=p.eq[k],arm=p.eq['arm'+(i+1)];if(i===1&&two||i>1&&!arm)return;const type=it?it.type:'claw',w=bigMag(WEAPONS[type]),gun=w.kind==='gun';
   D.arms.push({i,type,w,from:arm?.from,rate:arm?.rt||1,dmg:(it?it.val:arm.val)*D.might*(gun?1+g('gun'):1)*(arm?.str||1)*OFF[i]*(i===0&&two?1.2:1)})});
+ // every melee arm swings on the same beat: the first one leads, the rest follow it. The beat is the average of their weapons
+ const M=D.arms.filter(isMelee);D.lead=M[0]||null;D.beat=M.length?M.reduce((n,A)=>n+A.w.swing/A.rate,0)/M.length:1;
+ D.solo=HANDS.filter(k=>p.eq[k]).length===1&&!!p.eq.weapon&&D.arms[0].w.kind!=='gun'; // one melee weapon and nothing else
  rigFit(p.eq.head?.from,p.eq.legs?.from,[1,2,3,4].map(i=>p.eq['arm'+i]?.from))}
-const cycle=A=>A.w.swing+(A.w.mag?A.w.rl/A.w.mag/D.reload:0),armDps=A=>A.dmg*A.w.dmg*(A.w.n||1)*(A.i?1:(2+A.w.fin*D.fin)/3)*D.rate*A.rate/cycle(A)*(1+D.crit),dps=()=>D.arms.reduce((n,A)=>n+armDps(A),0);
+const isMelee=A=>A.w.kind!=='gun';
+const armDps=A=>{if(!isMelee(A))return A.dmg*A.w.dmg*(A.w.n||1)*D.rate*A.rate/(A.w.swing+(A.w.mag?A.w.rl/A.w.mag/D.reload:0))*(1+D.crit);
+ const C=comboOf(A);return A.dmg*A.w.dmg*(C[0].dmg+C[1].dmg+C[2].dmg*A.w.fin*D.fin)*D.rate/(D.beat*(C[0].time+C[1].time+C[2].time))*(1+D.crit)},dps=()=>D.arms.reduce((n,A)=>n+armDps(A),0);
 
 // ---- the arms at work. Hand 0 keeps its swing on the hero itself, the others in p.ar ----
 const armState=i=>i?((S.p.ar||(S.p.ar={}))[i]||(S.p.ar[i]={sw:-1,hit:0,cb:0,cbt:0,ct:0,face:0})):S.p;
 function reload(st,A){if(A.w.mag&&!(st.rl>0)&&st.am<A.w.mag){st.rl=A.w.rl;snd('mag')}}
-function armStep(A,fire,dt){const p=S.p,st=armState(A.i),w=A.w,gun=w.kind==='gun',rate=D.rate*A.rate*(p.ov?1.3:1),main=!A.i;
+const bothDown=()=>!!(down.l&&down.r)&&D.solo; // the power attack
+function armStep(A,fire,dt){const p=S.p,st=armState(A.i),w=A.w,gun=w.kind==='gun',boost=D.rate*(p.ov?1.3:1),main=!A.i;
  if(st.ty!==A.type){st.ty=A.type;st.am=w.mag||0;st.rl=0;st.sw=-1}
  if(st.rl>0&&(st.rl-=dt*D.reload)<=0){st.rl=0;st.am=w.mag;snd('mag')}
  if(!main){st.ct=max(0,st.ct-dt);
-  if(A.i>1){const t=target(gun?w.v*w.life*.9:w.reach+8),wish=t?atan2(t.y-p.y,t.x-p.x):p.face;st.face+=angDiff(wish,st.face)*min(1,dt*14);st.t=!!t;if(fire&&!gun&&!t&&!ray(p.x,p.y,p.face,w.reach))fire=false}else st.face=p.face}
+  if(A.i>1){const t=target(gun?w.v*w.life*.9:w.reach+8),wish=t?atan2(t.y-p.y,t.x-p.x):p.face;st.face+=angDiff(wish,st.face)*min(1,dt*14);st.t=!!t}else st.face=p.face}
  st.act=st.sw>=0||fire&&!(st.rl>0)?.5:max(0,(st.act||0)-dt); // how long the weapon stays up after use
  if(gun&&st.am<=0)reload(st,A);
- if(fire&&st.sw<0&&fresh()&&!(p.kt>0)&&!(p.par>0)&&!(p.dash>0)&&!(p.fx>0)&&!(p.jump>0)&&!(gun&&st.rl>0)){st.cb=main&&!gun&&p.cbt>0?((p.cb||0)+1)%3:main||gun?0:1-(st.cb||0);if(main){p.sa=p.pf>0?1-p.pf/PARRY.beat:null;p.pf=0}st.sw=0;st.hit=0;st.lg=0;spend(w.sta*(A.i>1?.3:A.i&&!gun?.7:1));if(main)want.hit=0;if(!gun)snd(A.type==='hammer'?'servo':'swing')}
- if(st.sw>=0){const fin=main&&!gun&&st.cb===2;st.sw+=dt*rate/(w.swing*(fin?1.25:1));
-  if(main&&st.sw>w.hit-.12&&!st.lg){st.lg=1;const L=w.step*(fin?1.7:1);p.vx+=cos(p.face)*L;p.vy+=sin(p.face)*L}
-  if(st.sw>w.hit&&!st.hit){st.hit=1;if(gun)st.am--;strike(A,st)}
-  if(st.sw>=1){st.sw=gun&&fire&&st.am>0&&!(st.rl>0)?-.001:-1;if(main)p.cbt=.5}}}
-function strike(A,st){const p=S.p,w=A.w,a=st.face,main=!A.i,fin=main&&p.cb===2,m=A.dmg*w.dmg*p.pow*(fin?w.fin*D.fin:1),bd=w.demo*D.demo*(fin?1.6:1)*(main?1:.6),heavy=A.type==='hammer'||fin,k=main?1:.45,tear=w.tear;
- if(w.kind==='gun'){const n=w.n||1;for(let q=0;q<n;q++)shot(p.x+cos(a)*8,p.y+sin(a)*8,a+(n>1?(q/(n-1)-.5)*w.sp*2+rr(-.05,.05):rr(-w.sp,w.sp)),w.v*(n>1?rr(.85,1.1):1),m,0,{life:w.life,b:bd,r:3,kb:w.kb,tear,pc:w.pc,he:w.he,ty:A.type});
+ const L=D.lead;if(!gun&&A!==L){follow(A,st,armState(L.i),L);return}
+ if(fire&&st.sw<0&&fresh()&&!(p.kt>0)&&!(p.par>0)&&!(p.dash>0)&&!(p.fx>0)&&!(p.jump>0)&&!(gun&&st.rl>0)){st.cb=!gun&&(main?p.cbt:st.cbt||0)>0?((st.cb||0)+1)%3:0;p.gd=0;if(main){p.pf=0;want.hit=0;p.pw=!gun&&bothDown()?1:0;p.rs=p.run>0?1:0}
+  st.sw=0;st.hit=0;st.lg=0;st.n=(st.n||0)+1;let n=w.sta*(p.pw&&main?POWER.sta:1)*(main?1:gun&&A.i<2?1:.7);if(!gun)for(const B of D.arms)if(B!==A&&isMelee(B))n+=B.w.sta*(B.i>1?.3:.7);spend(gun&&A.i>1?w.sta*.3:n);if(!gun)snd(A.type==='hammer'||p.pw?'servo':'swing')}
+ if(st.sw<0){if(!main)st.cbt=max(0,(st.cbt||0)-dt);return}
+ // pressed the second button while the swing is still winding up: it becomes the power attack
+ if(main&&!gun&&!p.pw&&!st.lg&&st.sw<w.hit*.6&&bothDown()){p.pw=1;st.sw=st.sw/w.hit*POWER.hit*.3;spend(w.sta*(POWER.sta-1));snd('servo')}
+ const pw=main&&p.pw,C=gun?null:pw?POWER:comboOf(A)[st.cb||0],h=pw?POWER.hit:w.hit;st.sw+=dt*boost/(gun?w.swing/A.rate:D.beat*C.time);
+ if(main&&!gun&&st.sw>h*.76&&!st.lg){st.lg=1;stepIn(w.step*C.step*(p.rs?1.7:1))}
+ if(pw&&!st.cue&&st.sw>h*.7){st.cue=1;snd('peak')}
+ if(st.sw>h&&!st.hit){st.hit=1;st.cue=0;if(gun)st.am--;strike(A,st)}
+ if(st.sw>=1){st.sw=gun&&fire&&st.am>0&&!(st.rl>0)?-.001:-1;if(main)p.cbt=.5;else st.cbt=.5}}
+// the other melee arms: wherever the leading swing is, they are at the same point of theirs, so every blade lands together
+function follow(A,st,ld,L){if(ld.sw<0){st.sw=-1;return}if(st.n!==ld.n||st.sw<0){st.n=ld.n;st.hit=ld.hit;st.cb=ld.cb||0}const t=whenOf(ld.sw,L.i?L.w.hit:hitAt());st.sw=t<1?t*A.w.hit:A.w.hit+(t-1)*(1-A.w.hit);if(ld.hit&&!st.hit){st.hit=1;strike(A,st)}}
+// the step into a swing. Push towards the target and it goes further, pull back and it is shorter. It stops short of running anyone over
+function stepIn(L){const p=S.p,a=p.face;let room=1e9;for(const e of S.E){if(e.dead||e.st==='under')continue;const d=hypot(e.x-p.x,e.y-p.y);if(abs(angDiff(atan2(e.y-p.y,e.x-p.x),a))<.7)room=min(room,d-FOES[e.k].r-13)}
+ L*=p.mA==null?1:1+.35*cos(p.mA-a);L=min(L,max(12,room*9.6));p.vx+=cos(a)*L;p.vy+=sin(a)*L}
+function strike(A,st){const p=S.p,w=A.w,a=st.face,main=!A.i,gun=w.kind==='gun',pw=main&&!gun&&p.pw,C=gun?null:pw?POWER:comboOf(A)[st.cb||0],mv=pw?POWER.moves[A.type]:C?.m,fin=!gun&&!pw&&st.cb===2,m=A.dmg*w.dmg*p.pow*(fin?w.fin*D.fin:1)*(C?C.dmg:1),bd=w.demo*D.demo*(fin?1.6:pw?POWER.demo:1)*(main?1:.6),heavy=A.type==='hammer'||fin||pw,k=main?1:.45,tear=w.tear;
+ if(gun){const n=w.n||1,L=A.i<2?aimLock():null;for(let q=0;q<n;q++)shot(p.x+cos(a)*8,p.y+sin(a)*8,a+(n>1?(q/(n-1)-.5)*w.sp*2+rr(-.05,.05):rr(-w.sp,w.sp)),w.v*(n>1?rr(.85,1.1):1),m,0,{life:w.life,b:bd,r:3,kb:w.kb,tear,pc:w.pc,he:w.he,ty:A.type}),L&&lockShot(S.shots[S.shots.length-1],L,n===1);
   p.vx-=cos(a)*w.rec*k;p.vy-=sin(a)*w.rec*k;fx.kick(a+PI,w.shake*k);if(w.shake>3)fx.shake(w.shake*k);fx.gunfire(A.i,a,A.type);snd(A.type);return}
- const seen=new Set,spin=fin&&(A.type==='cutter'||A.type==='blade'),slam=fin&&A.type==='hammer',reach=(w.reach+(fin?A.type==='spear'?11:4:0))*(fin?D.reach:1);let any=0,hits=0;
- const o={from:p,kb:w.kb*(fin?1.5:1)*k,heavy:heavy&&main,stun:fin?.35:0,tear,fin};
- if(slam){const x=p.x+cos(a)*19,y=p.y+sin(a)*19;fx.crater(x,y,15);fx.ring(x,y,30,'#d8d2bb');fx.dust(x,y,12);circleTiles(x,y,17,bd,1);for(const e of S.E)if(!e.dead&&hypot(e.x-x,e.y-y)<25*D.reach+FOES[e.k].r){hurtFoe(e,m,{...o,stun:.45});hits++}any=1}
- else{const N=spin?9:2,sp=spin?PI/9:w.arc/2;
+ const seen=new Set,spin=mv==='spin',slam=mv==='slam',reach=w.reach*C.reach*(fin?D.reach:1)*(main&&p.rs?1.12:1),arc=w.arc*C.arc;let any=0,hits=0;
+ const o={from:p,kb:w.kb*(fin?1.5:pw?POWER.kb:1)*k,heavy:heavy&&main,stun:pw?POWER.stun:fin?.35:0,tear,fin:fin||pw};
+ if(main)fx.dust(p.x+cos(a)*8,p.y+4+sin(a)*6,pw?8:3); // the front foot comes down
+ if(slam){const ham=A.type==='hammer',d0=ham?20:26,x=p.x+cos(a)*d0,y=p.y+sin(a)*d0,R=(ham?25:17)*(pw?1.4:1)*D.reach;fx.crater(x,y,(ham?15:10)*(pw?1.3:1));fx.ring(x,y,R+6,'#d8d2bb');fx.dust(x,y,pw?22:12);circleTiles(x,y,(ham?17:12)*(pw?1.3:1),bd,1);for(const e of S.E)if(!e.dead&&e.st!=='under'){const r=FOES[e.k].r,d=hypot(e.x-p.x,e.y-p.y);if(hypot(e.x-x,e.y-y)<R+r||d<d0&&abs(angDiff(atan2(e.y-p.y,e.x-p.x),a))<.5){hurtFoe(e,m,{...o,stun:max(o.stun,.45)});hits++}}any=1}
+ else{const N=spin?9:2,sp=spin?PI/9:arc/2;
  for(let q=-N;q<=N;q++)for(let d=4;d<=reach;d+=3){const x=floor((p.x+cos(a+q*sp)*d)/T),y=floor((p.y+sin(a+q*sp)*d)/T);if(solid(x,y)){const id=y*W+x;if(!seen.has(id)){seen.add(id);if(hurtTile(x,y,bd,1)){any=1;fx.sparks(x*T+8,y*T+8,a+PI,3)}}break}}
  for(const e of S.E){if(e.dead)continue;const r=FOES[e.k].r,dx=e.x-p.x,dy=e.y-p.y,d=hypot(dx,dy);if(d>reach+r+3)continue;const da=abs(angDiff(atan2(dy,dx),a));
-  if(spin||d<r+7||(w.kind==='thrust'?abs(sin(da)*d)<r+(fin?9:5)&&da<1.5:da<w.arc*1.9+r/max(d,1)))if(ray(p.x,p.y,atan2(dy,dx),max(0,d-r-3))===null||d<16){hurtFoe(e,m,o);any=1;hits++}}}
- if(any){fx.shake(w.shake*(fin?1.6:1)*k);fx.kick(a,w.shake*(fin?1.8:1.2)*k);if(main)fx.stop(w.stop*(fin?1.6:1)*(hits?1:.6));if(main&&(heavy||fin))fx.punch(fin?.035:.015);snd(heavy?'slam':'hit');if(hits)snd('flesh')}else if(heavy)snd('whoosh')}
+  if(spin||d<r+7||(w.kind==='thrust'?abs(sin(da)*d)<r+(fin||pw?9:5)&&da<1.5:da<arc*1.9+r/max(d,1)))if(ray(p.x,p.y,atan2(dy,dx),max(0,d-r-3))===null||d<16){hurtFoe(e,m,o);any=1;hits++}}}
+ const f=pw?POWER.stop:fin?1.6:1;if(any){fx.shake(w.shake*f*k);fx.kick(a,w.shake*(f+.2)*k);if(main)fx.stop(w.stop*f*(hits?1:.6));if(main&&(heavy||fin))fx.punch(pw?.06:fin?.035:.015);snd(heavy?'slam':'hit');if(pw)snd('boom');if(hits)snd('flesh')}else if(heavy)snd('whoosh')}
 
 // ---- taking machines apart ----
 const LIMBS=e=>MECH[e.k]&&e.k!=='kettle',lost=(e,s)=>!!e.lost&&e.lost.includes(s);
@@ -67,7 +85,7 @@ function aimedPart(e){if(!aim.on||TOUCH)return null;const o=MECH[e.k],x=aim.x+ca
  const side=(a,b)=>{const l=[a,b].filter(s=>!lost(e,s));return l.length?l.sort((p,q)=>abs(stump(e,p)[0]-e.x-x)-abs(stump(e,q)[0]-e.x-x))[0]:null};return boss?side('L','R'):!lost(e,'H')&&onHead(e)?'H':up<o.ll*.85?side('l','r'):side('L','R')}
 const NEED={H:1.1,L:.6,R:.6,l:.6,r:.6}; // damage to one part, as a share of the hull, before it goes
 function wound(e,d,o){ // each part takes its own damage, apart from hull; blades take parts off clean, hammers just ruin them
- if(!LIMBS(e)||o.quiet)return;const boss=FOES[e.k].boss,t=d*(o.tear||.4)*(1+D.tear),left=(boss?['L','R']:['L','R','l','r',...(e.hp<e.mx*.5?['H']:[])]).filter(s=>!lost(e,s));let s=o.env||o.blast?null:aimedPart(e);
+ if(!LIMBS(e)||o.quiet)return;const boss=FOES[e.k].boss,t=d*(o.tear||.4)*(1+D.tear),left=(boss?['L','R']:['L','R','l','r',...(e.hp<e.mx*.5?['H']:[])]).filter(s=>!lost(e,s));let s=o.env||o.blast?null:o.part!==undefined?o.part:aimedPart(e);if(s&&lost(e,s))s=null;
  if(!s){if(!e.lim||lost(e,e.lim))e.lim=left.length?pick(left):null;s=e.lim}if(!s)return;
  const w=e.pw||(e.pw={});w[s]=(w[s]||0)+t;if(w[s]>e.mx*(boss?.3:NEED[s])){w[s]=0;sever(e,s,(o.tear||0)<.8?'crush':'cut',o.from)}}
 function dropPart(e,slot,rar,a){if(!PARTS[slot][e.k])slot='arm';if(!PARTS[slot][e.k])return;S.items.push({k:'item',it:mkPart(slot,skin(e),e.lvl,rar),x:e.x,y:e.y,t:.55,vx:cos(a)*rr(40,80),vy:sin(a)*rr(30,60)})}

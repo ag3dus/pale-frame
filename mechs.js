@@ -26,8 +26,10 @@ const MECH={
 for(const k of Object.keys(MECH))if(k!=='hero'&&!MECH[k].big){MECH[k+'+fast']={...MECH[k],main:'orange',jt:'joint',eye:'#4fbf6a',bl:'bGreen'};MECH[k+'+volatile']={...MECH[k],main:'plum',jt:'joint',eye:'#3fb5b5',bl:'bTeal'};MECH[k+'+plated']={...MECH[k],main:'pearl',jt:'joint',eye:'#4a78e0',bl:'bBlue'}}
 const STAND='s',WALK=12,mechCache={};
 // A frame is a short code: w0-11 walk, r0-11 charge, i0-3 idle, a0-3 wind-up, h0-2 strike, p0-2 / q0-1 one-arm wind-up / punch, g0-2 parry, k0-1 parried, x flinch, s stand.
+// b = numbers instead of a name (crouch, lean, shoulders, then both feet), for the poses in pose.js.
 // "w3/h0" keeps the legs of one and takes the body of the other.
 function pose(f){const P={ph:-1,ln:0,cr:0,b:0,L:0,R:0,amp:1};for(const q of f.split('/')){const n=+q.slice(1),c=q[0],t=(n+1)/4;
+  if(c==='b'){const v=q.slice(1).split('.').map(Number);P.cr=v[0]/2;P.ln=v[1]/2;P.tw=v[2]/6;if(v.length>3&&P.ph<0)P.ft=v.slice(3);continue}
   if(c==='w'){P.ph=n/WALK;P.b=1-abs(cos(P.ph*PI*2));P.ln=1}
   else if(c==='r'){P.ph=n/WALK;P.b=1.6*(1-abs(cos(P.ph*PI*2)));P.ln=4;P.cr=1;P.amp=1.5;P.L=P.R=.5}
   else if(c==='i')P.b=n>1?.6:0;
@@ -50,6 +52,7 @@ const swingY=(k,dir,a=1)=>a*((dir===1?-3.1:3.1)*k-(k>0?2.1:.9)*k*k); // how that
 const RAD=PI/180,stepOf=(P,q)=>(round(P.ph*WALK)+(q>0?WALK/2:0))%WALK;
 const TILT=.55; // the floor is seen from above and the machines from the front: one step towards you is this far down the screen
 function gaitOf(o,z,P,dir,q){
+ if(P.ft){const i=(dir===1?q>0:q<0)?0:1,f=P.ft[i],h=P.ft[i+2];return{f,h,ft:h>0?f<3?-30:12:0,pit:h>.5?f<3?-1:1:0,out:P.cr*.35}} // weapon side first
  if(P.ph<0){const lead=dir===2?q:(q>0)===(dir===1)?-1:1;return{f:lead*(dir===2?1.5+P.cr*1.25:P.cr*.9)*(P.cr?1:z),h:0,ft:0,pit:0,out:P.cr*.55}}
  const T=STEP[P.amp>1?'r':'w'],i=stepOf(P,q),L=(o.ll-2*z)/2,a=T.th[i]*RAD,b=(T.th[i]-T.kn[i])*RAD,ft=T.ft[i];
  return{f:L*(sin(a)+sin(b)),h:T.h[i]*o.ll,ft,pit:ft>8?1:ft<-12?-1:0,out:0}}
@@ -129,7 +132,7 @@ function buildMech(k,dir,f,white,off,lost='',look=''){
   const n=o.slit||1,sl=z>1?2:1,L=round(h*.58),cx_=sd?x+w*.62:x+w/2;for(let i=0;i<n;i++){const q=n===1?0:(i-(n-1)/2)*(sd?2.6:3.2),l=n===3&&i!==1?round(L*.6):L,X=cx_+q-sl/2,Y=y+max(1,round(h*.18))+(L-l)/2;if(z>1)R(X-1,Y-1,sl+2,l+2,K,{clean:1});R(X,Y,sl,l,E,{clean:1})}};
  const skirt=()=>{if(o.lw)return;for(let i=-3;i<=3;i++){const L=6+round(rnd(i+9,1,5)*11);for(let j=0;j<L;j++)for(let u=0;u<(i&1?2:1);u++)dot(cx+u+i*2.6+sin(j*.5+i+P.ph*12+cr)*1.3,hip+1+j,j%5===4?RAMP.bone[1]:M[(i&1?1:2)-(u?0:1)+(j>L*.7?1:0)])}R(cx-6,hip-1,12,3,M)};
  { // dir 2 is a three-quarter turn: same build, head and hatch swung right, far side foreshortened, legs striding
-  const q0=dir===1?-1:1,gone=q=>lost.includes(q*q0<0?'L':'R'),tq=dir===2,sg=tq?o.tw*.14:-round(s*.8*z)*(dir===1?-1:1);
+  const q0=dir===1?-1:1,gone=q=>lost.includes(q*q0<0?'L':'R'),tq=dir===2,TW=P.tw,K=TW===undefined?0:TW+(tq?CHEST:0),SH=TW===undefined?null:shoulders(dir,TW,o.W),shut=!!SH&&tq&&(K<.2||K>2.9),sg=SH?tq?clamp((1.571-K)/.72,-1.6,2.4)*o.tw*.14:-sin(TW)*o.tw*.34:tq?o.tw*.14:-round(s*.8*z)*(dir===1?-1:1),cw=SH?o.tw-round((tq?1-sin(clamp(K,0,PI)):1-cos(TW))*o.tw*.3):o.tw; // SH = shoulders set by a pose, shut = the chest faces away, cw = how wide it looks
   if(tq){if(o.pack==='box')R(tx-o.tw/2-3*z,top+1,4*z,o.th*.8,B);else if(o.pack==='sac')R(tx-o.tw/2-6,top-3,9,11,M,{c:[3,2,3,2]});else for(let i=0;i<6*z;i++)R(tx-o.tw/2-i*.5,top+1-i*.8,2*z,1,i<2*z?J:F,{clean:1})}
   else if(dir===0&&o.pack==='sac')R(cx-6,top-5,12,12,M,{c:[3,3,3,3]});
   for(const q of tq?[1,-1]:[1,-1].sort((a,b)=>(gait(a).f-gait(b).f)*(dir?-1:1))){if(lost.includes(q*q0<0?'l':'r')){const X=cx+q*(o.tw*.25+o.lw*.35)-o.lw/2;R(X,hip-1,o.lw,4*z,M,{clean:1});dot(X+1,hip+4*z-1,RAMP.bone[0]);dot(X,hip+4*z-1,BLOOD[0]);dot(X+1,hip+4*z,BLOOD[2])}else over(()=>leg(q,LA))}skirt();
@@ -137,13 +140,15 @@ function buildMech(k,dir,f,white,off,lost='',look=''){
    R(X+z*.5,y,ww-z,gap+2,M,{clean:1});for(let j=0;j<gap;j+=2)R(X+z*.5,y+j,ww-z,1,deep(M),{clean:1});if(gap>2)R(X,y+max(1,round(gap*.3)),ww,max(2,round(gap*.45)),A)}
   if(o.lw){const X=cx+(tq?0:U),H=o.tw*.36;if(dip){for(const i of[-1,1])R(i<0?X-H:X,hip-2*z+(i*dip>0?z:0),H+.5,2*z,A,{c:i<0?[0,0,z,0]:[0,0,0,z]})}else R(X-H,hip-2*z,H*2,2*z,A,{c:[0,0,z,z]});R(X-1.5*z,hip-z,3*z,(o.big?4:3)*z,A,{c:[0,0,z,z]})}
   if(o.arms!==0||lost.includes('A'))for(const q of[1,-1]){const X=tx+q*(o.W+.5)*(tq&&q>0?.8:1)-o.aw/2;if(gone(q)){R(X,top+o.sh-2,o.aw,3*z,M,{clean:1});dot(X+o.aw/2,top+o.sh-2+3*z,RAMP.bone[0]);dot(X+o.aw/2-1,top+o.sh-1+3*z,BLOOD[2]);dot(X,top+o.sh+3*z,BLOOD[0])}else arm(X,q*s,B,q<0?P.L:P.R,q)}
-  R(tx-o.tw/2,top,o.tw,o.th,A,{c:[0,0,o.tw*.22,o.tw*.22]});
-  if(dir!==1){const D_=deep(A),q=o.tw*.22;R(tx-o.tw*.28+sg,top,o.tw*.56,z,J,{clean:1}); // open collar, then a panel cut into the chest
+  R(tx-cw/2,top,cw,o.th,A,{c:[0,0,cw*.22,cw*.22]});
+  if(shut){R(tx-cw*.3,top+z,cw*.45,o.th*.6,deep(A),{clean:1})}
+  else if(dir!==1){const D_=deep(A),q=o.tw*.22;R(tx-o.tw*.28+(SH?clamp(sg,-1.5,1.5):sg),top,o.tw*.56,z,J,{clean:1}); // open collar, then a panel cut into the chest
    for(const i of[-1,1]){for(let j=0;j<o.th*.5;j++)dot(tx-.5+sg+i*(q*(1-j/o.th)),top+z+1+j,D_[1]);if(z>1)for(let j=0;j<o.th*.5;j++)dot(tx-.5+sg+i*(q*(1-j/o.th)+1),top+z+1+j,D_[2])}R(tx-q*.6+sg,top+o.th*.62,q*1.2,z,D_,{clean:1});
    if(z>1)for(const i of[-1,1]){R(tx+i*o.tw*.34-1.5+sg,top+4,3,3,D_,{clean:1});dot(tx+i*o.tw*.34+sg-.5,top+5,K0[3])}}
-  else{if(o.pack==='box')R(cx-o.tw*.36,top,o.tw*.72,o.th*.75,deep(A));else if(o.pack==='sac')R(cx-6,top-4,12,12,M,{c:[3,3,3,3]});else R(cx-1.5*z,top-z,3*z,o.th*.7+z,F,{c:[z,z,0,0]});
+  else{const bx=SH?cx+sg:cx;if(o.pack==='box')R(cx-o.tw*.36,top,o.tw*.72,o.th*.75,deep(A));else if(o.pack==='sac')R(cx-6,top-4,12,12,M,{c:[3,3,3,3]});else R(bx-1.5*z,top-z,3*z,o.th*.7+z,F,{c:[z,z,0,0]});
    for(let j=top+(o.pack==='sac'?9:o.th*.75);j<hip-z;j+=2*z)R(cx-z,j,2*z,z,RAMP.bone,{clean:1})}
-  for(const q of[-1,1]){const fs=tq&&q>0,sw=fs?ceil(o.sw*.7):o.sw+(tq?z:0),x=tx+q*o.W*(fs?.88:1)-o.sw/2,ty_=q*round(s*.7*z)*(dir===1?-1:1),k=sw*.68,C=fs?deep(B):B;const H=o.sh+z,yy=top-z+ty_,X=x+(q<0?-z:z);R(X,yy,sw,H,C,{c:q<0?[0,z,sw*.5,0]:[z,0,0,sw*.5]});R(q<0?X:X+sw-ceil(sw*.35),yy-z+(z>1?1:0),ceil(sw*.35),z,C,{clean:1});if(sw>3)dot(X+sw/2,yy+H*.45,K0[3])}
+  const pad=q=>{const fs=tq&&q>0,sw=fs?ceil(o.sw*.7):o.sw+(tq?z:0),v=SH&&SH[(dir===1?q>0:q<0)?0:1],sx=v?v[0]*(tq?fs?1.17:1.33:1):q*o.W*(fs?.88:1),x=tx+sx-o.sw/2,ty_=v?round(v[1]):q*round(s*.7*z)*(dir===1?-1:1),k=sw*.68,C=fs||v&&!tq&&v[1]<-2?deep(B):B,H=o.sh+z,yy=top-z+ty_,e=v?clamp(sx/3,-1,1)*z:q<0?-z:z,X=x+e;q=v&&sx?Math.sign(sx):q;R(X,yy,sw,H,C,{c:q<0?[0,z,sw*.5,0]:[z,0,0,sw*.5]});R(q<0?X:X+sw-ceil(sw*.35),yy-z+(z>1?1:0),ceil(sw*.35),z,C,{clean:1});if(sw>3)dot(X+sw/2,yy+H*.45,K0[3])};
+  (tq?[1,-1]:SH&&SH[0][1]*(dir===1?-1:1)>0?[1,-1]:[-1,1]).forEach(pad); // the shoulder nearer to you goes on last
   {const hx=round((tq?tx+U*.35:cx+round(U*.6))-o.hw/2+(tq?1.5*z:0));if(look==='l')mirror(2*hx+o.hw-1);head(hx,look?look==='r'||look==='l':tq);mirror(null)}
  }
  return done(white)}
@@ -153,7 +158,8 @@ function buildTick(dir,f,white,off){const{dot,R,done}=painter(26,18),A=RAMP.pale
  R(6,y,14,5,B,{c:[2,2,4,4]});R(10,y-1,6,2,B,{c:[1,1,0,0]});R(8,y+4,10,3,RAMP.flesh,{c:[0,0,2,2]});const ex=dir===2?15:11;if(dir!==1)for(let i=0;i<3;i++)dot(ex+1,y+1+i,off?'#3a322a':'#e08a34');dot(9,y-2,A[0]);dot(9,y-3,A[0]);return done(white)}
 function buildDrone(dir,f,white,off){const{dot,R,done}=painter(34,18),A=RAMP.matte,J=RAMP.dark;for(const q of[-1,1]){R(17+q*7-(q<0?4:0),7,4,2,J);R(17+q*11-4,3,8,3,A,{c:q<0?[0,2,2,0]:[2,0,0,2]});for(let i=-5;i<=5;i++)if((i+5+(+f.slice(1)||0))%3)dot(17+q*11+i,2,RAMP.bone[1])}
  R(11,4,12,7,A,{c:[0,0,5,5]});R(14,3,6,2,RAMP.pale);R(12,10,10,4,RAMP.flesh,{c:[0,0,3,3]});R(16,13,2,4,J);for(let i=0;i<3;i++)dot(13+i*3,14+i%2,RAMP.flesh[1]);if(dir!==1){const x=dir===2?19:15;for(let i=0;i<4;i++){dot(x+1,5+i,off?'#3a322a':'#e08a34');dot(x+2,5+i,off?'#2c2620':'#a85e22')}}return done(white)}
-function mech(k,dir=0,f=STAND,white=0,off=0,lost='',look=''){if(lost.length>1)lost=[...lost].sort().join('');const id=k+dir+'.'+f+(white?'w':'')+(off?'o':'')+lost+(look&&'^'+look);return mechCache[id]||(mechCache[id]=k==='tick'?buildTick(dir,f,white,off):k==='drone'?buildDrone(dir,f,white,off):buildMech(k,dir,f,white,off,lost,look))}
+let poseN=0;
+function mech(k,dir=0,f=STAND,white=0,off=0,lost='',look=''){if(lost.length>1)lost=[...lost].sort().join('');const id=k+dir+'.'+f+(white?'w':'')+(off?'o':'')+lost+(look&&'^'+look);if(k==='hero'&&!mechCache[id]&&f.includes('b')&&++poseN>900){poseN=0;for(const n in mechCache)if(n.startsWith('hero')&&n.includes('b'))delete mechCache[n]}return mechCache[id]||(mechCache[id]=k==='tick'?buildTick(dir,f,white,off):k==='drone'?buildDrone(dir,f,white,off):buildMech(k,dir,f,white,off,lost,look))}
 const facing=a=>abs(cos(a))>.55?2:sin(a)<0?1:0;
 
 // Bodies and weapons only ever point four ways: right, left, up, down. o = the way it points now, so it doesn't flicker on the diagonals.

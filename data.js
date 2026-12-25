@@ -56,6 +56,13 @@ const WEAPONS={
  rifle:{name:'Long Rifle',swing:1.5,dmg:4.4,demo:3,kb:150,kind:'gun',hit:.05,slow:0.3,step:0,stop:0,shake:4,fin:1,tear:1.5,mag:3,rl:2.4,v:680,life:.48,pc:3,sp:.008,rec:130,sta:24},
  shell:{name:'Shell Gun',swing:1.7,dmg:4.1,demo:2,kb:120,kind:'gun',hit:.05,slow:0.3,step:0,stop:0,shake:4.5,fin:1,tear:.5,mag:2,rl:2.8,v:240,life:.8,he:27,sp:.02,rec:140,sta:26},
  claw:{name:'Claws',swing:0.58,dmg:1.35,demo:.6,reach:23,arc:.7,kb:40,kind:'arc',hit:.4,slow:0.5,step:0,stop:0,shake:1.2,fin:1.2,tear:1.6,sta:12}};
+// Every swing in a combo is its own move, posed in pose.js. The numbers multiply the weapon's own: reach, arc = how wide, step = how far it carries you, dmg, time.
+const COMBO={
+ blade:[{m:'fall',reach:1,arc:.85,step:1,dmg:1,time:1},{m:'sweep',reach:.9,arc:1.5,step:.75,dmg:.95,time:.95},{m:'spin',reach:1.2,arc:1,step:1.7,dmg:1,time:1.25}],
+ cutter:[{m:'fall',reach:1,arc:.9,step:1,dmg:1,time:1},{m:'sweep',reach:.92,arc:1.4,step:.8,dmg:.95,time:.92},{m:'spin',reach:1.2,arc:1,step:1.6,dmg:1,time:1.25}],
+ hammer:[{m:'heave',reach:1.08,arc:1.1,step:1,dmg:1,time:1},{m:'sweep',reach:.95,arc:1.5,step:.8,dmg:.95,time:.95},{m:'slam',reach:1.15,arc:1,step:1.7,dmg:1,time:1.25}],
+ spear:[{m:'stab',reach:1,arc:1,step:1,dmg:1,time:1},{m:'pierce',reach:1.14,arc:1,step:1.1,dmg:.95,time:.95},{m:'lunge',reach:1.32,arc:1,step:1.8,dmg:1,time:1.25}]};
+COMBO.claw=COMBO.blade;
 const MELEE=['hammer','cutter','spear','blade'],GUNS=['rivet','chain','scatter','rifle','shell'];
 const SLOTS={weapon:'Weapon',arm:'Arm',head:'Head',leg:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
 const BASES={plating:['Hull Plate','Field Shell','Layered Plate'],boiler:['Cell Pack','Twin Cell','Deep Cell'],module:['Servo Bus','Relay Pack','Survey Lens']};
@@ -102,6 +109,12 @@ const PACE={tempo:.68,foe:.85,hero:70,crowd:.7,attackers:2,roll:{t:.3,v:195,safe
 const PARRY={win:.24,t:.5,cost:15,back:12,arc:1.75,stun:1.5,punish:1.5,boss:3,daze:2.4,shot:2,shotBoss:.7,
  beat:.5,reel:.55,           // seconds: your follow-through, and how long they are thrown open
  odds:.28,most:4,gap:2.6};   // impact frames: the chance on any one parry, never more than this many without, and the shortest wait between two
+// Power attack: both mouse buttons with one melee weapon and nothing else. Everything multiplies the weapon's own numbers. hit = how far into the swing it lands, poise = from when a hit no longer stops it.
+const POWER={time:2.1,hit:.6,dmg:3.4,reach:1.28,arc:.75,step:2,sta:2,demo:2.6,kb:2.2,stun:.9,stop:1.9,poise:.24,moves:{blade:'slam',cutter:'slam',hammer:'slam',spear:'lunge'}};
+// Guard: keep holding parry. soak = share of a blow it stops, blast = the same for explosions, sta = stamina each point of damage costs you, slow = walking speed, jolt = how long a blow shoves you, broke = seconds you reel when stamina runs out.
+const GUARD={soak:.88,blast:.5,sta:.9,slow:.42,regen:.3,jolt:.2,broke:.9};
+// Sprint: hold Shift, or keep holding dodge. spd = times walking speed, sta = stamina a second, min = what you need to start
+const SPRINT={spd:1.62,sta:17,min:12};
 const CUE={lead:.3};                      // every attack flashes a star this long before it lands
 const SPOT={head:1.75,bossHead:1.4,back:1.35,leg:.9,slow:.55}; // damage by where it lands. A leg hit also slows it down
 const VALVES=3,HARD={hp:2.5,dmg:2.75,boss:5.5,ramp:[.75,.9,1]};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in

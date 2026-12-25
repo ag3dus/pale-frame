@@ -51,9 +51,11 @@ function shot(x,y,a,v,d,foe,o={}){S.shots.push({x,y,vx:cos(a)*v,vy:sin(a)*v,d,fo
 function cloud(x,y,r,t,d,foe){S.clouds.push({x,y,r,t,t0:t,d,foe})}
 function mark(x,y,r,t,d,o={}){S.marks.push({x,y,r,t,t0:t,d,...o})}
 // by = the machine whose blow this is, if it can be parried
-function hurtHero(d,fx_,fy,soft,by){const p=S.p;if(p.over)return;if(by&&parryOpen()&&facingIt(by.x,by.y)){parryBlow(by);return'p'}if(!soft&&p.inv_t>0||dbg.god)return;d*=D.guard*rr(.9,1.1);p.hp-=d;
+function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&parryOpen()&&facingIt(by.x,by.y)){parryBlow(by);return'p'}if(!soft&&p.inv_t>0||dbg.god)return;d*=D.guard*rr(.9,1.1);const blocked=!soft&&p.gd>0&&facingIt(fx_,fy)&&block(d,fx_,fy,by,blast);if(blocked)d*=blocked;p.hp-=d;
  if(p.hp<=0&&rank('last')&&!(p.lst>0)){const r=rank('last');p.hp=round(D.hp*(.15+.05*r));p.lst=120-30*r;p.inv_t=1.4;fx.slow(.5);fx.ring(p.x,p.y,34,'#ff7a2e');fx.shake(8);snd('valve');toast("Dead Man's Switch. That one should have killed you",'boss')}
- if(!soft){p.inv_t=.6;p.fx=.32;p.kt=0;p.par=0;p.sr=PACE.sta.rest;if(p.sw>=0&&p.sw<D.w.hit&&D.w.kind!=='gun')p.sw=-1;fx.stop(.04);const a=atan2(p.y-fy,p.x-fx_);p.vx+=cos(a)*130;p.vy+=sin(a)*130;fx.shake(5);snd('ouch');fx.num(p.x,p.y-12,round(d),'#ff5a4a');fx.blood(p.x,p.y,a,9,16)}
+ const firm=p.pw&&p.sw>POWER.poise&&p.sw<POWER.hit+.1; // deep in a power attack nothing knocks you out of it
+ if(blocked&&p.hp>0)return;
+ if(!soft){p.inv_t=firm?.35:.6;p.kt=0;p.par=0;p.sr=PACE.sta.rest;if(!firm){p.fx=.32;p.gd=0;if(p.sw>=0&&p.sw<hitAt(p)&&D.w.kind!=='gun')p.sw=-1}fx.stop(.04);const a=atan2(p.y-fy,p.x-fx_);p.vx+=cos(a)*130;p.vy+=sin(a)*130;fx.shake(5);snd('ouch');fx.num(p.x,p.y-12,round(d),'#ff5a4a');fx.blood(p.x,p.y,a,9,16)}
  fx.hurt();if(p.hp<=0){p.hp=0;p.over=1;fx.bits(p.x,p.y,['#7b7e75','#565950'],24);fx.blood(p.x,p.y,random()*6,70,14);fx.pool(p.x,p.y+4,13);fx.shake(9);snd('boom');if(random()<.5)scream();const lost=floor(p.scrap*.1);p.scrap-=lost;setTimeout(()=>S&&S.p===p&&onDeath(lost),1100)}}
 function hurtFoe(e,d,o={}){if(e.dead||e.st==='under')return 0;const f=FOES[e.k];
  if(e.k==='bulwark'&&!lost(e,'L')&&o.from&&!o.env&&e.stun<=0&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))<1.1){d*=.15;fx.bits(e.x+cos(e.dir)*8,e.y+sin(e.dir)*8,['#a3a59b','#fff'],3);snd('clank');o={...o,tear:.1}}
@@ -61,7 +63,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.st==='under')return 0;const f=FOES[e.k];
  if(!o.env&&o.from===S.p&&!f.boss&&e.st==='rest')d*=PACE.punish; // caught recovering from its own attack
  if(e.op>0&&!o.env)d*=PARRY.punish; // thrown open by a parry
  const sp=o.tear===.1?null:spotOf(e,o);if(sp){d*=sp.m*(sp.tag?D.spot:1);if(sp.slow)e.slw=1.6}if(dbg.kill&&!o.env)d=e.hp+1;
- const c=!o.env&&random()<D.crit;if(c)d*=2;d*=rr(.92,1.08);e.hp-=d;if(!o.quiet){e.fl=.045;e.ht=o.heavy?.3:.16;if(o.heavy&&!f.boss&&!e.el&&e.k!=='kettle'&&['wind','aim','draw','crouch','sight'].includes(e.st)){e.st='rest';e.tm=.4;e.wait=max(e.wait,.5)}if(o.from){const a=atan2(e.y-o.from.y,e.x-o.from.x);fx.sparks(e.x,e.y-GUNZ,a,o.heavy?5:2);if(!(o.tear===.1))fx.blood(e.x,e.y,a,o.heavy?16:7,GUNZ+3)}}
+ const c=!o.env&&random()<D.crit;if(c)d*=2;d*=rr(.92,1.08);e.hp-=d;if(!o.quiet){e.fl=.045;e.ht=o.heavy?.3:.16;if(o.heavy&&!f.boss&&!e.el&&e.k!=='kettle'&&['wind','aim','draw','crouch','sight'].includes(e.st)){e.st='rest';e.tm=.4;e.wait=max(e.wait,.5)}if(o.from){const a=atan2(e.y-o.from.y,e.x-o.from.x);const z=o.z??(sp?.tag==='Head'&&MECH[e.k]?e.y-headBox(e).y:GUNZ);fx.sparks(e.x,e.y-z,a,o.heavy?5:2);if(!(o.tear===.1))fx.blood(e.x,e.y,a,o.heavy?16:7,z+3)}}
  if(o.from&&o.kb){const a=atan2(e.y-o.from.y,e.x-o.from.x);e.vx+=cos(a)*o.kb/f.mass;e.vy+=sin(a)*o.kb/f.mass}
  if(!f.boss&&!e.brink&&LIMBS(e)&&e.hp>0&&e.hp<e.mx*.35){e.brink=1;e.stun=max(e.stun,.6)} // nearly dead: it staggers and lies open
  if(o.stun&&!f.boss)e.stun=max(e.stun,o.stun/(e.el?2:1));
@@ -84,20 +86,20 @@ function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!sp
   toast(f.name+' is scrap','boss');if(S.zone===2){S.won++;say('win',1)}save()}}
 function boom(b){fx.blast(b.x,b.y,b.r);snd('boom');circleTiles(b.x,b.y,b.r,b.b,b.mine);
  for(const e of S.E)if(!e.dead&&hypot(e.x-b.x,e.y-b.y)<b.r+FOES[e.k].r)hurtFoe(e,b.env?b.d*D.env:b.d,{from:b,kb:190,heavy:1,env:b.env,blast:1,steam:1,stun:.4,tear:.7});
- if(!b.mine&&hypot(S.p.x-b.x,S.p.y-b.y)<b.r)hurtHero(b.env?b.d*.55:b.d,b.x,b.y)}
+ if(!b.mine&&hypot(S.p.x-b.x,S.p.y-b.y)<b.r)hurtHero(b.env?b.d*.55:b.d,b.x,b.y,0,0,1)}
 function wake(e){e.st='walk';if(!FOES[e.k].boss){fx.num(e.x,e.y-16,'!','#ff7a2e',1);for(const q of S.E)if(q.st==='idle'&&hypot(q.x-e.x,q.y-e.y)<60)q.st='walk'}}
 
 // ---- hero actions ----
 function target(R){let b=R,t=null;for(const e of S.E){if(e.dead||e.st==='under')continue;const d=hypot(e.x-S.p.x,e.y-S.p.y);if(d<b&&(d<40||sees(S.p,e))){b=d;t=e}}return t}
 function dropLand(){const p=S.p,r=p.sk.drop||1,a=p.face,R=38+3*r,x=p.x+cos(a)*8,y=p.y+sin(a)*8,d=D.dmg*D.skill*(p.pow||1);fx.crater(x,y,R*.6);fx.ring(x,y,R,'#fff');fx.ring(x,y,R*.6,'#d8d2bb');fx.dust(x,y,26);fx.shake(10);fx.stop(.11);fx.punch(.05);snd('boom');snd('slam');circleTiles(x,y,R,4,1);for(const e of S.E)if(!e.dead&&hypot(e.x-x,e.y-y)<R+FOES[e.k].r)hurtFoe(e,d*(2.3+.6*r),{from:p,kb:190,stun:.9,heavy:1})}
-// pointing at a block aims at the block; anywhere else aims at chest height
-function aimAngle(p){const x=aim.x+cam.x,y=aim.y+cam.y,foe=S.E.some(e=>!e.dead&&abs(e.x-x)<16&&y<e.y+8&&y>e.y-FOES[e.k].r-26),z=solid(floor(x/T),floor(y/T))&&!foe?0:AIMZ;return atan2(y+z-p.y,x-p.x)}
+// pointing at a machine aims at the machine, pointing at a block aims at the block, anywhere else aims at chest height
+function aimAngle(p){const L=aimLock();if(L&&hypot(L.e.x-p.x,L.e.y-p.y)>5)return atan2(L.e.y-p.y,L.e.x-p.x);const x=aim.x+cam.x,y=aim.y+cam.y,z=solid(floor(x/T),floor(y/T))?0:AIMZ;return atan2(y+z-p.y,x-p.x)}
 function cast(k){const p=S.p,r=p.sk[k]||0,s=SKILLS[k];if(!r||p.over||p.jump>0||rip||cut)return false;if((p.cd[k]||0)>0)return false;if(p.pr<s.cost){say('low');snd('empty');fx.low();return false}
  p.pr-=s.cost;p.cd[k]=s.cd;const a=p.face,d=D.dmg*D.skill*p.pow;
  if(k==='lance'){let left=2+r,len=0;const hit=new Set;while(len<150){const x=p.x+cos(a)*len,y=p.y+sin(a)*len,i=floor(x/T),j=floor(y/T);if(solid(i,j)&&!hit.has(j*W+i)){hit.add(j*W+i);const m=hurtTile(i,j,5,1);left--;if(solid(i,j)||left<0||m===HULL)break}len+=4}
   for(const e of S.E){const dx=e.x-p.x,dy=e.y-p.y,al=dx*cos(a)+dy*sin(a),ac=abs(dy*cos(a)-dx*sin(a));if(!e.dead&&al>0&&al<len+8&&ac<FOES[e.k].r+7)hurtFoe(e,d*(2+.5*r),{from:p,kb:150,steam:1,heavy:1,tear:1.5})}
   fx.spike(p.x,p.y,a,len);fx.shake(6);fx.kick(a+PI,6);fx.stop(.05);fx.punch(.025);fx.muzzle(p.x+cos(a)*16,p.y-GUNZ+sin(a)*16,a,1);snd('lance');snd('slam');p.vx-=cos(a)*170;p.vy-=sin(a)*170;p.ct=.3}
- if(k==='drop'){p.jump=JUMP;p.sw=-1;p.inv_t=max(p.inv_t,JUMP);snd('servo');fx.dust(p.x,p.y,8)}
+ if(k==='drop'){p.jump=JUMP;p.sw=-1;p.gd=0;p.inv_t=max(p.inv_t,JUMP);snd('servo');fx.dust(p.x,p.y,8)}
  if(k==='vent'){const R=46+2*r;for(const e of S.E)if(!e.dead&&hypot(e.x-p.x,e.y-p.y)<R+6)hurtFoe(e,d*.5,{from:p,kb:260,steam:1});cloud(p.x,p.y,R,3,d*(.9+.3*r),0);fx.ring(p.x,p.y,R,'#a9d3f5');for(let q=0;q<14;q++){const a=q/14*6.3;fx.arc(p.x,p.y-6,p.x+cos(a)*R,p.y+sin(a)*R*.8)}snd('buzz');fx.shake(2);S.shots=S.shots.filter(s=>!s.foe||hypot(s.x-p.x,s.y-p.y)>R)}
  if(k==='mortar'){const t=aim.on?{x:aim.x+cam.x,y:aim.y+cam.y+4}:target(150)||{x:p.x+cos(a)*70,y:p.y+sin(a)*70},q=min(150,hypot(t.x-p.x,t.y-p.y)),b=atan2(t.y-p.y,t.x-p.x);S.booms.push({x:p.x+cos(b)*q,y:p.y+sin(b)*q,sx:p.x,sy:p.y,t:.55,t0:.55,r:38+2*r,d:d*(2.8+.7*r),b:5,mine:1});snd('thump');fx.kick(b+PI,3);p.ct=.25;p.vx-=cos(b)*70;p.vy-=sin(b)*70}
  if(k==='over'){p.ov=5+r;fx.ring(p.x,p.y,30,'#ff7a2e');fx.puff(p.x,p.y,8);snd('growl')}
@@ -111,7 +113,7 @@ function use(){const o=near(),t=ripTarget();if(t){startRip(t);return}if(!o||S.p.
   if(S.valves>=VALVES){S.gate=1;setGate(0);say('gate',1);toast('Bulkhead open','boss')}else say('valve',1);save()}
  if(o.k==='lift'){if(S.zone<2)S.zone++;else{S.zone=0;S.tier++}buildZone();stats();enterZone();save()}}
 function kit(){const p=S.p;if(p.kits<1||p.hp>=D.hp||p.over||p.kt>0||p.sw>=0||p.dash>0)return;p.kt=PACE.kit;snd('servo')} // takes a moment, and a hit stops it
-function respawn(){const p=S.p,m=mid(S.rooms[0]);Object.assign(p,{x:m.x,y:m.y+14,over:0,hp:D.hp,pr:D.pr,kits:D.kits,inv_t:1.5,vx:0,vy:0,dash:0,sw:-1,ov:0,jump:0,fx:0,ct:0,cb:0,rl:0,par:0,pg:0,pf:0,ar:{}});rip=null;cut=null;S.shots=[];S.marks=[];S.clouds=[];S.booms=[];S.E.forEach(e=>{if(e.st!=='idle'&&!FOES[e.k].boss){e.st='idle';e.stun=0}});
+function respawn(){const p=S.p,m=mid(S.rooms[0]);Object.assign(p,{x:m.x,y:m.y+14,over:0,hp:D.hp,pr:D.pr,kits:D.kits,inv_t:1.5,vx:0,vy:0,dash:0,sw:-1,ov:0,jump:0,fx:0,ct:0,cb:0,rl:0,par:0,pg:0,pf:0,gd:0,run:0,lnd:0,pw:0,ar:{}});rip=null;cut=null;S.shots=[];S.marks=[];S.clouds=[];S.booms=[];S.E.forEach(e=>{if(e.st!=='idle'&&!FOES[e.k].boss){e.st='idle';e.stun=0}});
  if(S.boss===1){S.boss=0;S.tries=(S.tries||0)+1;S.E=S.E.filter(e=>!FOES[e.k].boss&&!e.add);arenaReset()}save()}
 
 // ===== STEP =====
@@ -122,16 +124,17 @@ function step(dt){
  if(!p.over&&!cut){
   let mx=(key.r?1:0)-(key.l?1:0)+stick.x,my=(key.d?1:0)-(key.u?1:0)+stick.y;const m=hypot(mx,my);if(m>1){mx/=m;my/=m}
   const busy=held||held2||p.sw>=0||rip,aimR=max(60,...D.arms.filter(A=>A.i<2&&(pressed(A)||armState(A.i).sw>=0)).map(A=>A.w.kind==='gun'?150:60));if(rip)mx=my=0;p.mA=m>.2?atan2(my,mx):null;
-  if(p.sw>D.w.hit-.26&&p.sw<.8&&D.w.kind!=='gun'||p.dash>0);else if(aim.on)p.face=aimAngle(p);else{const t=busy||want.cast?target(want.cast?150:aimR):null;if(t)p.face=atan2(t.y-p.y,t.x-p.x);else if(m>.2)p.face=atan2(my,mx)}
+  if(p.sw>hitAt(p)-.26&&p.sw<.8&&D.w.kind!=='gun'||p.dash>0);else if(aim.on)p.face=aimAngle(p);else{const t=busy||want.cast?target(want.cast?150:aimR):null;if(t)p.face=atan2(t.y-p.y,t.x-p.x);else if(m>.2)p.face=atan2(my,mx)}
   p.dw-=dt;p.inv_t-=dt;p.fx=(p.fx||0)-dt;p.ov=max(0,(p.ov||0)-dt);for(const k in p.cd)p.cd[k]-=dt;
   p.pow=p.ov?1.25+.05*(p.sk.over||0):1;
-  p.pr=min(D.pr,p.pr+D.regen*dt);p.sr=(p.sr||0)-dt;if(p.sr<=0&&p.sw<0)p.sta=min(D.sta,(p.sta??D.sta)+D.srg*(p.ov?1.5:1)*dt);p.lst=max(0,(p.lst||0)-dt);
+  p.pr=min(D.pr,p.pr+D.regen*dt);p.sr=(p.sr||0)-dt;if(p.sr<=0&&p.sw<0&&!(p.run>0))p.sta=min(D.sta,(p.sta??D.sta)+D.srg*(p.ov?1.5:1)*(p.gd>0?GUARD.regen:1)*dt);p.lnd=max(0,(p.lnd||0)-dt);p.gh=max(0,(p.gh||0)-dt);p.lst=max(0,(p.lst||0)-dt);
   if(p.kt>0){const t0=p.kt;p.kt-=dt;if(t0>PACE.kit*.35&&p.kt<=PACE.kit*.35){p.kits--;p.hp=min(D.hp,p.hp+D.hp*.45);fx.ring(p.x,p.y,16,'#7dffb0');snd('gear')}}
   p.ct=max(0,(p.ct||0)-dt);p.cbt=(p.cbt||0)-dt;
-  if(p.jump>0){p.jump-=dt;move(p,cos(p.face)*120*dt,sin(p.face)*120*dt,4.5);if(p.jump<=0){p.jump=0;dropLand()}want.dash=0;mx=my=0}
+  if(p.jump>0){p.jump-=dt;move(p,cos(p.face)*120*dt,sin(p.face)*120*dt,4.5);if(p.jump<=0){p.jump=0;p.lnd=LAND;dropLand()}want.dash=0;mx=my=0}
   want.dash=max(0,(want.dash===1?1.3:want.dash||0)-dt);if(want.dash&&want.dash<1)want.dash=0; // a dodge pressed mid-swing waits for the swing to finish
-  if(want.dash&&p.dw<=0&&!rip&&!(p.par>0)&&fresh()&&(p.sw<0||D.w.kind==='gun'||p.sw<D.w.hit-.3||p.sw>.78)){spend(PACE.roll.cost*D.roll);p.kt=0;p.pf=0;p.sw=-1;p.inv_t=max(p.inv_t,PACE.roll.safe);p.dash=PACE.roll.t;p.dw=PACE.roll.wait;p.da=m>.2?atan2(my,mx):p.face;snd('dash');fx.dust(p.x,p.y,7);if(D.uniq.whiteout)cloud(p.x,p.y,26,2.2,D.dmg*D.skill*1.1,0);want.dash=0}
+  if(want.dash&&p.dw<=0&&!rip&&!(p.par>0)&&fresh()&&(p.sw<0||D.w.kind==='gun'||p.sw<hitAt(p)-.3||p.sw>.78)){spend(PACE.roll.cost*D.roll);p.kt=0;p.pf=0;p.gd=0;p.lnd=0;p.sw=-1;p.inv_t=max(p.inv_t,PACE.roll.safe);p.dash=PACE.roll.t;p.dw=PACE.roll.wait;p.da=m>.2?atan2(my,mx):p.face;snd('dash');fx.dust(p.x,p.y,7);if(D.uniq.whiteout)cloud(p.x,p.y,26,2.2,D.dmg*D.skill*1.1,0);want.dash=0}
   p.par=max(0,(p.par||0)-dt);p.pg=max(0,(p.pg||0)-dt);p.pf=max(0,(p.pf||0)-dt);want.par=max(0,(want.par===1?.42:want.par||0)-dt);if(want.par&&parry())want.par=0;
+  guardStep(m);sprintStep(m,dt);
   if(want.cast){cast(want.cast);want.cast=0}
   if(want.use){use();want.use=0;if(S.p!==p||S.p.over)return}
   if(want.kit){kit();want.kit=0}
@@ -139,12 +142,12 @@ function step(dt){
   if(rip)ripStep(dt);
   else for(const A of D.arms)armStep(A,pressed(A)||A.i===0&&want.hit>0,dt);
   if(S.p!==p)return;want.hit=max(0,(want.hit||0)-dt); // a click mid-swing is remembered briefly
-  const s=D.spd*(p.ov?1.2:1)*min(p.sw>=0?D.w.slow:1,p.ar?.[1]?.sw>=0&&D.arms[1]?.i===1?D.arms[1].w.slow:1)*(p.kt>0||p.par>0?.3:p.fx>0?.35:1);let vx=mx*s,vy=my*s;
+  const u=p.sw>=0&&D.w.kind!=='gun'?whenOf(p.sw,hitAt(p)):-1,s=D.spd*(p.ov?1.2:1)*(p.run>0?SPRINT.spd:1)*(p.gd>0||p.lnd>0?GUARD.slow:1)*min(p.sw>=0?u>.2&&u<1.75?D.w.slow*.3:D.w.slow:1,p.ar?.[1]?.sw>=0&&D.arms[1]?.i===1?D.arms[1].w.slow:1)*(p.kt>0||p.par>0?.3:p.fx>0?.35:1);let vx=mx*s,vy=my*s;
   if(p.dash>0){p.dash-=dt;const v=PACE.roll.v*D.far*(.55+.9*p.dash/PACE.roll.t);vx=cos(p.da)*v;vy=sin(p.da)*v;fx.ghost(p)}
   // slide round block corners instead of snagging on them
   const b=move(p,(vx+p.vx)*dt,(vy+p.vy)*dt,4.5);
   if(b&&m>.2&&(abs(mx)<.2||abs(my)<.2)){const ax=abs(mx)<.2?'x':'y',c=floor(p[ax]/T)*T+8-p[ax],dx=abs(mx)<.2?0:Math.sign(mx),dy=abs(my)<.2?0:Math.sign(my);if(abs(c)>1&&!solid(floor(p.x/T)+dx,floor(p.y/T)+dy))ax==='x'?move(p,Math.sign(c)*50*dt,0,4.5):move(p,0,Math.sign(c)*50*dt,4.5)}
-  p.vx*=.84;p.vy*=.84;p.wk=m>.2?((p.wk+dt*(p.dash>0?10:s*(abs(mx)>abs(my)?.11:.1)*(cos(p.mA-(heroQ??p.face))<-.3?-1:1)))%STRIDE+STRIDE)%STRIDE||.001:0;
+  p.vx*=.84;p.vy*=.84;p.wk=m>.2?((p.wk+dt*(p.dash>0?10:s*(p.run>0?.72:1)*(abs(mx)>abs(my)?.11:.1)*(cos(p.mA-(heroQ??p.face))<-.3?-1:1)))%STRIDE+STRIDE)%STRIDE||.001:0;
   if(inRoom(S.rooms[0],p.x/T,p.y/T)&&!S.E.some(e=>!e.dead&&e.st!=='idle'&&hypot(e.x-p.x,e.y-p.y)<150)){p.hp=min(D.hp,p.hp+D.hp*.25*dt);p.pr=min(D.pr,p.pr+40*dt);p.kits=D.kits}
   S.items=S.items.filter(i=>{const d=hypot(i.x-p.x,i.y-p.y);if(i.t>0){i.t-=dt;if(i.vx&&!solid(floor((i.x+i.vx*dt)/T),floor((i.y+i.vy*dt)/T))){i.x+=i.vx*dt;i.y+=i.vy*dt}return true}
    if(i.k==='item'){if(d>13)return true;if(p.inv.length>=INV){if(!i.full){i.full=1;toast('Pack is full')}return true}p.inv.push(i.it);toast(i.it.name,'r'+i.it.rar);snd('gear');return false}
@@ -162,10 +165,10 @@ function step(dt){
  S.E=S.E.filter(e=>!e.dead);
  const blow=s=>S.booms.push({x:s.x,y:s.y,t:0,r:s.he,d:s.d,b:s.b,mine:1,hot:0});
  // shots
- S.shots=S.shots.filter(s=>{s.life-=dt;s.ghost-=dt;const n=ceil(hypot(s.vx,s.vy)*dt/5);for(let k=0;k<n;k++){s.x+=s.vx*dt/n;s.y+=s.vy*dt/n;const i=floor(s.x/T),j=floor(s.y/T);
+ S.shots=S.shots.filter(s=>{s.life-=dt;s.ghost-=dt;fly(s,dt);const n=ceil(hypot(s.vx,s.vy)*dt/5);for(let k=0;k<n;k++){s.x+=s.vx*dt/n;s.y+=s.vy*dt/n;const i=floor(s.x/T),j=floor(s.y/T);
    if(solid(i,j)&&s.ghost<=0){if(s.he){blow(s);return false}if(at(i,j)>0)hurtTile(i,j,s.b,!s.foe);fx.bits(s.x,s.y,['#fff','#ffd98a'],2);return false}
    if(s.foe){if(!p.over&&hypot(s.x-p.x,s.y-p.y)<s.r+4+(parryOpen()?5:0)){if(p.dash>0||parryShot(s))continue;hurtHero(s.d,s.x-s.vx,s.y-s.vy);return false}}
-   else for(const e of S.E)if(!e.dead&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1){if(e.lh===s.id)continue;if(s.he){blow(s);return false}e.lh=s.id;hurtFoe(e,s.d,{from:{x:s.x-s.vx*.1,y:s.y-s.vy*.1},kb:s.kb,tear:s.tear});snd('flesh');if(!(--s.pc>0))return false;s.d*=.75}}if(s.life<=0&&s.he)blow(s);return s.life>0});
+   else for(const e of S.E)if(!e.dead&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1){if(e.lh===s.id)continue;if(s.he){blow(s);return false}e.lh=s.id;const L=locks.get(s);hurtFoe(e,s.d,{from:{x:s.x-s.vx*.1,y:s.y-s.vy*.1},kb:s.kb,tear:s.tear,part:L&&L.e===e?L.part:null,z:s.z});snd('flesh');if(!(--s.pc>0))return false;s.d*=.75}}if(s.life<=0&&s.he)blow(s);return s.life>0});
  // live fields and cut cables
  const scald=(x,y,r,d,foe,env)=>{for(const e of S.E)if(!foe&&!e.dead&&hypot(e.x-x,e.y-y)<r+4)hurtFoe(e,d*dt,{quiet:1,steam:1,env});if(foe&&hypot(p.x-x,p.y-y)<r&&p.dash<=0)hurtHero(d*dt,x,y,1)};
  S.clouds=S.clouds.filter(c=>{scald(c.x,c.y,c.r,c.d,c.foe);if(random()<dt*80){const a=random()*6.3,b=a+rr(.5,1.6);fx.arc(c.x+cos(a)*c.r,c.y+sin(a)*c.r*.8,c.x+cos(b)*c.r*rr(.3,1),c.y+sin(b)*c.r*rr(.3,.8))}return(c.t-=dt)>0});

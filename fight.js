@@ -2,14 +2,29 @@
 // ---- parry: a short guard in front of you. Catch a blow in it and the attacker is thrown open; catch a round and it goes back ----
 const parryOpen=()=>{const p=S.p;return p.par>PARRY.t-D.par||p.pg>0};
 function parry(){const p=S.p;if(p.over||rip||cut||p.jump>0||p.dash>0||p.par>0||p.fx>0||!fresh())return false;
- if(p.sw>=0&&D.w.kind!=='gun'&&p.sw>D.w.hit-.2&&p.sw<.78)return false; // committed to a swing
- p.sw=-1;p.cbt=0;p.kt=0;p.pf=0;p.par=PARRY.t;spend(PARRY.cost);snd('guard');return true}
+ if(p.sw>=0&&D.w.kind!=='gun'&&p.sw>hitAt(p)-.2&&p.sw<.78)return false; // committed to a swing
+ p.sw=-1;p.cbt=0;p.kt=0;p.pf=0;p.gd=0;p.lnd=0;p.par=PARRY.t;spend(PARRY.cost);snd('guard');return true}
+// ---- guard: keep holding after the parry and the weapon stays up. It eats most of a blow and pays for it in stamina ----
+const guardHeld=()=>!!(key.par||btns&4);
+function guardStep(){const p=S.p,on=guardHeld()&&!p.over;if(!on){p.gd=0;return}
+ if(p.par>0&&PARRY.t-p.par>=D.par){p.par=0;p.gd=1} // the parry window is over: it becomes a guard
+ else if(!p.gd&&!want.par&&!(p.par>0)&&!(p.pf>0)&&!(p.sw>=0)&&!(p.dash>0)&&!(p.fx>0)&&!(p.jump>0)&&!(p.kt>0)&&!(p.ct>0)&&!rip&&!cut&&fresh())p.gd=1}
+// what a blocked blow does. Returns the share of it that still gets through
+function block(d,x,y,by,blast){const p=S.p,a=atan2(y-p.y,x-p.x),X=p.x+cos(a)*13,Y=p.y-GUNZ-2+sin(a)*10,soak=blast?GUARD.blast:GUARD.soak;p.sta=(p.sta??D.sta)-d*GUARD.sta;p.sr=PACE.sta.rest;p.gh=GUARD.jolt;p.inv_t=max(p.inv_t,.22);S.blocks=(S.blocks||0)+1;
+ fx.sparks(X,Y,a,7);fx.dust(p.x-cos(a)*4,p.y+4,3);if(by){const f=FOES[by.k];if(!f.boss){by.vx+=cos(a)*70/f.mass;by.vy+=sin(a)*70/f.mass}by.rs=sideOn(by)}
+ if(p.sta<=0){p.gd=0;p.sta=0;p.fx=GUARD.broke;p.inv_t=.5;p.vx-=cos(a)*170;p.vy-=sin(a)*170;fx.stop(.1);fx.shake(7);fx.kick(a+PI,6);snd('broke');fx.num(p.x,p.y-30,'Guard broken','#ff5a4a');return.6}
+ p.vx-=cos(a)*75;p.vy-=sin(a)*75;fx.stop(.045);fx.kick(a+PI,3);snd('block');return 1-soak}
+
+// ---- sprint: hold Shift, or keep holding dodge. It burns stamina, and running it dry stops you ----
+function sprintStep(m,dt){const p=S.p,on=key.run&&m>.5&&!p.over&&!(p.sw>=0&&D.w.kind!=='gun')&&!(p.gd>0)&&!(p.par>0)&&!(p.pf>0)&&!(p.fx>0)&&!(p.kt>0)&&!(p.jump>0)&&!(p.ct>0)&&!rip&&!cut;
+ if(!on){p.run=0;return}if(p.dash>0)return;if(!(p.run>0)){if((p.sta??D.sta)<SPRINT.min)return;fx.dust(p.x,p.y+3,4)}p.run=1;p.sta=(p.sta??D.sta)-SPRINT.sta*dt;p.sr=max(p.sr||0,.25);if(p.sta<=0){p.sta=0;p.run=0;p.sr=PACE.sta.rest*1.6;key.run=0}}
+
 const facingIt=(x,y)=>{const p=S.p;return hypot(x-p.x,y-p.y)<12||abs(angDiff(atan2(y-p.y,x-p.x),p.face))<PARRY.arc};
 function caught(x,y,e,kind){const p=S.p,a=atan2(y-p.y,x-p.x),n=impDue(kind)?2:kind==='shot'?0:1,X=p.x+cos(a)*15,Y=p.y-GUNZ-3+sin(a)*12; // n = how much of a show it gets
  p.sta=min(D.sta,(p.sta??0)+PARRY.cost+PARRY.back);p.inv_t=max(p.inv_t,.35);if(p.par>0){p.pg=.32;p.par=0}if(!(p.pf>PARRY.beat*.55))p.pf=PARRY.beat; // a second round caught mid-swing rides on the same swing
  p.pa=a;S.parries=(S.parries||0)+1;const v=[20,50,75][n];p.vx-=cos(a)*v;p.vy-=sin(a)*v;clash(X,Y,a,n);fx.dust(p.x+cos(a)*4,p.y+4,[2,5,9][n]);
  fx.stop([.06,.12,.21][n]);if(n===2){fx.slow(kind==='break'?.6:.4);if(!still)impact={x:X,y:Y,a,e,t:0,im:null}}
- fx.punch([.02,.045,.1][n]);fx.kick(a+PI,[2,5,8][n]);if(n)fx.shake([0,3,7][n]);snd(n>1?'clash':'parry');return n}
+ fx.punch([.02,.045,.1][n]);fx.kick(a+PI,[2,5,8][n]);if(n)fx.shake([0,3,7][n]);snd(['ping','parry','clash'][n]);return n}
 // a blow met by the guard
 function parryBlow(e){const p=S.p,f=FOES[e.k],a=atan2(e.y-p.y,e.x-p.x);e.rs=sideOn(e);const n=caught(e.x,e.y,e,f.boss&&(e.pos||0)+1>=PARRY.boss?'break':'blow'),v=f.boss?45:170/f.mass;e.vx+=cos(a)*v;e.vy+=sin(a)*v;e.hitT=0;e.cq=0;e.gl=0;e.rk=PARRY.reel;if(!f.boss)move(e,cos(a)*4,sin(a)*4,f.r,f.fly);move(p,-cos(a)*2,-sin(a)*2,4.5);
  if(!f.boss){e.stun=D.open/(e.el?1.5:1);e.op=e.stun+.3;e.st='walk';e.wait=max(e.wait,.7);fx.num(e.x,min(e.y,p.y)-38,'Parried','#e9e6d8');return}
@@ -44,8 +59,18 @@ function drawGuard(p,y){if(!(p.par>PARRY.t-D.par))return;const u=.55+.45*clamp((
 function headBox(e){const o=MECH[e.k],f=FOES[e.k],q=skel(e.k,0,STAND),d=quad(e.dir,e.qa),side=sideOn(e)&&facing(d)===2?(cos(d)<0?-1:1):0,lift=f.fly?10:-sinkOf(e);return{x:e.x+side*(f.boss?5:2),y:e.y+f.r+2-q.h+q.top-o.hh/2-lift,w:o.hw+1,h:o.hh+(o.ears?4:1)}}
 const onHead=(e,pad=2.5)=>{const b=headBox(e);return abs(aim.x+cam.x-b.x)<b.w/2+pad&&abs(aim.y+cam.y-b.y)<b.h/2+pad};
 const headAimed=e=>LIMBS(e)&&!lost(e,'H')&&!!aim.on&&!TOUCH&&onHead(e);
+// what the cursor is on: the machine, the part of it, and how high off the floor that spot is. You turn to that machine and your shots climb to exactly there
+function aimLock(){if(!aim.on||TOUCH)return null;const x=aim.x+cam.x,y=aim.y+cam.y;let b=null;
+ for(const e of S.E){if(e.dead||e.st==='under'||abs(e.x-x)>44||y>e.y+30||y<e.y-120||!shown(e))continue;const f=FOES[e.k],o=MECH[e.k],up=e.y+f.r+(o?sinkOf(e):0)-y-(f.fly?f.boss?10:15:0),head=headAimed(e);
+  if(!head&&!(abs(e.x-x)<(o?o.W+5:f.r+6)&&up>-4&&up<(o?o.ll+o.th+o.hh+8:19)))continue;if(!b||head>b.head||head===b.head&&e.y>b.e.y)b={e,head,part:head?'H':LIMBS(e)?aimedPart(e):null,z:max(2,e.y-y)}}return b}
+const locks=new WeakMap; // shot -> what it was aimed at
+function lockShot(s,L,one){locks.set(s,L);s.z1=L.z;s.D=max(20,hypot(L.e.x-s.x,L.e.y-s.y));s.n=0;s.z=GUNZ;s.one=one}
+// a round on its way: it climbs or dips to the height of the spot, and a single round leans after a machine that keeps walking
+function fly(s,dt){if(!s.D)return;const L=locks.get(s),v=hypot(s.vx,s.vy),up=s.n<s.D;s.n+=v*dt;s.z=mix(GUNZ,s.z1,min(1,s.n/s.D));s.vz=up?(s.z1-GUNZ)/s.D*v:0;
+ if(up&&s.one&&L&&!L.e.dead){const w=angDiff(atan2(L.e.y-s.y,L.e.x-s.x),atan2(s.vy,s.vx));if(abs(w)<.5){const q=clamp(w,-1.8*dt,1.8*dt),c=cos(q),n=sin(q);[s.vx,s.vy]=[s.vx*c-s.vy*n,s.vx*n+s.vy*c]}}}
 // what this hit landed on: {m: multiplier, tag}. No cursor to aim with: the heavy third swing goes for the head
 function spotOf(e,o){if(!LIMBS(e)||o.env||o.blast||o.quiet||!o.from)return null;const boss=FOES[e.k].boss;
- if(headAimed(e)||o.fin&&(!aim.on||TOUCH)&&!lost(e,'H'))return{m:boss?SPOT.bossHead:SPOT.head,tag:'Head'};
+ const at_=o.part!==undefined; // a round knows what it was aimed at. A blade goes where the cursor is
+ if((at_?o.part==='H'&&!lost(e,'H'):headAimed(e))||o.fin&&(!aim.on||TOUCH)&&!lost(e,'H'))return{m:boss?SPOT.bossHead:SPOT.head,tag:'Head'};
  if(e.st!=='idle'&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))>2.1)return{m:SPOT.back,tag:'Back'};
- const s=aimedPart(e);return s==='l'||s==='r'?{m:SPOT.leg,slow:1}:null}
+ const s=at_?o.part:aimedPart(e);return s==='l'||s==='r'?{m:SPOT.leg,slow:1}:null}
