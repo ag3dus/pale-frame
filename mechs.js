@@ -41,21 +41,22 @@ function pose(f){const P={ph:-1,ln:0,cr:0,b:0,L:0,R:0,amp:1};for(const q of f.sp
   else if(c==='k'){P.cr=[0,1.8][n];P.ln=[-6,-4.4][n];P.L=P.R=[1,.8][n]}
   else if(c==='x'){P.ln=-3.4;P.cr=1.4;P.L=P.R=.4}}return P}
 // joint positions shared by the drawn body and by anything the machine holds
-function skel(k,dir,f){const o=MECH[k],z=o.big?2:1,P=pose(f),h=o.h+6,by=h-2,cr=round(P.cr*z),ln=P.ln*z*.85,U=dir===2?ln:P.ph>=0?round(-sin(P.ph*PI*2-.25)*1.3*z):0,V=dir===0?max(0,ln)*.8:dir===1?max(0,-ln)*.4-max(0,ln)*.3:abs(ln)*.12,wk=P.ph>=0,hip=by-o.ll+cr-(wk?STEP[P.amp>1?'r':'w'].bob[round(P.ph*WALK)%6]*z:0),top=round(hip-2*z-o.th-(o.big?6:3)-(wk?0:P.b*z)+V);
- return{o,z,P,w:o.w+14,h,by,cr,U,hip,top,cx:o.w/2+7,tx:o.w/2+7+U,dip:dir!==2&&wk?[0,1,1,1,0,0,0,-1,-1,-1,0,0][round(P.ph*WALK)%WALK]:0}}
+function skel(k,dir,f){const o=MECH[k],z=o.big?2:1,P=pose(f),h=o.h+6,by=h-2,cr=round(P.cr*z),ln=P.ln*z*.85,U=dir===2?ln:P.ph>=0?round(-sin(P.ph*PI*2-.25)*1.3*z):0,V=dir===0?max(0,ln)*.8:dir===1?max(0,-ln)*.4-max(0,ln)*.3:abs(ln)*.12,wk=P.ph>=0,hip=by-o.ll+cr-(wk?round(step12(STEP[P.amp>1?'r':'w'].bob,P.ph*WALK)*z):0),top=round(hip-2*z-o.th-(o.big?6:3)-(wk?0:P.b*z)+V);
+ return{o,z,P,w:o.w+14,h,by,cr,U,hip,top,cx:o.w/2+7,tx:o.w/2+7+U,dip:dir!==2&&wk?[0,1,1,1,0,0,0,-1,-1,-1,0,0][floor(P.ph*WALK)%WALK]:0}}
 // One leg of a real person, heel strike to heel strike in 12 steps. th = thigh from the vertical, kn = knee bend, ft = foot from the floor (toes up is +), h = how high the ankle rides, in leg lengths.
 // w = a brisk walk, r = a run. bob = how high the body rides. Every view reads the same table, so they can't drift apart.
 const STEP={w:{th:[32,28,17,4,-9,-20,-29,-23,2,21,33,36],kn:[4,14,18,13,7,5,10,33,56,61,43,15],ft:[20,3,0,0,0,-6,-24,-56,-62,-44,-14,12],h:[.02,0,0,0,0,.02,.08,.17,.21,.2,.13,.05],bob:[0,-1,0,1,1,0]},
  r:{th:[34,30,18,4,-12,-26,-24,-6,18,38,48,44],kn:[18,36,42,34,22,20,50,84,100,90,60,30],ft:[8,0,0,0,-14,-50,-78,-84,-70,-46,-18,2],h:[.02,0,0,0,.05,.2,.34,.46,.5,.42,.28,.12],bob:[0,-1,-1,0,2,2]}};
+const step12=(L,x)=>{const n=L.length,i=floor(x),u=x-i;return L[i%n]+(L[(i+1)%n]-L[i%n])*u}; // between two steps of the table
 const armSwing=(ph,dir,h)=>ph<0?0:cos(ph*PI*2-.3)*(h?1:-1)*(dir===1?-1:1); // +1 = that arm is all the way forward. h: 1 = left hand, 0 = right
 const swingY=(k,dir,a=1)=>a*((dir===1?-3.1:3.1)*k-(k>0?2.1:.9)*k*k); // how that looks from the front (0) or behind (1)
-const RAD=PI/180,stepOf=(P,q)=>(round(P.ph*WALK)+(q>0?WALK/2:0))%WALK;
+const RAD=PI/180,stepOf=(P,q)=>(P.ph*WALK+(q>0?WALK/2:0))%WALK;
 const TILT=.55; // the floor is seen from above and the machines from the front: one step towards you is this far down the screen
 function gaitOf(o,z,P,dir,q){
  if(P.ft){const i=(dir===1?q>0:q<0)?0:1,f=P.ft[i],h=P.ft[i+2];return{f,h,ft:h>0?f<3?-30:12:0,pit:h>.5?f<3?-1:1:0,out:P.cr*.35}} // weapon side first
  if(P.ph<0){const lead=dir===2?q:(q>0)===(dir===1)?-1:1;return{f:lead*(dir===2?1.5+P.cr*1.25:P.cr*.9)*(P.cr?1:z),h:0,ft:0,pit:0,out:P.cr*.55}}
- const T=STEP[P.amp>1?'r':'w'],i=stepOf(P,q),L=(o.ll-2*z)/2,a=T.th[i]*RAD,b=(T.th[i]-T.kn[i])*RAD,ft=T.ft[i];
- const rk=P.amp>1&&dir!==2;return{f:L*(sin(a)+sin(b))*(rk?.62:1),h:T.h[i]*o.ll*(rk?.74:1),ft,pit:ft>8?1:ft<-12?-1:0,out:0}}
+ const T=STEP[P.amp>1?'r':'w'],i=stepOf(P,q),L=(o.ll-2*z)/2,th=step12(T.th,i),a=th*RAD,b=(th-step12(T.kn,i))*RAD,ft=step12(T.ft,i);
+ const rk=P.amp>1&&dir!==2;return{f:L*(sin(a)+sin(b))*(rk?.62:1),h:step12(T.h,i)*o.ll*(rk?.74:1),ft,pit:ft>8?1:ft<-12?-1:0,out:0}}
 // where each foot stands: x across, g up the screen from the sole line, h off the floor. mid = the line the body stands over
 const feetC={};
 function feetOf(k,dir,f,flip){const id=k+dir+f+(flip?1:0)+MECH[k].ll+'.'+MECH[k].tw;if(feetC[id])return feetC[id];const{o,z,P,by,cr,U,hip}=skel(k,dir,f),m=flip?-1:1;
@@ -82,7 +83,7 @@ function painter(w,h,bs){const px=Array(w*h).fill(null);let part=0;
 // dir: 0 front, 1 back, 2 three-quarter (facing right)
 // look: the head can turn on its own. f = to the front, b = away, r / l = right / left
 function buildMech(k,dir,f,white,off,lost='',look=''){
- const{o,z,P,w:cw_,h:ch_,by,cr,U,hip,top,cx,tx,dip}=skel(k,dir,f),{dot,R,S,done,over,mirror}=painter(cw_,ch_+PAD*z,ch_),A=RAMP[o.main],B=RAMP[o.main],J=RAMP[o.jt],LJ=RAMP[o.lj||o.jt],LA=RAMP[o.lr||o.main],BL=o.bl?RAMP[o.bl]:RAMP.bone,K0=RAMP.joint,F=RAMP.flask,M=RAMP.flesh,wk=P.ph>=0,s=wk?cos(P.ph*PI*2-.3):0,hot=/[aghpq]/.test(f),ab=hip,eye=off?'#26271f':o.eye;
+ const{o,z,P,w:cw_,h:ch_,by,cr,U,hip,top,cx,tx,dip}=skel(k,dir,f),{dot,R,S,done,over,mirror}=painter(cw_,ch_+PAD*z,ch_),A=RAMP[o.main],B=RAMP[o.main],J=RAMP[o.jt],LJ=RAMP[o.lj||o.jt],LA=RAMP[o.lr||o.main],BL=o.bl?RAMP[o.bl]:RAMP.bone,K0=RAMP.joint,TR=o.tr?RAMP[o.tr]:null,F=TR||RAMP.flask,M=RAMP.flesh,wk=P.ph>=0,s=wk?cos(P.ph*PI*2-.3):0,hot=/[aghpq]/.test(f),ab=hip,eye=off?'#26271f':o.eye;
  // f = how far the foot is ahead of the hip, h = height off the floor, pit = toes up (1), flat (0), heel up (-1)
  const run=P.amp>1,gait=q=>gaitOf(o,z,P,dir,q);
  const leg=(q,r1)=>{if(!o.lw)return;const w=o.lw,G=gait(q),gy=by-2*z,tq=dir===2,far=tq&&q>0,s_=dir===1?-1:1,K=tq?0:s_*TILT;
@@ -126,7 +127,7 @@ function buildMech(k,dir,f,white,off,lost='',look=''){
   if(lost.includes('H')){dot(x+w/2-z,y+h-2,RAMP.bone[0]);dot(x+w/2,y+h-2,BLOOD[2]);dot(x+w/2-1,y+h-1,BLOOD[0]);return}
   if(o.ears)for(const i of[-1,1]){const X=x+w/2+i*(sd?1.6:2)-1+(sd?-.6:0);R(X,y-7,2,9,i>0&&sd?deep(A):A,{clean:1,c:i<0?[1,0,0,0]:[0,1,0,0]})}
   R(x,y,w,h,A,{c:sd?[w*.4,z*.6,w*.45,w*.25]:[w*.3,w*.3,w*.36,w*.36]});
-  if((look?look==='b':dir===1)){R(x+w/2-z/2,y+z,z,h-2*z,deep(A),{clean:1});return}
+  if((look?look==='b':dir===1)){R(x+w/2-z/2,y+z,z,h-2*z,TR||deep(A),{clean:1});return}
   if(o.lens&&!o.slit){const X=round(sd?x+w*.62-1:x+w/2-1),Y=round(y+h*.32),e0=off?'#3a322a':hot?'#fff':RAMP[o.bl||'bone'][0],P=(i,j,c)=>dot(X+i,Y+j,c),t=o.lens;
    if(t==='tall')for(let j=0;j<3;j++){P(0,j,j?e:e0);P(1,j,e)}else if(t==='dot'){P(0,1,e0);P(1,1,e);P(0,2,e);P(1,2,e)}else{P(0,0,e0);P(1,0,e);P(-1,1,e);P(0,1,e);P(1,1,e);P(0,2,e);if(t==='round'){P(1,2,e);P(2,1,K[0]);P(2,0,K[0])}}if(off)for(let j=0;j<3;j++)for(let i=-1;i<2;i++)if(t!=='tall'||i>=0)P(i,j,'#2c2620');return}
   const n=o.slit||1,sl=z>1?2:1,L=round(h*.58),cx_=sd?x+w*.62:x+w/2;for(let i=0;i<n;i++){const q=n===1?0:(i-(n-1)/2)*(sd?2.6:3.2),l=n===3&&i!==1?round(L*.6):L,X=cx_+q-sl/2,Y=y+max(1,round(h*.18))+(L-l)/2;if(z>1)R(X-1,Y-1,sl+2,l+2,K,{clean:1});R(X,Y,sl,l,E,{clean:1})}};
@@ -138,16 +139,16 @@ function buildMech(k,dir,f,white,off,lost='',look=''){
   for(const q of tq?[1,-1]:[1,-1].sort((a,b)=>(gait(a).f-gait(b).f)*(dir?-1:1))){if(lost.includes(q*q0<0?'l':'r')){const X=cx+q*(o.tw*.25+o.lw*.35)-o.lw/2;R(X,hip-1,o.lw,4*z,M,{clean:1});dot(X+1,hip+4*z-1,RAMP.bone[0]);dot(X,hip+4*z-1,BLOOD[0]);dot(X+1,hip+4*z,BLOOD[2])}else over(()=>leg(q,LA))}skirt();
   {const gap=max(1,ab-top-o.th+1),ww=o.tw*(o.big?.4:.46),X=cx+(tq?U*.5:U)-ww/2,y=top+o.th-1; // bare waist, one small barrel of plate, bare again
    R(X+z*.5,y,ww-z,gap+2,M,{clean:1});for(let j=0;j<gap;j+=2)R(X+z*.5,y+j,ww-z,1,deep(M),{clean:1});if(gap>2)R(X,y+max(1,round(gap*.3)),ww,max(2,round(gap*.45)),A)}
-  if(o.lw){const X=cx+(tq?0:U),H=o.tw*.36;if(dip){for(const i of[-1,1])R(i<0?X-H:X,hip-2*z+(i*dip>0?z:0),H+.5,2*z,A,{c:i<0?[0,0,z,0]:[0,0,0,z]})}else R(X-H,hip-2*z,H*2,2*z,A,{c:[0,0,z,z]});R(X-1.5*z,hip-z,3*z,(o.big?4:3)*z,A,{c:[0,0,z,z]})}
+  if(o.lw){const X=cx+(tq?0:U),H=o.tw*.36;if(dip){for(const i of[-1,1])R(i<0?X-H:X,hip-2*z+(i*dip>0?z:0),H+.5,2*z,A,{c:i<0?[0,0,z,0]:[0,0,0,z]})}else R(X-H,hip-2*z,H*2,2*z,A,{c:[0,0,z,z]});R(X-1.5*z,hip-z,3*z,(o.big?4:3)*z,TR||A,{c:[0,0,z,z]})}
   if(o.arms!==0||lost.includes('A'))for(const q of[1,-1]){const X=tx+q*(o.W+.5)*(tq&&q>0?.8:1)-o.aw/2;if(gone(q)){R(X,top+o.sh-2,o.aw,3*z,M,{clean:1});dot(X+o.aw/2,top+o.sh-2+3*z,RAMP.bone[0]);dot(X+o.aw/2-1,top+o.sh-1+3*z,BLOOD[2]);dot(X,top+o.sh+3*z,BLOOD[0])}else arm(X,q*s,B,q<0?P.L:P.R,q)}
   R(tx-cw/2,top,cw,o.th,A,{c:[0,0,cw*.22,cw*.22]});
   if(shut){R(tx-cw*.3,top+z,cw*.45,o.th*.6,deep(A),{clean:1})}
-  else if(dir!==1){const D_=deep(A),q=o.tw*.22;R(tx-o.tw*.28+(SH?clamp(sg,-1.5,1.5):sg),top,o.tw*.56,z,J,{clean:1}); // open collar, then a panel cut into the chest
+  else if(dir!==1){const D_=deep(A),q=o.tw*.22;R(tx-o.tw*.28+(SH?clamp(sg,-1.5,1.5):sg),top,o.tw*.56,z,TR||J,{clean:1}); // open collar, then a panel cut into the chest
    for(const i of[-1,1]){for(let j=0;j<o.th*.5;j++)dot(tx-.5+sg+i*(q*(1-j/o.th)),top+z+1+j,D_[1]);if(z>1)for(let j=0;j<o.th*.5;j++)dot(tx-.5+sg+i*(q*(1-j/o.th)+1),top+z+1+j,D_[2])}R(tx-q*.6+sg,top+o.th*.62,q*1.2,z,D_,{clean:1});
    if(z>1)for(const i of[-1,1]){R(tx+i*o.tw*.34-1.5+sg,top+4,3,3,D_,{clean:1});dot(tx+i*o.tw*.34+sg-.5,top+5,K0[3])}}
   else{const bx=SH?cx+sg:cx;if(o.pack==='box')R(cx-o.tw*.36,top,o.tw*.72,o.th*.75,deep(A));else if(o.pack==='sac')R(cx-6,top-4,12,12,M,{c:[3,3,3,3]});else R(bx-1.5*z,top-z,3*z,o.th*.7+z,F,{c:[z,z,0,0]});
    for(let j=top+(o.pack==='sac'?9:o.th*.75);j<hip-z;j+=2*z)R(cx-z,j,2*z,z,RAMP.bone,{clean:1})}
-  const pad=q=>{const fs=tq&&q>0,sw=fs?ceil(o.sw*.7):o.sw+(tq?z:0),v=SH&&SH[(dir===1?q>0:q<0)?0:1],sx=v?v[0]*(tq?fs?1.17:1.33:1):q*o.W*(fs?.88:1),x=tx+sx-o.sw/2,ty_=v?round(v[1]):q*round(s*.7*z)*(dir===1?-1:1),k=sw*.68,C=fs||v&&!tq&&v[1]<-2?deep(B):B,H=o.sh+z,yy=top-z+ty_,e=v?clamp(sx/3,-1,1)*z:q<0?-z:z,X=x+e;q=v&&sx?Math.sign(sx):q;R(X,yy,sw,H,C,{c:q<0?[0,z,sw*.5,0]:[z,0,0,sw*.5]});R(q<0?X:X+sw-ceil(sw*.35),yy-z+(z>1?1:0),ceil(sw*.35),z,C,{clean:1});if(sw>3)dot(X+sw/2,yy+H*.45,K0[3])};
+  const pad=q=>{const fs=tq&&q>0,sw=fs?ceil(o.sw*.7):o.sw+(tq?z:0),v=SH&&SH[(dir===1?q>0:q<0)?0:1],sx=v?v[0]*(tq?fs?1.17:1.33:1):q*o.W*(fs?.88:1),x=tx+sx-o.sw/2,ty_=v?round(v[1]):q*round(s*.7*z)*(dir===1?-1:1),k=sw*.68,C=fs||v&&!tq&&v[1]<-2?deep(B):B,H=o.sh+z,yy=top-z+ty_,e=v?clamp(sx/3,-1,1)*z:q<0?-z:z,X=x+e;q=v&&sx?Math.sign(sx):q;R(X,yy,sw,H,C,{c:q<0?[0,z,sw*.5,0]:[z,0,0,sw*.5]});R(q<0?X:X+sw-ceil(sw*.35),yy-z+(z>1?1:0),ceil(sw*.35),z,TR||C,{clean:1});if(TR)R(q<0?X:X+1,yy,sw-1,1,TR,{clean:1});if(sw>3)dot(X+sw/2,yy+H*.45,K0[3])};
   (tq?[1,-1]:SH&&SH[0][1]*(dir===1?-1:1)>0?[1,-1]:[-1,1]).forEach(pad); // the shoulder nearer to you goes on last
   {const hx=round((tq?tx+U*.35:cx+round(U*.6))-o.hw/2+(tq?1.5*z:0));if(look==='l')mirror(2*hx+o.hw-1);head(hx,look?look==='r'||look==='l':tq);mirror(null)}
  }

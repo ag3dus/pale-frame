@@ -71,5 +71,5 @@ function turnBeat(m){if(!m.heat&&heatNow()){m.heat=.5;m.L={...m.L,arp:1,big:1}}}
 function music(away){if(!ac||mute||ac.state!=='running'||!S||!mbus)return;const now=ac.currentTime;
  if(ovens.length){for(const t=performance.now();ovens.length&&performance.now()-t<5;)ovens.shift()();nextT=now+.08;return}  // a few sounds a frame, so the first click never stalls
  if(!song)song=newSong();if(nextT<now)nextT=now+.03;
- const f=S.p.over?260:away?420:cut?340:slowT>0?1100:song.heat?16000:CALMF;if(f!==mcut){mcut=f;mlow.frequency.setTargetAtTime(f,now,f>5000?.12:f===CALMF?.5:.04)} // menus, slow motion and dying push it under water
+ const f=S.p.over?260:away?420:cut?340:slowT>0?1100:inFocus?900:song.heat?16000:CALMF;if(f!==mcut){mcut=f;mlow.frequency.setTargetAtTime(f,now,f>5000?.12:f===CALMF?.5:.04)} // menus, slow motion and dying push it under water
  while(nextT<now+.16){if(song.step%4===0)turnBeat(song);songStep(song.L,song.bar,song.step,nextT);nextT+=STEP_T;if(++song.step>15){song.step=0;turnBar(song,heatNow())}}}

@@ -4,7 +4,7 @@ const outQ=u=>1-(1-clamp(u,0,1))**3;
 // seconds since the last tick, so a pose keeps moving between two of them
 const between=()=>acc;
 // how far a parried machine is thrown open: up in a tenth of a second, then it sags
-const reelT=e=>PARRY.reel-e.rk+(e.rk<PARRY.reel?between():0),reelOf=e=>e.rk>0?outQ(reelT(e)/.1)*min(1,e.rk/.16):0;
+const reelT=e=>PARRY.reel-e.rk+(e.rk<PARRY.reel?since():0),reelOf=e=>e.rk>0?outQ(reelT(e)/.1)*min(1,e.rk/.16):0;
 const hopOf=e=>e.rk>0&&!FOES[e.k].boss&&!FOES[e.k].fly?sin(clamp(reelT(e)/.3,0,1)*PI)*6:0;
 function reelStep(e,dt){const f=FOES[e.k],t=e.rk-(PARRY.reel-.3);e.rk-=dt;if(f.fly)return;if(t>0&&t<=dt){fx.dust(e.x,e.y+f.r,f.boss?14:6);snd('stomp')}else if(t<=0&&e.rk>.1&&random()<dt*25)fx.dust(e.x,e.y+f.r,1)}
 

@@ -14,40 +14,43 @@ Progress is saved in the browser, on the device you play on.
 | --- | --- |
 | Move | WASD or arrow keys |
 | Melee, with every melee weapon you carry at once | Left click, or J |
-| Power attack, with a single melee weapon | Hold left and right click together |
-| Shoot | Right click, or L |
+| Shoot, with every gun you carry | Right click, or L |
+| The other half of your combos, when you carry no gun | Right click, or L |
+| Power attack, when you carry no gun | Hold left and right click together |
 | Dodge | Space |
 | Sprint | Hold Shift, or keep holding Space after a dodge |
 | Parry | Middle click, C, or V |
 | Guard | Keep holding the parry button |
+| Focus: the world slows down, you do not | Z |
 | Rip a part off, use | E |
 | Slow-motion slicing on a nearly dead machine | F |
-| Repair kit | Q |
+| Dose, which heals you | Q |
 | Reload | R |
 | Put every weapon away, or take them out again | X |
 | Skills | 1 to 5 |
-| Gear, levels, map, menu | I, K, M, Esc |
+| Gear, moves, levels, map, menu | I, B, K, M, Esc |
 | Debug mode | ` |
 
 Touch controls appear on phones and tablets.
 
-## Bare hands
+## Combos
 
-Take your weapons off in the gear screen, or press X to put them away. The timing of each click picks the next blow.
+Every weapon works on the same system. Click as a hit lands and the next one flows out of it. Which button you click decides where the string goes, and the last hit of a string is a finisher with a name of its own. Early clicks wait their turn, and clicks on the beat hit harder and cost less stamina.
 
-| Timing | Blow |
+There are separate sets of moves for the sword, the chain cutter, the hammer, the spear and the scythe, for a weapon in each hand, for four arms at once, and for bare hands. The Moves page in the game (B) lists every string for whatever you are carrying.
+
+| Opening | How |
 | --- | --- |
-| Click as each hit lands | Jab, cross, hook, haymaker, each one harder than the last |
-| Pause before the second click | Gut punch. Pause again for a ground slam |
-| Pause before the third click | Uppercut to the head |
-| Pause before the fourth click | Spinning kick that hits everything around you |
-| Click out of a dodge or a sprint | Lunge |
-| Click right after a parry | Counter |
-| Both mouse buttons together | Two-fisted ground slam |
+| Lunge | Click out of a dodge or a sprint |
+| Counter | Click right after a parry |
 
-## Paint
+## Focus
 
-The gear screen can paint every part of the mech one color, from a preset or a color you pick. Weapons keep their own.
+Press Z and everything slows to a crawl except you. It burns stamina and ends when that runs out.
+
+## Colors
+
+The gear screen sets the colors of the armor, the trim, the joints and the eye, from a preset or a color you pick. Weapons keep their own.
 
 ## Code
 
@@ -59,10 +62,12 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `world.js` | Map generation and tiles |
 | `sim.js` | Rules: hero, machines, bosses, loot, progress |
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
-| `fists.js` | Bare-handed blows and the click timing that links them |
+| `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
+| `focus.js` | Focus mode and the two clocks it needs |
 | `fight.js`, `clash.js` | Parrying, attack warnings, weak spots, impact frames |
 | `mechs.js`, `pose.js`, `view.js` | Bodies, key poses for every swing, animation, and drawing |
 | `light.js`, `shade.js` | Lamps, fog of war, per-pixel lighting, shadows |
 | `cut.js` | Slow-motion slicing |
 | `sound.js`, `modem.js`, `music.js` | Synthesized sound effects, the machines' modem screams, and the chiptune soundtrack |
-| `ui.js`, `main.js`, `debug.js` | Menus, input, the main loop, debug tools |
+| `ui.js`, `title.js`, `font.js` | Menus, the title screen, the pixel font of the damage numbers |
+| `main.js`, `debug.js` | Input, the main loop, saving, debug tools |

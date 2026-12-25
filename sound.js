@@ -1,6 +1,6 @@
 // ===== SOUND: everything is synthesised, no audio files =====
-let ac,mute=false,nb,bus;
-function audio(){if(ac){ac.resume();return}try{ac=new AudioContext;bus=ac.createGain();bus.gain.value=mute?0:.8;bus.connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;musicOn()}catch{}}
+let ac,mute=false,nb,bus,wool;
+function audio(){if(ac){ac.resume();return}try{ac=new AudioContext;bus=ac.createGain();bus.gain.value=mute?0:.8;wool=ac.createBiquadFilter();wool.type='lowpass';wool.frequency.value=ac.sampleRate/2;bus.connect(wool);wool.connect(ac.destination);nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=random()*2-1;musicOn()}catch{}}
 function tone(f,f2,d,v,ty,t=ac.currentTime){const o=ac.createOscillator(),a=ac.createGain();o.type=ty||'square';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(bus);o.start(t);o.stop(t+d)}
 function noise(f,d,v,ty,t=ac.currentTime){const s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain();s.buffer=nb;s.loop=true;b.type=ty||'lowpass';b.frequency.value=f;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(a).connect(bus);s.start(t,random()*.5);s.stop(t+d)}
 // ---- struck steel. A real bar rings at these overtones (not a chord), and the high ones die first. Two of each, a hair apart, so it shimmers ----
@@ -16,6 +16,8 @@ let grit=null;const crunch=(f,d,v,o=bus,t=ac.currentTime)=>{const s=ac.createBuf
 function duck(k,d){if(!mbus)return;const g=mbus.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(mgain()*k,t);g.setValueAtTime(mgain()*k,t+d*.35);g.linearRampToValueAtTime(mgain(),t+d)}
 // what you hear while time is slowed: a low drone, a heartbeat, and a hiss that climbs until time comes back
 let humming=null;
+// in focus everything sounds as if it came through a wall
+function muffle(on){if(wool)wool.frequency.setTargetAtTime(on?1900:ac.sampleRate/2,ac.currentTime,on?.05:.12)}
 function hum(on,d=3.2){if(humming){const h=humming,t=ac.currentTime;humming=null;h.o.gain.cancelScheduledValues(t);h.o.gain.setValueAtTime(h.o.gain.value,t);h.o.gain.linearRampToValueAtTime(0,t+.07);for(const n of h.l)n.stop(t+.09)}
  if(!on||!ac||mute||ac.state==='suspended')return;const t=ac.currentTime,o=mixer(1,.35),l=[],lp=ac.createBiquadFilter(),g=ac.createGain();o.gain.setValueAtTime(0,t);o.gain.linearRampToValueAtTime(1,t+.25);lp.type='lowpass';lp.frequency.setValueAtTime(110,t);lp.frequency.linearRampToValueAtTime(260,t+d);g.gain.value=.13;lp.connect(g);g.connect(o);
  for(const f of[41.2,41.9,61.8]){const c=ac.createOscillator();c.type='sawtooth';c.frequency.value=f;c.connect(lp);c.start(t);c.stop(t+d+1);l.push(c)}
@@ -25,6 +27,7 @@ function hum(on,d=3.2){if(humming){const h=humming,t=ac.currentTime;humming=null
 const lastS={};
 function snd(k,m){if(!ac||mute||ac.state!=='running')return;const n=ac.currentTime;if(n-(lastS[k]||0)<.035)return;lastS[k]=n;SFX(.9+random()*.2,n,m)[k]?.()}
 const SFX=(f,n,m)=>({
+ jab(){const o=mixer(1,.2);tone(170,38,.2,.34,'sine');crunch(2200,.07,.08,o);steel(392*f,.2,.04,o);scrape(5200,700,.42,.08,1.3,o,n+.04);tone(74,34,.14,.22,'sine',n+.32);tone(70,32,.15,.15,'sine',n+.49)},heart(){tone(78,34,.13,.3,'sine');tone(70,32,.15,.2,'sine',n+.17)},focusin(){scrape(4200,170,.45,.12,1);tone(160,36,.55,.26,'sine')},focusout(){scrape(260,3800,.26,.09,1.2,bus,n,.8);tone(48,120,.2,.18,'sine')},
  // time slows: everything drops an octave or three, and the hall opens up
  slowin(){const o=mixer(1,.6);duck(.25,3);tone(124,25,1.2,.38,'sine');tone(330,36,.95,.09,'sawtooth');scrape(6200,210,1,.14,1,o);steel(147,2.6,.045,o);steel(208,1.9,.025,o)},
  // each cut: edge, meat, then a blade ringing one step higher than the last

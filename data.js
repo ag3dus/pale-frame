@@ -50,6 +50,7 @@ const WEAPONS={
  cutter:{name:'Chain Cutter',swing:0.58,dmg:1.65,demo:1,reach:25,arc:.75,kb:55,kind:'arc',hit:0.44,slow:0.35,step:75,stop:0.05,shake:1.6,fin:1.35,tear:1.7,sta:10},
  spear:{name:'Ram Spear',swing:0.74,dmg:2.1,demo:1.5,reach:39,arc:.12,kb:110,kind:'thrust',hit:0.44,slow:0.25,step:130,stop:0.065,shake:2.4,fin:1.6,tear:1,sta:13},
  blade:{name:'Long Sword',swing:0.7,dmg:1.95,demo:1,reach:32,arc:.7,kb:50,kind:'arc',hit:0.45,slow:0.32,step:105,stop:0.055,shake:1.8,fin:1.5,tear:1.5,sta:12},
+ scythe:{name:'War Scythe',swing:0.86,dmg:2.3,demo:1,reach:37,arc:.85,kb:45,kind:'arc',hit:0.48,slow:0.27,step:90,stop:0.065,shake:2.4,fin:1.6,tear:1.9,sta:14},
  rivet:{name:'Rivet Gun',swing:0.62,dmg:1.75,demo:.5,kb:40,kind:'gun',hit:.06,slow:0.5,step:0,stop:0,shake:2,fin:1,tear:.7,mag:6,rl:1.7,v:340,life:.6,sp:.04,rec:60,sta:10},
  chain:{name:'Chain Gun',swing:0.19,dmg:0.56,demo:.22,kb:14,kind:'gun',hit:.06,slow:0.35,step:0,stop:0,shake:1.1,fin:1,tear:.7,mag:24,rl:2.6,v:380,life:.5,sp:.12,rec:9,sta:3.5},
  scatter:{name:'Breach Shotgun',swing:1.15,dmg:0.62,demo:.45,kb:55,kind:'gun',hit:.05,slow:0.4,step:0,stop:0,shake:4.5,fin:1,tear:1.4,mag:3,rl:2.3,v:380,life:.25,n:7,sp:.24,rec:120,sta:22},
@@ -57,32 +58,60 @@ const WEAPONS={
  shell:{name:'Shell Gun',swing:1.7,dmg:4.1,demo:2,kb:120,kind:'gun',hit:.05,slow:0.3,step:0,stop:0,shake:4.5,fin:1,tear:.5,mag:2,rl:2.8,v:240,life:.8,he:27,sp:.02,rec:140,sta:26},
  fist:{name:'Bare Hands',swing:.52,dmg:1.1,demo:.7,reach:19,arc:.5,kb:40,kind:'arc',hit:.42,slow:.45,step:60,stop:.04,shake:1.4,fin:1.6,tear:.55,sta:4},
  claw:{name:'Claws',swing:0.58,dmg:1.35,demo:.6,reach:23,arc:.7,kb:40,kind:'arc',hit:.4,slow:0.5,step:0,stop:0,shake:1.2,fin:1.2,tear:1.6,sta:7}};
-// Every swing in a combo is its own move, posed in pose.js. The numbers multiply the weapon's own: reach, arc = how wide, step = how far it carries you, dmg, time.
-const COMBO={
- blade:[{m:'fall',reach:1,arc:.85,step:1,dmg:1,time:1},{m:'sweep',reach:.9,arc:1.5,step:.75,dmg:.95,time:.95},{m:'spin',reach:1.2,arc:1,step:1.7,dmg:1,time:1.25}],
- cutter:[{m:'fall',reach:1,arc:.9,step:1,dmg:1,time:1},{m:'sweep',reach:.92,arc:1.4,step:.8,dmg:.95,time:.92},{m:'spin',reach:1.2,arc:1,step:1.6,dmg:1,time:1.25}],
- hammer:[{m:'heave',reach:1.08,arc:1.1,step:1,dmg:1,time:1},{m:'sweep',reach:.95,arc:1.5,step:.8,dmg:.95,time:.95},{m:'slam',reach:1.15,arc:1,step:1.7,dmg:1,time:1.25}],
- spear:[{m:'stab',reach:1,arc:1,step:1,dmg:1,time:1},{m:'pierce',reach:1.14,arc:1,step:1.1,dmg:.95,time:.95},{m:'lunge',reach:1.32,arc:1,step:1.8,dmg:1,time:1.25}]};
-COMBO.claw=COMBO.blade;
-// Bare hands. next = what follows a click in time, wait = what follows a click after a pause. No next: it ends the string.
+// ===== One combo system for everything you swing, bare hands included =====
+// Click as a hit lands and the string flows on. Which button you click decides where it goes: left cuts wide, right goes up, down and through.
+// A string is three hits. The first click picks the opener (a = left, h = right), the second the middle (b, i), the third one of four finishers. Four arms swing four hits, with a second pair of middles.
+// A click after a pause counts as the other button, so one button still reaches every string. dash = out of a dodge or a sprint, ctr = right after a parry.
+const LINKS={a:['b','i'],h:['b','i'],dash:['b','i'],ctr:['b','i'],b:['f1','f2'],i:['f3','f4']},LINKS4={...LINKS,b:['c','d'],i:['c','d'],c:['f1','f2'],d:['f3','f4']};
+// m = the swing, posed in pose.js. n = the other hand's, k = the back arms': left out, they do what m does. twin = both blades side by side instead of mirrored.
+// The numbers multiply the weapon's own, and a 1 is left out: reach, arc, step = how far it carries you, dmg, time, kb. wide = the arc itself, for a spear that swings. stun = seconds, head = goes for the head, ticks = extra bites. A name makes it a finisher.
+const SETS={
+ blade:{a:{m:'fall',arc:.85},b:{m:'sweep',reach:.9,arc:1.5,step:.75,dmg:.95,time:.95},h:{m:'chop',arc:.6,step:1.1,dmg:1.25,time:1.12,stun:.2},i:{m:'rise',reach:.95,arc:.6,step:.7,dmg:1.1,stun:.45},
+  f1:{m:'spin',name:'Full Circle',reach:1.2,step:1.7,time:1.25},f2:{m:'pierce',name:'Run Through',reach:1.3,step:2.3,dmg:1.15,time:1.1,kb:1.6},f3:{m:'flat',name:'Headhunter',reach:1.15,arc:1.7,step:1.4,dmg:1.1,time:1.25,head:1},f4:{m:'slam',name:'Splitter',reach:1.15,step:1.7,dmg:1.25,time:1.4,stun:.5},
+  dash:{m:'lunge',reach:1.25,step:2.6,dmg:1.2,stun:.3},ctr:{m:'sweep',arc:1.5,step:1.4,dmg:1.7,time:.72,stun:.5}},
+ cutter:{a:{m:'fall',arc:.9},b:{m:'sweep',reach:.92,arc:1.4,step:.8,dmg:.95,time:.92},h:{m:'stab',reach:1.1,step:1.2,dmg:.8,time:1.1,ticks:2},i:{m:'rise',arc:.6,step:.7,dmg:1.1,stun:.4},
+  f1:{m:'spin',name:'Buzz Saw',reach:1.2,step:1.6,time:1.25},f2:{m:'pierce',name:'Chew Through',reach:1.3,step:2.2,dmg:.75,time:1.3,ticks:4},f3:{m:'flat',name:'Lumberjack',reach:1.15,arc:1.7,step:1.4,dmg:1.15,time:1.25,head:1},f4:{m:'slam',name:'Firewood',reach:1.15,step:1.6,dmg:1.25,time:1.4,stun:.5},
+  dash:{m:'lunge',reach:1.25,step:2.6,ticks:1,stun:.3},ctr:{m:'sweep',arc:1.4,step:1.4,dmg:1.7,time:.72,stun:.5}},
+ hammer:{a:{m:'heave',reach:1.08,arc:1.1},b:{m:'sweep',reach:.95,arc:1.5,step:.8,dmg:.95,time:.95},h:{m:'chop',arc:.7,dmg:1.2,time:1.05,stun:.35},i:{m:'rise',arc:.6,step:.7,dmg:1.1,stun:.6,kb:1.3},
+  f1:{m:'spin',name:'Wrecking Ball',reach:1.2,step:1.6,time:1.25,kb:1.4},f2:{m:'pierce',name:'Battering Ram',reach:1.25,step:2.4,time:1.05,kb:2,stun:.6},f3:{m:'flat',name:'Home Run',reach:1.15,arc:1.6,step:1.3,dmg:1.05,time:1.2,kb:2.8,head:1},f4:{m:'slam',name:'Pile Driver',reach:1.15,step:1.7,dmg:1.15,time:1.3,stun:.6},
+  dash:{m:'heave',reach:1.15,arc:1.1,step:2.4,dmg:1.15,stun:.4},ctr:{m:'sweep',arc:1.5,step:1.4,dmg:1.6,time:.7,stun:.6}},
+ spear:{a:{m:'stab'},b:{m:'pierce',reach:1.14,step:1.1,dmg:.95,time:.95},h:{m:'fall',reach:.95,wide:.62,dmg:1.1,time:1.05},i:{m:'sweep',reach:.95,wide:.95,step:.8,dmg:1.05,stun:.4},
+  f1:{m:'lunge',name:'Long Reach',reach:1.32,step:1.8,time:1.25},f2:{m:'spin',name:'Carousel',reach:1.05,wide:.9,step:1.2,dmg:.95,time:1.2,kb:1.5},f3:{m:'flat',name:'Scalp',reach:1.05,wide:1.1,step:1.3,dmg:1.05,time:1.2,head:1},f4:{m:'slam',name:'Stake',reach:1.2,wide:.6,step:2,dmg:1.25,time:1.35,stun:.7},
+  dash:{m:'lunge',reach:1.3,step:2.5,dmg:1.15,stun:.3},ctr:{m:'stab',reach:1.1,step:1.8,dmg:1.7,time:.72,stun:.5}},
+ scythe:{a:{m:'reap',arc:1.5},b:{m:'sweep',arc:1.6,step:.75,dmg:.95,time:.95},h:{m:'chop',arc:.6,dmg:1.25,time:1.1,stun:.3},i:{m:'rise',arc:.7,step:.7,dmg:1.1,stun:.45},
+  f1:{m:'mow',name:'Thresher',reach:1.2,step:1.6,dmg:1.05,time:1.45},f2:{m:'hook',name:'Reel In',reach:1.4,arc:1.1,step:.3,dmg:.95,time:1.25,kb:-7,stun:.9},f3:{m:'flat',name:'Clean Off',reach:1.2,arc:1.8,step:1.3,dmg:1.15,time:1.25,head:1},f4:{m:'slam',name:'Harvest',reach:1.15,step:1.6,dmg:1.25,time:1.4,stun:.5},
+  dash:{m:'reap',reach:1.1,arc:1.6,step:2.6,dmg:1.2,stun:.3},ctr:{m:'rise',arc:.8,step:1.4,dmg:1.7,time:.72,stun:.6}},
+ // one in each hand: they cross, they open, they cut side by side
+ pair:{a:{m:'fall',arc:1},b:{m:'sweep',reach:.95,arc:1.7,step:.75,dmg:.95,time:.92},h:{m:'fall',twin:1,arc:1,dmg:1.15,time:1.05},i:{m:'sweep',twin:1,arc:1.5,step:.8,dmg:1.1,stun:.35},
+  f1:{m:'spin',name:'Fan Blade',reach:1.2,step:1.6,time:1.25},f2:{m:'pierce',name:'Twin Fangs',reach:1.3,step:2.3,dmg:1.15,time:1.1,kb:1.6},f3:{m:'shear',name:'Shears',reach:1.1,arc:1.5,step:1.4,dmg:1.15,time:1.2,head:1},f4:{m:'slam',name:'Double Drop',reach:1.15,step:1.7,dmg:1.2,time:1.35,stun:.5},
+  dash:{m:'lunge',reach:1.25,step:2.6,dmg:1.15,stun:.3},ctr:{m:'shear',arc:1.4,step:1.4,dmg:1.6,time:.75,stun:.5}},
+ // three or four at once. The left side always mirrors the right, and the back pair makes the same cut a hair later, so the blades open like a fan
+ four:{a:{m:'fall',arc:1.1},b:{m:'sweep',arc:1.7,step:.75,dmg:.95,time:.92},h:{m:'chop',arc:1,dmg:1.15,time:1.05,stun:.2},i:{m:'rise',arc:1,step:.8,dmg:1.05,stun:.35},
+  c:{m:'pierce',reach:1.15,step:1.4,dmg:1.05},d:{m:'shear',arc:1.4,step:1.1,dmg:1.1,time:1.05,stun:.3},
+  f1:{m:'spin',name:'Turbine',reach:1.25,step:1.6,dmg:1.15,time:1.3},f2:{m:'lunge',name:'Impale',reach:1.35,step:2.4,dmg:1.3,time:1.2,kb:1.6},f3:{m:'flat',name:'Dismantle',reach:1.15,arc:1.7,step:1.4,dmg:1.3,time:1.3,head:1},f4:{m:'slam',name:'Collapse',reach:1.2,step:1.7,dmg:1.4,time:1.4,stun:.7},
+  dash:{m:'lunge',reach:1.25,step:2.6,dmg:1.15,stun:.3},ctr:{m:'shear',arc:1.5,step:1.4,dmg:1.6,time:.75,stun:.5}}};
+for(const s in SETS)for(const k in SETS[s])[SETS[s][k].l,SETS[s][k].r]=(s==='four'?LINKS4:LINKS)[k]||[];
+SETS.claw=SETS.blade;
+// Bare hands: a left click throws the left hand, a right click the right one. l, r = what a click in time leads to, w = what a click after a pause does. No links: it ends the string.
 // arm = what it is thrown with (R, L, both, leg). at, end = seconds until it lands and until it is over. dmg is times your bare-hand damage, kb = shove, stun = seconds, sta = stamina.
 // big = heavy, fin = finisher, wide = hits everything in the arc, all = everything around you, slam = everything this near the fists, head = goes for the head.
 const FIST={
- jab:{arm:'L',at:.2,end:.46,dmg:.75,kb:24,stun:.16,reach:19,arc:.4,step:60,stop:.035,shake:1,sta:4,next:'cross',wait:'gut'},
- cross:{arm:'R',at:.23,end:.52,dmg:1.05,kb:36,stun:.18,reach:21,arc:.4,step:80,stop:.045,shake:1.6,sta:5,next:'hook',wait:'upper'},
- hook:{arm:'L',at:.25,end:.56,dmg:1.25,kb:48,stun:.2,reach:18,arc:.9,step:60,stop:.055,shake:2,sta:5,wide:1,next:'hay',wait:'kick'},
- gut:{arm:'R',at:.27,end:.6,dmg:1.3,kb:30,stun:.36,reach:18,arc:.45,step:80,stop:.06,shake:2,sta:5,next:'hook',wait:'slam'},
+ jab:{arm:'L',at:.2,end:.46,dmg:.75,kb:24,stun:.16,reach:19,arc:.4,step:60,stop:.035,shake:1,sta:4,l:'hook',r:'cross',w:'gut'},
+ cross:{arm:'R',at:.23,end:.52,dmg:1.05,kb:36,stun:.18,reach:21,arc:.4,step:80,stop:.045,shake:1.6,sta:5,l:'hook',r:'upper',w:'gut'},
+ hook:{arm:'L',at:.25,end:.56,dmg:1.25,kb:48,stun:.2,reach:18,arc:.9,step:60,stop:.055,shake:2,sta:5,wide:1,l:'kick',r:'hay',w:'upper'},
+ gut:{arm:'R',at:.27,end:.6,dmg:1.3,kb:30,stun:.36,reach:18,arc:.45,step:80,stop:.06,shake:2,sta:5,l:'hook',r:'upper',w:'slam'},
  upper:{name:'Uppercut',arm:'R',at:.3,end:.8,dmg:1.6,kb:70,stun:.8,reach:18,arc:.5,step:60,stop:.1,shake:3.5,sta:10,big:1,fin:1,head:1},
  hay:{name:'Haymaker',arm:'R',at:.42,end:1,dmg:2.6,kb:280,stun:.5,reach:22,arc:.9,step:130,stop:.12,shake:5,sta:12,big:1,fin:1,wide:1,demo:2.4},
  kick:{name:'Spin Kick',arm:'leg',at:.42,end:.96,dmg:2.1,kb:240,stun:.5,reach:25,step:40,stop:.1,shake:4,sta:11,big:1,fin:1,all:1,demo:1.8},
  slam:{name:'Ground Slam',arm:'both',at:.47,end:1.08,dmg:2.4,kb:130,stun:.7,reach:20,slam:27,step:60,stop:.11,shake:6,sta:12,big:1,fin:1,demo:3},
- lunge:{arm:'R',at:.2,end:.6,dmg:1.5,kb:95,stun:.32,reach:22,arc:.45,step:230,stop:.07,shake:2.6,sta:7,big:1,next:'hook',wait:'upper'},
- counter:{pose:'cross',arm:'R',at:.17,end:.54,dmg:1.9,kb:90,stun:.5,reach:22,arc:.5,step:140,stop:.1,shake:3.4,sta:4,big:1,next:'hook',wait:'upper'},
+ lunge:{arm:'R',at:.2,end:.6,dmg:1.5,kb:95,stun:.32,reach:22,arc:.45,step:230,stop:.07,shake:2.6,sta:7,big:1,l:'hook',r:'upper',w:'slam'},
+ counter:{pose:'cross',arm:'R',at:.17,end:.54,dmg:1.9,kb:90,stun:.5,reach:22,arc:.5,step:140,stop:.1,shake:3.4,sta:4,big:1,l:'hook',r:'hay',w:'slam'},
  smash:{name:'Ground Slam',pose:'slam',arm:'both',at:.95,end:1.62,dmg:3.9,kb:190,stun:1,reach:20,slam:32,step:90,stop:.15,shake:8,sta:20,big:1,fin:1,demo:4}};
-// The beat: seconds around the moment a hit lands. A click from early before it to clean after it is on the beat. After slow it is a pause, after end the string is over.
+SETS.fist=FIST;
+// The beat, for hands and weapons alike: seconds around the moment a hit lands. A click from early before it to clean after it is on the beat. After slow it is a pause, after end the string is over.
 // bonus = extra damage on the beat, gain = more for every hit in a row on it (up to heat of them), thrift = what it costs in stamina. lunge, counter = how long after a dodge or a parry the first hit is a special one.
 const BEAT={early:.06,clean:.15,slow:.3,end:.85,bonus:1.15,gain:.06,heat:5,thrift:.7,lunge:.2,counter:.9};
-const MELEE=['hammer','cutter','spear','blade'],GUNS=['rivet','chain','scatter','rifle','shell'];
+const MELEE=['hammer','cutter','spear','blade','scythe'],GUNS=['rivet','chain','scatter','rifle','shell'];
 const SLOTS={weapon:'Weapon',arm:'Arm',head:'Head',leg:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
 const BASES={plating:['Hull Plate','Field Shell','Layered Plate'],boiler:['Cell Pack','Twin Cell','Deep Cell'],module:['Servo Bus','Relay Pack','Survey Lens']};
 const RAR=[{n:'Salvage',c:'#45473f',g:'#b0ae9e',m:1,a:0},{n:'Machined',c:'#2c5069',g:'#84a5b5',m:1.1,a:1},{n:'Prototype',c:'#5c3f6b',g:'#a68bb3',m:1.22,a:2},{n:'One-off',c:'#86390f',g:'#d98a45',m:1.38,a:3}];
@@ -120,7 +149,7 @@ const UPRANK=3,UPGRADES={
  ctr:{name:'Counterweight',lvl:3,text:r=>`You have ${round(3*r/PARRY.win)}% longer to catch a blow, and a parried machine lies open ${(.3*r).toFixed(1)}s longer`},
  rip:{name:'Butcher',lvl:3,text:r=>`Rip parts off ${25*r}% faster, and do ${20*r}% more damage to limbs`},
  demo:{name:'Demolition Ticket',lvl:4,text:r=>`${50*r}% more block damage. Tanks and cut cables hit machines ${30*r}% harder`},
- kit:{name:'Spare Kits',lvl:5,text:r=>`Carry ${r} more repair kit${r>1?'s':''}`},
+ kit:{name:'Spare Doses',lvl:5,text:r=>`Carry ${r} more dose${r>1?'s':''}`},
  last:{name:"Dead Man's Switch",lvl:8,text:r=>`A blow that would scrap you leaves you standing with ${15+5*r}% of your health. Takes ${120-30*r} seconds to reset`}};
 // The pace of a fight. tempo = speed of enemy wind-ups and recoveries, crowd = share of machines per room, roll = one dodge, sta = your stamina.
 const PACE={tempo:.68,foe:.85,hero:70,crowd:.7,attackers:2,roll:{t:.3,v:195,safe:.24,cost:26,wait:.62},sta:{max:100,regen:42,rest:.55},punish:1.35,kit:.95};
@@ -129,20 +158,24 @@ const PACE={tempo:.68,foe:.85,hero:70,crowd:.7,attackers:2,roll:{t:.3,v:195,safe
 const PARRY={win:.24,t:.5,cost:15,back:12,arc:1.75,stun:1.5,punish:1.5,boss:3,daze:2.4,shot:2,shotBoss:.7,
  beat:.5,reel:.55,           // seconds: your follow-through, and how long they are thrown open
  odds:.28,most:4,gap:2.6};   // impact frames: the chance on any one parry, never more than this many without, and the shortest wait between two
-// Power attack: both mouse buttons with one melee weapon and nothing else. Everything multiplies the weapon's own numbers. hit = how far into the swing it lands, poise = from when a hit no longer stops it.
-const POWER={time:2.1,hit:.6,dmg:3.4,reach:1.28,arc:.75,step:2,sta:2,demo:2.6,kb:2.2,stun:.9,stop:1.9,poise:.24,moves:{blade:'slam',cutter:'slam',hammer:'slam',spear:'lunge'}};
+// Power attack: both mouse buttons while you carry nothing that shoots. Everything multiplies the weapon's own numbers. hit = how far into the swing it lands, poise = from when a hit no longer stops it.
+const POWER={time:2.1,hit:.6,dmg:3.4,reach:1.28,arc:.75,step:2,sta:2,demo:2.6,kb:2.2,stun:.9,stop:1.9,poise:.24,moves:{spear:'lunge'}};
 // The Bulwark's shield: soak = share of a blow it stops, arc = how far round it reaches, hits = plain blows before it is knocked aside (a heavy one does it at once), mend = seconds of peace before it forgets them, open = how long it hangs aside, turn = how fast it can follow you round.
 const GAIT={hold:.13,turn:.1,swap:.6}; // seconds: how long a machine is still seen walking after a step, how long it has to face another way before its body turns, and the least time between two changes of whose turn it is to attack
 const SHIELD={soak:.7,arc:.9,hits:3,mend:3.5,open:1.7,turn:.028};
 // Guard: keep holding parry. soak = share of a blow it stops, blast = the same for explosions, sta = stamina each point of damage costs you, slow = walking speed, jolt = how long a blow shoves you, broke = seconds you reel when stamina runs out.
 const GUARD={soak:.88,blast:.5,sta:.9,slow:.42,regen:.3,jolt:.2,broke:.9};
 // Sprint: hold Shift, or keep holding dodge. spd = times walking speed, sta = stamina a second, min = what you need to start
+const SLIDE={go:22,stop:17}; // how fast it gets up to speed, and how fast it runs out of it
 const SPRINT={spd:1.62,sta:17,min:12};
 // What a machine's blow covers. The game draws it on the floor, swings the weapon through it and checks it, all from these numbers.
 // r = reach from its middle, arc = how far round to each side (radians), claw = anything that has lost its weapon. live = seconds a blow stays dangerous, cross = how long a blade takes to come round to the front
 const BLOW={live:.15,cross:.1,welder:{r:26,arc:1},breacher:{r:33,arc:1.05},bulwark:{r:28,arc:1},longblade:{r:36,arc:1.4},twinblade:{r:33,arc:1.4},hare:{r:34,arc:1.4},claw:{r:20,arc:1}};
 const CUE={lead:.3};                      // every attack flashes a star this long before it lands
 // Paint: one colour over every part of your rig, wherever it came from. Weapons keep their own.
+// The same goes for the trim, the joints and the eye
+const DYES={paint:'Armor',trim:'Trim',jnt:'Joints',eyec:'Eye'};
+const EYES=[['Red','#e04a2c'],['Amber','#f0a24a'],['Yellow','#e8d24a'],['Green','#4fbf6a'],['Teal','#3fb5b5'],['Blue','#4a78e0'],['Violet','#9a5fe0'],['Pink','#e05a9a'],['White','#dfe6e4']];
 const PAINTS=[['Bone','#a9a79f'],['Ash','#7b7e75'],['Gunmetal','#565c60'],['Soot','#3d3f3d'],['Olive','#666850'],['Sand','#8c7d60'],['Rust','#7d4733'],['Oxblood','#6c2d28'],['Hazard','#a37a30'],['Navy','#3b4a63'],['Sea','#3e6663'],['Plum','#5b4560']];
 const SPOT={head:1.75,bossHead:1.4,back:1.35,leg:.9,slow:.55}; // damage by where it lands. A leg hit also slows it down
 const VALVES=3,HARD={hp:2.5,dmg:2.75,boss:5.5,ramp:[.75,.9,1]};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
@@ -159,7 +192,9 @@ const RADIO={
  2:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',
  pipe:'Live cables run in the walls. Cut one and stand by it: your battery fills, and they fry.',
  rip:'They bleed. Nobody signed off on that. If one is hurt or stunned, get your hands on it and pull. Arms still work after.',
- fist:'Bare hands, then. Click as each hit lands and the next one flows out of it. Leave a gap and it goes somewhere else.',
+ fist:'Bare hands, then. Click as each hit lands and the next one flows out of it. Left hand, right hand, your call.',
+ combo:'Click right as a hit lands and the next one flows out of it. The other button takes it somewhere else. The Moves page has the list.',
+ focus:'When they crowd you, breathe. Hit focus, that is Z, and everything slows down except you. It lasts as long as your stamina does.',
  cut:'That one is finished. Slow it down and take it apart properly. The lit core is worth having.',
  vault:'Survey has a sealed room with no door on your map. So go and make it one.',
  valve:'Breaker thrown. They heard that.',gate:'All three breakers thrown. Bulkhead is open.',low:'Battery is low. Find a cable or give it a second.',

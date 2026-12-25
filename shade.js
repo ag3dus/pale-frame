@@ -2,6 +2,9 @@
 // The outline splits a machine into plates. Each plate is treated as a rounded surface, so one side catches the light and the other falls dark.
 const LW=230,LH=190,LX=115,LY=150,lay=mk(LW,LH),lg=lay.getContext('2d',{willReadFrequently:true}),nX=new Float32Array(LW*LH),nY=new Float32Array(LW*LH),INKN=0x151610;
 const GLOWS=new Set;for(const k in MECH)for(const c of[MECH[k].eye,...(MECH[k].bl?RAMP[MECH[k].bl].slice(0,2):[])])if(c)GLOWS.add(parseInt(c.slice(1),16));
+// your eye makes its own light and your joints can glow, whatever colour you gave them
+const GLOW0=[...GLOWS];function ownLight(eye,jnt){const n=c=>parseInt(c.slice(1),16);GLOWS.clear();for(const v of GLOW0)GLOWS.add(v);if(eye)for(const c of eye.slice(0,2))GLOWS.add(n(c));JOINTED.clear();for(const v of JOINT0)JOINTED.add(v);if(jnt)for(const c of jnt.slice(0,3))JOINTED.add(n(c))}
+const JOINTED=new Set;for(const r of['joint','flesh',...Object.values(MECH).map(m=>m.jt)])for(const c of(RAMP[r]||[]).slice(0,3))JOINTED.add(parseInt(c.slice(1),16));const JOINT0=[...JOINTED];
 let lampsNow=[];                         // lamps burning this frame, with their strength
 function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5)=>{const dx=lx-x,dy=ly-y,d=hypot(dx,dy);if(d>=r)return;const i=I*(1-d/r)**1.2;if(i<.05)return;const n=hypot(dx,dy*1.1,z*40)||1;L.push({x:dx/n,y:dy*1.1/n,z:z*40/n,i,c})};
  const lc=LAMPC[S.zone].split(',').map(v=>v/200);
@@ -36,11 +39,13 @@ const disk2=(x,y,r)=>{g.fillStyle=INK;const h=max(1,round(r*.36));for(let j=-h;j
 function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g,x0=max(0,LX-R),x1=min(LW,LX+R),y0=max(0,LY-H_),y1=min(LH,LY+D_),w=x1-x0,h=y1-y0;
  lg.setTransform(1,0,0,1,0,0);lg.globalAlpha=1;lg.clearRect(0,0,LW,LH);lg.imageSmoothingEnabled=false;lg.translate(LX-x,LY-y);g=lg;castW=[];try{draw()}finally{g=G}
  if(bare){G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);return}
- G.save();if(c)throwCast(G,x,y,c,x0,y0,w,h);const ls=lightsFor(x,y-14,self),im=lg.getImageData(x0,y0,w,h),d=im.data,px=new Uint32Array(d.buffer);
+ G.save();if(c)throwCast(G,x,y,c,x0,y0,w,h);const ls=lightsFor(x,y-14,self),im=lg.getImageData(x0,y0,w,h),d=im.data,px=new Uint32Array(d.buffer);let ex=0,ey=0,en=0;
  const solidAt=i=>{const v=px[i];return v>>>24>200&&!((v&255)===21&&(v>>8&255)===22&&(v>>16&255)===16)};
  for(let j=0;j<h;j++)for(let i=0,s=-1;i<=w;i++){const on=i<w&&solidAt(j*w+i);if(on&&s<0)s=i;else if(!on&&s>=0){const n=i-s;for(let k=s;k<i;k++)nX[j*w+k]=n<2?0:((k-s)/(n-1)*2-1)*min(1,.45+n*.09);s=-1}}
  for(let i=0;i<w;i++)for(let j=0,s=-1;j<=h;j++){const on=j<h&&solidAt(j*w+i);if(on&&s<0)s=j;else if(!on&&s>=0){const n=j-s;for(let k=s;k<j;k++)nY[k*w+i]=n<2?0:((k-s)/(n-1)*2-1)*min(.8,.35+n*.05);s=-1}}
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=j*w+i,q=n*4;if(!solidAt(n))continue;const a=d[q],b=d[q+1],c=d[q+2];if(a>222&&b>220&&c>205||GLOWS.has(a<<16|b<<8|c))continue; // hit flashes and lenses make their own light
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=j*w+i,q=n*4;if(!solidAt(n))continue;const a=d[q],b=d[q+1],c=d[q+2];if(GLOWS.has(a<<16|b<<8|c)){ex+=i;ey+=j;en++;continue}if(a>222&&b>220&&c>205)continue; // hit flashes and lenses make their own light
+  if(self&&surge>0&&JOINTED.has(a<<16|b<<8|c)){const k=min(1,surge*2.2);d[q]=mix(a,232,k);d[q+1]=mix(b,56,k);d[q+2]=mix(c,38,k);if(surge>.12)continue}
   const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8));let R_=.56,G_=.575,B_=.61;for(const l of ls){const k=nx*l.x+ny*l.y+nz*l.z;if(k<=.04)continue;const v=ceil(min(1.7,k*l.i*1.15)*5+((i+j)&1?.18:-.18))/5;R_+=v*l.c[0]*.62;G_+=v*l.c[1]*.62;B_+=v*l.c[2]*.62} // five steps of light, with a dithered edge
   d[q]=min(255,a*min(1.75,R_));d[q+1]=min(255,b*min(1.75,G_));d[q+2]=min(255,c*min(1.75,B_))}
+ if(self)eyeAt=en&&en<16?[x-LX+x0+ex/en,y-LY+y0+ey/en]:null;
  lg.setTransform(1,0,0,1,0,0);lg.putImageData(im,x0,y0);G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore()}
