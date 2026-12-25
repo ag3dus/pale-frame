@@ -190,7 +190,7 @@ function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsO
  if(F&&conducts(p))return['conduct',conduct(dir),.2];
  if(F&&(p.cbt>0||p.mv)&&!(p.dash>0))return['stance',{...GUARDUP,g:[5,4,3+sin(mine*5)*.6],l:[9,-4,3+sin(mine*5+.6)*.6]},.13];
  if(p.cbt>0&&!(p.dash>0)&&!(p.run>0))return['s'+(p.fn||0),keyAt(swingOf(p,A),2),.1];
- if(p.dash>0||p.run>0){const u=clamp(fwd*1.15,-1,1),r={...low,l:pump(dir,-1,u),tw:u*(dir===2?-.18:-.36),ln:dir===2?2.4:4.2,cr:dir===2?.6:1,tk:1};return['run',F||A.type==='claw'?{...r,g:pump(dir,1,-u)}:{...r,...(([g,d])=>({g,d}))(trailed(dir,fwd)),ln:dir===2?3:2},.12]}
+ if(p.dash>0||p.run>0){const u=clamp(fwd*1.15,-1,1),r={...low,l:pump(dir,-1,u),tw:u*(dir===2?-.18:-.36),ln:dir===2?2.4:4.2,cr:dir===2?.6:1,tk:1};return['run',F||A.type==='claw'?{...r,g:pump(dir,1,-u)}:{...r,...(([g,d])=>({g,d}))(dir!==2&&bladed(A)?swept(1,fwd):trailed(dir,fwd)),ln:dir===2?3:2},.12]}
  return['low',low,.28]}
 const LAND=.36; // seconds the rig stays down after Drop Hammer lands
 // The pose on screen. Whatever it was doing, it moves from there into the next thing: nothing ever jumps.
@@ -198,10 +198,12 @@ let rigNow=null;
 const planted=p=>p.sw>=0&&D.w.kind!=='gun'&&(q=>q>.2&&q<1.72)(whenOf(p.sw,hitAt(p)))||p.par>0||p.pf>0||p.lnd>0||p.jump>0||p.fx>0||!!cut||!!doing&&doing.k!=='rush'&&doing.k!=='whirl'; // the attack is placing the feet, not the walk
 // Where the other hand and its weapon go while they wait their turn: down by the leg, out in front at a run (behind, when the main hand holds a gun), crossed with the first to parry and block
 const trailed=(dir,fwd)=>dir?[[-5-fwd*1.5,8,-7],unit([-.92,.2,-.3])]:[[-2-fwd*1.2,MECH.hero.W/RS+2,-9.5],unit([-.5,.46,-.74])]; // a weapon held behind you at a run
+// Arms that are blades, at a run and seen from the front or from behind: both swept back and out, clear of the legs. sd = 1 for the weapon side, -1 for the other, k = how far forward that arm is
+const bladed=A=>A.w.built&&A.w.kind!=='gun',swept=(sd,k)=>[[-5+k*2.2,sd*(MECH.hero.W/RS+4.6),-11.6+k*.4],unit([-.36+k*.1,sd*.42,-.78])];
 function carried(k,to,B,dir,fwd){const g1=D.w.kind==='gun',g2=B.w.kind==='gun';
  if(k==='raise'||k==='guard'||k==='beat'&&!to.l)return g1||g2?[to.l||[6,-7,-7],unit([.6,-.3,.7])]:[flip3(to.g),flip3(to.d)];
  if(k==='beat')return[to.l,unit([-.3,-.6,.74])];if(/^(ct|do)/.test(k))return[to.l||flip3(to.g),to.ld||(to.l?unit([.3,-.35,.9]):flip3(to.d))];if(k==='drop')return[flip3(to.g),flip3(to.d)];
- if(k==='run'||k==='gun'&&(S.p.run>0||S.p.dash>0)){if(D.arms[0].type==='claw'||fanned())return trailed(dir,-fwd).map(flip3);const[h,d]=g1&&!g2?CARRY.back:CARRY.front;return[[h[0]+fwd*1.6,h[1],h[2]],d]}
+ if(k==='run'||k==='gun'&&(S.p.run>0||S.p.dash>0)){if(dir!==2&&bladed(B))return swept(-1,-fwd);if(D.arms[0].type==='claw'||fanned())return trailed(dir,-fwd).map(flip3);const[h,d]=g1&&!g2?CARRY.back:CARRY.front;return[[h[0]+fwd*1.6,h[1],h[2]],d]}
  if(k==='low'||k==='gun'){const own=B.w.built,[h,d]=own?g2?[[1.5,-7.8,-13.4],[.22,-.12,-.97]]:lowArm(dir).map(flip3):g2?[[5,-6,-9],[.72,-.12,-.68]]:dir===2?CARRY.lowSide:fanned()?FANLOW(MECH.hero.W/RS).map(flip3):CARRY.low;return[[h[0]+fwd*1.8,h[1],h[2]],d]}
  return CARRY.idle}
 // an extra arm glides into whatever it does next, like the main one
