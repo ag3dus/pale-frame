@@ -177,5 +177,5 @@ function drawTile(c,n,x,y,X,Y){
  const M=MAT[m].hp,dm=M===Infinity?0:1-S.hp[y*W+x]/M;if(dm>0){c.fillStyle='#16170f';for(let r=0;r<2+dm*4;r++){let a=8,b=7,an=rnd(x,y,r+60)*6.3;for(let k=0;k<4+dm*5;k++){c.fillRect(X+round(a),Y+round(b),1,1);if(r%2)c.fillRect(X+round(a)+1,Y+round(b),1,1);a=clamp(a+cos(an),0,14);b=clamp(b+sin(an),0,14);an+=rnd(k,r,x+y)*1.4-.7}}}
 }
 // the same lighter and darker dots the art already has, read as bumps and dents
-function emboss(c,n,w,h,X=0,Y=0){const I=c.getImageData(X,Y,w,h),J=n.getImageData(X,Y,w,h),a=I.data,b=J.data,l=new Float32Array(w*h);for(let i=0,o=0;i<l.length;i++,o+=4)l[i]=a[o]*.3+a[o+1]*.59+a[o+2]*.11;
+function emboss(c,n,w,h,X=0,Y=0){const I=pixels(c.canvas,X,Y,w,h),J=pixels(n.canvas,X,Y,w,h),a=I.data,b=J.data,l=new Float32Array(w*h);for(let i=0,o=0;i<l.length;i++,o+=4)l[i]=a[o]*.3+a[o+1]*.59+a[o+2]*.11;
  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const p=(x?l[i-1]:l[i])-(x<w-1?l[i+1]:l[i]),q=(y?l[i-w]:l[i])-(y<h-1?l[i+w]:l[i]);b[i*4]=clamp(b[i*4]+clamp(p*.55,-34,34),18,238);b[i*4+1]=clamp(b[i*4+1]+clamp(q*.55,-34,34),18,238)}n.putImageData(J,X,Y)}

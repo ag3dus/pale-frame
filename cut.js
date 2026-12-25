@@ -5,7 +5,7 @@ const canCut=e=>!e.dead&&!(e.ally>0)&&LIMBS(e)&&e.st!=='under'&&e.st!=='idle'&&e
 function cutTarget(){const p=S.p;if(cut||rip||p.over||locked())return null;let b=null,m=1e9;for(const e of S.E){if(!canCut(e))continue;const d=hypot(e.x-p.x,e.y-p.y);if(d<FOES[e.k].r+36&&d<m&&(d<24||sees(p,e))){m=d;b=e}}return b}
 
 // ---- cutting a picture into pieces. A line is {x, y, c}: x and y the normal, c its offset ----
-const inkOf=im=>im.getContext('2d').getImageData(0,0,im.width,im.height);
+const inkOf=im=>pixels(im);
 function carve(ink,lines,raw=.75){ // raw = how wide the wet edge of a cut is
 const{width:w,height:h,data:d}=ink,m=new Map;
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=(j*w+i)*4;if(!d[n+3])continue;let key=0,edge=9;lines.forEach((l,q)=>{const s=l.x*i+l.y*j-l.c;if(s>0)key|=1<<q;edge=min(edge,abs(s))});let P=m.get(key);if(!P)m.set(key,P={key,px:[],x0:w,y0:h,x1:0,y1:0});P.px.push(i,j,n,edge<raw?1:0);P.x0=min(P.x0,i);P.y0=min(P.y0,j);P.x1=max(P.x1,i);P.y1=max(P.y1,j)}

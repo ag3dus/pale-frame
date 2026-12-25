@@ -263,7 +263,7 @@ const GEARART={
 function inkPic(s){const R=s.split('\n').slice(1),h=R.length,w=max(...R.map(r=>r.length)),c=mk(w+2,h+2),x=c.getContext('2d'),on=(i,j)=>{const q=R[j]?.[i];return q&&q!=='.'&&q!==' '};
  for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++){const col=on(i,j)?GEARINK[R[j][i]]||gunColor(R[j][i],i,j,0,0):[-1,0,1].some(a=>[-1,0,1].some(b=>on(i+a,j+b)))?LINE:0;if(col){x.fillStyle=col;x.fillRect(i+1,j+1,1,1)}}return c}
 // the part of a picture that has something in it: [x, y, w, h]
-function inkBox(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let a=w,b=h,e=-1,f=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]){a=min(a,i);b=min(b,j);e=max(e,i);f=max(f,j)}return e<0?[0,0,1,1]:[a,b,e-a+1,f-b+1]}
+function inkBox(c){const w=c.width,h=c.height,d=pixels(c).data;let a=w,b=h,e=-1,f=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]){a=min(a,i);b=min(b,j);e=max(e,i);f=max(f,j)}return e<0?[0,0,1,1]:[a,b,e-a+1,f-b+1]}
 // draw something into a picture of its own instead of onto the screen
 function aside(w,h,draw){const c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true}),G=g,cw=castW;g=x;x.imageSmoothingEnabled=false;castW=[];try{draw()}finally{g=G;castW=cw}return c}
 // a weapon laid across the corner, grip at the bottom. The long ones are drawn a little shorter so they fit

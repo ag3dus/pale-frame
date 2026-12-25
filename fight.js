@@ -17,7 +17,7 @@ function block(d,x,y,by,blast){const p=S.p,a=atan2(y-p.y,x-p.x),X=p.x+cos(a)*13,
 
 // ---- sprint: hold Shift, or keep holding dodge. It burns stamina, and running it dry stops you ----
 function sprintStep(m,dt){const p=S.p,on=key.run&&m>.5&&!p.over&&!(p.sw>=0&&D.w.kind!=='gun')&&!(p.gd>0)&&!(p.par>0)&&!(p.pf>0)&&!(p.fx>0)&&!(p.kt>0)&&!locked()&&!(p.dig>0)&&!(p.ct>0)&&!rip&&!cut;
- if(!on){p.run=0;return}if(p.dash>0)return;if(!(p.run>0)){if((p.sta??D.sta)<SPRINT.min)return;fx.dust(p.x,p.y+3,4)}p.run=1;p.sta=(p.sta??D.sta)-SPRINT.sta*dt;p.sr=max(p.sr||0,.25);if(p.sta<=0){p.sta=0;p.run=0;p.sr=PACE.sta.rest*1.6;key.run=0}}
+ if(!on){p.run=0;return}if(p.dash>0)return;if(!(p.run>0)){if((p.sta??D.sta)<(p.wind?SPRINT.again:SPRINT.min))return;p.wind=0;fx.dust(p.x,p.y+3,4)}p.run=1;p.sta=(p.sta??D.sta)-SPRINT.sta*dt;p.sr=max(p.sr||0,.25);if(p.sta<=0){p.sta=0;p.run=0;p.sr=PACE.sta.rest*1.6;p.wind=1}}
 
 const facingIt=(x,y)=>{const p=S.p;return hypot(x-p.x,y-p.y)<12||abs(angDiff(atan2(y-p.y,x-p.x),p.face))<PARRY.arc};
 function caught(x,y,e,kind){const p=S.p,a=atan2(y-p.y,x-p.x),n=impDue(kind)?2:kind==='shot'?0:1,X=p.x+cos(a)*15,Y=p.y-GUNZ-3+sin(a)*12; // n = how much of a show it gets

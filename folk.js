@@ -97,7 +97,7 @@ const SHOTS={},FACEPX=28;
 function portrait(c,k){const N=FACEPX;c.width=c.height=N;const x=c.getContext('2d');x.imageSmoothingEnabled=false;if(SHOTS[k]){x.drawImage(SHOTS[k],0,0);return}
  const z=mk(N,N),q=z.getContext('2d'),b=(col,a,b_,w,h)=>{q.fillStyle=col;q.fillRect(a,b_,w,h)};q.imageSmoothingEnabled=false;b('#25261e',0,0,N,N);for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(rnd(i,j,5)<.1+j/N*.16)b('#1d1e17',i,j,1,1);
  if(k==='oda'){b(INK,1,6,26,20);b(CK.slate[0],2,7,24,18);b(CK.slate[1],2,7,24,1);b(CK.slate[2],2,23,24,2);b('#0f1a19',4,10,12,8);b('#2f5f5c',5,11,10,6);for(let i=0;i<10;i++)b('#b9e4dc',5+i,14+round(sin(i*1.3)*2),1,1);for(let j=0;j<4;j++)b(INK,18,10+j*2,6,1);for(const[i,c_]of[[0,'#f0a24a'],[1,'#7fe0c8'],[2,'#e04a2c']])b(c_,18+i*2+i%2,18,1,2);for(const X of[5,10]){b(INK,X,19,4,4);b(CK.bone[0],X+1,20,2,2)}b(INK,21,0,1,6);b(CK.steel[1],22,0,1,6)}
- else{const s=SPOTS[k],e=person(k,s.u,s.v,k==='corrin'?.5:FRONT),X=round(e.x),Y=round(e.y),M=man(e),G=g,R=(M?foeNow:beastNow)(e),r=FOES[e.k].r-1;R.seen=undefined;(M?foeNow:beastNow)(e);const off=mk(140,140),o=off.getContext('2d');o.imageSmoothingEnabled=false;o.translate(70-X,100-Y);
+ else{const s=SPOTS[k],e=person(k,s.u,s.v,k==='corrin'?.5:FRONT),X=round(e.x),Y=round(e.y),M=man(e),G=g,R=(M?foeNow:beastNow)(e),r=FOES[e.k].r-1;R.seen=undefined;(M?foeNow:beastNow)(e);const off=desk(140,140),o=off.getContext('2d');o.imageSmoothingEnabled=false;o.translate(70-X,100-Y);
   g=o;try{lit(X,Y,()=>M?foeBody(e,X,Y+r,R,0,false):beastBody(e,X,Y+r,R,0,false),0,60,80,null,30)}finally{g=G}
   const h=R.head||[0,-34],D_=o.getImageData(0,0,140,140),d=D_.data;let sum=0,n_=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200&&d[i]+d[i+1]+d[i+2]>60){sum+=d[i]+d[i+1]+d[i+2];n_++}const up=clamp(330/(sum/(n_||1)),1,2.1);if(up>1.03){for(let i=0;i<d.length;i+=4)for(let c_=0;c_<3;c_++)if(d[i+3]>200)d[i+c_]=min(255,d[i+c_]*up);o.putImageData(D_,0,0)}q.drawImage(off,-round(70+h[0]*(M?.7:.8)-N/2),-round(100+r+h[1]-(M?9:12)))}
  SHOTS[k]=z;x.drawImage(z,0,0)}
@@ -153,6 +153,6 @@ function backHome(){const b=folk.find(q=>q.k==='brandt'),s=SPOTS.brandt;if(b){Ob
 // nothing swings and nothing fires while somebody talks to you, or anywhere on the Landing outside the pen
 let shushT=0;
 function hold_(){if(!chat&&!truce())return;if(!chat&&(held||held2||want.hit||want.shot||want.cast)&&mine>shushT){shushT=mine+1.6;fx.num(S.p.x,S.p.y-46,'Not in here','#d8a08a')}want.hit=want.shot=want.cast=want.cut=want.load=want.hot=want.par=0;held=held2=false;key.par=0;if(chat)want.dash=want.kit=want.use=0}
-function talkKey(e){const c=e.code,B=[...$('talk').querySelectorAll('.row button')],i=B.indexOf(document.activeElement);if(KEYS[c]&&!B.length){key[KEYS[c]]=1;e.preventDefault();return}e.preventDefault();if(e.repeat)return;
+function talkKey(e){const c=e.code,B=[...$('talk').querySelectorAll('.row button')],i=B.indexOf(document.activeElement);if(KEYS[c]&&!B.length){e.preventDefault();return}e.preventDefault();if(e.repeat)return;
  if(c==='Escape')stopTalk();else if(B.length&&(KEYS[c]||c==='Tab'))B[(i+(['u','l'].includes(KEYS[c])||e.shiftKey?-1:1)+B.length)%B.length].focus();else if(['KeyE','Space','Enter','NumpadEnter'].includes(c))B.length?(B[i]||B[0]).click():onward();else if(/^Digit[1-4]$/.test(c)&&B[c[5]-1])B[c[5]-1].click()}
 $('talk').onclick=onward;

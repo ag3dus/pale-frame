@@ -33,7 +33,7 @@ function trainStep(dt){const R=S.train,p=S.p;if(!R)return;const near=clamp(1.15-
 const trains={};
 function trainPic(v){if(trains[v])return trains[v];const K=['loco',...Array.from({length:4+v},(_,i)=>CARS[(i+v*2)%5])],w=K.reduce((a,k)=>a+BUILT[k].w*T+3,-3),im=mk(w,34),nm=mk(w,34),c=im.getContext('2d'),n=nm.getContext('2d');let x=w;K.forEach((k,i)=>{const A=artOf({k,v:v*3+i+(k==='tankcar'?1:0)}),W_=BUILT[k].w*T;x-=W_;c.drawImage(A.im,x,0);n.drawImage(A.nm,x,0);if(i<K.length-1){c.fillStyle=INK;c.fillRect(x-3,15,3,8);c.fillStyle='#5a5c54';c.fillRect(x-3,18,3,2);x-=3}});
  c.fillStyle='#fff6da';c.fillRect(w-4,8,3,4);c.fillRect(w-4,22,3,4);emboss(c,n,w,34);
- const m=mk(w,34),mn=mk(w,34),a=m.getContext('2d'),b=mn.getContext('2d');a.translate(w,0);a.scale(-1,1);a.drawImage(im,0,0);b.translate(w,0);b.scale(-1,1);b.drawImage(nm,0,0);b.setTransform(1,0,0,1,0,0);const I=b.getImageData(0,0,w,34),d=I.data;for(let i=0;i<d.length;i+=4)d[i]=255-d[i];b.putImageData(I,0,0);
+ const m=mk(w,34),mn=mk(w,34),a=m.getContext('2d'),b=mn.getContext('2d');a.translate(w,0);a.scale(-1,1);a.drawImage(im,0,0);b.translate(w,0);b.scale(-1,1);b.drawImage(nm,0,0);b.setTransform(1,0,0,1,0,0);const I=pixels(mn),d=I.data;for(let i=0;i<d.length;i+=4)d[i]=255-d[i];b.putImageData(I,0,0);
  return trains[v]={im,nm,imL:m,nmL:mn}}
 const trainAt=()=>{const R=S.train,P=trainPic(R.v||0);return[R.d>0?P.im:P.imL,R.d>0?P.nm:P.nmL,round(min(R.x,R.x-R.d*P.im.width)),R.y-19]};
 // it comes out of one hole in the world and goes into another

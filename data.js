@@ -280,7 +280,7 @@ const SQUADS=[
 const GUARD={soak:.88,blast:.5,sta:.9,slow:.42,regen:.3,jolt:.2,broke:.9};
 // Sprint: hold Shift, or keep holding dodge. spd = times walking speed, sta = stamina a second, min = what you need to start
 const SLIDE={go:22,stop:17}; // how fast it gets up to speed, and how fast it runs out of it
-const SPRINT={spd:1.62,sta:17,min:12};
+const SPRINT={spd:1.62,sta:17,min:12,again:34};
 // What a machine's blow covers. The game draws it on the floor, swings the weapon through it and checks it, all from these numbers.
 // r = reach from its middle, arc = how far round to each side (radians), claw = anything that has lost its weapon. live = seconds a blow stays dangerous, cross = how long a blade takes to come round to the front
 const BLOW={live:.24}; // seconds an edge stays dangerous after it lets fly. Where it reaches is worked out from the drawn pose (rig.js)

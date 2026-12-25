@@ -29,13 +29,13 @@ const IMPT=[.045,.06,.05],PAPER=0xffd6e7ec,BLACK=0xff0b0e0e,REDS=0xff2034ce;
 let impact=null,impAt=-99,impN=0,bare=0;
 // Not every time: always when a boss goes off balance and on the first parry you land, then now and again
 function impDue(kind){impN++;if(!dbg.imp&&kind!=='break'&&!(clock-impAt>PARRY.gap&&(impAt<0||impN>=PARRY.most||random()<PARRY.odds*(kind==='shot'?.4:1))))return false;impAt=clock;impN=0;return true}
-function impMap(draw,ox,oy){const c=mk(VW,VH),x=c.getContext('2d',{willReadFrequently:true}),G=g,T_=trail;trail=[];bare=1;g=x;g.setTransform(1,0,0,1,-ox,-oy);try{draw()}finally{g=G;trail=T_;bare=0}
+function impMap(draw,ox,oy){const c=desk(VW,VH),x=c.getContext('2d'),G=g,T_=trail;trail=[];bare=1;g=x;g.setTransform(1,0,0,1,-ox,-oy);try{draw()}finally{g=G;trail=T_;bare=0}
  const d=x.getImageData(0,0,VW,VH).data,o=new Uint8Array(VW*VH),h=new Uint32Array(256);let n=0;const L=i=>(d[i]*3+d[i+1]*6+d[i+2])/10|0;
  for(let i=0,k=0;k<o.length;k++,i+=4){if(d[i+3]<230)continue;const v=L(i);if(GLOWS.has(d[i]<<16|d[i+1]<<8|d[i+2])||d[i]>250&&d[i+2]<200)o[k]=4;else if(v<26)o[k]=1;else{o[k]=2;h[v]++;n++}}
  let hi=255,lo=0;for(let s=0;hi>0&&s<n*.24;hi--)s+=h[hi];for(let s=0;lo<255&&s<n*.3;lo++)s+=h[lo];
  for(let i=0,k=0;k<o.length;k++,i+=4)if(o[k]===2){const v=L(i);o[k]=v>hi?3:v<lo?1:2}return o} // 1 line and shade, 2 plate, 3 lit edge, 4 lens
 // the picture jumps in close, with the clash in the middle of the screen
-function impSheet(dark,fig,X,Y,a,step,Z){const cx=VW/2,cy=VH/2,c=mk(VW,VH),q=c.getContext('2d',{willReadFrequently:true}),bg=dark?'#0e0e0b':'#ece7d6',fg=dark?'#ece7d6':'#0e0e0b',R=hypot(VW,VH);q.fillStyle=bg;q.fillRect(0,0,VW,VH);q.fillStyle=fg;
+function impSheet(dark,fig,X,Y,a,step,Z){const cx=VW/2,cy=VH/2,c=desk(VW,VH),q=c.getContext('2d'),bg=dark?'#0e0e0b':'#ece7d6',fg=dark?'#ece7d6':'#0e0e0b',R=hypot(VW,VH);q.fillStyle=bg;q.fillRect(0,0,VW,VH);q.fillStyle=fg;
  for(let k=0,n=dark?40:58;k<n;k++){const b=(k+random()*.9)/n*6.283,w=rr(.005,.022)*(random()<.18?2.4:1),r=rr(66,128)+step*9;q.beginPath();q.moveTo(cx+cos(b)*r*1.3,cy+sin(b)*r);q.lineTo(cx+cos(b-w)*R,cy+sin(b-w)*R);q.lineTo(cx+cos(b+w)*R,cy+sin(b+w)*R);q.fill()}
  const im=q.getImageData(0,0,VW,VH),p=new Uint32Array(im.data.buffer);
  for(let j=0,k=0;j<VH;j++){const sj=round(Y+(j-cy)/Z)*VW;for(let i=0;i<VW;i++,k++){const si=round(X+(i-cx)/Z),n=si<0||si>=VW?-1:sj+si;let v=(p[k]&255)>120?PAPER:BLACK;for(const f of fig){const m=f[n];if(m)v=m===4?REDS:m===1?BLACK:dark||m===3?PAPER:BLACK}p[k]=v}}

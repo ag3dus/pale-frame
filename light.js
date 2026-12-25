@@ -2,7 +2,7 @@
 // you are taller than a crate: light and eyes go over low things, and through glass and wire
 const SEEOVER=new Set([CRATE,TANK,FENCE,GLASS,STUFF,MEAT]),opaque=(x,y)=>{const m=at(x,y);return m!==0&&!SEEOVER.has(m)&&!(m===STEEL&&TALL[builtOn(x,y)?.k])};
 const VIEWR=250,vt=new Uint8Array(W*H);         // vt = tiles the hero can see right now
-const fogc=mk(10,10),fg=fogc.getContext('2d'),seenC=mk(W,H),sc=seenC.getContext('2d');
+const fogc=onChip(10,10),fg=fogc.getContext('2d'),seenC=mk(W,H),sc=seenC.getContext('2d');
 // Fan of rays from a point, stopped by blocks. mark collects every open tile the rays cross.
 const walled=(x,y)=>{const m=at(x,y);return m!==0&&(m<=PANEL||m===CONC||m===HULL||m===GATE||m===PIPE||m===VEIN)};
 function fan(x0,y0,R,N,mark,stop=opaque){const P=new Float32Array(N*2),i0=floor(x0/T),j0=floor(y0/T);mark.add(j0*W+i0);
@@ -33,7 +33,7 @@ function hangLamps(){mapBuilt();lamps=[];losOld=true;
  for(const a of[.28,.72])lamps.push({...wallLamp(floor(AR.x+AR.w*a),AR.y+1,1,210)});fogPaint()}
 const LAMPC=['224,176,112','232,150,84','226,112,70'],lampC=l=>l.c||LAMPC[S.zone];
 function lampLight(l){if(l.k==='wall'?!solid(l.wx,l.wy)||solid(l.wx,l.wy+1):(l.k==='mast'||l.k==='pod')&&!solid(l.wx,l.wy))return 0;if(l.k==='lava'||l.k==='pod'){if(!l.path){const o=new Set;l.path=litPath(fan(l.x,l.y,l.r,120,o),faces(o))}return still?.8:.78+.14*sin(clock*1.7+l.s)}if(!l.path){const o=new Set;l.path=litPath(fan(l.x,l.y,l.r,300,o,l.k==='sky'?walled:opaque),faces(o))}
- return l.f&&!still?(sin(clock*2+l.s)+sin(clock*13+l.s)*.5>.9?.25:.8+.12*sin(clock*31+l.s)):1}
+ if(!l.f||still)return 1;const u=(clock+l.s*1.7)%(4.2+l.s%3),dip=(t,w)=>max(0,1-((u-t)/w)**2);return .94-.7*dip(.1,.07)-.5*dip(.3,.05)-.62*dip(.52,.12)}
 function lightMoved(x,y){losOld=true;for(const l of lamps)if(abs(l.x-x*T)<l.r+T&&abs(l.y-y*T)<l.r+T)l.path=null}
 function drawLamp(l){if(l.k!=='wall')return;const on=lampLight(l)>.5,y=l.wy*T+9;if(!solid(l.wx,l.wy))return;box(INK,l.x-4,y-1,8,6);box('#565950',l.x-3,y,6,1);box(on?'#f3dcae':'#4a4638',l.x-3,y+1,6,2);box(on?`rgb(${lampC(l)})`:'#33322a',l.x-2,y+3,4,1)}
 
@@ -41,7 +41,7 @@ function drawLamp(l){if(l.k!=='wall')return;const on=lampLight(l)>.5,y=l.wy*T+9;
 const silC=new WeakMap;
 function sil(im){let c=silC.get(im);if(!c){c=mk(im.width,im.height);const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#080906';x.fillRect(0,0,im.width,im.height);silC.set(im,c)}return c}
 function throwShadow(im,x,y,lx,ly,flip,k=.62){const a=atan2(y-ly,x-lx),vx=cos(a)*k,s=sin(a)*k*.75,vy=abs(s)<.2?(s<0?-.2:.2):s;g.save();g.globalAlpha=.4;g.translate(round(x),round(y));g.transform(flip?-1:1,0,-vx,-vy,0,0);g.drawImage(sil(im),-im.width/2,-im.height+3);g.restore();g.globalAlpha=1}
-function keyLight(p){let b=null,m=1e9;for(const l of lamps){const d=hypot(l.x-p.x,l.y-p.y);if(d<m&&d<l.r&&lampLight(l)>.5){m=d;b=l}}return b||{x:p.x-14,y:p.y-26}}
+function keyLight(p){let x=-.05,y=-.09;for(const l of lamps){const dx=l.x-p.x,dy=l.y-p.y,d=hypot(dx,dy);if(d<l.r&&lampLight(l)>0){const w=(1-d/l.r)**2/max(12,d);x+=dx/max(1,d)*w*30;y+=dy/max(1,d)*w*30}}const n=hypot(x,y)||1;return{x:p.x+x/n*40,y:p.y+y/n*40}}
 
 function radial(c,x,y,r,stops){const q=c.createRadialGradient(x,y,0,x,y,r);for(const[a,v]of stops)q.addColorStop(a,v);return q}
 const K_=a=>`rgba(0,0,0,${a})`;

@@ -84,7 +84,7 @@ function feetOf(k,dir,f,flip){const id=k+dir+f+(flip?1:0)+MECH[k].ll+'.'+MECH[k]
 const hipX=o=>o.tw*.17+o.lw*.5,footX=(o,z,P)=>P.ph>=0?(o.lw+z)/2+(o.low?.12*o.tw:.4*z)+(P.amp>1?.9*z:0):o.tw*.2+o.lw*.6+.9*z;
 // PAD = rows under the sole line, so a foot can step towards you. base = the height to line a sprite up by
 const PAD=9,base=im=>im.base||im.height;
-const C32=new Map,c32=c=>{let v=C32.get(c);if(v===undefined){const q=mk(1,1).getContext('2d');q.fillStyle=c;q.fillRect(0,0,1,1);C32.set(c,v=new Uint32Array(q.getImageData(0,0,1,1).data.buffer)[0])}return v}; // a color as one number, looked up once
+const dab=desk(1,1),C32=new Map,c32=c=>{let v=C32.get(c);if(v===undefined){const q=dab.getContext('2d');q.clearRect(0,0,1,1);q.fillStyle=c;q.fillRect(0,0,1,1);C32.set(c,v=new Uint32Array(q.getImageData(0,0,1,1).data.buffer)[0])}return v}; // a color as one number, looked up once
 function painter(w,h,bs){const px=Array(w*h).fill(null);let part=0;
  let mir=null;const mirror=v=>mir=v,dot=(x,y,c)=>{x=round(x);y=round(y);if(mir!==null)x=mir-x;if(x>=0&&y>=0&&x<w&&y<h)px[y*w+x]=c};
  // one armour plate, row by row: L and Q hold where each row starts and ends. The shade line runs corner to corner

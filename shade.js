@@ -1,13 +1,13 @@
 // ===== SHADING: every machine is drawn on its own small layer, then each pixel is lit from the lamps, blasts and sparks around it =====
 // The outline splits a machine into plates. Each plate is treated as a rounded surface, so one side catches the light and the other falls dark.
-const LW=230,LH=190,LX=115,LY=150,lay=mk(LW,LH),lg=lay.getContext('2d',{willReadFrequently:true}),nX=new Float32Array(LW*LH),nY=new Float32Array(LW*LH),mask=new Uint8Array(LW*LH),INKN_=0x101615; // the outline colour, as the canvas stores it
+const LW=230,LH=190,LX=115,LY=150,lay=desk(LW,LH),lg=lay.getContext('2d'),nX=new Float32Array(LW*LH),nY=new Float32Array(LW*LH),mask=new Uint8Array(LW*LH),INKN_=0x101615; // the outline colour, as the canvas stores it
 const GLOWS=new Set;for(const k in MECH)for(const c of[MECH[k].eye,...(MECH[k].bl?RAMP[MECH[k].bl].slice(0,2):[])])if(c)GLOWS.add(parseInt(c.slice(1),16));
 // your eye makes its own light and your joints can glow, whatever colour you gave them
 const GLOW0=[...GLOWS];function ownLight(eye,jnt){const n=c=>parseInt(c.slice(1),16);GLOWS.clear();for(const v of GLOW0)GLOWS.add(v);if(eye)for(const c of eye.slice(0,2))GLOWS.add(n(c));JOINTED.clear();for(const v of JOINT0)JOINTED.add(v);if(jnt)for(const c of jnt.slice(0,3))JOINTED.add(n(c))}
 const JOINTED=new Set;for(const r of['joint','flesh',...Object.values(MECH).map(m=>m.jt)])for(const c of(RAMP[r]||[]).slice(0,3))JOINTED.add(parseInt(c.slice(1),16));const JOINT0=[...JOINTED];
 let lampsNow=[];                         // lamps burning this frame, with their strength
-function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5)=>{const dx=lx-x,dy=ly-y,d=hypot(dx,dy);if(d>=r)return;const i=I*(1-d/r)**1.2;if(i<.05)return;const n=hypot(dx,dy*1.1,z*40)||1;L.push({x:dx/n,y:dy*1.1/n,z:z*40/n,i,c})};
-  for(const[l,a]of lampsNow)if(hypot(l.x-x,l.y-y)<l.r&&(l.path||lampLight(l))&&l.path&&sc.isPointInPath(l.path,x,y))l.k==='sky'?add(l.x,l.y-8,l.r*1.15,.8*a,lampC(l).split(',').map(v=>v/200),1.1):add(l.x,l.y-14,l.r*1.15,1.5*a,lampC(l).split(',').map(v=>v/200),.45);
+function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{const dx=lx-x,dy=ly-y,d=hypot(dx,dy);if(d>=r)return;const i=I*(1-d/r)**1.2;if(i<.05)return;const n=hypot(dx,dy*1.1,z*40)||1;L.push({x:dx/n,y:dy*1.1/n,z:z*40/n,i:i*a,w:i,c})};
+  for(const[l,a]of lampsNow)if(hypot(l.x-x,l.y-y)<l.r&&(l.path||lampLight(l))&&l.path&&sc.isPointInPath(l.path,x,y))l.k==='sky'?add(l.x,l.y-8,l.r*1.15,.8,lampC(l).split(',').map(v=>v/200),1.1,a):add(l.x,l.y-14,l.r*1.15,1.5,lampC(l).split(',').map(v=>v/200),.45,a);
  for(const b of blasts)add(b.x,b.y-8,b.r*3.6,2.4,[1.35,.95,.55]);
  for(const c of clashes)add(c.x,c.y,[70,110,170][c.n],2*clashLight(c),[1.3,1.02,.7],.35);
  for(const q of flashL)add(q.x,q.y,q.r*2.2,1.8,[1.3,1,.65]);
@@ -17,7 +17,7 @@ function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5)=>{const dx=lx-x,d
  for(const s of S.shots)add(s.x,s.y-GUNZ,34,.9,[1.3,.85,.5]);
  for(const o of S.props)if(!o.done)add(o.x,o.y-8,o.k==='depot'?80:46,.7,o.k==='valve'?[1.3,.5,.4]:[.8,1.1,.85]);
  if(!self){const p=S.p,a=abs(angDiff(atan2(y-p.y,x-p.x),p.face));add(p.x,p.y-12,a<.55?190:90,a<.55?1.25:.55,[1.02,1,.94],.4)}
- return L.sort((a,b)=>b.i-a.i).slice(0,4)}
+ return L.sort((a,b)=>b.w-a.w).slice(0,4)}
 // The shadow on the floor is the machine's own outline laid down away from the light, so it can't be in a different pose.
 // Seen from the front or back, one foot is nearer than the other: each leg's shadow starts at its own foot and joins the body's at the hip.
 const fall=mk(LW,LH),cg=fall.getContext('2d');cg.imageSmoothingEnabled=false;

@@ -15,7 +15,7 @@ function focusStep(dt){const p=S.p;if(want.foc){want.foc=0;focus(!inFocus)}
  p.sta=(p.sta??D.sta)-FOCUS.sta*dt;p.sr=max(p.sr||0,FOCUS.rest);if(p.sta<=0){p.sta=0;focus(false)}}
 // colour drains out of the picture, the edges close in, and the light in your eye drags behind you
 function drawFocus(dt,ox,oy){foc+=((inFocus&&!cut?1:0)-foc)*(1-Math.exp(-dt*(inFocus?16:9)));if(foc<.02){foc=0;eyes=[];return}
- if(!rim||rim.width!==VW||rim.height!==VH){rim=mk(VW,VH);const c=rim.getContext('2d'),R=hypot(VW,VH)/2,q=c.createRadialGradient(VW/2,VH/2,R*.42,VW/2,VH/2,R);q.addColorStop(0,'#05080a00');q.addColorStop(1,'#05080ab0');c.fillStyle=q;c.fillRect(0,0,VW,VH)}
+ if(!rim||rim.width!==VW||rim.height!==VH){rim=onChip(VW,VH);const c=rim.getContext('2d'),R=hypot(VW,VH)/2,q=c.createRadialGradient(VW/2,VH/2,R*.42,VW/2,VH/2,R);q.addColorStop(0,'#05080a00');q.addColorStop(1,'#05080ab0');c.fillStyle=q;c.fillRect(0,0,VW,VH)}
  g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='saturation';g.globalAlpha=.8*foc;g.fillStyle='#808080';g.fillRect(0,0,VW,VH);
  g.globalCompositeOperation='multiply';g.globalAlpha=.36*foc;g.fillStyle='#93aebd';g.fillRect(0,0,VW,VH);g.globalCompositeOperation='source-over';g.globalAlpha=foc;g.drawImage(rim,0,0);
  if(eyeAt&&dt)eyes.push({x:eyeAt[0],y:eyeAt[1],t:EYET});eyes=eyes.filter(q=>(q.t-=dt)>0);const c=MECH.hero.eye;

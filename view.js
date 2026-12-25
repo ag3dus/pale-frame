@@ -1,10 +1,19 @@
 // ===== VIEW: sprites, tiles, effects, lighting. Reads S, never changes the rules =====
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const cv=$('cv'),out=cv.getContext('2d'),scene=mk(10,10),g0=scene.getContext('2d'),dk=mk(10,10),dg=dk.getContext('2d');let g=g0;
+// ---- pictures ----
+// Some privacy add-ons sit between a page and its canvases. They keep every canvas off the graphics chip, and whenever one is read they put specks on it and, a moment later, bring back what was on it before.
+// That undid everything the game had painted since. So: nothing that is ever shown gets read, only a copy on the side (pixels), and where such an add-on is at work the game paints on sheets it doesn't touch.
+const SOFT={willReadFrequently:true},meddled=(()=>{try{return document.createElement('canvas').getContext('2d').getContextAttributes().willReadFrequently===true}catch{return false}})();
+const sheet=(w,h,apart)=>{if(apart)try{const c=new OffscreenCanvas(w,h);if(c.getContext('2d',apart===2?SOFT:undefined))return c}catch{}const c=document.createElement('canvas');c.width=w;c.height=h;if(apart===2)c.getContext('2d',SOFT);return c};
+// Small pictures get stacked on other small pictures long before anything reaches the screen, so they live in ordinary memory (mk). If they lived on the graphics chip, every machine built from them would have to be fetched back from there, every frame.
+// Only what is as big as the screen or the stage goes on the chip (onChip). desk = for pictures that get worked on pixel by pixel
+const onChip=(w,h)=>sheet(w,h,meddled?1:0),mk=(w,h)=>{const c=sheet(w,h);c.getContext('2d',SOFT);return c},desk=(w,h)=>sheet(w,h,2);
+let pad_=desk(128,128);
+function pixels(im,x=0,y=0,w=im.width,h=im.height){if(pad_.width<w||pad_.height<h)pad_=desk(max(pad_.width,w),max(pad_.height,h));const q=pad_.getContext('2d');q.clearRect(0,0,w,h);q.drawImage(im,x,y,w,h,0,0,w,h);return q.getImageData(0,0,w,h)}
+const cv=$('cv'),out=(meddled&&cv.transferControlToOffscreen?cv.transferControlToOffscreen():cv).getContext('2d'),scene=onChip(10,10),g0=scene.getContext('2d'),dk=onChip(10,10),dg=dk.getContext('2d');let g=g0;
 let VW=352,VH=208,K=1,cam={x:0,y:0},clock=0;
 // chunk = 8x8 tiles, painted only when it changes and is on screen
-const C=8,CW=ceil(W/C),CH=ceil(H/C),chunks=Array(CW*CH).fill(null),bumps=Array(CW*CH).fill(null),dirty=new Set,junk=mk(W*T,H*T),jg=junk.getContext('2d'),litter=mk(W*T,H*T),bitG=litter.getContext('2d'); // junk = blood and cracks on the floor, litter = the pieces lying on top of it
+const C=8,CW=ceil(W/C),CH=ceil(H/C),chunks=Array(CW*CH).fill(null),bumps=Array(CW*CH).fill(null),dirty=new Set,junk=onChip(W*T,H*T),jg=junk.getContext('2d'),litter=onChip(W*T,H*T),bitG=litter.getContext('2d'); // junk = blood and cracks on the floor, litter = the pieces lying on top of it
 const rnd=(x,y,n)=>{let h=(x*374761393+y*668265263+n*982451653)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const dirtyT=new Set;function redraw(x,y){for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)if(i>=0&&j>=0&&i<W&&j<H)dirtyT.add(j*W+i);mapOld=true;losOld=true}
 function allDirty(){for(const l of lamps)l.path=null;losOld=true;for(let i=0;i<CW*CH;i++)dirty.add(i);mapOld=true}
@@ -326,7 +335,7 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
   else if(i.k==='heal'){box(INK,i.x-3,i.y-7-b,6,11);box('#7b7e75',i.x-2,i.y-6-b,4,2);box('#a3201c',i.x-2,i.y-4-b,4,4);box('#f0705a',i.x-2,i.y-4-b,1,4);box('#565950',i.x-2,i.y-b,4,1);box('#cfcdc4',i.x-1,i.y+1-b,1,3)}
   else{const c=RAR[i.it.rar].g;g.globalAlpha=.35;box(c,i.x-1,i.y-34,3,34);g.globalAlpha=.18;box(c,i.x-3,i.y-26,7,26);g.globalAlpha=1;if(i.it.from){const u=max(0,i.t||0)/.55;shadow(i.x,i.y+3,10);spinPic(partPic(i.it.slot,i.it.from),i.x,i.y-4-b-sin(u*PI)*26,1.2+u*9);continue}box(INK,i.x-6,i.y-6-b,12,11);box(c,i.x-5,i.y-5-b,10,9);box('#fff',i.x-5,i.y-5-b,10,2);box(INK,i.x-2,i.y-2-b,4,3)}}
  ghosts=ghosts.filter(q=>{g.globalAlpha=max(0,q.t*1.6);{const m=mech('hero',q.d,'r'+q.n,1);blit(m,q.x-m.width/2,q.y+6-base(m),q.f&&q.d===2)};g.globalAlpha=1;return(q.t-=rt)>0});
- const L=S.E.filter(e=>!e.dead&&vis(e.x,e.y,FOES[e.k].boss?90:40)&&shown(e)&&!(cut&&cut.e===e)).map(e=>[e.y+(FOES[e.k].fly?30:0),()=>drawFoe(e)]);if(!cut)L.push([p.y,drawHero]);for(const w of wrecks)if(inView(w.x,w.y))L.push([w.y-1,()=>drawWreck(w)]);for(const s of S.st||[])if(TALL[s.k]&&vis((s.x+1)*T,(s.y+1)*T,120)&&standing(s)&&S.seen[s.y*W+s.x])L.push([(s.y+BUILT[s.k].h)*T-5,()=>drawTall(s)]);for(const f of S.falls||[])L.push([f.y+1,()=>drawFall(f)]);if(!cut)devLayer(L,vis);townLayer(L,vis);L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());drawWires(vis);townSky(vis);
+ const L=S.E.filter(e=>!e.dead&&vis(e.x,e.y,FOES[e.k].boss?90:40)&&shown(e)&&!(cut&&cut.e===e)).map(e=>[e.y+(FOES[e.k].fly?30:0),()=>drawFoe(e)]);if(!cut)L.push([p.y,drawHero]);for(const w of wrecks)if(inView(w.x,w.y))L.push([w.y-1,()=>drawWreck(w)]);for(const s of S.st||[])if(TALL[s.k]&&vis((s.x+1)*T,(s.y+1)*T,120)&&standing(s)&&S.seen[s.y*W+s.x])L.push([(s.y+BUILT[s.k].h)*T-5,()=>drawTall(s)]);for(const f of S.falls||[])L.push([f.y+1,()=>drawFall(f)]);if(!cut)devLayer(L,vis);townLayer(L,vis);for(const q of L.sort((a,b)=>a[0]-b[0]))try{q[1]()}catch(e){g=scene.getContext('2d');g.setTransform(1,0,0,1,-ox,-oy);g.globalAlpha=1;later(e)}drawWires(vis);townSky(vis);
  if(cut){g.globalAlpha=min(.8,(cut.T-cut.t)*5);g.fillStyle='#0c1419';g.fillRect(ox,oy,VW,VH);g.globalAlpha=1;shadow(cut.e.x,cut.e.y+4,20);(p.y>cut.e.y?[drawCut,drawHero]:[drawHero,drawCut]).forEach(q=>q())}
  for(const b of S.booms)if(b.sx!==undefined){const u=1-b.t/b.t0,x=b.sx+(b.x-b.sx)*u,y=b.sy+(b.y-b.sy)*u-sin(u*PI)*40;circ(b.x,b.y,b.r,'#fff');box(INK,x-4,y-4,8,9);box('#83a3a6',x-3,y-3,6,7);box('#fff',x-2,y-3,2,6)}else if(b.t>0)disk(b.x,b.y,7,'#e8dcc0');
  if(!foc)drawShots();
@@ -349,7 +358,7 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
  out.imageSmoothingEnabled=false;const flat=impact&&!cut?impPic(ox,oy,cutDt):null,zz=flat?0:zoom+(cut?cut.z:0);{const q=zz*VW*K/2,r=zz*VH*K/2;out.drawImage(flat||scene,-q,-r,VW*K+q*2,VH*K+r*2)}
  out.textAlign='center';out.lineJoin='round';if(!flat)drawNums(rt,ox,oy,zz);drawDebug(ox,oy,zz);
 }
-function size(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const s=max(1,min(w/(w<560?205:340),h/(w<560?300:205))),d=devicePixelRatio||1;VW=ceil(w/s);VH=ceil(h/s);K=max(1,ceil(s*d));for(const c of[scene,dk,fogc]){c.width=VW;c.height=VH}cv.width=VW*K;cv.height=VH*K;if(S)cam={x:S.p.x-VW/2,y:S.p.y-VH/2}}
+function size(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const s=max(1,min(w/(w<560?205:340),h/(w<560?300:205))),d=devicePixelRatio||1;VW=ceil(w/s);VH=ceil(h/s);K=max(1,ceil(s*d));for(const c of[scene,dk,fogc]){c.width=VW;c.height=VH}out.canvas.width=VW*K;out.canvas.height=VH*K;if(S)cam={x:S.p.x-VW/2,y:S.p.y-VH/2}}
 // ---- map ----
 let mapOld=true;
 const mapBase=mk(W,H);

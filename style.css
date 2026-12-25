@@ -95,3 +95,6 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}d
 @media(max-width:560px){#hud.talking #toasts{top:98px}#talk{padding:12px 14px 12px 12px;gap:0 12px;bottom:max(14px,env(safe-area-inset-bottom))}#talk canvas{width:80px;height:80px}#talk p{font-size:16px;line-height:1.38}#talk.page p{font-size:15px}#talk h3{font-size:17px}#talk .row button{flex:1}}
 @media(max-height:460px){#talk{min-height:0;bottom:10px;padding:10px 16px 10px 10px}#talk canvas{width:76px;height:76px}#talk p{font-size:16px;line-height:1.32}#talk.page p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#talk.full>i{animation:none!important}}
+
+/* with a mouse, nothing on the screen catches a click in the middle of a fight */
+@media(pointer:fine){#hud.hot :is(#dock,#right,#tabs) *{pointer-events:none}}
