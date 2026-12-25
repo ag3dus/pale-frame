@@ -138,12 +138,17 @@ const SHIELD={soak:.7,arc:.9,hits:3,mend:3.5,open:1.7,turn:.028};
 const GUARD={soak:.88,blast:.5,sta:.9,slow:.42,regen:.3,jolt:.2,broke:.9};
 // Sprint: hold Shift, or keep holding dodge. spd = times walking speed, sta = stamina a second, min = what you need to start
 const SPRINT={spd:1.62,sta:17,min:12};
+// What a machine's blow covers. The game draws it on the floor, swings the weapon through it and checks it, all from these numbers.
+// r = reach from its middle, arc = how far round to each side (radians), claw = anything that has lost its weapon. live = seconds a blow stays dangerous, cross = how long a blade takes to come round to the front
+const BLOW={live:.15,cross:.1,welder:{r:26,arc:1},breacher:{r:33,arc:1.05},bulwark:{r:28,arc:1},longblade:{r:36,arc:1.4},twinblade:{r:33,arc:1.4},hare:{r:34,arc:1.4},claw:{r:20,arc:1}};
 const CUE={lead:.3};                      // every attack flashes a star this long before it lands
 // Paint: one colour over every part of your rig, wherever it came from. Weapons keep their own.
 const PAINTS=[['Bone','#a9a79f'],['Ash','#7b7e75'],['Gunmetal','#565c60'],['Soot','#3d3f3d'],['Olive','#666850'],['Sand','#8c7d60'],['Rust','#7d4733'],['Oxblood','#6c2d28'],['Hazard','#a37a30'],['Navy','#3b4a63'],['Sea','#3e6663'],['Plum','#5b4560']];
 const SPOT={head:1.75,bossHead:1.4,back:1.35,leg:.9,slow:.55}; // damage by where it lands. A leg hit also slows it down
 const VALVES=3,HARD={hp:2.5,dmg:2.75,boss:5.5,ramp:[.75,.9,1]};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
 const MAXRANK=5,INV=30,KITS=3;
+// Deepwell's dive, in seconds: going down, the first trip, the trips after it, stopped under you, standing in the open, the rest at the end. spd = pixels a second under the floor
+const DIVE={down:.6,quick:.38,long:1.25,short:.8,aim:.62,up:1.05,rest:1.9,spd:125};
 
 const JOBS=[
  {id:'smash',text:'Clear blocks',need:160},{id:'scald',text:'Scrap machines with shocks or blasts',need:8},

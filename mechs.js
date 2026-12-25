@@ -55,13 +55,13 @@ function gaitOf(o,z,P,dir,q){
  if(P.ft){const i=(dir===1?q>0:q<0)?0:1,f=P.ft[i],h=P.ft[i+2];return{f,h,ft:h>0?f<3?-30:12:0,pit:h>.5?f<3?-1:1:0,out:P.cr*.35}} // weapon side first
  if(P.ph<0){const lead=dir===2?q:(q>0)===(dir===1)?-1:1;return{f:lead*(dir===2?1.5+P.cr*1.25:P.cr*.9)*(P.cr?1:z),h:0,ft:0,pit:0,out:P.cr*.55}}
  const T=STEP[P.amp>1?'r':'w'],i=stepOf(P,q),L=(o.ll-2*z)/2,a=T.th[i]*RAD,b=(T.th[i]-T.kn[i])*RAD,ft=T.ft[i];
- return{f:L*(sin(a)+sin(b)),h:T.h[i]*o.ll,ft,pit:ft>8?1:ft<-12?-1:0,out:0}}
+ const rk=P.amp>1&&dir!==2;return{f:L*(sin(a)+sin(b))*(rk?.62:1),h:T.h[i]*o.ll*(rk?.74:1),ft,pit:ft>8?1:ft<-12?-1:0,out:0}}
 // where each foot stands: x across, g up the screen from the sole line, h off the floor. mid = the line the body stands over
 const feetC={};
 function feetOf(k,dir,f,flip){const id=k+dir+f+(flip?1:0)+MECH[k].ll+'.'+MECH[k].tw;if(feetC[id])return feetC[id];const{o,z,P,by,cr,U,hip}=skel(k,dir,f),m=flip?-1:1;
  return feetC[id]={mid:0,hip:by-hip,w:o.lw,side:dir===2,legs:o.lw?[-1,1].map(q=>{const G=gaitOf(o,z,P,dir,q);return dir===2?{x:m*(q*o.tw*.1-U*.25+G.f),g:q>0?z:0,h:G.h}:{x:q*(footX(o,z,P)+G.out),g:(dir===1?1:-1)*G.f*TILT,h:G.h}}):[]}}
 // from the front: hips this far apart, feet closer to the middle once it walks
-const hipX=o=>o.tw*.17+o.lw*.5,footX=(o,z,P)=>P.ph>=0?(o.lw+z)/2+(o.low?.12*o.tw:.4*z):o.tw*.2+o.lw*.6+.9*z;
+const hipX=o=>o.tw*.17+o.lw*.5,footX=(o,z,P)=>P.ph>=0?(o.lw+z)/2+(o.low?.12*o.tw:.4*z)+(P.amp>1?.9*z:0):o.tw*.2+o.lw*.6+.9*z;
 // PAD = rows under the sole line, so a foot can step towards you. base = the height to line a sprite up by
 const PAD=6,base=im=>im.base||im.height;
 function painter(w,h,bs){const px=Array(w*h).fill(null);let part=0;
@@ -94,7 +94,7 @@ function buildMech(k,dir,f,white,off,lost='',look=''){
    R(fx_-(w-1)/2,ay,max(2,w-1),z,JJ,{clean:1}); // ankle
    const T_=z>1?6:3,h=fx_-w/2,up=G.pit>0?1:0,dn=G.pit<0?1:0;R(h-z,ay+z-(dn?z*.5:0),w+z,z,A_,{clean:1});R(h+w-z,ay+z+(dn?z*.5:0)-up*z*.8,T_+(dn?0:z*.5),z,A_,{clean:1});return}
   // From the front or behind it is the same leg seen from a little above: whatever is nearer to you sits lower on the screen, and the far parts are darker.
-  const hp=hip+(q*dip>0?z:0),near=s_*G.f/o.ll,A_=near<-.16?deep(r1):near<.02?half(r1):r1,JJ=near<-.16?deep(LJ):LJ,hx=cx+U+q*hipX(o),fx_=cx+q*(footX(o,z,P)+G.out),kx=mix_(hx,fx_,.5)+q*(P.cr*.35+(G.h>z?.5:.1))*z,ky=gy-ku+K*kf,ay=gy-G.h+K*G.f,shinNear=s_*(G.f-kf)>0;
+  const hp=hip+(q*dip>0?z:0),near=s_*G.f/o.ll,A_=near<-.16?deep(r1):near<.02?half(r1):r1,JJ=near<-.16?deep(LJ):LJ,hx=cx+U+q*(hipX(o)+(run?.5*z:0)),fx_=cx+q*(footX(o,z,P)+G.out),kx=mix_(hx,fx_,.5)+q*(P.cr*.35+(G.h>z?.5:.1))*z,ky=gy-ku+K*kf,ay=gy-G.h+K*G.f,shinNear=s_*(G.f-kf)>0;
   const thigh=()=>{S(hx,hp-1,hx+(kx-hx)*.3,hp-1+(ky-hp)*.3,w,w,M,{clean:1});S(hx+(kx-hx)*.18,hp+(ky-hp)*.2,kx,ky-z*.5,w+z,w,A_)},
    knee=()=>{R(kx-(w-1)/2,ky-z*.5,max(2,w-1),z+(z>1?1:0),JJ,{clean:1});if(dir!==1)dot(kx-.5,ky-z*.5,A_[0])},
    shin=()=>{const sx=fx_-kx,sy=ay-ky,c=!shinNear&&G.h>z?deep(A_):A_;if(sy<1)return;S(kx+sx*.1,ky+sy*.1+z*.5,fx_,ay-z*.5,w+z,max(2,w-(z>1?1:0)),c);if(w>3&&sy>4*z)S(kx+sx*.3+w*.25,ky+sy*.3,fx_-sx*.2+w*.25,ay-sy*.25,1,1,deep(c),{clean:1})},

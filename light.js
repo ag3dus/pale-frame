@@ -12,7 +12,7 @@ function litPath(P,walls){const q=new Path2D;q.moveTo(P[0],P[1]);for(let k=2;k<P
 const los={x:-1,y:-1,path:null,P:null};let losOld=true;
 function look(){const p=S.p;if(!losOld&&los.path&&hypot(p.x-los.x,p.y-los.y)<.4)return;losOld=false;const open=new Set,P=fan(p.x,p.y,VIEWR,720,open),walls=faces(open);vt.fill(0);for(const n of open)vt[n]=1;for(const n of walls)vt[n]=1;los.x=p.x;los.y=p.y;los.P=P;los.path=litPath(P,walls)}
 const inView=(x,y)=>{const i=floor(x/T),j=floor(y/T);return i>=0&&j>=0&&i<W&&j<H&&!!vt[j*W+i]};
-const shown=e=>!!FOES[e.k].boss||hypot(e.x-S.p.x,e.y-S.p.y)<34||inView(e.x,e.y)||!!FOES[e.k].fly&&[[-16,0],[16,0],[0,16],[0,-16]].some(([a,b])=>inView(e.x+a,e.y+b));
+const shown=e=>!!FOES[e.k].boss||hypot(e.x-S.p.x,e.y-S.p.y)<34||inView(e.x,e.y);
 // what has been seen stays on the map
 function see(){look();let n=0;for(let i=0;i<W*H;i++)if(vt[i]&&!S.seen[i]){S.seen[i]=1;n=1}if(n){mapOld=true;fogPaint()}}
 function fogPaint(){sc.clearRect(0,0,W,H);sc.fillStyle='#fff';for(let i=0;i<W*H;i++)if(S.seen[i])sc.fillRect(i%W,floor(i/W),1,1)}
@@ -42,9 +42,9 @@ function drawLight(ox,oy){const p=S.p,Z=ZONES[S.zone];look();const near=lamps.fi
  {const n=720,c=round((p.face%(PI*2)+PI*2)%(PI*2)/(PI*2)*n),w=58,q=new Path2D;q.moveTo(p.x,p.y);for(let k=-w;k<=w;k++){const i=((c+k)%n+n)%n;q.lineTo(los.P[i*2]+cos(i/n*PI*2)*9,los.P[i*2+1]+sin(i/n*PI*2)*9)}dg.fillStyle=radial(dg,p.x,p.y,245,[[0,K_(.8)],[.7,K_(.5)],[1,K_(0)]]);dg.fill(q)} // headlamp
  lampsNow=near;for(const[l,a]of near){dg.globalAlpha=a;dg.fillStyle=radial(dg,l.x,l.y,l.r,[[0,K_(1)],[.45,K_(.7)],[1,K_(0)]]);dg.fill(l.path)}
  dg.globalAlpha=1;const lt=(x,y,r,a=1)=>{if(x<ox-r||y<oy-r||x>ox+VW+r||y>oy+VH+r)return;dg.globalAlpha=a;dg.drawImage(glow,x-r,y-r,r*2,r*2)};
- for(const o of S.props)if(!o.done||o.k==='valve')lt(o.x,o.y,o.k==='depot'?90:o.k==='lift'?80:42);for(const j of S.jets)lt(j.x,j.y,48+(still?0:random()*16));for(const c of S.clouds)lt(c.x,c.y,c.r*1.3);for(const s of S.shots)lt(s.x,s.y-GUNZ,18);for(const b of blasts)lt(b.x,b.y,b.r*2.4);for(const q of flashL)lt(q.x,q.y,q.r);for(const c of clashes)lt(c.x,c.y,[40,75,130][c.n],clashLight(c));for(const m of S.marks)lt(m.x,m.y,m.r*1.6);if(S.boss===1)lt(mid(AR).x,mid(AR).y,230,.6);
+ for(const o of S.props)if(!o.done||o.k==='valve')lt(o.x,o.y,o.k==='depot'?90:o.k==='lift'?80:42);for(const j of S.jets)lt(j.x,j.y,48+(still?0:random()*16));for(const c of S.clouds)lt(c.x,c.y,c.r*1.3);for(const s of S.shots)lt(s.x,s.y-GUNZ,18);for(const b of blasts)lt(b.x,b.y,b.r*2.4);for(const q of flashL)lt(q.x,q.y,q.r);for(const c of clashes)lt(c.x,c.y,[40,75,130][c.n],clashLight(c));for(const m of S.marks)lt(m.x,m.y,m.r*1.6);if(S.boss===1){lt(mid(AR).x,mid(AR).y,230,.6);for(const e of S.E)if(FOES[e.k].boss)lt(e.x,e.y-14,95,.75)}
  g.setTransform(1,0,0,1,0,0);g.drawImage(dk,0,0);g.translate(-ox,-oy);
  g.globalCompositeOperation='lighter';for(const[l,a]of near){g.globalAlpha=a;g.fillStyle=radial(g,l.x,l.y,l.r,[[0,`rgba(${LAMPC[S.zone]},.24)`],[.5,`rgba(${LAMPC[S.zone]},.08)`],[1,`rgba(${LAMPC[S.zone]},0)`]]);g.fill(l.path)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
-function drawFog(ox,oy){fg.setTransform(1,0,0,1,0,0);fg.globalCompositeOperation='source-over';fg.globalAlpha=1;fg.fillStyle='#0a0b08';fg.fillRect(0,0,VW,VH);fg.globalCompositeOperation='destination-out';fg.translate(-ox,-oy);fg.globalAlpha=.42;fg.imageSmoothingEnabled=true;fg.drawImage(seenC,0,0,W*T,H*T);fg.globalAlpha=1;fg.fillStyle='#000';fg.fill(los.path);
+function drawFog(ox,oy){fg.setTransform(1,0,0,1,0,0);fg.globalCompositeOperation='source-over';fg.globalAlpha=1;fg.fillStyle='#0a0b08';fg.fillRect(0,0,VW,VH);fg.globalCompositeOperation='destination-out';fg.translate(-ox,-oy);fg.globalAlpha=.42;fg.imageSmoothingEnabled=true;fg.drawImage(seenC,0,0,W*T,H*T);fg.globalAlpha=1;fg.fillStyle='#000';fg.fill(los.path);if(S.boss===1){fg.globalAlpha=.94;fg.fillRect(AR.x*T,AR.y*T,AR.w*T,AR.h*T)}
  g.setTransform(1,0,0,1,0,0);g.drawImage(fogc,0,0);g.translate(-ox,-oy)}
 

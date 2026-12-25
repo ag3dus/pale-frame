@@ -56,10 +56,13 @@ function armStep(A,fire,dt){const p=S.p,st=armState(A.i),w=A.w,gun=w.kind==='gun
  const pw=main&&p.pw,C=gun?null:pw?POWER:comboOf(A)[st.cb||0],h=pw?POWER.hit:w.hit;st.sw+=dt*boost/(gun?w.swing/A.rate:D.beat*C.time);
  if(main&&!gun&&st.sw>h*.76&&!st.lg){st.lg=1;stepIn(w.step*C.step*(p.rs?1.7:1))}
  if(pw&&!st.cue&&st.sw>h*.7){st.cue=1;snd('peak')}
- if(st.sw>h&&!st.hit){st.hit=1;st.cue=0;if(gun)st.am--;strike(A,st)}
+ if(st.sw>h&&!st.hit){st.hit=1;st.cue=0;if(gun)st.am--;strike(A,st)}else if(!gun&&st.hit)carryOn(A,st,h)
  if(st.sw>=1){st.sw=gun&&fire&&st.am>0&&!(st.rl>0)?-.001:-1;if(main)p.cbt=.5;else st.cbt=.5}}
 // the other melee arms: wherever the leading swing is, they are at the same point of theirs, so every blade lands together
-function follow(A,st,ld,L){if(ld.sw<0){st.sw=-1;return}if(st.n!==ld.n||st.sw<0){st.n=ld.n;st.hit=ld.hit;st.cb=ld.cb||0}const t=whenOf(ld.sw,L.i?L.w.hit:hitAt());st.sw=t<1?t*A.w.hit:A.w.hit+(t-1)*(1-A.w.hit);if(ld.hit&&!st.hit){st.hit=1;strike(A,st)}}
+function follow(A,st,ld,L){if(ld.sw<0){st.sw=-1;return}if(st.n!==ld.n||st.sw<0){st.n=ld.n;st.hit=ld.hit;st.cb=ld.cb||0}const t=whenOf(ld.sw,L.i?L.w.hit:hitAt());st.sw=t<1?t*A.w.hit:A.w.hit+(t-1)*(1-A.w.hit);if(ld.hit&&!st.hit){st.hit=1;strike(A,st)}else if(st.hit)carryOn(A,st,A.w.hit)}
+// past the moment of contact the edge is still going: whatever it reaches on the way through is hit as well, once
+function carryOn(A,st,h){const t=whenOf(st.sw,h),B=st.blow;if(!B||t>1.3||!(t>B.t))return;const p=S.p;let n=0;for(const e of S.E)if(!e.dead&&e.st!=='under'&&!B.got.has(e)&&cutsThrough(p,A,st,e,B.t,t)&&clearTo(p,e)){B.got.add(e);hurtFoe(e,B.m,B.o);n++}B.t=t;if(n){fx.shake(A.w.shake*.7);snd('hit');snd('flesh')}}
+const clearTo=(p,e)=>{const d=hypot(e.x-p.x,e.y-p.y);return d<16||ray(p.x,p.y,atan2(e.y-p.y,e.x-p.x),max(0,d-FOES[e.k].r-3))===null};
 // the step into a swing. Push towards the target and it goes further, pull back and it is shorter. It stops short of running anyone over
 function stepIn(L){const p=S.p,a=p.face;let room=1e9;for(const e of S.E){if(e.dead||e.st==='under')continue;const d=hypot(e.x-p.x,e.y-p.y);if(abs(angDiff(atan2(e.y-p.y,e.x-p.x),a))<.7)room=min(room,d-FOES[e.k].r-13)}
  L*=p.mA==null?1:1+.35*cos(p.mA-a);L=min(L,max(12,room*9.6));p.vx+=cos(a)*L;p.vy+=sin(a)*L}
@@ -68,12 +71,13 @@ function strike(A,st){const p=S.p,w=A.w,a=st.face,main=!A.i,gun=w.kind==='gun',p
   p.vx-=cos(a)*w.rec*k;p.vy-=sin(a)*w.rec*k;fx.kick(a+PI,w.shake*k);if(w.shake>3)fx.shake(w.shake*k);fx.gunfire(A.i,a,A.type);snd(A.type);return}
  const seen=new Set,spin=mv==='spin',slam=mv==='slam',reach=w.reach*C.reach*(fin?D.reach:1)*(main&&p.rs?1.12:1),arc=w.arc*C.arc;let any=0,hits=0;
  const o={from:p,kb:w.kb*(fin?1.5:pw?POWER.kb:1)*k,heavy:heavy&&main,stun:pw?POWER.stun:fin?.35:0,tear,fin:fin||pw};
+ const got=new Set,land=e=>{got.add(e);hurtFoe(e,m,o);hits++};st.blow={m,o,got,t:1};
  if(main)fx.dust(p.x+cos(a)*8,p.y+4+sin(a)*6,pw?8:3); // the front foot comes down
- if(slam){const ham=A.type==='hammer',d0=ham?20:26,x=p.x+cos(a)*d0,y=p.y+sin(a)*d0,R=(ham?25:17)*(pw?1.4:1)*D.reach;fx.crater(x,y,(ham?15:10)*(pw?1.3:1));fx.ring(x,y,R+6,'#d8d2bb');fx.dust(x,y,pw?22:12);circleTiles(x,y,(ham?17:12)*(pw?1.3:1),bd,1);for(const e of S.E)if(!e.dead&&e.st!=='under'){const r=FOES[e.k].r,d=hypot(e.x-p.x,e.y-p.y);if(hypot(e.x-x,e.y-y)<R+r||d<d0&&abs(angDiff(atan2(e.y-p.y,e.x-p.x),a))<.5){hurtFoe(e,m,{...o,stun:max(o.stun,.45)});hits++}}any=1}
+ if(slam){const ham=A.type==='hammer',d0=ham?20:26,x=p.x+cos(a)*d0,y=p.y+sin(a)*d0,R=(ham?25:17)*(pw?1.4:1)*D.reach;fx.crater(x,y,(ham?15:10)*(pw?1.3:1));fx.ring(x,y,R+6,'#d8d2bb');fx.dust(x,y,pw?22:12);circleTiles(x,y,(ham?17:12)*(pw?1.3:1),bd,1);for(const e of S.E)if(!e.dead&&e.st!=='under'){const r=FOES[e.k].r,d=hypot(e.x-p.x,e.y-p.y);if(hypot(e.x-x,e.y-y)<R+r||d<d0&&abs(angDiff(atan2(e.y-p.y,e.x-p.x),a))<.5){got.add(e);hurtFoe(e,m,{...o,stun:max(o.stun,.45)});hits++}else if(cutsThrough(p,A,st,e,.84,1)&&clearTo(p,e))land(e)}any=1}
  else{const N=spin?9:2,sp=spin?PI/9:arc/2;
  for(let q=-N;q<=N;q++)for(let d=4;d<=reach;d+=3){const x=floor((p.x+cos(a+q*sp)*d)/T),y=floor((p.y+sin(a+q*sp)*d)/T);if(solid(x,y)){const id=y*W+x;if(!seen.has(id)){seen.add(id);if(hurtTile(x,y,bd,1)){any=1;fx.sparks(x*T+8,y*T+8,a+PI,3)}}break}}
- for(const e of S.E){if(e.dead)continue;const r=FOES[e.k].r,dx=e.x-p.x,dy=e.y-p.y,d=hypot(dx,dy);if(d>reach+r+3)continue;const da=abs(angDiff(atan2(dy,dx),a));
-  if(spin||d<r+7||(w.kind==='thrust'?abs(sin(da)*d)<r+(fin||pw?9:5)&&da<1.5:da<arc*1.9+r/max(d,1)))if(ray(p.x,p.y,atan2(dy,dx),max(0,d-r-3))===null||d<16){hurtFoe(e,m,o);any=1;hits++}}}
+ for(const e of S.E){if(e.dead||e.st==='under')continue;const r=FOES[e.k].r,dx=e.x-p.x,dy=e.y-p.y,d=hypot(dx,dy),da=abs(angDiff(atan2(dy,dx),a));
+  if(d<=reach+r+3&&(spin||d<r+7||(w.kind==='thrust'?abs(sin(da)*d)<r+(fin||pw?9:5)&&da<1.5:da<arc*1.9+r/max(d,1)))||cutsThrough(p,A,st,e,.84,1))if(clearTo(p,e)){land(e);any=1}}}
  const f=pw?POWER.stop:fin?1.6:1;if(any){fx.shake(w.shake*f*k);fx.kick(a,w.shake*(f+.2)*k);if(main)fx.stop(w.stop*f*(hits?1:.6));if(main&&(heavy||fin))fx.punch(pw?.06:fin?.035:.015);snd(heavy?'slam':'hit');if(pw)snd('boom');if(hits)snd('flesh')}else if(heavy)snd('whoosh')}
 
 // ---- taking machines apart ----

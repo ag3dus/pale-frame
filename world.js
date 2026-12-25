@@ -91,8 +91,7 @@ function hurtTile(x,y,d,mine){
 function circleTiles(cx,cy,r,d,mine){for(let y=floor((cy-r)/T);y<=(cy+r)/T;y++)for(let x=floor((cx-r)/T);x<=(cx+r)/T;x++)
  if(solid(x,y)&&hypot(clamp(cx,x*T,x*T+T)-cx,clamp(cy,y*T,y*T+T)-cy)<r){const m=at(x,y);if(m!==HULL&&m!==GATE)hurtTile(x,y,d,mine)}}
 function blocked(x,y,r){for(let j=floor((y-r)/T);j<=floor((y+r-.01)/T);j++)for(let i=floor((x-r)/T);i<=floor((x+r-.01)/T);i++)if(solid(i,j))return[i,j]}
-function move(o,dx,dy,r,fly){if(fly){o.x=clamp(o.x+dx,8,W*T-8);o.y=clamp(o.y+dy,8,H*T-8);return null}
- let hit=null;const n=max(1,ceil(max(abs(dx),abs(dy))/3));
+function move(o,dx,dy,r){let hit=null;const n=max(1,ceil(max(abs(dx),abs(dy))/3));
  for(let k=0;k<n;k++){let b=blocked(o.x+dx/n,o.y,r);if(b)hit=b;else o.x+=dx/n;b=blocked(o.x,o.y+dy/n,r);if(b)hit=b;else o.y+=dy/n}return hit}
 // Walk a line in small steps; returns the first solid tile, or null.
 function ray(x,y,a,len){for(let d=0;d<=len;d+=4){const i=floor((x+cos(a)*d)/T),j=floor((y+sin(a)*d)/T);if(solid(i,j))return{i,j,d}}return null}

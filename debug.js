@@ -50,6 +50,6 @@ function drawDebug(ox,oy,zz){if(!dbg.on||!dbg.boxes)return;const p=S.p,X=x=>((x-
  ring_(p.x,p.y,4.5,'#7dffb0');if(parryOpen()){c.strokeStyle='#fff';c.beginPath();c.moveTo(X(p.x),Y(p.y));c.arc(X(p.x),Y(p.y),22*K,p.face-PARRY.arc,p.face+PARRY.arc);c.closePath();c.stroke()}
  for(const A of D.arms)if(A.w.reach&&!A.i)ring_(p.x,p.y,A.w.reach,'#7dffb055');
  for(const s of S.shots)ring_(s.x,s.y,s.r,s.foe?'#ff6a4a':'#fff');
- for(const e of S.E){if(e.dead||hypot(e.x-p.x,e.y-p.y)>260)continue;const f=FOES[e.k];ring_(e.x,e.y,f.r,'#ffd23a');if(e.st==='wind'&&MECH[e.k]&&e.k!=='kettle')ring_(e.x+cos(e.dir)*13,e.y+sin(e.dir)*13,areaOf(e),'#ff6a4a');if(LIMBS(e)&&!lost(e,'H')){const b=headBox(e),w=b.w+5,h=b.h+5;c.strokeStyle='#f0a868';c.strokeRect(X(b.x-w/2),Y(b.y-h/2),w*K*(1+zz),h*K*(1+zz))}
+ for(const e of S.E){if(e.dead||hypot(e.x-p.x,e.y-p.y)>260)continue;const f=FOES[e.k];ring_(e.x,e.y,f.r,'#ffd23a');if(e.st==='wind'&&MECH[e.k]&&e.k!=='kettle')ring_(e.x,e.y,blowOf(e).r+5,'#ff6a4a');if(LIMBS(e)&&!lost(e,'H')){const b=headBox(e),w=b.w+5,h=b.h+5;c.strokeStyle='#f0a868';c.strokeRect(X(b.x-w/2),Y(b.y-h/2),w*K*(1+zz),h*K*(1+zz))}
   c.fillStyle='#fff';c.strokeStyle='#000';const t=`${e.stun>0?'stunned '+e.stun.toFixed(1):e.st+(e.tm>0?' '+e.tm.toFixed(1):'')}  ${round(e.hp)}`;c.strokeText(t,X(e.x),Y(e.y+f.r+10));c.fillText(t,X(e.x),Y(e.y+f.r+10))}
  c.restore()}
