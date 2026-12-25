@@ -144,7 +144,7 @@ function townLayer(L,vis){for(const e of folk)if(vis(e.x,e.y,60))L.push([e.y+(e.
 
 // ---- coming and going ----
 // what a stage is made of: put away while you are on the Landing, so you come back to the same holes in the same walls
-const STAGE=['zone','t','fl','hp','seen','rooms','E','props','items','gate','valves','boss','tries','cleared','arena','shop','said','st','lm','train','falls','live','jobs','hid'];
+const STAGE=['zone','t','fl','hp','seen','rooms','E','props','items','gate','valves','boss','tries','cleared','arena','door','dgo','shop','said','st','lm','train','falls','live','jobs','hid'];
 const inPen=p=>{const x=p.x/T-TX0,y=p.y/T-TY0;return x>2&&x<12&&y>18&&y<25};
 // weapons stay down past the line
 const truce=()=>S.zone===TOWN&&!inPen(S.p);

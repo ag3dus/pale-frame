@@ -304,7 +304,7 @@ const RADIO={
  water:'Water carries it. Everything standing in there just found out.',
  lava:'Get out of that. Your plate melts at nine hundred and that is hotter.',
  fuel:'Tank car. Run.',
- 0:'Oda here. The Yards went quiet nine days ago and the machines kept working. Throw the three breakers and the bulkhead will open.',
+ 0:'Oda here. The Yards went quiet nine days ago and the machines kept working. Throw the three breakers to unlock the yellow bulkhead.',
  1:'Generator Halls. Governor is still up, and it is still governing. Mind the shields. They drop when the machine swings, and one heavy hit knocks them aside.',
  2:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',
  pipe:'Live cables run in the walls. Cut one and stand by it: your battery fills, and they fry.',
@@ -314,5 +314,5 @@ const RADIO={
  focus:'When they crowd you, breathe. Hit focus, that is Z, and everything slows down except you. It lasts as long as your stamina does.',
  cut:'That one is finished. Slow it down and take it apart properly. The lit core is worth having.',
  vault:'Survey has a sealed room with no door on your map. So go and make it one.',
- valve:'Breaker thrown. They heard that.',gate:'All three breakers thrown. Bulkhead is open.',low:'Battery is low. Find a cable or give it a second.',
+ valve:'Breaker thrown. They heard that.',gate:'All three breakers thrown. The yellow bulkhead is unlocked. Walk up to it.',low:'Battery is low. Find a cable or give it a second.',
  win:'It stopped. Listen to that. Come home, or go round again: the deeper shift pays better.'};

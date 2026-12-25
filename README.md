@@ -149,6 +149,8 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `data.js` | Every number and table you would want to tune |
 | `world.js`, `maps.js` | Map generation, the layout of each stage, and tiles |
 | `place.js` | What the stages are made of: floors, rock, and everything built on them |
+| `burst.js` | Breaking things: they fly apart into the pixels they were drawn with |
+| `door.js` | The sliding bulkhead in front of each boss, and its three breaker lights |
 | `hazard.js` | The train, live water, lava, belts, and the towers you can bring down |
 | `sim.js` | Rules: hero, machines, bosses, loot, progress |
 | `parts.js` | Limbs, grafting, and every arm the mech carries |

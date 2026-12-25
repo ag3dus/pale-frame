@@ -10,7 +10,8 @@ function fan(x0,y0,R,N,mark,stop=opaque){const P=new Float32Array(N*2),i0=floor(
   for(;;){if(tx<ty){t=tx;tx+=ax;i+=sx}else{t=ty;ty+=ay;j+=sy}if(t>=R){t=R;break}if(stop(i,j))break;mark.add(j*W+i)}P[k*2]=x0+dx*t;P[k*2+1]=y0+dy*t}
  return P}
 // blocks that face any of those open tiles are lit as whole blocks, so rooms keep their walls
-function faces(open){const w=new Set,front=new Set;for(const n of open){const x=n%W,y=(n-x)/W;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((i||j)&&at(x+i,y+j)>0){w.add((y+j)*W+x+i);const b=j<0&&!i&&builtOn(x+i,y+j);if(b&&BUILT[b.k].whole)front.add(b)}}for(const b of front)for(let j=0;j<BUILT[b.k].h;j++)for(let i=0;i<BUILT[b.k].w;i++)w.add((b.y+j)*W+b.x+i);return w}
+function faces(open){const w=new Set,front=new Set;for(const n of open){const x=n%W,y=(n-x)/W;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((i||j)&&at(x+i,y+j)>0){w.add((y+j)*W+x+i);const b=j<0&&!i&&builtOn(x+i,y+j);if(b&&BUILT[b.k].whole)front.add(b)}}for(const b of front)for(let j=0;j<BUILT[b.k].h;j++)for(let i=0;i<BUILT[b.k].w;i++)w.add((b.y+j)*W+b.x+i);
+ const n=(AR.y+AR.h/2)*W+AR.x;if(S.t[n]===GATE&&[0,1,W,W+1,-W,1-W].some(k=>w.has(n+k)))for(let j=-2;j<3;j++){w.add(n+j*W);w.add(n+j*W+1)}return w}
 function litPath(P,walls){const q=new Path2D;q.moveTo(P[0],P[1]);for(let k=2;k<P.length;k+=2)q.lineTo(P[k],P[k+1]);q.closePath();for(const n of walls)q.rect(n%W*T,floor(n/W)*T,T,T);return q}
 const los={x:-1,y:-1,path:null,P:null};let losOld=true;
 function look(){const p=S.p;if(!losOld&&los.path&&hypot(p.x-los.x,p.y-los.y)<.4)return;losOld=false;const open=new Set,P=fan(p.x,p.y,VIEWR,720,open),walls=faces(open);vt.fill(0);for(const n of open)vt[n]=1;for(const n of walls)vt[n]=1;los.x=p.x;los.y=p.y;los.P=P;los.path=litPath(P,walls)}

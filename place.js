@@ -153,23 +153,22 @@ function screenTile(c,n,x,y,X,Y,m){const q=(col,a,b,w,h,p,r)=>{c.fillStyle=col;c
  else{if(wide){c.globalAlpha=.3;q('#9fb8b4',0,1,16,10,0,.7);c.globalAlpha=.5;for(let k=0;k<5;k++)q('#dfeae6',(x*5%9)+k,9-k*2,2,2);c.globalAlpha=1;q('#1b1c17',0,0,16,1);q('#77796f',0,1,16,1,0,-.6);q('#1b1c17',0,11,16,5);q('#6b6656',0,11,16,2,0,-.3);q('#4d493d',0,13,16,2,0,.8)}else{q('#1b1c17',5,0,6,16);q('#77796f',6,0,1,16,-.5,0);c.globalAlpha=.45;q('#9fb8b4',7,0,2,16,0,0);c.globalAlpha=1;q('#4d493d',9,0,1,16,.5,0)}if(post){q('#1b1c17',6,0,4,16);q('#8a8c82',7,0,2,15,-.4,0)}}}
 const CLEAR=m=>m===FENCE||m===GLASS;
 function drawTile(c,n,x,y,X,Y){
- const Z=ZONES[S.zone],m=at(x,y),f=S.fl[y*W+x],q=(col,a,b,w,h)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h)},so=(a,b)=>{const v=at(a,b);return v!==0&&!CLEAR(v)},L=so(x-1,y),U=so(x,y-1),B=so(x,y+1),R=so(x+1,y);
- if(m!==ROCK&&m!==VEIN||LOOKS[S.zone].wild&&!(L&&U&&B&&R)){floorTile(c,n,x,y,X,Y,f);if(!m||m>=STEEL)litterTile(c,n,x,y,X,Y,f);const l=matAt.get(y*W+x);if(l)for(const i of l){const s=S.st[i],A=artOf(s);c.drawImage(A.im,(x-s.x)*T,(y-s.y)*T,T,T,X,Y,T,T)}}
+ const Z=ZONES[S.zone],m0=at(x,y),m=m0===GATE?0:m0,f=S.fl[y*W+x],q=(col,a,b,w,h,u,v)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h);if(u!==undefined){n.fillStyle=NRM(u,v);n.fillRect(X+a,Y+b,w,h)}},so=(a,b)=>{const v=at(a,b);return v!==0&&v!==GATE&&!CLEAR(v)},L=so(x-1,y),U=so(x,y-1),B=so(x,y+1),R=so(x+1,y);
+ if(m!==ROCK&&m!==VEIN||LOOKS[S.zone].wild&&!(L&&U&&B&&R)){floorTile(c,n,x,y,X,Y,f);if(!m&&doorway(x,y))doorFloor(q,x>AR.x);else if(!m||m>=STEEL)litterTile(c,n,x,y,X,Y,f);const l=matAt.get(y*W+x);if(l)for(const i of l){const s=S.st[i],A=artOf(s);c.drawImage(A.im,(x-s.x)*T,(y-s.y)*T,T,T,X,Y,T,T)}}
  if(!m||m>=STEEL){c.globalAlpha=.4;if(U)q(INK,0,0,16,5);if(L)q(INK,0,0,3,16);c.globalAlpha=1;if(!m)return}
  const near=(n_)=>{n.fillStyle=FLAT_;n.fillRect(X,Y,16,16);n.fillStyle=NRM(0,-.6);if(!U)n.fillRect(X,Y,16,2);n.fillStyle=NRM(-.6,0);if(!L)n.fillRect(X,Y,1,16);n.fillStyle=NRM(.6,0);if(!R)n.fillRect(X+15,Y,1,16);if(!B){n.fillStyle=NRM(0,.45);n.fillRect(X,Y+7,16,1);n.fillStyle=NRM(0,.8);n.fillRect(X,Y+8,16,8)}};
  if(m===ROCK||m===VEIN)rockTile(c,n,x,y,X,Y,m,L,U,B,R);
  else if(CLEAR(m)){screenTile(c,n,x,y,X,Y,m)}
  else if(builtAt[y*W+x])builtTile(c,n,S.st[builtAt[y*W+x]-1],x,y,X,Y);
- else{near();if(m===PANEL||m===PIPE||m===CONC||m===HULL||m===GATE){
-   const k=m===CONC?['#807f75','#9b998c','#504f47','#6b6a60']:m===HULL?['#3b3d38','#54574f','#23251f','#2d2f2a']:m===GATE?['#96713a','#b18c52','#4f3a1e','#7d5d2f']:Z.panel;
+ else{near();if(m===PANEL||m===PIPE||m===CONC||m===HULL){
+   const k=m===CONC?['#807f75','#9b998c','#504f47','#6b6a60']:m===HULL?['#3b3d38','#54574f','#23251f','#2d2f2a']:Z.panel;
    q(k[0],0,0,16,16);
    if(m===PANEL){if(x%3===0)q(k[3],0,0,1,16);if(y%3===0)q(k[3],0,0,16,1);if(rnd(x,y,7)<.12){q(Z.accent,5,3,6,2)}else if(rnd(x,y,8)<.12){q(k[3],4,3,8,4);q(k[2],5,4,6,2)}}
-   if(m===PANEL||m===PIPE||m===HULL||m===GATE){const n=rnd(x,y,60);if(n<.45){const a=2+floor(rnd(x,y,61)*10),L=3+floor(rnd(x,y,62)*9);q('#5e3f2b',a,0,2,L);q('#7a4d30',a,0,1,ceil(L*.6));q('#5e3f2b',a+3,0,1,ceil(L*.5))}if(n>.7){q(k[2],3+n*6,4,4,2);q(k[3],2+n*6,5,2,2)}if(m===PANEL&&n>.93){q(LINE_,4,3,6,4);q('#4c3322',4,3,6,1);q(k[2],6,5,2,1)}}
+   if(m===PANEL||m===PIPE||m===HULL){const n=rnd(x,y,60);if(n<.45){const a=2+floor(rnd(x,y,61)*10),L=3+floor(rnd(x,y,62)*9);q('#5e3f2b',a,0,2,L);q('#7a4d30',a,0,1,ceil(L*.6));q('#5e3f2b',a+3,0,1,ceil(L*.5))}if(n>.7){q(k[2],3+n*6,4,4,2);q(k[3],2+n*6,5,2,2)}if(m===PANEL&&n>.93){q(LINE_,4,3,6,4);q('#4c3322',4,3,6,1);q(k[2],6,5,2,1)}}
    if(m===CONC){if(rnd(x,y,63)<.4){q('#5a3a28',2,5,7,1);q('#7a4d30',4,5,3,1)}q(k[3],3,4,2,2);q(k[3],10,9,3,1);q(k[1],7,2,3,1);q(k[3],0,15,16,1)}
    if(m===HULL){q(k[3],0,0,16,1);q(k[3],0,0,1,16);q(k[1],3,3,2,2);q(k[1],11,3,2,2);q(k[1],3,11,2,2);q(k[1],11,11,2,2)}
-   if(m===GATE)for(let i=0;i<4;i++){q(INK,i*4,(i%2)*4,3,4);q(INK,(i*4+2)%16,8+(i%2)*4,3,4)}
    if(!U)q(k[1],0,0,16,2);if(!L)q(k[1],0,0,1,16);if(!R)q(k[2],15,0,1,16);
-   if(!B&&m!==GATE){q(k[2],0,8,16,8);q(k[1],0,7,16,1);q(m===PANEL||m===PIPE?k[3]:k[0],0,9,16,1);q(INK,0,15,16,1);if(m===PANEL&&x%2){q(INK,7,10,1,4)}}
+   if(!B){q(k[2],0,8,16,8);q(k[1],0,7,16,1);q(m===PANEL||m===PIPE?k[3]:k[0],0,9,16,1);q(INK,0,15,16,1);if(m===PANEL&&x%2){q(INK,7,10,1,4)}}
    if(m===PIPE){q(INK,0,2,16,10);q('#3a3c35',0,3,16,3);q('#62655a',0,3,16,1);q('#7a4a2b',0,7,16,3);q('#a9693d',0,7,16,1);if(x%2){q('#8d8c7e',6,2,4,10);q('#55574d',6,10,4,2);q('#a9d3f5',7,5,2,2)}else if(rnd(x,y,64)<.5){q('#b8924a',4,7,3,3);q(INK,5,7,1,3)}}}
   else if(m===CRATE){q(LINE_,0,1,16,15);q('#5f6148',1,2,14,8);q('#7c7d61',1,2,14,1);q('#3d3f2e',1,10,14,5);q('#7c7d61',1,9,14,1);q('#a29c80',3,4,5,1);q('#a29c80',3,6,3,1);q('#3d3f2e',7,2,2,8);q(LINE_,6,12,4,1);if(rnd(x,y,65)<.6)q('#6e4429',11,3,2,5);q('#565841',2,12,2,2);q('#565841',12,12,2,2)}
   else if(m===TANK){q(LINE_,2,0,12,16);q('#8c3b28',3,1,10,14);q('#a9563c',4,2,2,12);q('#5a2419',11,2,2,13);q('#b3a987',3,6,10,3);q(LINE_,6,7,4,1);q('#bd7a5e',5,1,5,1);q('#4c4d45',6,0,4,1);q('#4b2c1f',8,10,3,4)}
@@ -180,6 +179,3 @@ function drawTile(c,n,x,y,X,Y){
 // the same lighter and darker dots the art already has, read as bumps and dents
 function emboss(c,n,w,h,X=0,Y=0){const I=c.getImageData(X,Y,w,h),J=n.getImageData(X,Y,w,h),a=I.data,b=J.data,l=new Float32Array(w*h);for(let i=0,o=0;i<l.length;i++,o+=4)l[i]=a[o]*.3+a[o+1]*.59+a[o+2]*.11;
  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const p=(x?l[i-1]:l[i])-(x<w-1?l[i+1]:l[i]),q=(y?l[i-w]:l[i])-(y<h-1?l[i+w]:l[i]);b[i*4]=clamp(b[i*4]+clamp(p*.55,-34,34),18,238);b[i*4+1]=clamp(b[i*4+1]+clamp(q*.55,-34,34),18,238)}n.putImageData(J,X,Y)}
-function drawChunk(i){const cx=i%CW,cy=floor(i/CW),k=chunks[i]||(chunks[i]=mk(C*T,C*T)),k2=bumps[i]||(bumps[i]=mk(C*T,C*T)),c=k.getContext('2d',{willReadFrequently:true}),n=k2.getContext('2d',{willReadFrequently:true});c.imageSmoothingEnabled=n.imageSmoothingEnabled=false;c.clearRect(0,0,C*T,C*T);n.fillStyle=FLAT_;n.fillRect(0,0,C*T,C*T);
- for(let y=0;y<C;y++)for(let x=0;x<C;x++)if(cx*C+x<W&&cy*C+y<H)drawTile(c,n,cx*C+x,cy*C+y,x*T,y*T);emboss(c,n,C*T,C*T)}
-function patchTiles(){if(!dirtyT.size)return;for(const t of dirtyT){const x=t%W,y=(t-x)/W,cx=floor(x/C),cy=floor(y/C),i=cy*CW+cx;if(dirty.has(i)||!chunks[i])continue;const c=chunks[i].getContext('2d'),n=bumps[i].getContext('2d'),X=(x-cx*C)*T,Y=(y-cy*C)*T;for(const k of[c,n]){k.save();k.beginPath();k.rect(X,Y,T,T);k.clip()}c.clearRect(X,Y,T,T);n.fillStyle=FLAT_;n.fillRect(X,Y,T,T);drawTile(c,n,x,y,X,Y);c.restore();n.restore();emboss(c,n,T,T,X,Y)}dirtyT.clear()}

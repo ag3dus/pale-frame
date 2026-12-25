@@ -34,15 +34,14 @@ function buildZone(){
  rooms.forEach(r=>{if(r.k!=='room'&&r.k!=='valve')return;const l=lv+min(3,floor(r.x/(W-30)*4));let budget=min(12,r.w*r.h/26+z)*PACE.crowd,i=0;const plan=random()<.55?pick(SQUADS.filter(q=>q.z.includes(z))).who:null;
   while(budget>0){const k=plan?plan[i++%plan.length]:pick(bag);for(let n=k==='tick'?3:k==='hound'?2:1;n--;)place(k,r,l);budget-=k==='bastion'?2.6:['breacher','bulwark','mule','hound','conductor'].includes(k)?2:1.2}
   if(r.k==='valve'||random()<.3){const el=pick(Object.keys(ELITE).filter(k=>k!=='plated'||!z||r.k!=='valve')),k=r.k==='valve'?(z?'bulwark':'breacher'):pick(bag.filter(k=>k!=='tick'&&k!=='kettle'&&k!=='bastion')),q=r.at;let ok=0;if(q)for(const[i,j]of[[2,0],[-2,0],[0,2],[2,1],[-2,1],[1,2],[-1,2]])if(!ok&&clearAt(q[0]+i,q[1]+j)){ok=1;E.push(foe(k,(q[0]+i)*T+8,(q[1]+j)*T+8,l+1,el))}if(!ok)place(k,r,l+1,el)}});
- Object.assign(S,{t,fl,hp:t.map(m=>m?MAT[m].hp:0),seen:Array(W*H).fill(0),rooms,E,props,items:[],gate:0,valves:0,boss:0,tries:0,cleared:0,arena:null,shop:null,said:{},st:M.st,lm:M.lm,train:M.line?{r:M.line.y,y:M.line.y*T+8,x:-999,d:1,v:0,t:rr(16,24),on:0}:null,falls:[],live:null,
+ Object.assign(S,{t,fl,hp:t.map(m=>m?MAT[m].hp:0),seen:Array(W*H).fill(0),rooms,E,props,items:[],gate:0,door:0,dgo:0,valves:0,boss:0,tries:0,cleared:0,arena:null,shop:null,said:{},st:M.st,lm:M.lm,train:M.line?{r:M.line.y,y:M.line.y*T+8,x:-999,d:1,v:0,t:rr(16,24),on:0}:null,falls:[],live:null,
   jobs:JOBS.filter(j=>j.id!=='vault'||v).sort(()=>random()-.5).slice(0,2).map(j=>({id:j.id,n:0,need:j.need,done:0}))});
  S.arena=arenaCopy();
  const p=S.p;p.x=m0.x;p.y=m0.y+14;p.hp=1e9;p.pr=1e9;p.kits=D.kits;
  for(const k of['shots','clouds','marks','booms','jets'])S[k]=[];classOff();
 }
 const arenaCopy=()=>{const a=[];for(let j=0;j<AR.h;j++)a.push(...S.t.slice((AR.y+j)*W+AR.x,(AR.y+j)*W+AR.x+AR.w));return a};
-function arenaReset(){S.arena.forEach((m,i)=>{const n=(AR.y+floor(i/AR.w))*W+AR.x+i%AR.w;S.t[n]=m===GATE&&S.gate?0:m;S.hp[n]=S.t[n]?MAT[S.t[n]].hp:0});allDirty();pathOld=true}
-function setGate(shut){for(let j=-1;j<2;j++)for(let i=0;i<2;i++){const x=AR.x+i,y=AR.y+AR.h/2+j;S.t[y*W+x]=shut?GATE:0;S.hp[y*W+x]=shut?Infinity:0;redraw(x,y)}pathOld=true}
+function arenaReset(){S.arena.forEach((m,i)=>{const n=(AR.y+floor(i/AR.w))*W+AR.x+i%AR.w;S.t[n]=m;S.hp[n]=m?MAT[m].hp:0});S.door=S.dgo=0;allDirty();pathOld=true}
 
 // sz: '' standard, 's' light, 'b' heavy
 function foe(k,x,y,lvl,elite,sz=dbg.size??(d=>d.boss||!MECH[k]||k==='kettle'?'':random()<(elite?.12:.22)?'s':random()<(elite?.45:.28)?'b':'')(FOES[k])){const d=FOES[k],m=(elite?3.2:1)*(BUILD[sz]?.hp||1)*(d.boss?1+.12*S.tier:1);const hp=round(d.hp*pow(lvl)*m*(d.boss?HARD.boss:HARD.hp*(S.tier?1:HARD.ramp[S.zone]??1)));

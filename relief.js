@@ -24,7 +24,7 @@ function shining(ox,oy){const p=S.p,L=[],add=(x,y,z,r,I,c)=>{const X=x-ox,Y=y-oy
 function relief(ox,oy){if(relOff||bare)return;const t0=performance.now();try{rel=rel||relStart();if(!rel){relOff=true;return}
   const{c,G,tx}=rel;if(c.width!==VW||c.height!==VH){c.width=face_.width=VW;c.height=face_.height=VH;G.viewport(0,0,VW,VH)}
   fc_.setTransform(1,0,0,1,0,0);fc_.fillStyle=FLAT_;fc_.fillRect(0,0,VW,VH);for(let j=max(0,floor(oy/T/C));j<=min(CH-1,floor((oy+VH)/T/C));j++)for(let i=max(0,floor(ox/T/C));i<=min(CW-1,floor((ox+VW)/T/C));i++){const b=bumps[j*CW+i];if(b)fc_.drawImage(b,i*C*T-ox,j*C*T-oy)}
-  drawTrain(fc_,1,ox,oy);
+  drawTrain(fc_,1,ox,oy);drawDoor(fc_,1,ox,oy);
   const up=(i,src)=>{G.activeTexture(G.TEXTURE0+i);G.bindTexture(G.TEXTURE_2D,tx[i]);G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,src)};up(0,scene);up(1,face_);
   const Q=shining(ox,oy),l=new Float32Array(RL*4),k=new Float32Array(RL*4);Q.forEach((q,i)=>{l.set([q[0],q[1],q[2],q[3]],i*4);k.set([...q[5],q[4]],i*4)});G.uniform2f(rel.R,VW,VH);G.uniform4fv(rel.L,l);G.uniform4fv(rel.C,k);G.uniform3f(rel.H,cos(S.p.face),sin(S.p.face),.84);G.uniform1i(rel.n,Q.length);G.drawArrays(G.TRIANGLE_STRIP,0,4);
   g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,0,0);g.restore();relT+=performance.now()-t0;if(++relF>=50){const q=relT/relF;relT=relF=0;if(q>4.5){if(relN>4)relN=max(4,floor(relN*.6));else if(q>10)relOff=true}}}catch(e){relOff=true;console.warn('no relief',e)}}
