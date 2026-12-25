@@ -1,8 +1,8 @@
 // ===== CUT: slow-motion slicing of a nearly dead machine, and bodies that come apart along the cuts =====
 const CUTS=14,CUTT=3.2;                  // most cuts in one go, and seconds of slow motion
 let cut=null;                            // {e, t, lines, pieces, core, ...} while time is slowed
-const canCut=e=>!e.dead&&LIMBS(e)&&e.st!=='under'&&e.st!=='idle'&&e.st!=='intro'&&e.hp<e.mx*(FOES[e.k].boss?.08:.35);
-function cutTarget(){const p=S.p;if(cut||rip||p.over||p.jump>0)return null;let b=null,m=1e9;for(const e of S.E){if(!canCut(e))continue;const d=hypot(e.x-p.x,e.y-p.y);if(d<FOES[e.k].r+36&&d<m&&(d<24||sees(p,e))){m=d;b=e}}return b}
+const canCut=e=>!e.dead&&!(e.ally>0)&&LIMBS(e)&&e.st!=='under'&&e.st!=='idle'&&e.st!=='intro'&&e.hp<e.mx*(FOES[e.k].boss?.08:.35);
+function cutTarget(){const p=S.p;if(cut||rip||p.over||locked())return null;let b=null,m=1e9;for(const e of S.E){if(!canCut(e))continue;const d=hypot(e.x-p.x,e.y-p.y);if(d<FOES[e.k].r+36&&d<m&&(d<24||sees(p,e))){m=d;b=e}}return b}
 
 // ---- cutting a picture into pieces. A line is {x, y, c}: x and y the normal, c its offset ----
 const inkOf=im=>im.getContext('2d').getImageData(0,0,im.width,im.height);
@@ -22,7 +22,7 @@ fx.bisect=(e,a,n=1)=>{const o=bodyPic(e),lines=[];for(let k=0;k<n;k++){const b=n
 
 function startCut(e){const p=S.p,f=FOES[e.k],a=atan2(p.y-e.y,p.x-e.x),o=bodyPic(e);move(p,(e.x+cos(a)*(f.r+17)-p.x),(e.y+sin(a)*(f.r+14)-p.y),4.5);
  cut={e,t:CUTT,n:0,o,ink:inkOf(o.im),lines:[],pieces:[],age:[],flash:[],core:[o.core[0]+rr(-2,2),o.core[1]+rr(-2,2)],got:0,down:null,last:-1,z:0};cut.pieces=carve(cut.ink,[]);
- p.face=a+PI;p.sw=-1;p.pw=p.gd=p.run=p.lnd=p.par=p.pf=0;p.dash=0;hum(1,CUTT);p.vx=p.vy=0;letGo();for(const k in want)want[k]=0;snd('slowin');rings=[];nums=[];puffs=[];$('hud').classList.add('cutting');$('cutui').classList.add('on');$('cutui').querySelector('span').textContent=TOUCH?'Swipe to cut. Hit the lit core.':'Drag or click to cut. Hit the lit core. F to finish.'}
+ p.face=a+PI;p.sw=-1;p.pw=p.gd=p.run=p.lnd=p.par=p.pf=0;p.dash=0;hum(1,CUTT);p.vx=p.vy=0;letGo();if(p.camo)uncloak();for(const k in want)want[k]=0;snd('slowin');rings=[];nums=[];puffs=[];$('hud').classList.add('cutting');$('cutui').classList.add('on');$('cutui').querySelector('span').textContent=TOUCH?'Swipe to cut. Hit the lit core.':'Drag or click to cut. Hit the lit core. F to finish.'}
 const cutPoint=e=>{const x=e.clientX/innerWidth*VW,y=e.clientY/innerHeight*VH,z=1+zoom+cut.z;return[cam.x+VW/2+(x-VW/2)/z,cam.y+VH/2+(y-VH/2)/z]};
 function slash(x1,y1,x2,y2){const c=cut,o=c.o;if(c.lines.length>=CUTS)return;const L=hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L,l={x:nx,y:ny,c:nx*(x1-o.x)+ny*(y1-o.y)},a=atan2(y2-y1,x2-x1),mx=o.x+o.core[0],my=o.y+o.core[1],u=(mx-x1)*cos(a)+(my-y1)*sin(a),px=x1+cos(a)*u,py=y1+sin(a)*u;
  c.flash.push({x:px,y:py,a,t:.22});c.last=c.t;c.n++;snd('slice',c.n);

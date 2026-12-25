@@ -1,22 +1,22 @@
 // ===== FIGHT: parrying, warnings before an attack lands, and weak spots. The numbers are PARRY, CUE and SPOT in data.js =====
 // ---- parry: a short guard in front of you. Catch a blow in it and the attacker is thrown open; catch a round and it goes back ----
 const parryOpen=()=>{const p=S.p;return p.par>PARRY.t-D.par||p.pg>0};
-function parry(){const p=S.p;if(p.over||rip||cut||p.jump>0||p.dash>0||p.par>0||p.fx>0||!fresh())return false;
+function parry(){const p=S.p;if(p.over||rip||cut||locked()||p.dash>0||p.par>0||p.fx>0||!fresh())return false;
  if(p.sw>=0&&D.w.kind!=='gun'&&p.sw>hitAt(p)-.2&&p.sw<.78)return false; // committed to a swing
  p.sw=-1;p.cbt=0;p.kt=0;p.pf=0;p.gd=0;p.lnd=0;p.par=PARRY.t;spend(PARRY.cost);snd('guard');return true}
 // ---- guard: keep holding after the parry and the weapon stays up. It eats most of a blow and pays for it in stamina ----
 const guardHeld=()=>!!(key.par||btns&4);
 function guardStep(){const p=S.p,on=guardHeld()&&!p.over;if(!on){p.gd=0;return}
  if(p.par>0&&PARRY.t-p.par>=D.par){p.par=0;p.gd=1} // the parry window is over: it becomes a guard
- else if(!p.gd&&!want.par&&!(p.par>0)&&!(p.pf>0)&&!(p.sw>=0)&&!(p.dash>0)&&!(p.fx>0)&&!(p.jump>0)&&!(p.kt>0)&&!(p.ct>0)&&!rip&&!cut&&fresh())p.gd=1}
+ else if(!p.gd&&!want.par&&!(p.par>0)&&!(p.pf>0)&&!(p.sw>=0)&&!(p.dash>0)&&!(p.fx>0)&&!locked()&&!(p.kt>0)&&!(p.ct>0)&&!rip&&!cut&&fresh())p.gd=1}
 // what a blocked blow does. Returns the share of it that still gets through
-function block(d,x,y,by,blast){const p=S.p,a=atan2(y-p.y,x-p.x),X=p.x+cos(a)*13,Y=p.y-GUNZ-2+sin(a)*10,soak=blast?GUARD.blast:GUARD.soak;p.sta=(p.sta??D.sta)-d*GUARD.sta;p.sr=PACE.sta.rest;p.gh=GUARD.jolt;p.inv_t=max(p.inv_t,.22);S.blocks=(S.blocks||0)+1;
+function block(d,x,y,by,blast){const p=S.p,a=atan2(y-p.y,x-p.x),X=p.x+cos(a)*13,Y=p.y-GUNZ-2+sin(a)*10,soak=blast?GUARD.blast:GUARD.soak;p.sta=(p.sta??D.sta)-d*GUARD.sta*(1-.18*rank('immov'));p.sr=PACE.sta.rest;p.gh=GUARD.jolt;p.inv_t=max(p.inv_t,.22);S.blocks=(S.blocks||0)+1;
  fx.sparks(X,Y,a,7);fx.dust(p.x-cos(a)*4,p.y+4,3);if(by){const f=FOES[by.k];if(!f.boss){by.vx+=cos(a)*70/f.mass;by.vy+=sin(a)*70/f.mass}by.rs=sideOn(by)}
  if(p.sta<=0){p.gd=0;p.sta=0;p.fx=GUARD.broke;p.inv_t=.5;p.vx-=cos(a)*170;p.vy-=sin(a)*170;fx.stop(.1);fx.shake(7);fx.kick(a+PI,6);snd('broke');fx.num(p.x,p.y-30,'Guard broken','#ff5a4a');return.6}
  p.vx-=cos(a)*75;p.vy-=sin(a)*75;fx.stop(.045);fx.kick(a+PI,3);snd('block');return 1-soak}
 
 // ---- sprint: hold Shift, or keep holding dodge. It burns stamina, and running it dry stops you ----
-function sprintStep(m,dt){const p=S.p,on=key.run&&m>.5&&!p.over&&!(p.sw>=0&&D.w.kind!=='gun')&&!(p.gd>0)&&!(p.par>0)&&!(p.pf>0)&&!(p.fx>0)&&!(p.kt>0)&&!(p.jump>0)&&!(p.ct>0)&&!rip&&!cut;
+function sprintStep(m,dt){const p=S.p,on=key.run&&m>.5&&!p.over&&!(p.sw>=0&&D.w.kind!=='gun')&&!(p.gd>0)&&!(p.par>0)&&!(p.pf>0)&&!(p.fx>0)&&!(p.kt>0)&&!locked()&&!(p.dig>0)&&!(p.ct>0)&&!rip&&!cut;
  if(!on){p.run=0;return}if(p.dash>0)return;if(!(p.run>0)){if((p.sta??D.sta)<SPRINT.min)return;fx.dust(p.x,p.y+3,4)}p.run=1;p.sta=(p.sta??D.sta)-SPRINT.sta*dt;p.sr=max(p.sr||0,.25);if(p.sta<=0){p.sta=0;p.run=0;p.sr=PACE.sta.rest*1.6;key.run=0}}
 
 const facingIt=(x,y)=>{const p=S.p;return hypot(x-p.x,y-p.y)<12||abs(angDiff(atan2(y-p.y,x-p.x),p.face))<PARRY.arc};
@@ -32,20 +32,20 @@ function parryBlow(e){const p=S.p,f=FOES[e.k],a=atan2(e.y-p.y,e.x-p.x);e.rs=side
  else{e.st='rest';e.tm=1.2;e.op=1;fx.num(e.x,e.y-52,`Parry ${e.pos} of ${PARRY.boss}`,'#e9e6d8')}}
 // a round met by the guard flies back at whoever is nearest its line
 function parryShot(s){const p=S.p;if(!parryOpen()||!facingIt(s.x-s.vx*.05,s.y-s.vy*.05))return false;const back=atan2(-s.vy,-s.vx);let a=back,m=.6,boss=0;
- for(const e of S.E){if(e.dead||e.st==='idle'||e.st==='under')continue;const t=atan2(e.y-p.y,e.x-p.x),q=abs(angDiff(t,back));if(q<m&&hypot(e.x-p.x,e.y-p.y)<280){m=q;a=t;boss=FOES[e.k].boss}}
+ for(const e of S.E){if(!mean(e)||e.st==='idle')continue;const t=atan2(e.y-p.y,e.x-p.x),q=abs(angDiff(t,back));if(q<m&&hypot(e.x-p.x,e.y-p.y)<280){m=q;a=t;boss=FOES[e.k].boss}}
  const at_=S.E.find(e=>!e.dead&&!FOES[e.k].boss&&abs(angDiff(atan2(e.y-p.y,e.x-p.x),a))<.01&&hypot(e.x-p.x,e.y-p.y)<150);caught(p.x+cos(back)*20,p.y+sin(back)*20,at_,'shot');Object.assign(s,{x:p.x+cos(a)*11,y:p.y+sin(a)*11,vx:cos(a)*330,vy:sin(a)*330,foe:0,life:1,d:D.dmg*(p.pow||1)*(boss?PARRY.shotBoss:PARRY.shot),kb:90,tear:.9,b:.5,pc:0,ghost:0,ty:'rifle',id:++shotId});return true}
 
 // ---- warnings: every attack gives the same star, the same time before it lands. Pale = you can parry it. Red = get out of the way ----
 // which hand it swings with next: 0 right, 1 left, -1 when there is no blade left to swing
 const handOf=e=>{const o=mechOf(e);if(!o||!o.wp||o.wp==='pistol')return-1;const gone=h=>lost(e,h?'L':'R')||h&&!o.wp2,h=o.wp2?(e.n||0)&1:0;return!gone(h)?h:o.wp2&&!gone(h^1)?h^1:-1};
 // what happens when both arms, or a fist, come down: the ground takes it at the same moment you would
-function touchDown(e){const w=e.sw,a=e.dir,big=w.k==='slam'&&!w.b,z=boneOf(mechOf(e)),x=e.x+cos(a)*(big?SLAMAT(e):13),y=e.y+sin(a)*(big?SLAMAT(e):13);circleTiles(x,y,e.k==='breacher'?16:e.k==='bulwark'?11:10,e.k==='breacher'?4:1);
+function touchDown(e){const w=e.sw,a=e.dir,big=w.k==='slam'&&!w.b,z=boneOf(mechOf(e)),far=big?SLAMAT(e):w.b&&w.k==='slam'?34:13,x=e.x+cos(a)*far,y=e.y+sin(a)*far;if(w.b&&w.k==='slam'){fx.crater(x,y,11);fx.dust(x,y,10);fx.shake(4);snd('slam')}if(e.k==='conductor'&&!w.b){fx.ring(x,y-10,18,'#ffd9a0');for(let k=0;k<5;k++)bolts.push({P:[{x,y:y-8,g:1},{x:x+rr(-19,19),y:y-8+rr(-15,15),g:1}],t:rr(.1,.2),c:1});snd('zap')}circleTiles(x,y,e.k==='breacher'?16:e.k==='bulwark'?11:10,e.k==='breacher'?4:1);
  if(big){fx.crater(x,y,13);fx.dust(x,y,12);fx.shake(5);snd('slam')}else if(!w.b){fx.dust(x,y,3);snd(e.k==='welder'?'hit':'slam')}}
-function blowStep(e,dt,d){if(e.sw&&!e.fell&&e.sc>=STROKE){e.fell=1;touchDown(e)}if(!(e.lv>0))return;e.lv-=dt;const p=S.p;
- if(e.sw?!crossed(e,dt):!(d<FOES[e.k].r+8))return;
- e.lv=0;const hp=p.hp;if(hurtHero(e.lp,e.x,e.y,0,e)!=='p'&&p.hp<hp){fx.kick(e.dir,4);fx.stop(.05)}}
+function blowStep(e,dt,d){if(e.sw&&!e.fell&&e.sc>=STROKE){e.fell=1;touchDown(e)}if(!(e.lv>0))return;e.lv-=dt;sideBlow(e);if(e.ally>0)return;const p=S.p;
+ if(e.sw?!crossed(e,dt):!(hypot(p.x-e.x,p.y-e.y)<FOES[e.k].r+8))return;
+ e.lv=0;const hp=p.hp;if(hurtHero(e.lp,e.x,e.y,0,e)!=='p'&&p.hp<hp){fx.kick(e.dir,4);fx.stop(.05);if(e.sw?.b&&e.sw.k==='hook'){const K=RIVAL.mower;p.vx=-cos(e.dir)*K.pull;p.vy=-sin(e.dir)*K.pull;windUp(e,K.next,e.dir,'wind','reap')}}} // hooked: it has you where it wants you
 function incoming(e,d){const r=PACE.tempo; // seconds until it lands on you, or null
- const x=man(e)&&!gunIn(e)&&e.k!=='kettle'?STROKE:0;switch(e.st){case'crouch':return e.k==='hound'?e.tm/r+max(0,d-17)/POUNCE.v:null;case'pounce':return max(0,d-17)/POUNCE.v;case'wind':return e.tm/r+x;case'sight':return e.tm/r;case'draw':return e.tm/r+max(0,d-26)/390+x;case'dash':return max(0,d-26)/390+x;case'leap':return e.tm+x;case'run':return max(0,d-19)/(FOES[e.k].boss?215:190);default:return null}}
+ const x=man(e)&&!gunIn(e)&&e.k!=='kettle'?STROKE:0;switch(e.st){case'crouch':return e.k==='hound'?e.tm/r+max(0,d-17)/POUNCE.v:null;case'pounce':return max(0,d-17)/POUNCE.v;case'wind':return e.tm/r+x;case'sight':return e.tm/r;case'draw':case'dash':{const q=dashOf(e);return(e.st==='draw'?e.tm/r:0)+max(0,d-q.stop)/q.v+x}case'mow':return e.tm/2;case'leap':return e.tm+x;case'run':return max(0,d-19)/(FOES[e.k].boss?215:190);default:return null}}
 function foresee(e,d){const t=incoming(e,d);if(t===null){e.cq=0;return}if(e.cq||t>CUE.lead)return;e.cq=1;warn(e,e.k!=='kettle')}
 function warn(e,ok){e.gl=CUE.lead;e.gc=ok?1:0;snd(ok?'cue':'warn')}
 
@@ -70,7 +70,7 @@ const onHead=(e,pad=2.5)=>{const b=headBox(e);return abs(aim.x+cam.x-b.x)<b.w/2+
 const headAimed=e=>LIMBS(e)&&!lost(e,'H')&&!!aim.on&&!TOUCH&&onHead(e);
 // what the cursor is on: the machine, the part of it, and how high off the floor that spot is. You turn to that machine and your shots climb to exactly there
 function aimLock(){if(!aim.on||TOUCH)return null;const x=aim.x+cam.x,y=aim.y+cam.y;let b=null;
- for(const e of S.E){if(e.dead||e.st==='under'||abs(e.x-x)>44||y>e.y+30||y<e.y-120||!shown(e))continue;const f=FOES[e.k],o=mechOf(e),up=e.y+f.r+(o?sinkOf(e):0)-y-(f.fly?f.boss?10:15:0),head=headAimed(e);
+ for(const e of S.E){if(!mean(e)||abs(e.x-x)>44||y>e.y+30||y<e.y-120||!shown(e))continue;const f=FOES[e.k],o=mechOf(e),up=e.y+f.r+(o?sinkOf(e):0)-y-(f.fly?f.boss?10:15:0),head=headAimed(e);
   if(!head){if(man(e)){if(!(abs(e.x-x)<o.W+5&&up>-4&&up<o.ll+o.th+o.hh+8))continue}else{const[w,t,b_]=beastBox(e);if(abs(e.x-x)>w+3||y<e.y+t-3||y>e.y+b_+3)continue}}if(!b||head>b.head||head===b.head&&e.y>b.e.y)b={e,head,part:head?'H':LIMBS(e)?aimedPart(e):null,z:max(2,e.y-y)}}return b}
 const locks=new WeakMap; // shot -> what it was aimed at
 function lockShot(s,L,one){locks.set(s,L);s.z1=L.z;s.D=max(20,hypot(L.e.x-s.x,L.e.y-s.y));s.n=0;s.z=GUNZ;s.one=one}

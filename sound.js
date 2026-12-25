@@ -65,4 +65,18 @@ flesh(){noise(520,.09,.2);tone(150*f,48,.07,.09,'sine')},tear(){noise(900,.28,.3
  broke(){const o=mixer(1,.5);crunch(2200,.35,.09,o);steel(196,.9,.06,o);scrape(3600,420,.55,.13,1,o);tone(220,34,.5,.2,'sawtooth');tone(110,28,.4,.3,'sine')},
  // a power attack fully wound
  peak(){const o=mixer(1,.4);steel(1397,.45,.03,o);scrape(2600,9000,.2,.06,2,o,n,.7)},
+ // ---- classes ----
+ // lightning: a crack, a buzz running down, and the crackle it leaves
+ zap(){const o=mixer(1,.18);noise(6200,.02,.24,'highpass');crunch(4200,.09,.07,o);tone(2100*f,95,.15,.055,'sawtooth');tone(120*f,48,.12,.16,'sine');for(let k=0;k<6;k++)noise(rr(3200,7800),rr(.008,.03),rr(.04,.11),'bandpass',n+.05+random()*.26)},
+ // a meter that has just filled
+ full(){tone(196,588,.13,.06,'triangle');tone(784,784,.16,.022,'triangle',n+.1);noise(3800,.03,.08,'bandpass',n+.1)},
+ // everything you took, let out
+ pay(){const o=mixer(1,.45);duck(.35,.5);tone(132,24,.55,.42,'sine');crunch(1900,.24,.13,o);noise(420,.32,.3);clang(520*f,rr(.2,.3),.07,o);scrape(3200,240,.35,.09,1.1,o)},
+ hot(){noise(4600,.025,.18);tone(480,960,.08,.06,'triangle');noise(3000,.03,.16,'bandpass',n+.06);tone(240*f,120,.06,.12,'square',n+.06)},
+ toss(){scrape(500,2400,.2,.11,1.1,bus,n,.6)},draw_(){scrape(2400,8600,.17,.11,2.4,mixer(1,.2),n,.75);noise(6800,.015,.1,'highpass',n+.13)},catch(){noise(2400,.035,.2);tone(210*f,84,.07,.16,'sine');steel(430*f,.1,.03)},
+ // bent light: the power runs down out of hearing. Coming back it runs up and pops
+ cloak(){scrape(5600,240,.42,.08,1.5);for(let k=0;k<5;k++)tone(900-k*150,760-k*150,.06,.028,'sine',n+k*.06);tone(74,38,.4,.12,'sine')},uncloak(){scrape(280,6200,.17,.09,1.5,bus,n,.8);tone(180,1040,.13,.035,'sine');noise(5200,.02,.14,'highpass',n+.15)},
+ rewire(){const o=mixer(1,.2);SFX(f,n,m).zap();spit(.42,.07,o,n+.08,1.2);tone(90,360,.5,.05,'sawtooth',n+.06)},
+ magnet(){tone(44,98,1.3,.2,'triangle');scrape(120,1100,1.3,.1,5,bus,n,.85);tone(88,196,1.2,.03,'sawtooth')},snap(){const o=mixer(1,.4);tone(320,26,.42,.42,'sine');crunch(3200,.12,.1,o);noise(7000,.03,.24,'highpass');for(let k=0;k<5;k++)steel(rr(300,900),rr(.06,.16),.018,o,n+random()*.12)},
+ chaff(){noise(3800,.05,.26);tone(300*f,70,.1,.18,'sine');scrape(8800,5400,.7,.07,1,bus,n+.04,.2)},
 cue(){tone(1760,1640,.1,.04,'triangle')},warn(){tone(330,250,.16,.05,'square')},crack(){noise(2700,.07,.24);tone(560*f,130,.08,.12)},clank(){tone(620*f,240,.1,.07);noise(3000,.05,.1)},wreck(){noise(2200,.22,.2);tone(210*f,50,.2,.1)},coin(){tone(920*f,1500,.06,.03)},gear(){tone(440,660,.08,.06);noise(4000,.04,.08)},growl(){tone(74,44,.5,.16,'sawtooth')},ouch(){tone(260,80,.2,.13,'sawtooth')},buzz(){tone(58,54,.5,.16,'sawtooth');noise(5200,.35,.14,'highpass');tone(1900*f,240,.09,.05)},lance(){noise(1300,.16,.42);noise(3600,.4,.16,'highpass');tone(150,34,.2,.34,'sine');tone(900,300,.12,.06)},empty(){tone(130,110,.09,.07)},valve(){tone(190,50,.12,.3,'square');noise(1800,.12,.3);tone(96,34,.9,.14,'sawtooth')},chest(){[392,523,659].forEach((q,i)=>tone(q,q,.18,.05,'square',n+i*.07))},level(){[330,415,494,659].forEach((q,i)=>tone(q,q,.3,.06,'square',n+i*.09))}});

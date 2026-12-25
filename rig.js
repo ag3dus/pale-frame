@@ -1,36 +1,37 @@
 // ===== RIG: how the machines use their bodies. They have the joints you have (pose.js) and throw the same blows, sized to whoever is moving =====
 // What each one knows. A blade swings the moves of pose.js, an arm throws the punches of fists.js. They work through the list, so two in a row are never the same.
 const BLOWS={longblade:['fall','sweep'],hare:['sweep','fall'],twinblade:['fall','fall','shear'],
+ headsman:['flat','sweep'],mower:['reap','sweep'],shade:['stab'],conductor:['cross'],bastion:['slam'],
  welder:['hay','hook','cross'],breacher:['slam'],bulwark:['cross','hay'],foreman:['slam'],
  one:['hay','cross'],none:['kick'],stumps:['lunge']};
 const STRIKES={jab:'L',hook:'L',cross:'R',gut:'R',upper:'R',hay:'R',lunge:'R',slam:'both',kick:'leg'}; // the limb that does it
-const TWOHAND={longblade:1};             // both hands on one weapon
+const TWOHAND={longblade:-5,headsman:-5,mower:-9}; // both hands on one weapon: how far along it the other one holds
 const TOOL={blade:15,ram:4,claw:4,fist:4,gun:9,drill:15}; // how far whatever an arm ends in sticks out past the wrist
-const FOEBLADE=29;                       // and how long their swords are
+const EDGES={blade:{L:29},cleaver:{L:28},knife:{L:15},reaper:{L:28,b:19,w:6}}; // how far the tip of what they hold is from the grip. b = and how long the blade across its end is, w = how far that bends back
 // A blow is wound up, lets fly, meets you STROKE seconds later, and takes FOLLOW seconds to swing through and come back. WOUND = how far into the move the wind-up goes.
 const STROKE=.1,FOLLOW=.5,WOUND=.74;
 const strokeT=s=>s<STROKE?WOUND+(1-WOUND)*s/STROKE:1+(s-STROKE)/FOLLOW;
 // left = seconds until it lands, all = how long the whole thing takes. Up fast, hangs there while you read it, then it comes
-const windT=(left,all)=>{if(left<=STROKE)return 1-(1-WOUND)*max(0,left)/STROKE;const u=1-(left-STROKE)/max(.01,all-STROKE);return WOUND*(u<.72?.92*ease(u/.72,0,1):.92+.08*(u-.72)/.28)};
+const windT=(left,all,up=.72)=>{if(left<=STROKE)return 1-(1-WOUND)*max(0,left)/STROKE;const u=1-(left-STROKE)/max(.01,all-STROKE);return WOUND*(u<up?.92*ease(u/up,0,1):.92+.08*(u-up)/(1-up))}; // up = the share of it that goes into getting there
 
 // ---- the rules side: which blow, with which arm, and what it touches ----
 // every attack starts here
-function windUp(e,t,dir,st='wind',kind){e.st=st;e.cq=0;e.tm=e.tw=t;e.dir=dir;if(!man(e))return;const o=mechOf(e),n=e.bn=(e.bn||0)+1,R=!lost(e,'R'),L=!lost(e,'L'),r=R&&o.wp==='blade',l=L&&o.wp2==='blade';let k,m=0,b=0;
- if(r||l){b=1;const c=3-(e.n||1),B=BLOWS[e.k];if(o.wp2&&r&&l&&!kind){k=B[c%3];m=c===1?1:0}else{k=kind||['fall','sweep'][n&1];m=r?0:1}}
+function windUp(e,t,dir,st='wind',kind){e.st=st;e.cq=0;e.tm=e.tw=t;e.dir=dir;if(!man(e))return;const o=mechOf(e),n=e.bn=(e.bn||0)+1,R=!lost(e,'R'),L=!lost(e,'L'),r=R&&!!EDGES[o.wp],l=L&&!!EDGES[o.wp2];let k,m=0,b=0;
+ if(r||l){b=1;const c=3-(e.n||1),B=BLOWS[e.k];if(o.wp2&&r&&l&&!kind){k=B[c%3];m=c===1?1:0}else{const Q=o.wp2||!B?['fall','sweep']:B;k=kind||Q[n%Q.length];m=r?0:1}}
  else{const B=R&&L&&BLOWS[e.k]||(R||L?BLOWS.one:legsLost(e)?BLOWS.stumps:BLOWS.none);k=B[n%B.length];m=L&&!R?1:0}
  e.wu={k,m,n,b}}
 // a blow leaves the shoulder. From here on it is dangerous until it lands or has gone past
-function letFly(e,pw){e.sw=e.wu;e.sc=0;e.hitT=.34;e.lv=BLOW.live;e.lp=pw;e.fell=0}
+function letFly(e,pw){e.sw=e.wu;e.sc=0;e.sc0=(e.sc0||0)+1;e.hitT=.34;e.lv=BLOW.live;e.lp=pw;e.fell=0}
 const sliceT=e=>(e.sc??9)+since(); // seconds since it let fly
 // the pose of a blow at one moment of it. m = done with the other hand
 const swapped=P=>({...P,g:flip3(P.l),l:flip3(P.g),d:P.ld?flip3(P.ld):[1,0,0],ld:flip3(P.d),e:P.le&&flip3(P.le),le:P.e&&flip3(P.e),tw:-P.tw,ft:P.ft&&[P.ft[1],P.ft[0],P.ft[3],P.ft[2]],spin:-(P.spin||0)});
 function blowPose(e,w,t){t=min(t,2);const Q=w.b?keyAt(w.k,t):punchAt(w.k,t),P={g:Q.g,l:Q.l,d:Q.d,e:Q.e,tw:Q.tw,ln:Q.ln,cr:Q.cr,ft:Q.ft,spin:Q.spin||0},o=mechOf(e);
- if(w.b){if(w.k==='shear')Object.assign(P,{l:flip3(Q.g),ld:flip3(Q.d),le:flip3(Q.e)});else if(o.wp2)Object.assign(P,{l:CARRY.idle[0],ld:CARRY.idle[1]});else if(TWOHAND[e.k]&&!lost(e,'L'))P.hold=HOLD.blade;else P.l=[5,-9,-3]}
+ if(w.b){if(w.k==='shear')Object.assign(P,{l:flip3(Q.g),ld:flip3(Q.d),le:flip3(Q.e)});else if(o.wp2)Object.assign(P,{l:CARRY.idle[0],ld:CARRY.idle[1]});else if(TWOHAND[e.k]&&!lost(e,'L'))P.hold=TWOHAND[e.k];else P.l=[5,-9,-3]}
  return w.m?swapped(P):P}
 // your pose on a body of another size: longer arms reach further, wider shoulders carry the hands further out, longer legs take longer steps
 function fitted(o,P){const z=o.al/13,w=o.W-6*z,f=o.ll/17,v=h=>[h[0]*z,h[1]*z+Math.sign(h[1])*w*min(1,abs(h[1])/6),h[2]*z],g_=v(P.g),q={...P,g:g_,b:[P.tw||0,P.ln||0,P.cr||0],ft:P.ft&&P.ft.map(c=>c*f)};q.l=P.hold?g_.map((c,i)=>c+P.d[i]*P.hold*z):v(P.l);return q}
 // how far it is off the floor, and where the middle of its chest is on the screen in this pose
-const liftOf=e=>{const f=FOES[e.k];return f.fly?(f.boss?10:15)+sin(clock*3+e.x)*1.5:e.st==='leap'?sin(clamp(1-(e.tm-since())/.42,0,1)*PI)*22:e.st==='pounce'?sin(clamp(1-(e.tm-since())/(e.tw||.34),0,1)*PI)*9:!man(e)?0:legsLost(e)===1&&e.mv?abs(sin(e.wk*1.4))*3:hopOf(e)};
+const liftOf=e=>{const f=FOES[e.k];if(e.up>0)return e.up;return f.fly?(f.boss?10:15)+sin(clock*3+e.x)*1.5:e.st==='leap'?sin(clamp(1-(e.tm-since())/.42,0,1)*PI)*22:e.st==='pounce'?sin(clamp(1-(e.tm-since())/(e.tw||.34),0,1)*PI)*9:!man(e)?0:legsLost(e)===1&&e.mv?abs(sin(e.wk*1.4))*3:hopOf(e)};
 function chestAtOf(e,k,V,fr,lift=0){const q=skel(k,V.dir,fr);return[e.x+q.U*(V.dir===2?V.m:1),e.y+FOES[e.k].r+2+sinkOf(e)-lift-q.h+q.top+(q.z>1?q.o.sh:4)]}
 const boneOf=o=>o.al/13;
 // what a blow is touching at moment t: a line on the screen for each limb, from the grip (or the elbow) out to the tip.
@@ -39,20 +40,21 @@ function edgesOf(e,w,t){const o=mechOf(e),P=fitted(o,blowPose(e,w,t)),V=viewOf(f
  if(!w.b&&lim==='leg'){const F=at_([P.ft[0]+2,2.5,(-19+P.ft[2])*o.ll/17]),H=at_([0,2.5,-8*z]);return[[mix(H[0],F[0],.4),mix(H[1],F[1],.4),F[0],F[1]]]}
  const hands=w.b?w.k==='shear'?[0,1]:[w.m?1:0]:lim==='both'?[0,1]:[(lim==='L')!==!!w.m?1:0];
  for(const i of hands){if(lost(e,i?'L':'R')){if(!w.b)out.push([X,Y,...at_([15*z,0,-2])]);continue}const h=i?P.l:P.g,a=at_(h);
-  if(w.b){const b=at_(h.map((c,j)=>c+(i?P.ld:P.d)[j]*FOEBLADE));out.push([...a,...b])}
+  if(w.b){const K=EDGES[i?o.wp2:o.wp]||EDGES.blade,tip_=h.map((c,j)=>c+(i?P.ld:P.d)[j]*K.L),b=at_(tip_);out.push([...a,...b]);if(K.b){const q=i?P.le:P.e;out.push([...b,...at_(tip_.map((c,j)=>c+q[j]*K.b-(i?P.ld:P.d)[j]*K.w))])}}
   else{const E=at_(elbow(V,P.b[0],o.W,h,i,0,z)),n=hypot(a[0]-E[0],a[1]-E[1])||1,L=(TOOL[o.arm]||4)*(z>1.6?1.6:1);out.push([...E,a[0]+(a[0]-E[0])/n*L,a[1]+(a[1]-E[1])/n*L])}}
  return out}
 const EDGELIVE=[.8,1.26]; // from when to when the edge counts
 // did it cross your body since the last tick? An open parry reaches out a little to meet it
+function touches(e,w,t,g,fat){const p=S.p;for(const[x0,y0,x1,y1]of edgesOf(e,w,t)){const n=ceil(hypot(x1-x0,y1-y0)/3);for(let l=1;l<=n;l++){const X=x0+(x1-x0)*l/n-p.x,Y=y0+(y1-y0)*l/n-p.y;if(abs(X)<7+g+fat&&Y>-36-g-fat&&Y<-2+fat)return true}}return false}
 function crossed(e,dt){const p=S.p,g=parryOpen()?4:0,w=e.sw,a=max(EDGELIVE[0],strokeT(e.sc-dt)),b=min(EDGELIVE[1],strokeT(e.sc)),fat=w.b?0:2;
- for(let t=a;t<=b+.001;t+=.02)for(const[x0,y0,x1,y1]of edgesOf(e,w,t)){const n=ceil(hypot(x1-x0,y1-y0)/3);for(let l=1;l<=n;l++){const X=x0+(x1-x0)*l/n-p.x,Y=y0+(y1-y0)*l/n-p.y;if(abs(X)<7+g+fat&&Y>-36-g-fat&&Y<-2+fat)return true}}
+ for(let t=a;t<=b+.001;t+=.012)if(touches(e,w,t,g,fat))return true;
  return w.k==='slam'&&!w.b&&b>=1&&a<=1.06&&hypot(p.x-e.x-cos(e.dir)*SLAMAT(e),p.y-e.y-sin(e.dir)*SLAMAT(e))<SLAMR(e)}
 const SLAMAT=e=>15*boneOf(mechOf(e)),SLAMR=e=>13*boneOf(mechOf(e)); // both arms into the floor: where, and how wide it shakes it
 // ---- the warning on the floor. It is that same path, so standing off it is standing clear. It fills up as the blow comes ----
 const pathCache={},PATHR=74;
 function pathOf(e){const w=e.wu,f=faced(e),id=[e.k,e.lost||'',w.k,w.m,w.b,round(f*10)].join('.');if(pathCache[id])return pathCache[id];
  const N=PATHR*2,on=new Uint8Array(N*N),keep={x:e.x,y:e.y,sc:e.sc},put=(x0,y0,x1,y1)=>{for(let y=max(0,ceil(y0));y<=min(N-1,y1);y++)for(let x=max(0,ceil(x0));x<=min(N-1,x1);x++)on[y*N+x]=1};
- for(let t=EDGELIVE[0];t<EDGELIVE[1];t+=.012){const s=t<1?(t-WOUND)/(1-WOUND)*STROKE:STROKE+(t-1)*FOLLOW,go=7*(1-.84**(s*60)),dx=PATHR+cos(f)*go-e.x,dy=PATHR+sin(f)*go-e.y;for(const[x0,y0,x1,y1]of edgesOf(e,w,t)){const n=ceil(hypot(x1-x0,y1-y0)/3);for(let l=1;l<=n;l++){const X=x0+(x1-x0)*l/n+dx,Y=y0+(y1-y0)*l/n+dy;put(X-6,Y+3,X+6,Y+35)}}}
+ for(let t=w.k==='mow'?.44:EDGELIVE[0];t<EDGELIVE[1];t+=.012){const s=t<1?(t-WOUND)/(1-WOUND)*STROKE:STROKE+(t-1)*FOLLOW,go=w.k==='mow'?0:7*(1-.84**(s*60)),dx=PATHR+cos(f)*go-e.x,dy=PATHR+sin(f)*go-e.y;for(const[x0,y0,x1,y1]of edgesOf(e,w,t)){const n=ceil(hypot(x1-x0,y1-y0)/3);for(let l=1;l<=n;l++){const X=x0+(x1-x0)*l/n+dx,Y=y0+(y1-y0)*l/n+dy;put(X-6,Y+3,X+6,Y+35)}}}
  if(w.k==='slam'&&!w.b){const a=SLAMAT(e),r=SLAMR(e),X=PATHR+cos(f)*(a+4),Y=PATHR+sin(f)*(a+4);for(let y=-r;y<=r;y++){const q=sqrt(max(0,r*r-y*y));put(X-q,Y+y,X+q,Y+y)}}
  let far=1;const D_=(x,y)=>hypot(x-PATHR,(y-PATHR)*1.15);for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(on[y*N+x])far=max(far,D_(x,y));
  const pic=u=>{const c=mk(N,N),q=c.getContext('2d'),im=q.createImageData(N,N),p=new Uint32Array(im.data.buffer),at_=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&on[y*N+x];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(at_(x,y)){const rim=!(at_(x-1,y)&&at_(x+1,y)&&at_(x,y-1)&&at_(x,y+1));if(u===0?rim:D_(x,y)<far*u)p[y*N+x]=0xff8ac0d9}q.putImageData(im,0,0);return c};
@@ -80,7 +82,7 @@ const STANCE={
 const FISTSUP={g:[5,4.6,2],l:[9,-4.4,2],tw:.4,ln:.6,cr:1.8,ft:[-4,4,0,0]};
 const gunLen=g_=>muzzleOf(g_,0)[0];
 const gunIn=e=>{const w=e.k==='riveter'?'armgun':MECH[e.k]?.wp==='pistol'?'pistol':'';return w&&!lost(e,'R')?w:''};
-function foeWants(e,R,dir,fwd,s,d,runs){const o=mechOf(e),st=e.st,gun=gunIn(e),blade=o.wp==='blade'&&!lost(e,'R'),side=(sd,k)=>[(dir===2?sd*-4.8:.2)+k*1.7,sd*(dir===2?5.8:7),-14.6],left=e.chg>0?e.chg:(e.tm-since())/(FOES[e.k].boss?1:PACE.tempo),all=(e.tw||.5)/(FOES[e.k].boss?1:PACE.tempo),S_=STANCE,boss=FOES[e.k].boss;
+function foeWants(e,R,dir,fwd,s,d,runs){const o=mechOf(e),st=e.st,gun=gunIn(e),blade=!!EDGES[o.wp]&&!lost(e,'R'),side=(sd,k)=>[(dir===2?sd*-4.8:.2)+k*1.7,sd*(dir===2?5.8:7),-14.6],left=e.chg>0?e.chg:(e.tm-since())/(FOES[e.k].boss?1:PACE.tempo),all=(e.tw||.5)/(FOES[e.k].boss?1:PACE.tempo),S_=STANCE,boss=FOES[e.k].boss;
  if(st==='dead')return['dead',S_.sag,.3];
  if(st==='idle')return['off',S_.off,.3];
  if(e.rk>0)return reelT(e)<.27?['flung',S_.flung,.07]:['sag',S_.sag,.28];
@@ -92,7 +94,8 @@ function foeWants(e,R,dir,fwd,s,d,runs){const o=mechOf(e),st=e.st,gun=gunIn(e),b
  // a blow on its way through: it has the body until it has gone past, and longer if nothing else is waiting
  const w=e.sw,busy=['wind','draw','crouch','slam','shove','slabs'].includes(st)&&!(st==='slam'&&!e.n);
  if(w&&s<STROKE+FOLLOW*(busy?.26:.92))return['a'+w.n,blowPose(e,w,strokeT(s)),.05];
- if((st==='wind'||st==='shove'||st==='slam'&&e.n||st==='slabs')&&e.wu)return['a'+e.wu.n,blowPose(e,e.wu,windT(left+(boss?0:STROKE),all+(boss?0:STROKE))),.14];
+ if((st==='wind'||st==='shove'||st==='slam'&&e.n||st==='slabs')&&e.wu)return['a'+e.wu.n,blowPose(e,e.wu,windT(left+(boss?0:STROKE),all+(boss?0:STROKE),e.k==='headsman'&&e.wu.k==='slam'?.42:.72)*(e.wu.k==='mow'&&e.wu.b?.42/WOUND:1)),.14];
+ {const q=RIVALS[e.k]&&rivalWants(e,R,dir,fwd,runs,left);if(q)return q}
  if(st==='wind')return['clutch',left<.13?S_.burst:S_.clutch,left<.13?.1:.22]; // a Burster folds up round its core, then it can't hold it in
  if(st==='draw')return['drawn',S_.drawn,.3];if(st==='dash')return['rush',S_.rush,.1];
  if(st==='crouch')return['coil',S_.coil,.24];if(st==='leap')return['leap',blowPose(e,{k:'slam',b:1},mix(.4,.8,ease(1-left/.42,0,1))),.12];
@@ -101,7 +104,7 @@ function foeWants(e,R,dir,fwd,s,d,runs){const o=mechOf(e),st=e.st,gun=gunIn(e),b
   if(st==='beams'||st==='sweep')return['spread',{...S_.brace,g:[8,12,-2],l:[8,-12,-2]},.2];if(st==='dive')return['bore',S_.bore,.3];if(st==='burst')return['heave',left>.5?S_.heave:S_.roar,.12]}
  if(e.k==='kettle')return['reach',{g:[8+fwd*2,4.6,-1.5],l:[8-fwd*2,-4.6,-1.5],ln:2.6,cr:1},.2];
  const shield=e.k==='bulwark'&&!lost(e,'L');
- if(R.near&&!runs){const b=sin(clock*2.6+(e.br??(e.br=random()*4)))*.5;if(blade)return['ready',{...S_.ready,g:[7,3.4,-9+b],...(o.wp2&&!lost(e,'L')?{g:[7,6,-9+b],l:[8,-6,-8+b],ld:unit([.86,.12,.48])}:TWOHAND[e.k]&&!lost(e,'L')?{hold:HOLD.blade}:{})},.26];
+ if(R.near&&!runs){const b=sin(clock*2.6+(e.br??(e.br=random()*4)))*.5;if(blade)return['ready',{...S_.ready,g:[7,3.4,-9+b],...(o.wp2&&!lost(e,'L')?{g:[7,6,-9+b],l:[8,-6,-8+b],ld:unit([.86,.12,.48])}:TWOHAND[e.k]&&!lost(e,'L')?{hold:TWOHAND[e.k]}:{})},.26];
   if(!boss)return['ready',{...FISTSUP,g:[FISTSUP.g[0],4.6,FISTSUP.g[2]+b],l:shield?[9,-4,-4]:[9,-4.4,2+b]},.26]}
  if(blade){const L=LOW[dir],two=o.wp2&&!lost(e,'L'),q=dir!==2&&two?{g:[.6-fwd*2,7.8,-12.2],d:unit([.1,.36,-.93])}:{g:[L[0][0]-fwd*2,L[0][1],L[0][2]],d:L[1]},c=two?dir===2?CARRY.lowSide:CARRY.low:null;return['low',{...q,l:c?[c[0][0]+fwd*1.8,c[0][1],c[0][2]]:side(-1,fwd),ld:c&&c[1]},.28]}
  return['low',{g:side(1,-fwd),l:shield?[8.6+fwd*.6,-4.4,-5]:side(-1,fwd)},.28]}
@@ -177,16 +180,17 @@ function foeBody(e,x,y,R,white,off){const k=skin(e),o=MECH[k],{V,P,fr}=R,dir=V.d
  const hand=i=>{const own=!i&&gun==='armgun',v0=i?P.l:P.g,d0=i?P.ld:P.d,[v,d,e3]=own?stiffArm(V,P.b[0],o.W,i,v0,d0,P.tk,z):[v0,d0],c=see3(V,v),E=see3(V,e3||elbow(V,P.b[0],o.W,v,i,P.tk,z)),a=see3(V,d),e_=see3(V,P.e),t=i?o.wp2:gun||o.wp;return{x:X+c[0],y:sy+c[1],z:(c[2]+E[2])/2,E:[X+E[0],sy+E[1]],a:atan2(a[1],a[0]),k:clamp(hypot(a[0],a[1]),.22,1),zw:see3(V,[v[0]+d[0]*14,v[1]+d[1]*14,0])[2],type:t&&!(i===0&&!gun&&t==='pistol')?t:'',built:own,e:[e_[0],e_[1]],zh:c[2]}};
  for(const i of[0,1])H[i]=lost(e,i?'L':'R')?null:hand(i);
  for(const i of[0,1]){const h=H[i];if(!h)continue;const far=dir===2&&i===(V.hs>0?1:0),dim=far||dir!==2&&P.legs&&R.fwd*(i?1:-1)*V.M*(dir===1?-1:1)<-.35,c=dim&&!white?deep(r):r,j=dim&&!white?deep(jt):jt,S_=[X+sh[i][0],sy+sh[i][1]],
-   arm=()=>{armArt(S_,h.E,[h.x,h.y],{r:c,jt:j,u:max(2,o.aw-(o.aw>4?1:0)),w:o.fw,arm:h.type?'':o.arm,bl,hot,z:big,hand:!h.type,fa:o.fa,X});if(h.built)caseArt(h.E,[h.x,h.y],X,{r:c,jt:j,w:o.fw,kind:'armgun',z:big})},hold=()=>weaponArt(h.x,h.y,h.a,h.type,hot&&e.sw&&e.sw.b,h.type==='blade'?bl:0,h.k,h.e);
-  frontArm(put,H,i,{dir,far,arm,hold,jt:j,w:o.fw});if(h.type)h.tip=[h.x+cos(h.a)*h.k*(gun?gunLen(gun):27),h.y+sin(h.a)*h.k*(gun?gunLen(gun):27)];else{const n=hypot(h.x-h.E[0],h.y-h.E[1])||1,L_=(TOOL[o.arm]||4)*big*.8;h.tip=[h.x+(h.x-h.E[0])/n*L_,h.y+(h.y-h.E[1])/n*L_]}}
+   arm=()=>{armArt(S_,h.E,[h.x,h.y],{r:c,jt:j,u:max(2,o.aw-(o.aw>4?1:0)),w:o.fw,arm:h.type?'':o.arm,bl,hot,z:big,hand:!h.type,fa:o.fa,X});if(h.built)caseArt(h.E,[h.x,h.y],X,{r:c,jt:j,w:o.fw,kind:'armgun',z:big})},hold=()=>weaponArt(h.x,h.y,h.a,h.type,(hot&&e.sw&&e.sw.b)||e.st==='mow',h.type==='blade'||h.type==='cleaver'?bl:0,h.k,h.e);
+  frontArm(put,H,i,{dir,far,arm,hold,jt:j,w:o.fw});if(h.type){const L_=gun?gunLen(gun):(EDGES[h.type]?.L||29)-2;h.tip=[h.x+cos(h.a)*h.k*L_,h.y+sin(h.a)*h.k*L_]}else{const n=hypot(h.x-h.E[0],h.y-h.E[1])||1,L_=(TOOL[o.arm]||4)*big*.8;h.tip=[h.x+(h.x-h.E[0])/n*L_,h.y+(h.y-h.E[1])/n*L_]}}
  {const w=e.wu,lim=w&&STRIKES[w.k],i=!w?H[0]?0:1:w.b?w.m?1:0:lim==='leg'?-1:(lim==='L')!==!!w.m?1:0,a=H[0]?.tip,b=H[1]?.tip;tip=lim==='both'&&!w.b&&a&&b?[(a[0]+b[0])/2,(a[1]+b[1])/2]:i<0?null:gun?a:(i?b:a)||a||b||null}
  // its shield rides on the left forearm, square to you, and swings out of the way when it hits
  if(e.k==='bulwark'&&H[1]){const open=R.op=R.op+((shieldUp(e)?0:1)-R.op)*.22,n=unit([1-open*.75,-open,0]),D_=see3(V,[n[0]*3,n[1]*3,0]),h=H[1];put(dir===1?-4.6:dir===2?far2(V)?3.6:5.2:4.6,()=>{const T_=o.ll+o.th+o.hh+2;shieldArt(h.x+D_[0]+(dir===2?0:Math.sign(h.x-X)*2*(1-open)),y+D_[1]-T_+2-(e.st==='wind'?3:0),n,V,e.stun>0?RAMP.soot:RAMP.dark,T_)})}
- if(e.sw&&!off)foeSmear(e,o,x-e.x,y-e.y-FOES[e.k].r+1);
+ if(e.k==='bastion'&&slabsOf(e))slabArt(e,R,V,o,put,X,sy,white);
+ if((e.sw||e.st==='mow')&&!off)foeSmear(e,o,x-e.x,y-e.y-FOES[e.k].r+1);
  L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());R.sh=sh.map(([a,b])=>[X+a-x,sy+b-y]);R.head=[X-x,y-base(im)+3+q.top-o.hh*.5-(big>1?2:1)-y];R.tip=tip;return tip}
 const far2=V=>V.hs>0; // is the left arm the far one?
 // the edge leaves a streak exactly where it has been
-function foeSmear(e,o,dx,dy){const s=sliceT(e);if(strokeT(s)<.84||s>.27)return;const w=e.sw,B=RAMP[o.bl||'bone'],seen=new Set,S_=[];for(let i=0;i<=12;i++){const t=strokeT(max(0,s-i*.0045));if(t<.84||t>1.3)break;S_.push(edgesOf(e,w,t))}
+function foeSmear(e,o,dx,dy){const mow=e.st==='mow',s=mow?0:sliceT(e);if(!mow&&(strokeT(s)<.84||s>.27))return;const w=mow?e.wu:e.sw,B=RAMP[o.bl||'bone'],seen=new Set,S_=[];for(let i=0;i<=12;i++){const t=mow?mowT(e,i*.008):strokeT(max(0,s-i*.0045));if(mow?t<=.43:t<.84||t>1.3)break;S_.push(edgesOf(e,w,t))}
  const fade=min(1,(.27-s)*12);for(let i=1;i<S_.length;i++)S_[i].forEach((b,j)=>{const a=S_[i-1][j],f=1-i/13;if(!a)return;const n=min(24,ceil(max(hypot(a[2]-b[2],a[3]-b[3]),1)*1.2));g.fillStyle=f>.72?'#f4efdc':w.b?B[0]:f>.4?'#c9c3ad':'#8d8872';g.globalAlpha=f*(w.b?.8:.55)*fade;
   for(let k=0;k<n;k++){const v=k/n,x0=mix(a[0],b[0],v),y0=mix(a[1],b[1],v),x1=mix(a[2],b[2],v),y1=mix(a[3],b[3],v),L=hypot(x1-x0,y1-y0)*(w.b?.46:.5)*f;for(let r=0;r<L;r++){const u=1-r/(hypot(x1-x0,y1-y0)||1),X=round(x0+(x1-x0)*u+dx),Y=round(y0+(y1-y0)*u+dy),id=X*8192+Y;if(!seen.has(id)){seen.add(id);g.fillRect(X,Y,1,1)}}}});g.globalAlpha=1}
 // a picture of it as it stands, for cutting up and for falling over. ax, ay = where its feet are in the picture

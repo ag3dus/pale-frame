@@ -33,6 +33,19 @@ Progress is saved in the browser, on the device you play on.
 
 Touch controls appear on phones and tablets.
 
+## Classes
+
+You pick a class when you start a new game, and you can change it for free at any depot. Each has a rule of its own, four skills of its own, and starts in its own parts. The fifth skill slot takes a skill from any other class.
+
+| Class | How it plays | Its rule | Skills |
+| --- | --- | --- | --- |
+| Gunner | Ranged | Hot Reload: hit the bright mark on the reload bar for a stronger magazine | Spike Driver, Empty the Mag, Sentry, Shell Mortar |
+| Duelist | Melee | Fury: landing blows makes you faster and stronger until you stop | Through Cut, Let Go, Meat Grinder, Berserk |
+| Juggernaut | Tank | Payback: what you block goes into your next hit | Drop Hammer, Bull Rush, Haul, Dig In |
+| Conductor | Tech mage | Charge: skills leave a charge that your next hit sets off | Arc, Discharge, Magnet, Rewire |
+| Ghost | Stealth | Blindside: more damage from behind or unseen | Active Camo, Stand-in, Behind You, Chaff |
+| Runner | Speedster | Momentum: the longer you keep moving, the faster and harder you hit | Skip, Pinball, Burn Line, Overclock |
+
 ## Combos
 
 Every weapon works on the same system. Click as a hit lands and the next one flows out of it. Which button you click decides where the string goes, and the last hit of a string is a finisher with a name of its own. Early clicks wait their turn, and clicks on the beat hit harder and cost less stamina.
@@ -88,6 +101,18 @@ Some of what breaks can be used:
 
 Most of what walks down there stands on two legs. Hounds do not: they circle in packs and pounce from a crouch. Mules carry a mortar that lobs shells over walls, and stamp on whatever gets close.
 
+Five of them fight the way your own classes do:
+
+| Machine | What it does | What to do about it |
+| --- | --- | --- |
+| Conductor | Keeps its distance, calls lightning down on circles on the floor, and links up to two machines, which then take half damage | Hit it. Any hit breaks its links |
+| Shade | Hides itself, walks round behind you, and shows itself just before it lunges | Hit it while it is hidden and it staggers. Your headlamp makes it easier to see |
+| Bastion | Shuts four plates in front of itself, and opens them only to strike | Punish it while it is open. A heavy blow or a finisher knocks one plate off for good |
+| Mower | Hooks you in with a scythe, or goes twice round with it | One parry stops the whole spin |
+| Headsman | One very slow blow from overhead, then a quick one right behind it | Do not dodge the first one early |
+
+Some rooms are filled with a planned group instead of a random mix.
+
 ## Focus
 
 Press Z and everything slows to a crawl except you. It burns stamina and ends when that runs out.
@@ -109,6 +134,8 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `sim.js` | Rules: hero, machines, bosses, loot, progress |
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
+| `class.js` | The six classes: their rules, their skills, and the class page |
+| `rivals.js` | The five machines that match the classes |
 | `focus.js` | Focus mode and the two clocks it needs |
 | `fight.js`, `clash.js` | Parrying, attack warnings, weak spots, impact frames |
 | `guns.js`, `pics.js` | What every gun looks like, and the pictures of the gear in the menus |

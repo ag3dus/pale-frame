@@ -25,16 +25,16 @@ function startMove(A,st,k,q){const p=S.p,bare=D.set==='fist',pw=k==='pow',m=pw?P
  let n=bare?m.sta:w.sta*(pw?POWER.sta:1);for(const B of D.arms)if(B!==A&&isMelee(B))n+=B.w.sta*(bare||B.i>1?.3:.7);spend(n*(q===2?BEAT.thrift:1));
  snd(bare?m.sta>14?'servo':'whip':pw||A.type==='hammer'?'servo':'swing');if(!S.said.fist&&bare)say('fist');if(!bare&&!S.said.combo&&q!==2&&p.fn>6)say('combo')}
 // how long this move takes with this arm, in seconds
-const lenOf=(A,m)=>(D.set==='fist'?m.end/ofHands(m,handRate):D.beat*(m.time||1))/(D.rate*(S.p.ov?1.3:1));
+const lenOf=(A,m)=>(D.set==='fist'?m.end/ofHands(m,handRate):D.beat*(m.time||1))/(D.rate*(S.p.ov?1.3:1)*haste());
 function stringStep(A,st,fire,dt){const p=S.p,bare=D.set==='fist';
  p.bf=max(0,(p.bf||0)-dt);p.prt=max(0,(p.prt||0)-dt);p.lt=p.dash>0?BEAT.lunge:max(0,(p.lt||0)-dt);
  if(p.fs&&st.sw<0){p.fs=0;endString()} // knocked out of it, or you dodged
  if(want.tap){const k=want.tap;want.tap='';tapped(k)}
- const ok=fresh()&&!(p.kt>0)&&!(p.par>0)&&!(p.dash>0)&&!(p.fx>0)&&!(p.jump>0);
+ const ok=fresh()&&!(p.kt>0)&&!(p.par>0)&&!(p.dash>0)&&!(p.fx>0)&&!locked();
  if(st.sw<0){if(p.mv&&(p.tc+=dt)>BEAT.end)endString();if(ok){if(p.mv&&p.nx)startMove(A,st,p.nx,p.nq);else if(fire&&(!p.mv||held&&!p.nx)){const k=side(),m=p.mv&&moveNow(p);startMove(A,st,bothDown()?opens().both:m&&m[k]||opener(p,k),0)}}if(st.sw<0)return}
  // the second button goes down while the arm is still going back: it becomes the big one
  if(!p.pw&&p.mv!=='smash'&&!st.lg&&st.sw<hitOf(A,p)*.6&&bothDown()){const u=st.sw/hitOf(A,p);startMove(A,st,opens().both,0);st.sw=u*.3*hitOf(A,p)}
- const m=moveNow(p),h=hitOf(A,p),len=lenOf(A,m);st.sw+=dt/len;p.tc=(st.sw-h)*len;
+ const m=moveNow(p);if(!m){st.sw=-1;endString();return}const h=hitOf(A,p),len=lenOf(A,m);st.sw+=dt/len;p.tc=(st.sw-h)*len;
  if(st.sw>h*(bare?.72:.76)&&!st.lg){st.lg=1;stepIn(bare?m.step:A.w.step*(m.step||1))}
  if((p.pw||p.mv==='smash')&&!p.cue&&st.sw>h*.7){p.cue=1;snd('peak')}
  if(st.sw>h&&!st.hit){st.hit=1;bare?landIt(m,p.cq):strike(A,st)}else if(!bare&&st.hit){carryOn(A,st,h);chew(m,st,h,A)}

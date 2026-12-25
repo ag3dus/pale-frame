@@ -31,14 +31,14 @@ function buildZone(){
   if(!ok)continue;M.room(r,CONC,FL.ROOM);rooms.push(r);v++;const q=mid(r);props.push({k:'chest',x:q.x,y:q.y,vault:1});set(r.x+1,r.y+1,VEIN);set(r.x+5,r.y+4,VEIN);M.lm.push({k:'wall',x:r.x+3,y:r.y})}
  // machines
  const lv=S.tier*12+z*4+1,bag=Object.entries(ZONES[z].foes).flatMap(([k,n])=>Array(n).fill(k)),clearAt=(X,Y)=>get(X,Y)===0&&fl[Y*W+X]!==FL.LAVA&&!(M.line&&abs(Y-M.line.y)<2),place=(k,r,l,el)=>{let X,Y,g=0;do{X=ri(r.x+1,r.x+r.w-2);Y=ri(r.y+1,r.y+r.h-2)}while(!clearAt(X,Y)&&g++<40);if(clearAt(X,Y))E.push(foe(k,X*T+8,Y*T+8,l,el))};
- rooms.forEach(r=>{if(r.k!=='room'&&r.k!=='valve')return;const l=lv+min(3,floor(r.x/(W-30)*4));let budget=min(12,r.w*r.h/26+z)*PACE.crowd;
-  while(budget>0){const k=pick(bag);for(let n=k==='tick'?3:k==='hound'?2:1;n--;)place(k,r,l);budget-=k==='breacher'||k==='bulwark'||k==='mule'||k==='hound'?2:1.2}
-  if(r.k==='valve'||random()<.3){const el=pick(Object.keys(ELITE).filter(k=>k!=='plated'||!z||r.k!=='valve')),k=r.k==='valve'?(z?'bulwark':'breacher'):pick(bag.filter(k=>k!=='tick'&&k!=='kettle')),q=r.at;let ok=0;if(q)for(const[i,j]of[[2,0],[-2,0],[0,2],[2,1],[-2,1],[1,2],[-1,2]])if(!ok&&clearAt(q[0]+i,q[1]+j)){ok=1;E.push(foe(k,(q[0]+i)*T+8,(q[1]+j)*T+8,l+1,el))}if(!ok)place(k,r,l+1,el)}});
+ rooms.forEach(r=>{if(r.k!=='room'&&r.k!=='valve')return;const l=lv+min(3,floor(r.x/(W-30)*4));let budget=min(12,r.w*r.h/26+z)*PACE.crowd,i=0;const plan=random()<.55?pick(SQUADS.filter(q=>q.z.includes(z))).who:null;
+  while(budget>0){const k=plan?plan[i++%plan.length]:pick(bag);for(let n=k==='tick'?3:k==='hound'?2:1;n--;)place(k,r,l);budget-=k==='bastion'?2.6:['breacher','bulwark','mule','hound','conductor'].includes(k)?2:1.2}
+  if(r.k==='valve'||random()<.3){const el=pick(Object.keys(ELITE).filter(k=>k!=='plated'||!z||r.k!=='valve')),k=r.k==='valve'?(z?'bulwark':'breacher'):pick(bag.filter(k=>k!=='tick'&&k!=='kettle'&&k!=='bastion')),q=r.at;let ok=0;if(q)for(const[i,j]of[[2,0],[-2,0],[0,2],[2,1],[-2,1],[1,2],[-1,2]])if(!ok&&clearAt(q[0]+i,q[1]+j)){ok=1;E.push(foe(k,(q[0]+i)*T+8,(q[1]+j)*T+8,l+1,el))}if(!ok)place(k,r,l+1,el)}});
  Object.assign(S,{t,fl,hp:t.map(m=>m?MAT[m].hp:0),seen:Array(W*H).fill(0),rooms,E,props,items:[],gate:0,valves:0,boss:0,tries:0,cleared:0,arena:null,shop:null,said:{},st:M.st,lm:M.lm,train:M.line?{r:M.line.y,y:M.line.y*T+8,x:-999,d:1,v:0,t:rr(16,24),on:0}:null,falls:[],live:null,
   jobs:JOBS.filter(j=>j.id!=='vault'||v).sort(()=>random()-.5).slice(0,2).map(j=>({id:j.id,n:0,need:j.need,done:0}))});
  S.arena=arenaCopy();
  const p=S.p;p.x=m0.x;p.y=m0.y+14;p.hp=1e9;p.pr=1e9;p.kits=D.kits;
- for(const k of['shots','clouds','marks','booms','jets'])S[k]=[];
+ for(const k of['shots','clouds','marks','booms','jets'])S[k]=[];classOff();
 }
 const arenaCopy=()=>{const a=[];for(let j=0;j<AR.h;j++)a.push(...S.t.slice((AR.y+j)*W+AR.x,(AR.y+j)*W+AR.x+AR.w));return a};
 function arenaReset(){S.arena.forEach((m,i)=>{const n=(AR.y+floor(i/AR.w))*W+AR.x+i%AR.w;S.t[n]=m===GATE&&S.gate?0:m;S.hp[n]=S.t[n]?MAT[S.t[n]].hp:0});allDirty();pathOld=true}

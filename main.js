@@ -1,8 +1,9 @@
 // ===== MAIN: input, saving, title screen, loop =====
 const SAVE='drysteam-1';
-// 'blow' is the swing under way and points back at you, so it stays out of the save
-function save(){if(!S)return;try{localStorage.setItem(SAVE,JSON.stringify(S,(k,v)=>k==='blow'?undefined:v))}catch(e){console.warn('could not save',e)}}
-function load(d){if(!d||d.v!==1||!d.t||d.t.length!==W*H)return false;S=d;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);if(S.p.over){S.p.over=0;stats();respawn()}rip=cut=null;unsteam();emptyBuilt();if(!S.p.up)newLevels();stats();if(!S.bio)refit();if(!S.sword)handSword();return true}
+// 'blow' is the swing under way and points back at you, 'dev' is what your skills have left standing around. Neither belongs in the save
+const frozen=()=>JSON.stringify(S,(k,v)=>k==='blow'||k==='dev'?undefined:v);
+function save(){if(!S)return;try{localStorage.setItem(SAVE,frozen())}catch(e){console.warn('could not save',e)}}
+function load(d){if(!d||d.v!==1||!d.t||d.t.length!==W*H)return false;S=d;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);if(S.p.over){S.p.over=0;stats();respawn()}rip=cut=null;classOff();unsteam();emptyBuilt();if(!S.p.up)newLevels();stats();if(!S.bio)refit();if(!S.sword)handSword();return true}
 // saves from before stat points: skills stay as they are, every other point comes back to spend again
 function newLevels(){const p=S.p,n=LEVEL.points*(p.lvl-1);p.st={};p.up={};p.pa=null;p.sp=n;p.pts=max(0,p.lvl-Object.values(p.sk).reduce((a,b)=>a+b,0));if(n)S.gift2=`Levels give stat points now. You have ${n} saved up${TOUCH?'':'. Press K'}`}
 // the steam theme is gone: rename gear in older saves
@@ -17,8 +18,10 @@ function onDeath(lost){card('Rig down',`A recovery line drags you back to the de
 function setMute(m){mute=m;if(bus)bus.gain.value=m?0:.8}
 function toTitle(){if(dbg.on)dbgToggle(false);paused=true;panel='';$('panel').classList.remove('on');$('hud').classList.remove('on');$('card').classList.remove('on');$('title').classList.add('on');$('cont').style.display=S||stored()?'':'none';$('new').textContent='New game';$('new').classList.toggle('go',!(S||stored()))}
 function begin(){audio();$('title').classList.remove('on');$('hud').classList.add('on');paused=false;for(const k in memo)delete memo[k];enterZone();for(const k of['gift','gift2'])if(S[k]){toast(S[k],'up');S[k]=''}}
-$('cont').onclick=()=>{if(S||load(stored()))begin();else{newGame();begin()}};
-$('new').onclick=()=>{if((S||stored())&&$('new').textContent==='New game'){$('new').textContent='Erase save and start over?';return}newGame();save();begin()};
+// a new rig picks its class first. An older one without a class is asked once
+const askClass=()=>{if(S.p.cls||S.clsAsk)return;S.clsAsk=1;picking=true;openPanel('skills')};
+$('cont').onclick=()=>{if(S||load(stored()))begin();else{newGame();begin()}askClass()};
+$('new').onclick=()=>{if((S||stored())&&$('new').textContent==='New game'){$('new').textContent='Erase save and start over?';return}newGame();save();begin();askClass()};
 
 const KEYS={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'},PK={KeyI:'gear',Tab:'gear',KeyB:'moves',KeyK:'skills',KeyM:'map',Escape:'menu'};
 let tabbed=false; // was this page opened with Tab?
@@ -30,14 +33,14 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||$('title').cla
  if(KEYS[c]){key[KEYS[c]]=1;if(aim.on&&performance.now()-aim.t>5000)aim.on=0}
  else if(e.repeat){if(c==='Space')e.preventDefault();return}
  else if(c==='KeyJ'){aim.on=0;if(!e.repeat)press('l',1,'key')}else if(c==='Space'){want.dash=1;key.run=1}else if(c==='KeyQ')want.kit=1;else if(c==='KeyE')want.use=1;else if(c==='KeyC'||c==='KeyV'){want.par=1;key.par=1}else if(c==='ShiftLeft'||c==='ShiftRight')key.run=1;else if(c==='KeyF')want.cut=1;else if(c==='KeyR')want.load=1;else if(c==='KeyX')drawFists();else if(c==='KeyZ')want.foc=1;else if(c==='KeyL'){aim.on=0;if(!e.repeat)press('r',1,'key')}
- else if(/^Digit[1-5]$/.test(c)){const k=Object.keys(SKILLS)[c[5]-1];S.p.sk[k]?want.cast=k:toast(`${SKILLS[k].name} is not learned yet`)}else return;e.preventDefault()});
+ else if(/^Digit[1-5]$/.test(c))useSlot(c[5]-1);else return;e.preventDefault()});
 addEventListener('keyup',e=>{if(KEYS[e.code])key[KEYS[e.code]]=0;if(e.code==='KeyJ')press('l',0,'key');if(e.code==='KeyL')press('r',0,'key');if(e.code==='KeyC'||e.code==='KeyV')key.par=0;if(e.code==='Space'||e.code.startsWith('Shift'))key.run=0});
 const point=e=>{aim.x=e.clientX/innerWidth*VW;aim.y=e.clientY/innerHeight*VH;aim.on=1;aim.t=performance.now()};
 // Left button swings every melee weapon, right button fires every gun, whichever hand holds them. Carry only one kind and both buttons use it.
 // Every way of pressing (the mouse, a key, a thumb, a controller) signs in and out under its own name. What that means is worked out again every frame, so a button that is up can never keep swinging.
 const down={l:0,r:0},holds={l:new Set,r:new Set};
 function grip(){down.l=holds.l.size;down.r=holds.r.size;const has=g=>!!D.arms&&D.arms.some(A=>(A.w.kind==='gun')===g),m=has(false),g=has(true);held=!!(down.l&&m||down.r&&!g);held2=!!(down.r&&g||down.l&&!m);return{m,g}}
-function press(k,on,by='mouse'){on?holds[k].add(by):holds[k].delete(by);const{m,g}=grip();if(!on||!D.w)return;if(k==='r'?g:!m)want.shot=.25;else{want.hit=.25;want.tap=want.side=k}}
+function press(k,on,by='mouse'){on?holds[k].add(by):holds[k].delete(by);const{m,g}=grip();if(!on||!D.w)return;if(k==='r'?g:!m){want.shot=.25;want.hot=1}else{want.hit=.25;want.tap=want.side=k}}
 function letGo(){holds.l.clear();holds.r.clear();grip()}
 // A browser only says "pointer down" for the first mouse button. Press or let go of another one while it is held and all you get is a move, and not every browser sends that, so read the whole set from every mouse event there is.
 let btns=0;
@@ -60,5 +63,5 @@ function frame(now){const t0=performance.now();requestAnimationFrame(frame); // 
  else if(S){cutDt=dt;grip();if(freeze>0)freeze-=dt;else if(cut&&!paused){step(dt*.05);if(cut)cutStep(dt)}else if(!paused){if(slowT>0)slowT-=dt;acc+=dt*(slowT>0?.3:1)*dbg.speed;while(acc>=1/60){const w=due();note(w);step(1/60,w);acc-=1/60;if(paused||freeze>0){acc=0;break}}if((saveT+=dt)>10){saveT=0;if(!S.p.over)save()}}
   if(!paused||tick%6===0)draw(paused||freeze>0?0:cut?dt*.12:slowT>0?dt*.3:dt);if(!paused){hud(dt);if(tick%10===0){see();miniMap()}}music(paused);dbgTick(dt,performance.now()-t0)}}
 function start(d){size();addEventListener('resize',size);const live=d&&d.S&&load(d.S);toTitle();if(live&&d.on){begin();openPanel('menu')}requestAnimationFrame(frame)}
-window.claude?.hot?.snapshot(()=>({S:S&&JSON.parse(JSON.stringify(S)),on:!!S&&!$('title').classList.contains('on')}));
+window.claude?.hot?.snapshot(()=>({S:S&&JSON.parse(frozen()),on:!!S&&!$('title').classList.contains('on')}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);

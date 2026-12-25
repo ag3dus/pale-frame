@@ -6,11 +6,13 @@ const rateNow=()=>inFocus&&S&&!cut&&!S.p.over?FOCUS.rate:1;
 const due=()=>lag+rateNow()>=1;              // does the world move on this tick?
 const since=()=>(lag+acc*60*rateNow())/60;   // seconds of world time since it last did
 function focus(on){if(on===!!inFocus)return;const p=S.p;lag=0;
- if(on){if((p.sta??D.sta)<FOCUS.min){snd('empty');return}inFocus=1;thumpT=.3;snd('focusin')}
- else{inFocus=0;p.sr=max(p.sr||0,FOCUS.rest);snd('focusout')}muffle(inFocus)}
+ if(on){if((p.sta??D.sta)<FOCUS.min&&!(p.slip>0)){snd('empty');return}inFocus=1;thumpT=.3;snd('focusin')}
+ else{inFocus=0;if(!(p.slip>0))p.sr=max(p.sr||0,FOCUS.rest);p.slip=0;snd('focusout')}muffle(inFocus)}
 function focusStep(dt){const p=S.p;if(want.foc){want.foc=0;focus(!inFocus)}
  if(!inFocus){if(!S.foc1&&!(radioT>0)&&S.E.filter(e=>!e.dead&&e.st!=='idle'&&hypot(e.x-p.x,e.y-p.y)<120).length>1){S.foc1=1;say('focus')}return}S.foc1=1; // told once, and only if you haven't found it yet
- p.sta=(p.sta??D.sta)-FOCUS.sta*dt;p.sr=max(p.sr||0,FOCUS.rest);if((thumpT-=dt)<=0){thumpT=.74;snd('heart')}if(p.sta<=0){p.sta=0;focus(false)}}
+ if((thumpT-=dt)<=0){thumpT=.74;snd('heart')}
+ if(p.slip>0){if((p.slip-=dt)<=0)focus(false);return} // Overclock: it costs nothing while it lasts
+ p.sta=(p.sta??D.sta)-FOCUS.sta*dt;p.sr=max(p.sr||0,FOCUS.rest);if(p.sta<=0){p.sta=0;focus(false)}}
 // colour drains out of the picture, the edges close in, and the light in your eye drags behind you
 function drawFocus(dt,ox,oy){foc+=((inFocus&&!cut?1:0)-foc)*(1-Math.exp(-dt*(inFocus?16:9)));if(foc<.02){foc=0;eyes=[];return}
  if(!rim||rim.width!==VW||rim.height!==VH){rim=mk(VW,VH);const c=rim.getContext('2d'),R=hypot(VW,VH)/2,q=c.createRadialGradient(VW/2,VH/2,R*.42,VW/2,VH/2,R);q.addColorStop(0,'#05080a00');q.addColorStop(1,'#05080ab0');c.fillStyle=q;c.fillRect(0,0,VW,VH)}

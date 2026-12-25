@@ -12,7 +12,7 @@ button.go{background:var(--hot);box-shadow:inset 0 -3px 0 #7d3f15;color:#170c04}
 #ndl{position:absolute;inset:auto 0 0;background:repeating-linear-gradient(0deg,#3f6f8c 0 9px,var(--dim) 9px 11px)}
 #pr{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;line-height:1;color:#fff}
 .bar{position:relative;height:18px;width:clamp(110px,18vw,210px);background:var(--dim);border-radius:3px;overflow:hidden}.bar b{position:absolute;inset:0 auto 0 0;background:#9c3524;width:100%}.bar span{position:absolute;inset:0;font-size:13px;line-height:18px;text-align:center;color:#fff}
-#sta{height:9px;margin-top:4px}#sta b{background:#5f8a4c}#sta.dry{outline:2px solid #b5432f}#sta.foc b{background:#cfe3ea}#xp{height:4px;margin-top:4px}#xp b{background:#5f7f86}#who{font-size:13px;line-height:1.2;margin-top:5px}
+#sta{height:9px;margin-top:4px}#sta b{background:#5f8a4c}#sta.dry{outline:2px solid #b5432f}#sta.foc b{background:#cfe3ea}#cls{margin-top:5px;font-size:13px;line-height:1.15;color:var(--soft)}#cls .bar{height:7px;margin-top:2px}#cls .bar b{background:#8c7c4e}#cls.lit{color:#ffd9a0}#cls.lit .bar b{background:#e8a04a}#xp{height:4px;margin-top:4px}#xp b{background:#5f7f86}#who{font-size:13px;line-height:1.2;margin-top:5px}
 #right{position:absolute;right:14px;top:14px;width:180px;display:grid;gap:8px}#mini{padding:6px;height:auto;line-height:0}#mini canvas{width:100%;image-rendering:pixelated;border-radius:2px}
 #quest{font-size:14px;line-height:1.3;background:#1a1b15d0;border-radius:4px;padding:8px 10px}#quest div+div{margin-top:4px}#quest .d{color:#a9c49a}#quest b{font-weight:600}
 #boss{position:absolute;left:50%;top:18px;transform:translateX(-50%);width:min(38vw,460px);text-align:center;display:none;font:600 20px/1.2 "Saira Semi Condensed";text-shadow:0 2px 0 var(--night)}#boss .bar{width:100%;height:14px;margin-top:4px;border:2px solid var(--line)}
@@ -71,3 +71,14 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}d
 @media(pointer:coarse) and (max-width:360px){#pad>#tfoc{left:58px;right:auto;bottom:147px;height:40px}#tdash{position:absolute;right:12px;bottom:94px}#dock{bottom:190px}}
 @media(pointer:coarse) and (orientation:portrait){#dbg{top:100px;left:8px;max-height:calc(100vh - 326px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* classes */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px;margin-bottom:12px}
+.cc{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start;align-content:start;text-align:left;padding:14px 14px 12px 8px;background:var(--card);border-radius:6px;box-shadow:inset 0 4px 0 var(--c);line-height:1.3;font-weight:500}
+.cc canvas{width:116px;height:124px;image-rendering:pixelated;border-radius:3px}.cc>div>b{font-size:21px;line-height:1.1}.cc small{color:var(--soft);font-size:14px}.cc>div>b+small{margin-left:8px}#pb .cc p{margin:5px 0;font-size:15px;line-height:1.3;color:var(--ink)}#pb .cc p.r{color:var(--soft)}.cc p.r b{color:var(--ink);font-weight:600}
+.cc ul{list-style:none;margin:6px 0;padding:0;font-size:14px}.cc .u{color:#a9c49a}.cc .d{color:#dd9a86}.cc.on{outline:3px solid var(--c)}
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:6px;padding:10px 14px;box-shadow:inset 4px 0 0 var(--c,var(--line))}.ch canvas{width:116px;height:124px;image-rendering:pixelated;border-radius:3px}.ch>div{grid-column:span 1}.ch b{font-size:20px}#pb .ch p{margin:3px 0 0;line-height:1.35}.ch em{font-style:normal;color:var(--ink);font-weight:600}
+.ch>div:first-child{grid-column:1/3}
+.b5{margin-top:14px}.b5s{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.b5s button{width:44px;padding:0;background:var(--card)}.b5s canvas{width:26px;height:26px;image-rendering:pixelated;display:block;margin:auto}.b5s .on{outline:3px solid var(--ink);outline-offset:-1px}.b5s .mine{background:var(--hot)}
+#bar .none{background:#1a1b15a0;box-shadow:inset 0 0 0 2px #4b4c40}
+@media (max-height:520px){.ch canvas{width:58px;height:62px}}

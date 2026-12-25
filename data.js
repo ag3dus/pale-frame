@@ -13,15 +13,15 @@ const ZONES=[
  {name:'Relay Yards',job:'The quiet end of the line. Nobody has swept the ash out in years.',amb:'#10151a',dark:.52,
   floor:['#4f5049','#53544c','#4a4b45'],joint:'#37382f',hi:'#5f6057',ground:['#45443b','#4c4a40','#3c3b33'],
   rock:['#6a675a','#817d6d','#434137'],panel:['#8f8d80','#a8a595','#55544a','#77756a'],accent:'#8f6d33',
-  foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2,hound:2},boss:'foreman'},
+  foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2,hound:2,headsman:1,shade:1},boss:'foreman'},
  {name:'Generator Halls',job:'Where the power is made. Half the roof is down and it is still spinning.',amb:'#0f0b09',dark:.68,
   floor:['#50473d','#554b40','#4a4239'],joint:'#352e26',hi:'#61574a',ground:['#463c32','#4e4338','#3b332a'],
   rock:['#6e5c4a','#85705a','#42372c'],panel:['#87796a','#a0917f','#4d443a','#6f6457'],accent:'#96622f',
-  foes:{tick:3,welder:3,riveter:2,kettle:2,breacher:2,bulwark:3,drone:3,longblade:2,twinblade:3,hare:2,whitehare:2,hound:2,mule:2},boss:'governor'},
+  foes:{tick:3,welder:3,riveter:2,kettle:2,breacher:2,bulwark:2,drone:3,longblade:2,twinblade:3,hare:2,whitehare:2,hound:2,mule:2,conductor:2,mower:2,headsman:2,shade:1},boss:'governor'},
  {name:'The Shaft',job:'Nine kilometres down, where the rock itself glows.',amb:'#080706',dark:.76,
   floor:['#3f3f3c','#444440','#3a3a37'],joint:'#292925',hi:'#50504b',ground:['#33322f','#3a3935','#2b2a27'],
   rock:['#4e4c47','#66635c','#2e2c29'],panel:['#6d6b63','#84817a','#3d3c37','#595750'],accent:'#8a4a28',lava:1,
-  foes:{tick:3,welder:2,riveter:2,kettle:3,breacher:2,bulwark:3,drone:3,longblade:3,twinblade:4,hare:3,whitehare:3,hound:3,mule:3},boss:'deepwell'}];
+  foes:{tick:3,welder:2,riveter:2,kettle:3,breacher:2,bulwark:2,drone:3,longblade:2,twinblade:3,hare:3,whitehare:3,hound:3,mule:3,conductor:3,mower:3,headsman:3,shade:3,bastion:2},boss:'deepwell'}];
 
 // r = body radius in px (under 8 fits a one-tile gap). mass resists knockback.
 const FOES={
@@ -58,6 +58,7 @@ const WEAPONS={
  cutter:{name:'Chain Cutter',swing:0.58,dmg:1.65,demo:1,reach:25,arc:.75,kb:55,kind:'arc',hit:0.44,slow:0.35,step:75,stop:0.05,shake:1.6,fin:1.35,tear:1.7,sta:10},
  spear:{name:'Ram Spear',swing:0.74,dmg:2.1,demo:1.5,reach:39,arc:.12,kb:110,kind:'thrust',hit:0.44,slow:0.25,step:130,stop:0.065,shake:2.4,fin:1.6,tear:1,sta:13},
  blade:{name:'Long Sword',swing:0.7,dmg:1.95,demo:1,reach:32,arc:.7,kb:50,kind:'arc',hit:0.45,slow:0.32,step:105,stop:0.055,shake:1.8,fin:1.5,tear:1.5,sta:12},
+ knife:{name:'Trench Knife',swing:.44,dmg:1.2,demo:.5,reach:22,arc:.6,kb:20,kind:'arc',hit:.42,slow:.55,step:110,stop:.04,shake:1,fin:1.5,tear:1.3,sta:7,back:1.35},
  scythe:{name:'War Scythe',swing:0.86,dmg:2.3,demo:1,reach:37,arc:.85,kb:45,kind:'arc',hit:0.48,slow:0.27,step:90,stop:0.065,shake:2.4,fin:1.6,tear:1.9,sta:14,scy:1},
  // scy = a scythe: how it is built is SCY in view.js. ticks = it bites again on the way through
  twinscythe:{name:'Twin Scythe',swing:.98,dmg:1.95,demo:1.2,reach:37,arc:.85,kb:45,kind:'arc',hit:.5,slow:.24,step:85,stop:.07,shake:2.8,fin:1.6,tear:2.3,sta:17,scy:1,ticks:1},
@@ -102,6 +103,9 @@ const SETS={
  scythe:{a:{m:'reap',arc:1.5},b:{m:'sweep',arc:1.6,step:.75,dmg:.95,time:.95},h:{m:'chop',arc:.6,dmg:1.25,time:1.1,stun:.3},i:{m:'rise',arc:.7,step:.7,dmg:1.1,stun:.45},
   f1:{m:'mow',name:'Thresher',reach:1.2,step:1.6,dmg:1.05,time:1.45},f2:{m:'hook',name:'Reel In',reach:1.4,arc:1.1,step:.3,dmg:.95,time:1.25,kb:-7,stun:.9},f3:{m:'flat',name:'Clean Off',reach:1.2,arc:1.8,step:1.3,dmg:1.15,time:1.25,head:1},f4:{m:'slam',name:'Harvest',reach:1.15,step:1.6,dmg:1.25,time:1.4,stun:.5},
   dash:{m:'reap',reach:1.1,arc:1.6,step:2.6,dmg:1.2,stun:.3},ctr:{m:'rise',arc:.8,step:1.4,dmg:1.7,time:.72,stun:.6}},
+ knife:{a:{m:'sweep',step:.8},b:{m:'fall',arc:.9,step:.8,dmg:.95,time:.95},h:{m:'stab',arc:.8,dmg:1.15,step:1.2},i:{m:'rise',arc:.7,dmg:1.05,stun:.25},
+  f1:{m:'pierce',name:'Between the Plates',reach:1.35,step:2.4,dmg:1.15,time:1.15,stun:.4},f2:{m:'spin',name:'Quarter Turn',reach:1.1,step:1.5,time:1.25},f3:{m:'flat',name:'Throat',reach:1.1,step:1.5,dmg:1.1,time:1.15,head:1},f4:{m:'lunge',name:'Under the Ribs',reach:1.4,step:2.8,dmg:1.25,time:1.3,stun:.5},
+  dash:{m:'lunge',reach:1.4,step:2.8,dmg:1.25,stun:.35},ctr:{m:'stab',reach:1.2,step:1.8,dmg:1.8,time:.72,stun:.5}},
  // one in each hand: they cross, they open, they cut side by side
  pair:{a:{m:'fall',arc:1},b:{m:'sweep',reach:.95,arc:1.7,step:.75,dmg:.95,time:.92},h:{m:'fall',twin:1,arc:1,dmg:1.15,time:1.05},i:{m:'sweep',twin:1,arc:1.5,step:.8,dmg:1.1,stun:.35},
   f1:{m:'spin',name:'Fan Blade',reach:1.2,step:1.6,time:1.25},f2:{m:'pierce',name:'Twin Fangs',reach:1.3,step:2.3,dmg:1.15,time:1.1,kb:1.6},f3:{m:'shear',name:'Shears',reach:1.1,arc:1.5,step:1.4,dmg:1.15,time:1.2,head:1},f4:{m:'slam',name:'Double Drop',reach:1.15,step:1.7,dmg:1.2,time:1.35,stun:.5},
@@ -132,9 +136,9 @@ SETS.fist=FIST;
 // The beat, for hands and weapons alike: seconds around the moment a hit lands. A click from early before it to clean after it is on the beat. After slow it is a pause, after end the string is over.
 // bonus = extra damage on the beat, gain = more for every hit in a row on it (up to heat of them), thrift = what it costs in stamina. lunge, counter = how long after a dodge or a parry the first hit is a special one.
 const BEAT={early:.06,clean:.15,slow:.3,end:.85,bonus:1.15,gain:.06,heat:5,thrift:.7,lunge:.2,counter:.9};
-const MELEE=['hammer','cutter','spear','blade','scythe','twinscythe','longscythe'],GUNS=['rivet','chain','scatter','rifle','shell','smg','cannon','needle','harpoon','rail'];
+const MELEE=['hammer','cutter','spear','blade','knife','scythe','twinscythe','longscythe'],GUNS=['rivet','chain','scatter','rifle','shell','smg','cannon','needle','harpoon','rail'];
 // what a gun does besides shooting straight
-const GUNSAY={twinscythe:'Two blades, so every cut bites twice.',longscythe:'The longest reach of anything you can swing, and the slowest.',chain:'Holds the trigger down for you.',scatter:'Seven pellets. Get close.',rifle:'Goes through three machines.',shell:'Bursts where it lands.',smg:'Three rounds a pull.',cannon:'Staggers whatever it hits.',needle:'Quiet. Hits far harder from behind, or on something that has not seen you.',harpoon:'Drags what it hits to your feet.',rail:'Charges, then puts a slug through every machine in line and three blocks. It will push you back.'};
+const GUNSAY={knife:'Quick and short. It does a third more in the back.',twinscythe:'Two blades, so every cut bites twice.',longscythe:'The longest reach of anything you can swing, and the slowest.',chain:'Holds the trigger down for you.',scatter:'Seven pellets. Get close.',rifle:'Goes through three machines.',shell:'Bursts where it lands.',smg:'Three rounds a pull.',cannon:'Staggers whatever it hits.',needle:'Quiet. Hits far harder from behind, or on something that has not seen you.',harpoon:'Drags what it hits to your feet.',rail:'Charges, then puts a slug through every machine in line and three blocks. It will push you back.'};
 // your size, from -2 (all small parts) to 4 (boss parts): what each step adds in health and takes off your speed
 const FRAMES={hp:.035,spd:.018,name:f=>f<-.6?'Light':f<.7?'Standard':f<2.2?'Heavy':'Giant'};
 const SLOTS={weapon:'Weapon',arm:'Arm',head:'Head',body:'Body',leg:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
@@ -146,12 +150,63 @@ const UNIQ={
  governor:{slot:'boiler',name:'Governor Core',uniq:'refund',text:'Every kill returns 12 energy.'},
  deepwell:{slot:'module',name:'Arc Trail',uniq:'whiteout',text:'Dashing leaves live arcs behind you.'}};
 
+// cls = the class it belongs to. Anyone can carry one skill of another class in slot 5
 const SKILLS={
- lance:{name:'Spike Driver',lvl:1,cost:22,cd:1.1,text:r=>`Fire a steel spike through every machine in line and up to ${2+r} blocks. ${round((2+.5*r)*100)}% damage. Tears limbs.`},
- drop:{name:'Drop Hammer',lvl:2,cost:28,cd:3,text:r=>`Slam the ground: ${round((2.3+.6*r)*100)}% damage, stuns, and flattens blocks close by.`},
- vent:{name:'Discharge',lvl:3,cost:20,cd:4.5,text:r=>`Throw a live field around you. Shoves machines away and shocks for ${round((.9+.3*r)*100)}% a second.`},
- mortar:{name:'Shell Mortar',lvl:5,cost:32,cd:3.5,text:r=>`Lob a heavy shell that bursts for ${round((2.8+.7*r)*100)}% damage and opens walls.`},
- over:{name:'Berserk',lvl:7,cost:40,cd:16,text:r=>`For ${5+r} seconds: ${25+5*r}% more damage, faster attacks, faster legs, and kills heal you.`}};
+ lance:{cls:'gunner',name:'Spike Driver',lvl:1,cost:22,cd:1.1,text:r=>`Fire a steel spike through every machine in line and up to ${2+r} blocks. ${round((2+.5*r)*100)}% damage. Tears limbs.`},
+ dump:{cls:'gunner',name:'Empty the Mag',lvl:2,cost:26,cd:9,text:r=>`For ${(1.1+.15*r).toFixed(1)} seconds every gun you carry fires three times as fast and uses no rounds. They are full when it stops.`},
+ turret:{cls:'gunner',name:'Sentry',lvl:3,cost:34,cd:14,text:r=>`Set down a gun on three legs. For ${12+2*r} seconds it shoots the nearest machine, ${round((.4+.1*r)*100)}% damage a round.`},
+ mortar:{cls:'gunner',name:'Shell Mortar',lvl:5,cost:32,cd:3.5,text:r=>`Lob a heavy shell that bursts for ${round((2.8+.7*r)*100)}% damage and opens walls.`},
+ dashcut:{cls:'blade',name:'Through Cut',lvl:1,cost:18,cd:2.6,text:r=>`Go straight through everything in front of you. The cuts open a moment later, ${round((2.2+.5*r)*100)}% damage each. Nothing can touch you on the way.`},
+ hurlblade:{cls:'blade',name:'Let Go',lvl:2,cost:20,cd:5,text:r=>`Throw your weapon spinning. It cuts for ${round((.6+.15*r)*100)}% again and again on its way out and back. You fight with your fists until you catch it.`},
+ whirl:{cls:'blade',name:'Meat Grinder',lvl:3,cost:30,cd:8,text:r=>`Spin for ${(1.3+.15*r).toFixed(1)} seconds and walk it through them. ${round((.75+.15*r)*100)}% damage, six times a second.`},
+ over:{cls:'blade',name:'Berserk',lvl:6,cost:40,cd:16,text:r=>`For ${5+r} seconds: ${25+5*r}% more damage, faster attacks, faster legs, and kills heal you.`},
+ drop:{cls:'tank',name:'Drop Hammer',lvl:1,cost:28,cd:3,text:r=>`Slam the ground: ${round((2.3+.6*r)*100)}% damage, stuns, and flattens blocks close by.`},
+ rush:{cls:'tank',name:'Bull Rush',lvl:2,cost:24,cd:6,text:r=>`Put your shoulder down and run. You break blocks, carry machines with you and drive them into the first thing that holds, for ${round((1.6+.45*r)*100)}% damage and a stun.`},
+ haul:{cls:'tank',name:'Haul',lvl:3,cost:20,cd:5,text:r=>`Pick up the nearest machine with one hand and throw it at the rest. ${round((2+.5*r)*100)}% damage to everyone involved. Nobody close? You tear a slab out of the floor instead.`},
+ digin:{cls:'tank',name:'Dig In',lvl:5,cost:30,cd:18,text:r=>`For ${5+r} seconds you take 60% less damage, nothing moves you, and every machine around comes for you. Then all of what you soaked goes back out.`},
+ arc:{cls:'mage',name:'Arc',lvl:1,cost:14,cd:.7,text:r=>`Lightning off your palm. ${round((1.7+.35*r)*100)}% damage, and it jumps to ${2+r} more. Water carries it.`},
+ vent:{cls:'mage',name:'Discharge',lvl:2,cost:20,cd:4.5,text:r=>`Throw a live field around you. Shoves machines away and shocks for ${round((.9+.3*r)*100)}% a second.`},
+ well:{cls:'mage',name:'Magnet',lvl:3,cost:26,cd:7,text:r=>`Throw a core that drags every machine in ${90+6*r} paces into one heap and swallows their rounds, then snaps shut for ${round((1.6+.4*r)*100)}% damage and a stun.`},
+ wire:{cls:'mage',name:'Rewire',lvl:5,cost:36,cd:16,text:r=>`Turn a machine. It fights for you for ${8+2*r} seconds, then burns out. Bosses can't be turned.`},
+ camo:{cls:'ghost',name:'Active Camo',lvl:1,cost:10,cd:1.4,text:r=>`Bend the light around you. Machines lose you and search the last place they saw you. It drains ${(9-.8*r).toFixed(1)} energy a second, more at a sprint. Your first hit out of it does ${round((2.5+.25*r)*100)}% damage. Press again to drop it.`},
+ decoy:{cls:'ghost',name:'Stand-in',lvl:2,cost:22,cd:10,text:r=>`Leave a copy of yourself standing there. Machines go for it for 6 seconds or ${3+r} hits. When it goes, it takes their eyes with it.`},
+ behind:{cls:'ghost',name:'Behind You',lvl:3,cost:24,cd:6,text:r=>`Be behind it. Then ${round((2.4+.5*r)*100)}% damage in its back.`},
+ chaff:{cls:'ghost',name:'Chaff',lvl:5,cost:24,cd:12,text:r=>`Throw a can that fills the air with foil for ${5+r} seconds. Machines inside it are blind and can't shoot.`},
+ skip:{cls:'runner',name:'Skip',lvl:1,cost:11,cd:.3,text:r=>`A blink of a dash, through machines and rounds. Cuts everything it passes for ${round((1+.25*r)*100)}% damage.`},
+ pinball:{cls:'runner',name:'Pinball',lvl:2,cost:30,cd:8,text:r=>`Go from machine to machine, ${3+r} hits of ${round((1.5+.25*r)*100)}% damage. Nothing can touch you until it's over.`},
+ trail:{cls:'runner',name:'Burn Line',lvl:3,cost:20,cd:9,text:r=>`For ${(4+.5*r).toFixed(1)} seconds you leave a live line on the floor behind you. ${round((.9+.25*r)*100)}% damage a second to whatever stands on it.`},
+ slip:{cls:'runner',name:'Overclock',lvl:5,cost:32,cd:16,text:r=>`${(3.5+.5*r).toFixed(1)} seconds of focus that costs no stamina. Everything crawls except you.`}};
+// Rigs from before there were classes keep these five on the bar
+const OLDBAR=['lance','drop','vent','mortar','over'];
+// ---- the classes. m = what the class does to your numbers, start = the parts a new rig comes in: [place on the rig, what, which] ----
+const CLASSES={
+ gunner:{name:'Gunner',role:'Ranged',c:'#c9a45c',skills:['lance','dump','turret','mortar'],perks:['quick','steady','barrel'],m:{gun:1.25,melee:.8},
+  play:'Keep them at the end of your barrels.',up:'25% more gun damage, and you keep walking while you shoot',down:'20% less melee damage',
+  rule:['Hot Reload','Shoot again, or press R, as the reload bar crosses the bright mark. The gun is full at once and that magazine hits 35% harder. You get one try.'],
+  start:[['weapon2','weapon','smg'],['head','head','riveter'],['body','body','riveter'],['legs','leg','riveter']]},
+ blade:{name:'Duelist',role:'Melee',c:'#d8d2bb',skills:['dashcut','hurlblade','whirl','over'],perks:['ripost','bleeder','longarm'],m:{melee:1.2,gun:.8},
+  play:'Stay close, stay on the beat, never stop cutting.',up:'20% more melee damage',down:'20% less gun damage',
+  rule:['Fury','Every swing that lands builds it, and one on the beat builds it twice as fast. Each point makes you 3% faster and 2% stronger. When it is full, finishers heal you. Stop hitting and it goes.'],
+  start:[['weapon','weapon','blade'],['weapon2','weapon','blade'],['head','head','longblade'],['body','body','longblade'],['legs','leg','longblade']]},
+ tank:{name:'Juggernaut',role:'Tank',c:'#b07a45',skills:['drop','rush','haul','digin'],perks:['plate','grudge','immov'],m:{hp:1.35,guard:.85,spd:.9},
+  play:'Take it, then give it back.',up:'35% more health, 15% less damage, and no hit stops your swing',down:'10% slower',
+  rule:['Payback','What you block is kept, and so is half of what gets through. Your next melee hit lets all of it out at once.'],
+  start:[['weapon','weapon','hammer'],['head','head','bastion'],['body','body','bastion'],['legs','leg','bastion']]},
+ mage:{name:'Conductor',role:'Tech mage',c:'#7fb2d6',skills:['arc','vent','well','wire'],perks:['cells','longarc','overload'],m:{pr:1.6,regen:1.6,skill:1.25,melee:.8,gun:.8},
+  play:'Charge them up, then set them off.',up:'60% more energy, faster energy, 25% more skill damage',down:'20% less weapon damage',
+  rule:['Charge','Your skills leave a charge in what they hit. The next hit with your hands or a weapon sets it off, and it jumps to the two nearest. Those hits give you energy back.'],
+  start:[['arm1','arm','conductor'],['arm2','arm','conductor'],['head','head','conductor'],['body','body','conductor'],['legs','leg','conductor']]},
+ ghost:{name:'Ghost',role:'Stealth',c:'#8fa893',skills:['camo','decoy','behind','chaff'],perks:['soft','cold','clean'],m:{hp:.88},
+  play:'Pick who dies first. They never see it.',up:'Machines notice you from half as far, unless you sprint',down:'12% less health',
+  rule:['Blindside','Hit something in the back, or before it has seen you, for 60% more.'],
+  start:[['weapon','weapon','knife'],['weapon2','weapon','needle'],['head','head','shade'],['body','body','shade'],['legs','leg','shade']]},
+ runner:{name:'Runner',role:'Speedster',c:'#d9785a',skills:['skip','pinball','trail','slip'],perks:['feet','wind','driveby'],m:{hp:.88,spd:1.15,roll:.5},
+  play:'Never stand still.',up:'15% faster, dodges cost half and have no wait between them',down:'12% less health',
+  rule:['Momentum','Keep moving and it builds, faster at a sprint. Full, you are 35% faster and hit 40% harder. Stand still and it drains.'],
+  start:[['weapon','weapon','blade'],['weapon2','weapon','smg'],['head','head','hare'],['body','body','hare'],['legs','leg','hare']]}};
+// How the class rules work out. hot: where the bright mark sits on the reload bar, how wide it is, what it is worth. fury: what a point gives, how long it holds. pay: share of a hit you keep, what it is worth going back, the most you can hold (of your health)
+const RULES={hot:{at:.5,w:.17,dmg:1.35},fury:{max:10,rate:.03,dmg:.02,hold:2.6,heal:.04},pay:{take:.5,give:1.7,cap:.5,r:44},charge:{t:5,dmg:.6,r:78,to:2,gain:4,gap:.3},
+ blind:1.6,mom:{up:2.6,down:1.1,dash:.15,spd:.35,dmg:.4},dig:{soak:.6,give:1.8,r:66},turned:1.9};
 // ---- levels. Every level gives you a bit of the first six stats by itself (own), points to put into stats where you like, and one point for a skill or an upgrade ----
 // pt = what one stat point adds. The first `soft` points in a stat count in full, the ones after that count half
 const LEVEL={points:2,soft:15};
@@ -175,7 +230,26 @@ const UPRANK=3,UPGRADES={
  rip:{name:'Butcher',lvl:3,text:r=>`Rip parts off ${25*r}% faster, and do ${20*r}% more damage to limbs`},
  demo:{name:'Demolition Ticket',lvl:4,text:r=>`${50*r}% more block damage. Tanks and cut cables hit machines ${30*r}% harder`},
  kit:{name:'Spare Doses',lvl:5,text:r=>`Carry ${r} more dose${r>1?'s':''}`},
- last:{name:"Dead Man's Switch",lvl:8,text:r=>`A blow that would scrap you leaves you standing with ${15+5*r}% of your health. Takes ${120-30*r} seconds to reset`}};
+ last:{name:"Dead Man's Switch",lvl:8,text:r=>`A blow that would scrap you leaves you standing with ${15+5*r}% of your health. Takes ${120-30*r} seconds to reset`},
+ // three for each class. They come back as points when you change class
+ quick:{cls:'gunner',name:'Quick Hands',lvl:1,text:r=>`The bright mark on a reload is ${30*r}% wider`},
+ steady:{cls:'gunner',name:'Steady',lvl:2,text:r=>`Shooting takes ${18*r}% less stamina and kicks ${20*r}% less`},
+ barrel:{cls:'gunner',name:'Long Barrel',lvl:4,text:r=>`Rounds fly ${15*r}% further and go through ${r} more machine${r>1?'s':''}`},
+ ripost:{cls:'blade',name:'Riposte',lvl:1,text:r=>`The first swing out of a dodge or a parry hits ${20*r}% harder`},
+ bleeder:{cls:'blade',name:'Bleeder',lvl:2,text:r=>`Finishers leave a wound that keeps running for ${15*r}% of the hit`},
+ longarm:{cls:'blade',name:'Long Arms',lvl:4,text:r=>`Everything you swing reaches ${6*r}% further`},
+ plate:{cls:'tank',name:'Thick Plate',lvl:1,text:r=>`${5*r}% less damage from everything`},
+ grudge:{cls:'tank',name:'Long Memory',lvl:2,text:r=>`Payback gives back ${25*r}% more`},
+ immov:{cls:'tank',name:'Immovable',lvl:4,text:r=>`Blocking costs ${18*r}% less stamina`},
+ cells:{cls:'mage',name:'Deep Cells',lvl:1,text:r=>`Energy comes back ${15*r}% faster`},
+ longarc:{cls:'mage',name:'Long Arc',lvl:2,text:r=>`Arcs and charges jump to ${r} more machine${r>1?'s':''}`},
+ overload:{cls:'mage',name:'Overload',lvl:4,text:r=>`A charge that goes off hits ${30*r}% harder`},
+ soft:{cls:'ghost',name:'Soft Steps',lvl:1,text:r=>`Camo drains ${15*r}% slower`},
+ cold:{cls:'ghost',name:'Cold Blood',lvl:2,text:r=>`Blindside hits do ${15*r}% more`},
+ clean:{cls:'ghost',name:'Clean Getaway',lvl:4,text:r=>`Scrap something with a blindside hit and you get ${8*r} energy back`},
+ feet:{cls:'runner',name:'Light Feet',lvl:1,text:r=>`Momentum drains ${25*r}% slower`},
+ wind:{cls:'runner',name:'Tailwind',lvl:2,text:r=>`Full momentum makes you ${5*r}% faster still`},
+ driveby:{cls:'runner',name:'Drive-by',lvl:4,text:r=>`Dodging through a machine cuts it for ${50*r}% damage`}};
 // The pace of a fight. tempo = speed of enemy wind-ups and recoveries, crowd = share of machines per room, roll = one dodge, sta = your stamina.
 const PACE={tempo:.68,foe:.85,hero:70,crowd:.7,attackers:2,roll:{t:.3,v:195,safe:.24,cost:26,wait:.62},sta:{max:100,regen:42,rest:.55},punish:1.35,kit:.95};
 // Parry: win = seconds the guard is live, t = the whole move, arc = how far to each side it covers. stun = how long a parried machine lies open, punish = extra damage while it does.
@@ -187,7 +261,21 @@ const PARRY={win:.24,t:.5,cost:15,back:12,arc:1.75,stun:1.5,punish:1.5,boss:3,da
 const POWER={time:2.1,hit:.6,dmg:3.4,reach:1.28,arc:.75,step:2,sta:2,demo:2.6,kb:2.2,stun:.9,stop:1.9,poise:.24,moves:{spear:'lunge'}};
 // The Bulwark's shield: soak = share of a blow it stops, arc = how far round it reaches, hits = plain blows before it is knocked aside (a heavy one does it at once), mend = seconds of peace before it forgets them, open = how long it hangs aside, turn = how fast it can follow you round.
 const GAIT={hold:.13,turn:.1,swap:.6}; // seconds: how long a machine is still seen walking after a step, how long it has to face another way before its body turns, and the least time between two changes of whose turn it is to attack
-const SHIELD={soak:.7,arc:.9,hits:3,mend:3.5,open:1.7,turn:.028};
+const SHIELD={soak:.7,arc:.9,hits:3,mend:3.5,open:1.7,turn:.028},SLABS={soak:[0,.5,.7,.85,.85],arc:1.15,hits:4,mend:4,open:2.1,turn:.024}; // a Bastion's four plates: soak = how much of a blow they eat with that many left
+// The machines that fight the way your classes do. Seconds, pixels, and shares of a normal blow
+const RIVAL={
+ // keeps this near and this far. cast = arm up for the first bolt, again = for the next, fuse = how long the circle is on the floor, lead = how far ahead of you each bolt aims (1 = where you will be). tie = the line it feeds the others through
+ conductor:{near:76,far:146,cast:.62,again:.34,r:19,fuse:1.05,hit:1.3,lead:[0,1,.5],gap:[2.3,3.3],tie:{every:6.5,t:4.5,r:125,n:2,soak:.5,haste:1.25}},
+ // ring = how far off it walks round you, shown = seconds you can see it after it struck or was hit, patience = after this long it comes from the front as well, lit = your headlamp shows it: half the angle, how far
+ shade:{ring:56,draw:.38,v:350,stop:20,shown:1.5,patience:5,lit:[.6,135]},
+ bastion:{wind:.85,rest:1.5,shut:1.3,hit:1.5}, // rest = how long it stands open after a blow, shut = how long it hides before the next
+ mower:{whirl:.95,v:62,dizzy:1.05,hook:[37,57],every:5,pull:270,next:.36},
+ headsman:{wind:.95,next:.44,hit:1.45}};
+// Rooms with a plan: who turns up together. z = the stages it can happen in
+const SQUADS=[
+ {z:[0],who:['hound','hare']},{z:[0],who:['welder','riveter','welder','tick']},{z:[0],who:['headsman','longblade']},{z:[0],who:['shade','riveter']},
+ {z:[1],who:['conductor','twinblade','longblade']},{z:[1],who:['mower','hare','hound']},{z:[1,2],who:['shade','shade','welder']},{z:[1],who:['bulwark','riveter','whitehare']},{z:[1,2],who:['headsman','mower']},{z:[1],who:['mule','bulwark','tick']},
+ {z:[2],who:['bastion','whitehare','riveter']},{z:[2],who:['conductor','bastion','twinblade']},{z:[2],who:['conductor','headsman','headsman']},{z:[2],who:['mower','mower','shade']},{z:[2],who:['mule','bastion','kettle']},{z:[2],who:['hound','hound','shade']}];
 // Guard: keep holding parry. soak = share of a blow it stops, blast = the same for explosions, sta = stamina each point of damage costs you, slow = walking speed, jolt = how long a blow shoves you, broke = seconds you reel when stamina runs out.
 const GUARD={soak:.88,blast:.5,sta:.9,slow:.42,regen:.3,jolt:.2,broke:.9};
 // Sprint: hold Shift, or keep holding dodge. spd = times walking speed, sta = stamina a second, min = what you need to start

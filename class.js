@@ -1,0 +1,290 @@
+// ===== CLASSES: six ways to play. What they are is CLASSES, SKILLS, UPGRADES and RULES in data.js. This is how they work =====
+// A skill that carries you somewhere is `doing` until it is over. What you leave standing around (a sentry, a magnet, a stand-in) is in S.dev. Neither is saved.
+let doing=null;                          // {k, t, T, ...}: the class move that has hold of you
+let lent='';                             // the hand whose weapon is out flying
+let bolts=[],slits=[];                   // lightning still on the screen, and the lines a Through Cut leaves
+let spotted={x:0,y:0};                   // where the machines last saw you
+let stood=null;                          // how you were last drawn, for a stand-in to copy
+const isA=k=>S.p.cls===k,barOf=(p=S.p)=>{const c=CLASSES[p.cls];return c?[...c.skills,p.sk5||'']:OLDBAR};
+const locked=()=>S.p.jump>0||!!doing;    // a move has you: no swinging, no dodging, no parry
+const devs=()=>S.dev||(S.dev=[]);
+const mean=e=>!e.dead&&e.st!=='under'&&!(e.ally>0); // something you can hurt
+const gapTo=(a,b)=>hypot(a.x-b.x,a.y-b.y);
+
+// ---- what a class does to your numbers ----
+function classStats(){const p=S.p,m=CLASSES[p.cls]?.m||{};D.gunK=m.gun||1;D.melK=m.melee||1;for(const k of['hp','pr'])if(m[k])D[k]=round(D[k]*m[k]);for(const k of['regen','spd','skill','guard','roll'])if(m[k])D[k]*=m[k];
+ if(isA('tank'))D.guard*=1-.05*rank('plate');if(isA('mage'))D.regen*=1+.15*rank('cells')}
+// and to what you hold
+function tuned(w){const gun=w.kind==='gun';if(isA('gunner')&&gun){const s=rank('steady'),b=rank('barrel');return{...w,slow:w.slow+(1-w.slow)*.55,sta:w.sta*(1-.18*s),rec:w.rec*(1-.2*s),life:w.life*(1+.15*b),pc:b?(w.pc||1)+b:w.pc}}
+ if(isA('blade')&&!gun&&rank('longarm'))return{...w,reach:w.reach*(1+.06*rank('longarm'))};return w}
+const haste=()=>isA('blade')?1+RULES.fury.rate*floor(S.p.fury||0):1;                          // how much faster you swing and shoot
+const zest=()=>{const p=S.p;return isA('blade')?1+RULES.fury.dmg*floor(p.fury||0):isA('runner')?1+RULES.mom.dmg*(p.mom||0):1}; // how much harder you hit
+const legsK=()=>{const p=S.p;return(isA('runner')?1+(RULES.mom.spd+.05*rank('wind'))*(p.mom||0):1)*(p.dig>0?.45:1)*(doing?.slow||1)}; // how much faster you walk
+
+// ---- the rules, tick by tick ----
+const RUNOUT={dump(p){for(const A of D.arms)if(A.w.mag){const st=armState(A.i);st.rl=0;st.am=A.w.mag;st.sw=-1}snd('mag')},dig(p){digOut(p)},burn(){},amb(){},egT(){}};
+function classStep(dt,m){const p=S.p;for(const k in RUNOUT)if(p[k]>0&&(p[k]-=dt)<=0){p[k]=0;RUNOUT[k](p)}
+ if(p.fury>0&&(!isA('blade')||(p.fuT-=dt)<=0))p.fury=max(0,p.fury-dt*6);
+ if(p.pay>0&&(!isA('tank')||(p.paT-=dt)<=0))p.pay=max(0,p.pay-dt*D.hp*.06);
+ if(isA('runner')){const R=RULES.mom;if(m>.2&&!(p.fx>0)&&!(p.kt>0)&&!(p.gd>0))p.mom=min(1,(p.mom||0)+dt/R.up*(p.run>0?1.7:1));else if(!(p.sw>=0)&&!doing&&!(p.dash>0))p.mom=max(0,(p.mom||0)-dt/R.down*(1-.25*rank('feet')));
+  if(p.mom>.92&&m>.2&&(p.tgT=(p.tgT||0)-dt)<=0){p.tgT=.06;fx.ghost(p)}
+  if(p.dash>0&&rank('driveby'))for(const e of S.E)if(mean(e)&&gapTo(e,p)<FOES[e.k].r+9&&e.dby!==p.dashN){e.dby=p.dashN;hurtFoe(e,D.dmg*D.melK*.5*rank('driveby'),{from:p,sk:1,tear:1.2});slit(e,p.da,18)}}
+ else p.mom=0;
+ if(p.dig>0){p.vx=p.vy=0;if(random()<dt*9)fx.dust(p.x+rr(-10,10),p.y+5,1)}
+ if(p.camo){p.pr-=camoCost()*(p.run>0?1.8:1)*dt;if(p.pr<=0){p.pr=0;uncloak()}}
+ if(p.burn>0)burnStep()}
+
+// ---- hits: what your class adds before one lands, and what comes of it after ----
+const byHand=o=>!o.sk&&!o.env&&!o.quiet;
+const fromBehind=(e,q)=>abs(angDiff(atan2(q.y-e.y,q.x-e.x),e.dir))>1.9;
+// returns [times this much, what to call it]
+function edgeFor(e,o){const p=S.p,own=o.me||o.from===p;if(o.env||o.quiet||!own||!o.from)return[1];let k=1,say='';const back=fromBehind(e,o.from),boss=FOES[e.k].boss;
+ if(o.from===p&&p.camo)uncloak(1);
+ if(p.amb>0&&o.from===p){k*=boss?1+(p.ambK-1)*.5:p.ambK;say='Ambush'}
+ if(o.bk&&(back||e.st==='idle'))k*=o.bk;
+ if(isA('ghost')&&(back||e.st==='idle'||e.lost_>0||say||o.blind)){const q=RULES.blind+.15*rank('cold');k*=boss?1+(q-1)*.5:q;o.un=1;say=say||'Blindside'}else o.un=0;
+ if(isA('blade')&&o.from===p&&!o.sk&&['ctr','dash','lunge','counter'].includes(p.mv))k*=1+.2*rank('ripost');
+ return[k,say]}
+function landed(e,d,o){const p=S.p,own=o.me||o.from===p;if(o.env||o.quiet||!own)return;const hand=!o.sk,melee=hand&&o.from===p,id=(p.fn||0)+(hand?0:.5)+(p.casts||0)*1e5;
+ if(isA('blade')&&o.from===p){const F=RULES.fury;p.fuT=F.hold;if(p.fuN!==id){p.fuN=id;const was=p.fury||0;p.fury=min(F.max,was+(melee&&p.cq===2?2:1));if(was<F.max&&p.fury>=F.max){fx.ring(p.x,p.y,26,'#ffb35c');snd('full')}
+   if(melee&&o.fin&&was>=F.max)p.hp=min(D.hp,p.hp+D.hp*F.heal)}if(melee&&o.fin&&rank('bleeder')&&!e.dead){e.wd=2.5;e.wdD=max(e.wdD||0,d*.15*rank('bleeder')/2.5)}}
+ if(isA('tank')&&melee&&p.pay>1)payBack(e);
+ if(isA('mage')){if(o.sk){if(!e.dead&&!o.set)e.vol=RULES.charge.t}else{if(!(p.egT>0)){p.egT=RULES.charge.gap;p.pr=min(D.pr,p.pr+RULES.charge.gain)}if(e.vol>0)setOff(e)}}
+ if(isA('ghost')&&o.un&&e.hp<=0&&rank('clean'))p.pr=min(D.pr,p.pr+8*rank('clean'))}
+// Payback: all of it goes into the one you hit, and the ones next to it feel it too
+function payBack(e){const p=S.p,n=p.pay*RULES.pay.give*(1+.25*rank('grudge')),big=p.pay>D.hp*.2,R=RULES.pay.r;p.pay=0;fx.ring(e.x,e.y,R*(big?1:.7),'#ffb35c');fx.shake(big?9:5);fx.stop(big?.12:.06);fx.punch(big?.05:.02);fx.num(p.x,p.y-46,'Payback','#ffb35c');snd('pay');if(big){fx.crater(e.x,e.y+3,R*.45);fx.dust(e.x,e.y,16)}
+ hurtFoe(e,n,{from:p,sk:1,heavy:1,kb:big?260:140,stun:big?.8:.3,tear:.7});for(const o of S.E)if(o!==e&&mean(o)&&gapTo(o,e)<R+FOES[o.k].r)hurtFoe(o,n*.6,{from:p,sk:1,heavy:1,kb:150,stun:.3,tear:.7})}
+// A charge goes off: it jumps to the nearest ones, and any of those that carry one go off as well
+function setOff(e){const p=S.p,C=RULES.charge,to=C.to+rank('longarc'),d=D.dmg*D.skill*(p.pow||1)*C.dmg*(1+.3*rank('overload')),got=new Set([e]),q=[e];snd('zap');
+ for(let n=0;n<q.length&&n<8;n++){const a=q[n];if(!(a.vol>0))continue;a.vol=0;const l=S.E.filter(o=>mean(o)&&!got.has(o)&&gapTo(o,a)<C.r&&sees(a,o)).sort((x,y)=>gapTo(x,a)-gapTo(y,a)).slice(0,to);fx.ring(a.x,a.y-8,16,'#a9d3f5');for(const o of l){got.add(o);q.push(o);bolts.push({P:[a,o],t:.2});hurtFoe(o,d,{from:p,sk:1,set:1,stun:.25,steam:1})}hurtFoe(a,d,{from:p,sk:1,set:1,stun:.25,steam:1})}}
+
+// ---- what comes in. Returns what is left of it ----
+function braced(d,blocked){const p=S.p;if(p.dig>0){const q=d*RULES.dig.soak;p.digS=(p.digS||0)+q;return d-q}if(doing?.armor)return d*.4;return d}
+function grudge(raw,got){const p=S.p;if(!isA('tank'))return;const cap=D.hp*RULES.pay.cap,was=p.pay||0;p.pay=min(cap,was+max(0,raw-got)+got*RULES.pay.take);p.paT=6;if(was<cap&&p.pay>=cap)snd('full')}
+const standsFirm=()=>S.p.dig>0||isA('tank')&&S.p.sw>=0||!!doing;
+
+// ---- Hot Reload: one try each time, right as the bar crosses the mark ----
+const hotSpan=()=>[RULES.hot.at,RULES.hot.at+RULES.hot.w*(1+.3*rank('quick'))];
+function hotReload(st,A){if(!isA('gunner')||!(st.rl>0)||st.jam)return;const u=1-st.rl/A.w.rl,[a,b]=hotSpan();if(u<.12)return;if(u>=a&&u<=b){st.rl=0;st.am=st.hot=A.w.mag;snd('hot');fx.num(S.p.x,S.p.y-46,'Hot','#ffb35c');fx.sparks(S.p.x,S.p.y-GUNZ,-PI/2,5)}else{st.jam=1;snd('empty')}}
+
+// ---- casting ----
+// why a skill can't go off right now, if it can't
+const CANT={dump:()=>shooter()?'':'You need a gun for that',hurlblade:()=>throwHand()<0?'You need something to throw':'',behind:()=>seek(150)?'':'Nobody close enough',wire:()=>seek(140,e=>!FOES[e.k].boss)?'':'Nothing here to turn',pinball:()=>seek(140)?'':'Nobody close enough'};
+const HUSH={camo:1,decoy:1,behind:1,chaff:1,slip:1,skip:1}; // these don't give you away
+const throwHand=()=>S.p.fist||lent?-1:[0,1].findIndex(i=>{const A=D.arms.find(q=>q.i===i);return!!A&&isMelee(A)&&!A.w.built&&!!S.p.eq[HANDS[i]]});
+// the machine you mean: the one under the cursor, or the nearest to where you look
+function seek(R,ok=()=>true){const p=S.p,L=aimLock();if(L&&mean(L.e)&&ok(L.e)&&gapTo(L.e,p)<R+12&&sees(p,L.e))return L.e;let b=null,m=1e9;for(const e of S.E){if(!mean(e)||!ok(e))continue;const d=gapTo(e,p);if(d>R||d>30&&!sees(p,e))continue;const q=d*(1+1.4*abs(angDiff(atan2(e.y-p.y,e.x-p.x),p.face)));if(q<m){m=q;b=e}}return b}
+const ground=R=>{const p=S.p;let x,y;if(aim.on){x=aim.x+cam.x;y=aim.y+cam.y+4}else{const t=seek(R)||{x:p.x+cos(p.face)*R*.6,y:p.y+sin(p.face)*R*.6};x=t.x;y=t.y}const a=atan2(y-p.y,x-p.x);let d=min(R,hypot(x-p.x,y-p.y));const w=ray(p.x,p.y,a,d,1);if(w)d=max(0,w.d-6);return[p.x+cos(a)*d,p.y+sin(a)*d]}; // where a thrown thing comes down
+const armsDown=()=>{const p=S.p;p.sw=-1;p.pw=0;for(const i in p.ar)p.ar[i].sw=-1;endString()}; // whatever was being swung stops
+function take(o){const p=S.p;doing=o;o.t=0;o.n=(p.casts||0);armsDown();p.kt=0;p.par=0;p.pf=0;p.gd=0;p.dash=0;p.ct=0;p.vx*=.3;p.vy*=.3}
+const hold=(p,k,t)=>{p.ct=p.cT=t;p.ck=k};
+const wet=(x,y)=>flAt(floor(x/T),floor(y/T))===FL.WATER&&electrify(floor(x/T),floor(y/T));
+const CAST={
+ dump(p,r){p.dump=1.1+.15*r;for(const A of D.arms)if(A.w.mag){const st=armState(A.i);st.rl=0;st.am=max(1,st.am);st.sw=-1}snd('railup')},
+ turret(p,r,a,d){let x=p.x+cos(a)*16,y=p.y+sin(a)*14;if(blocked(x,y,4)){x=p.x;y=p.y+2}devs().push({k:'gun',x,y,t:12+2*r,a,cd:.45,d:d*(.4+.1*r),up:0,hot:0});hold(p,'set',.36);snd('servo');snd('gear');fx.dust(x,y+3,6)},
+ dashcut(p,r,a,d){take({k:'dashcut',T:.5,run:.16,a,v:82/.16,got:[],d:d*(2.2+.5*r)});p.inv_t=max(p.inv_t,.34);snd('dash');snd('draw_');fx.dust(p.x,p.y+3,8)},
+ hurlblade(p,r,a,d){const i=throwHand(),A=D.arms.find(q=>q.i===i);lent=HANDS[i];devs().push({k:'blade',x:p.x+cos(a)*12,y:p.y+sin(a)*12,a,type:A.type,t:0,d:d*(.6+.15*r),R:12+(WEAPONS[A.type].reach||24)*.32,own:1,bit:new WeakMap});armsDown();stats();hold(p,'hurl',.3);snd('toss');snd('whoosh')},
+ whirl(p,r,a,d){take({k:'whirl',T:1.3+.15*r,free:1,slow:.8,beat:0,d:d*(.75+.15*r)});snd('servo')},
+ rush(p,r,a,d){take({k:'rush',T:.95,a,armor:1,run:1,car:[],d:d*(1.6+.45*r)});snd('growl');fx.dust(p.x-cos(a)*8,p.y+5,5)},
+ haul(p,r,a,d){let e=null,m=1e9;for(const q of S.E)if(mean(q)&&!FOES[q.k].boss){const g_=gapTo(q,p)-FOES[q.k].r;if(g_<30&&g_<m){m=g_;e=q}}take({k:'haul',T:.7,e,d:d*(2+.5*r),armor:1});if(!e){fx.crater(p.x+cos(a)*12,p.y+sin(a)*10,11);fx.dust(p.x+cos(a)*12,p.y+sin(a)*10,12);snd('break',CONC)}else snd('growl');snd('servo')},
+ digin(p,r){p.dig=5+r;p.digS=0;armsDown();hold(p,'plant',.45);fx.crater(p.x,p.y+3,14);fx.dust(p.x,p.y+4,16);fx.shake(6);fx.stop(.05);snd('slam');for(const e of S.E)if(mean(e)&&gapTo(e,p)<200&&e.st==='idle')wake(e)},
+ arc(p,r,a,d){const t=seek(140),n=2+r+(isA('mage')?rank('longarc'):0);hold(p,'palm',.34);snd('zap');fx.kick(a+PI,2);
+  if(!t){const L=ray(p.x,p.y,a,95),q=L?L.d:95,x=p.x+cos(a)*q,y=p.y+sin(a)*q;bolts.push({P:[0,{x,y,g:1}],t:.2});if(L)hurtTile(L.i,L.j,1.4,1);fx.sparks(x,y-6,a+PI,5);wet(x,y);return}
+  const got=new Set,P=[0];let e=t,k=1.7+.35*r;for(let i=0;i<=n&&e;i++){got.add(e);P.push(e);hurtFoe(e,d*k,{from:p,sk:1,stun:.28,kb:i?0:30,steam:1,tear:.5});if(onFloor(e))wet(e.x,e.y);k*=.85;let b=null,m=72;for(const o of S.E)if(mean(o)&&!got.has(o)){const g_=gapTo(o,e);if(g_<m&&sees(e,o)){m=g_;b=o}}e=b}bolts.push({P,t:.22})},
+ well(p,r){const[x1,y1]=ground(130);devs().push({k:'well',x:p.x,y:p.y,x0:p.x,y0:p.y,x1,y1,u:0,t:2.4,R:90+6*r,d:D.dmg*D.skill*p.pow*(1.6+.4*r),ate:0});hold(p,'toss',.4);snd('toss')},
+ wire(p,r){const e=seek(140,e=>!FOES[e.k].boss);e.ally=(8+2*r)*(e.el?.6:1);e.st='walk';e.stun=.45;e.op=0;e.wait=.2;e.hold=false;e.vol=0;bolts.push({P:[0,e],t:.45});fx.ring(e.x,e.y,22,'#7fd0ec');for(let k=0;k<7;k++)fx.arc(e.x+rr(-8,8),e.y-rr(0,30),e.x+rr(-8,8),e.y-rr(0,30));fx.num(e.x,e.y-40,'Turned','#7fd0ec');hold(p,'palm',.55);snd('rewire')},
+ camo(p){p.camo=1;p.cd.camo=.35;p.amb=0;p.gd=0;hold(p,'cloak',.26);snd('cloak')},
+ decoy(p,r){devs().push({k:'decoy',x:p.x,y:p.y,face:p.face,t:6,hp:3+r,im:stood,hit:0});p.veil=.7;p.inv_t=max(p.inv_t,.3);fx.ring(p.x,p.y,18,'#9fb8b4');snd('cloak')},
+ behind(p,r,a,d){const e=seek(150),R=FOES[e.k].r+13;let x=e.x,y=e.y;for(const q of[0,.5,-.5,1,-1,1.6,-1.6,PI]){const b=e.dir+PI+q,X=e.x+cos(b)*R,Y=e.y+sin(b)*R;if(!blocked(X,Y,4.5)){x=X;y=Y;break}}
+  for(let k=0;k<6;k++)ghosts.push({x:mix(p.x,x,k/6),y:mix(p.y,y,k/6),t:.1+k*.02,f:cos(heroQ??p.face)<0,d:facing(heroQ??p.face),n:floor(k*2)%WALK});fx.puff(p.x,p.y-8,5);p.x=x;p.y=y;p.ux=p.uy=0;p.face=atan2(e.y-y,e.x-x);p.inv_t=max(p.inv_t,.4);if(!FOES[e.k].boss)e.stun=max(e.stun,.22);take({k:'behind',T:.5,e,a:p.face,d:d*(2.4+.5*r)});fx.puff(x,y-8,4);snd('cloak');snd('draw_')},
+ chaff(p,r){const[x1,y1]=ground(100);devs().push({k:'chaff',x:p.x,y:p.y,x0:p.x,y0:p.y,x1,y1,u:0,t:5+r,R:58});hold(p,'toss',.36);snd('toss')},
+ skip(p,r,a,d){take({k:'skip',T:.09,a:p.mA??a,v:78/.09,got:[],d:d*(1+.25*r)});p.inv_t=max(p.inv_t,.17);if(isA('runner'))p.mom=min(1,(p.mom||0)+RULES.mom.dash);snd('dash')},
+ pinball(p,r,a,d){take({k:'pinball',T:9,left:3+r,leg:null,last:null,d:d*(1.5+.25*r),rest:.02});snd('draw_')},
+ trail(p,r){p.burn=4+.5*r;devs().push({k:'burn',x:p.x,y:p.y,P:[],t:p.burn+4,d:D.dmg*D.skill*(.9+.25*r)});hold(p,'plant',.2);snd('buzz')},
+ slip(p,r){p.slip=3.5+.5*r;if(!inFocus)focus(true);hold(p,'roar',.3);fx.ring(p.x,p.y,24,'#ff8a6a');snd('full')}};
+// shared by the skills that were here before there were classes
+const camoCost=()=>(9-.8*(S.p.sk.camo||1))*(1-.15*rank('soft'));
+function uncloak(hit){const p=S.p;if(!p.camo)return;p.camo=0;p.cd.camo=SKILLS.camo.cd;if(hit){p.amb=.25;p.ambK=2.5+.25*(p.sk.camo||1)}snd('uncloak')}
+function digOut(p){const R=RULES.dig.r,r=p.sk.digin||1,d=D.dmg*D.skill*p.pow*(.8+.2*r)+(p.digS||0)*RULES.dig.give;p.digS=0;fx.ring(p.x,p.y,R,'#fff');fx.ring(p.x,p.y,R*.6,'#ffb35c');fx.crater(p.x,p.y+3,R*.5);fx.dust(p.x,p.y,26);fx.shake(11);fx.stop(.1);fx.punch(.05);snd('boom');snd('pay');circleTiles(p.x,p.y,R*.7,4,1);for(const e of S.E)if(mean(e)&&gapTo(e,p)<R+FOES[e.k].r)hurtFoe(e,d,{from:p,sk:1,heavy:1,kb:280,stun:.8})}
+
+// ---- the moves that carry you ----
+const slit=(e,a,L=26)=>slits.push({x:e.x,y:e.y-GUNZ,a:a+rr(-.5,.5),L,t:.24});
+// walk p along a by n pixels, and tell o about everyone on the way
+function through(p,a,n,o,pad=9){for(let q=n;q>0;q-=4){const s=min(4,q),b=move(p,cos(a)*s,sin(a)*s,4.5);for(const e of S.E)if(mean(e)&&!o.got.includes(e)&&gapTo(e,p)<FOES[e.k].r+pad)o.got.push(e);if(b)return b}return null}
+const DO={
+ dashcut(o,p,dt){if(o.t<=o.run+dt){p.face=o.a;through(p,o.a,o.v*dt,o,11);fx.ghost(p);if(random()<.7)fx.dust(p.x,p.y+3,1)}
+  else if(!o.cut&&o.t>o.run+.15){o.cut=1;if(o.got.length){fx.stop(.09);fx.shake(5);fx.punch(.03);snd('slice',o.got.length);snd('flesh')}for(const e of o.got)if(!e.dead){slit(e,o.a,30);hurtFoe(e,o.d,{from:p,sk:1,heavy:1,tear:1.5,stun:.45})}}},
+ whirl(o,p,dt){if((o.beat-=dt)<=0){o.beat+=.17;const A=D.arms.filter(isMelee),R=max(26,...A.map(q=>q.w.reach))+4;snd('swing');circleTiles(p.x,p.y,R*.62,.6,1);let n=0;for(const e of S.E)if(mean(e)&&gapTo(e,p)<R+FOES[e.k].r&&clearTo(p,e)){hurtFoe(e,o.d*(1+.15*(A.length-1)),{from:p,sk:1,kb:-22,tear:1.3});n++}if(n){fx.shake(2.2);fx.stop(.02);snd('hit');snd('flesh')}}},
+ rush(o,p,dt){if(o.t<.14){p.face=o.a;return}if(p.mA!=null)o.a+=clamp(angDiff(p.mA,o.a),-1.7*dt,1.7*dt);p.face=o.a;const c=cos(o.a),s=sin(o.a);let b=null;for(let q=245*dt;q>0&&!b;q-=3){b=move(p,c*min(3,q),s*min(3,q),5);if(b){const m=at(...b),stop=m<0||m===HULL||m===GATE||m===CONC;hurtTile(...b,stop?4:9,1);fx.shake(4);snd('break',m);if(!stop&&!solid(...b))b=null}}
+  if(random()<dt*24)fx.dust(p.x-c*8,p.y+5,1);
+  for(const e of S.E)if(mean(e)&&!o.car.includes(e)&&gapTo(e,p)<FOES[e.k].r+12&&abs(angDiff(atan2(e.y-p.y,e.x-p.x),o.a))<1.5){if(FOES[e.k].boss){crash(o,p,[e]);return}o.car.push(e);hurtFoe(e,o.d*.35,{from:p,sk:1,heavy:1,tear:.5});fx.stop(.03);fx.shake(3)}
+  let jam=0;o.car=o.car.filter(e=>!e.dead);o.car.forEach((e,i)=>{const a=o.a+((i+1>>1)*(i&1?1:-1))*.42,x=p.x+cos(a)*(FOES[e.k].r+10),y=p.y+sin(a)*(FOES[e.k].r+10);if(move(e,x-e.x,y-e.y,FOES[e.k].r)&&gapTo(e,p)>FOES[e.k].r+18)jam=1;e.stun=max(e.stun,.2);e.vx=e.vy=0});
+  if(b||jam)crash(o,p,o.car);else if(o.t>=o.T){for(const e of o.car)hurtFoe(e,o.d*.6,{from:p,sk:1,heavy:1,kb:270,stun:.5});if(o.car.length)snd('slam')}},
+ haul(o,p,dt){const e=o.e;if(e&&e.dead){o.t=o.T;return}const L=o.t<.16?0:min(1,(o.t-.16)/.14);if(e&&!o.gone){p.face=o.t<.1?atan2(e.y-p.y,e.x-p.x):aim.on?aimAngle(p):p.face;e.stun=max(e.stun,.4);e.vx=e.vy=0;const c=cos(p.face),s=sin(p.face),k=min(1,dt*18);e.x+=(p.x+c*(14-12*L)-e.x)*k;e.y+=(p.y+s*(12-11*L)+.4-e.y)*k;e.up=34*L*(2-L)}
+  if(o.t>.44&&!o.gone){o.gone=1;const[x1,y1]=ground(130),D_=hypot(x1-p.x,y1-p.y),a=D_<24?p.face:atan2(y1-p.y,x1-p.x),n=max(46,D_);devs().push({k:'thrown',own:1,e,x:p.x,y:p.y,a,n,u:0,go:0,z:34,d:o.d,spin:random()*6});fx.kick(a,4);snd('whoosh');snd('toss')}},
+ behind(o,p,dt){p.face=o.a=atan2(o.e.y-p.y,o.e.x-p.x)||o.a;if(o.t>.13&&!o.cut){o.cut=1;const e=o.e;if(!e.dead){slit(e,p.face,30);fx.stop(.1);fx.shake(5);fx.punch(.035);snd('slice',3);snd('flesh');hurtFoe(e,o.d,{from:p,sk:1,blind:1,heavy:1,tear:1.4,stun:.7,kb:40})}}},
+ skip(o,p,dt){through(p,o.a,o.v*dt,o,9);p.ux=cos(o.a)*150;p.uy=sin(o.a)*150;fx.ghost(p);for(const e of o.got)if(!e.sk_||e.sk_!==o){e.sk_=o;slit(e,o.a,22);hurtFoe(e,o.d,{from:p,sk:1,tear:1.2,stun:.15});snd('hit');fx.stop(.02)}},
+ pinball(o,p,dt){p.inv_t=max(p.inv_t,.22);if(!o.leg){if((o.rest-=dt)>0)return;let b=null,m=140;for(const e of S.E)if(mean(e)&&e!==o.last){const g_=gapTo(e,p);if(g_<m&&sees(p,e)){m=g_;b=e}}if(!b&&o.last&&mean(o.last))b=o.last;if(!b||o.left<=0){o.t=o.T;return}
+   const a=atan2(b.y-p.y,b.x-p.x),R=FOES[b.k].r+14;let x=b.x+cos(a)*R,y=b.y+sin(a)*R;if(blocked(x,y,4.5)){x=b.x-cos(a)*R;y=b.y-sin(a)*R}if(blocked(x,y,4.5)){x=p.x;y=p.y}o.leg={e:b,x0:p.x,y0:p.y,x1:x,y1:y,u:0,a};o.left--;o.i=(o.i||0)+1;p.face=a;snd('dash')}
+  const g_=o.leg,e=g_.e;g_.u=min(1,g_.u+dt/.11);p.x=mix(g_.x0,g_.x1,g_.u);p.y=mix(g_.y0,g_.y1,g_.u);fx.ghost(p);if(g_.u>.5&&!g_.hit){g_.hit=1;if(!e.dead){slit(e,g_.a,26);hurtFoe(e,o.d,{from:p,sk:1,heavy:1,tear:1.3,stun:.35});fx.stop(.035);fx.shake(3);snd('slice',o.i);snd('flesh')}}if(g_.u>=1){o.last=e;o.leg=null;o.rest=.05}}};
+function crash(o,p,l){o.t=o.T;const c=cos(o.a),s=sin(o.a);fx.shake(10);fx.stop(.1);fx.punch(.05);fx.kick(o.a,7);fx.dust(p.x+c*14,p.y+s*12,18);fx.ring(p.x+c*10,p.y+s*10,34,'#d8d2bb');snd('boom');snd('slam');circleTiles(p.x+c*16,p.y+s*16,17,6,1);p.vx=-c*150;p.vy=-s*150;p.lnd=.12;for(const e of l)if(!e.dead)hurtFoe(e,o.d,{from:p,sk:1,heavy:1,kb:90,stun:1.4,tear:.6});for(const e of S.E)if(mean(e)&&!l.includes(e)&&hypot(e.x-p.x-c*14,e.y-p.y-s*14)<30+FOES[e.k].r)hurtFoe(e,o.d*.5,{from:p,sk:1,heavy:1,kb:180,stun:.5})}
+function doStep(dt){const o=doing,p=S.p;o.t+=dt;DO[o.k](o,p,dt);if(doing===o&&o.t>=o.T){doing=null;p.cbt=.5;if(o.e?.up&&!o.gone)o.e.up=0}}
+
+// ---- what you leave on the field ----
+let lures=[],foils=[],turnedN=0;           // stand-ins, live foil clouds, how many machines are on your side
+let alert_=0;                             // how long ago something near you was awake
+function fieldStep(){lures=[];foils=[];turnedN=0;alert_=max(0,alert_-1/60);for(const o of S.dev||[]){if(o.k==='decoy')lures.push(o);if(o.k==='chaff'&&o.u>=1)foils.push(o)}for(const e of S.E)if(!e.dead){if(e.ally>0)turnedN++;else if(e.st!=='idle'&&e.st!=='under'&&gapTo(e,S.p)<230)alert_=1.6}if(!unseen())spotted={x:S.p.x,y:S.p.y}}
+const inFoil=o=>foils.some(c=>gapTo(c,o)<c.R),unseen=()=>!!S.p.camo||S.p.veil>0||inFoil(S.p);
+const lureNow=()=>{let b=null,m=260;for(const o of lures){const d=gapTo(o,S.p);if(d<m){m=d;b=o}}return b||(unseen()?spotted:S.p)}; // where the paths of the machines lead
+const fly2=(o,dt,T_)=>{o.u=min(1,o.u+dt/T_);o.x=mix(o.x0,o.x1,o.u);o.y=mix(o.y0,o.y1,o.u);o.z=sin(o.u*PI)*26+14*(1-o.u);return o.u>=1};
+const DEV={
+ gun(o,dt){o.t-=dt;o.up=min(1,o.up+dt*4);o.hot=max(0,o.hot-dt);if((o.cd-=dt)<=0){let b=null,m=150;for(const e of S.E)if(mean(e)&&e.st!=='idle'){const d=gapTo(e,o);if(d<m&&sees(o,e)){m=d;b=e}}if(b){const a=atan2(b.y-o.y,b.x-o.x);o.a+=clamp(angDiff(a,o.a),-.9,.9);if(abs(angDiff(a,o.a))<.12){o.cd=.32;o.hot=.09;const x=o.x+cos(a)*10,y=o.y+sin(a)*8;shot(x,y,a+rr(-.02,.02),400,o.d,0,{life:.5,b:.2,kb:18,ty:'smg'});S.shots[S.shots.length-1].sent=1;fx.muzzle(o.x+cos(a)*15,o.y-13+sin(a)*13,a);snd('smg')}else o.cd=.04}else o.cd=.12}if(o.t<=0){fx.bits(o.x,o.y-6,['#a3a59b','#565950'],9);fx.puff(o.x,o.y-6,3);snd('pop')}return o.t>0},
+ blade(o,dt){const p=S.p;o.t+=dt;const out_=o.t<.5&&!o.turn,x=o.x,y=o.y;if(out_){const v=430*(1-o.t/.5);o.x+=cos(o.a)*v*dt;o.y+=sin(o.a)*v*dt;const i=floor(o.x/T),j=floor(o.y/T);if(solid(i,j)){hurtTile(i,j,2.5,1);if(solid(i,j)){o.x=x;o.y=y;o.turn=1;o.t=.62}fx.sparks(x,y-GUNZ,o.a+PI,5);snd('clank')}}
+  else if(o.t>.62){const a=atan2(p.y-o.y,p.x-o.x),v=min(420,120+(o.t-.62)*620);o.x+=cos(a)*v*dt;o.y+=sin(a)*v*dt;if(gapTo(o,p)<13){recall(1);return false}}
+  for(const e of S.E)if(mean(e)&&gapTo(e,o)<FOES[e.k].r+o.R&&!(o.bit.get(e)>mine)){o.bit.set(e,mine+.2);hurtFoe(e,o.d,{from:p,sk:1,tear:1.4,stun:.12});snd('hit');fx.shake(1.4)}if((o.wh=(o.wh||0)-dt)<=0){o.wh=.16;snd('swing')}return lent!==''},
+ thrown(o,dt){const e=o.e,s=dt/.36;o.u=min(1,o.u+s);const n=o.n*s;let hit=null;if(e){if(e.dead){return false}hit=move(e,cos(o.a)*n,sin(o.a)*n,FOES[e.k].r);o.x=e.x;o.y=e.y;e.up=o.z=34*(1-o.u*o.u)+10*sin(o.u*PI);e.stun=max(e.stun,.3)}else{hit=move(o,cos(o.a)*n,sin(o.a)*n,5);o.z=34*(1-o.u*o.u)+10*sin(o.u*PI);o.spin+=dt*9}
+  if(!hit)for(const q of S.E)if(q!==e&&mean(q)&&o.u>.25&&gapTo(q,o)<FOES[q.k].r+9){hit=1;break}
+  if(o.u<1&&!hit)return true;if(e)e.up=0;const R=30,wall=Array.isArray(hit);fx.crater(o.x,o.y+2,13);fx.dust(o.x,o.y,16);fx.shake(8);fx.stop(.07);fx.punch(.03);snd('slam');snd('boom');if(!e){fx.bits(o.x,o.y-4,['#807f75','#9b998c','#504f47'],20);snd('break',CONC)}circleTiles(o.x,o.y,17,wall?5:3,1);for(const q of S.E)if(q===e||mean(q)&&gapTo(q,o)<R+FOES[q.k].r)hurtFoe(q,o.d*(q===e&&wall?1.4:1),{from:S.p,sk:1,heavy:1,kb:q===e?20:150,stun:q===e?1.2:.6,tear:.7});return false},
+ well(o,dt){if(o.u<1){if(fly2(o,dt,.34)){fx.ring(o.x,o.y,o.R,'#a9d3f5');snd('magnet')}return true}o.t-=dt;const R=o.R;
+  for(const e of S.E)if(mean(e)&&!FOES[e.k].boss){const d=gapTo(e,o);if(d<R&&d>5){const v=min(d,(70+150*(1-d/R))/sqrt(max(.6,FOES[e.k].mass))*dt),a=atan2(o.y-e.y,o.x-e.x);move(e,cos(a)*v,sin(a)*v,FOES[e.k].r);if(d<20)e.stun=max(e.stun,.12)}}
+  S.shots=S.shots.filter(s=>{if(!s.foe)return true;const d=gapTo(s,o);if(d<15){o.ate++;fx.sparks(o.x,o.y-16,random()*6,3);return false}if(d<R){const v=hypot(s.vx,s.vy),a=atan2(s.vy,s.vx),b=a+clamp(angDiff(atan2(o.y-s.y,o.x-s.x),a),-7*dt,7*dt);s.vx=cos(b)*v;s.vy=sin(b)*v}return true});
+  if(random()<dt*46){const a=random()*6.3,q=rr(18,R*.8);fx.arc(o.x+cos(a)*q,o.y+sin(a)*q*.8,o.x,o.y-14)}if(o.t>0)return true;
+  fx.blast(o.x,o.y-8,34);fx.ring(o.x,o.y,48,'#dff1ff');for(let k=0;k<9;k++)fx.arc(o.x,o.y-10,o.x+rr(-46,46),o.y+rr(-36,30));snd('snap');wet(o.x,o.y);for(const e of S.E)if(mean(e)&&gapTo(e,o)<46+FOES[e.k].r)hurtFoe(e,o.d*(1+min(1,o.ate*.1)),{from:S.p,sk:1,heavy:1,stun:.8,steam:1});return false},
+ decoy(o,dt){o.t-=dt;o.hit=max(0,o.hit-dt);if(o.t>0&&o.hp>0)return true;fx.ring(o.x,o.y,46,'#dfeae6');for(let k=0;k<26;k++)parts.push({x:o.x+rr(-5,5),y:o.y+rr(-2,2),z:rr(4,30),vx:rr(-60,60),vy:rr(-40,40),vz:rr(20,110),c:pick(['#dfeae6','#9fb8b4','#7f9a97']),s:1});snd('chaff');for(const e of S.E)if(mean(e)&&gapTo(e,o)<48+FOES[e.k].r&&!FOES[e.k].boss){e.stun=max(e.stun,1.3);e.lost_=2}return false},
+ chaff(o,dt){if(o.u<1){if(fly2(o,dt,.3)){fx.puff(o.x,o.y-8,9);fx.ring(o.x,o.y,o.R,'#dfeae6');snd('chaff')}return true}return(o.t-=dt)>0},
+ burn(o,dt){o.t-=dt;const P=o.P=o.P.filter(q=>(q[2]-=dt)>0);for(const e of S.E)if(mean(e)&&onFloor(e)&&hypot(e.x-S.p.x,e.y-S.p.y)<330){const r=FOES[e.k].r+4;for(const q of P)if(abs(q[0]-e.x)<r&&abs(q[1]-e.y)<r){hurtFoe(e,o.d*dt,{quiet:1,steam:1});e.slw=max(e.slw||0,.25);if(random()<dt*14)fx.arc(e.x+rr(-6,6),e.y,e.x+rr(-6,6),e.y-rr(8,24));break}}return o.t>0&&(P.length>0||S.p.burn>0)}};
+function burnStep(){const p=S.p,o=devs().find(q=>q.k==='burn'&&(q.live??=1));if(!o)return;const l=o.P[o.P.length-1];if(!l||hypot(l[0]-p.x,l[1]-p.y)>6)o.P.push([p.x,p.y+3,3.4])}
+// your own things move on your clock, the rest on the world's
+function devStep(dt,w){const p=S.p;if(p.veil>0)p.veil-=dt;if(S.dev?.length)S.dev=S.dev.filter(o=>o.own||w?DEV[o.k](o,dt):true)}
+// the weapon comes back to your hand
+function recall(caught){if(!lent)return;lent='';if(S.dev)S.dev=S.dev.filter(o=>o.k!=='blade');stats();if(caught){snd('catch');fx.sparks(S.p.x+cos(S.p.face)*8,S.p.y-GUNZ,S.p.face,4);S.p.act=.8}}
+// everything a class has going, gone: a new stage, a death, a load
+function classOff(){doing=null;bolts=[];slits=[];lures=[];foils=[];lent='';S.dev=[];const p=S.p;Object.assign(p,{camo:0,dig:0,digS:0,dump:0,burn:0,slip:0,amb:0,veil:0,fury:0,pay:0,mom:0});alert_=0;camK=0;spotted={x:p.x,y:p.y}}
+
+// ---- who a machine is after: you, a stand-in, the place it last saw you, or, once it is turned, its own kind ----
+function quarry(e){const p=S.p,as=(o,fake)=>({x:o.x,y:o.y,over:0,face:0,sw:-1,ux:0,uy:0,o,fake});
+ if(e.ally>0){let b=null,m=230;for(const o of S.E)if(o!==e&&mean(o)&&(o.st!=='idle'||gapTo(o,e)<70)){const d=gapTo(o,e);if(d<m&&sees(e,o)){m=d;b=o}}return b?as(b,'foe'):as(p,'friend')}
+ const hid=unseen()||e.lost_>0||foils.length&&inFoil(e);if(!hid){const l=e.ls||(e.ls={x:0,y:0});l.x=p.x;l.y=p.y;e.lk=0;if(p.dig>0)return p}
+ let b=null,m=hid?200:gapTo(p,e)*1.6+30;for(const o of lures){const d=gapTo(o,e);if(d<m&&d<200){m=d;b=as(o,'decoy')}}
+ if(turnedN)for(const o of S.E)if(o.ally>0&&!o.dead){const d=gapTo(o,e)*1.3;if(d<min(m,120)){m=d;b=as(o,'foe')}}
+ return b||(hid?as(e.ls||spotted,'spot'):p)}
+// a blow on whatever it is that isn't you
+function dent(o,d,e){if(o.k==='decoy'){o.hp--;o.hit=.12;fx.bits(o.x,o.y-14,['#dfeae6','#9fb8b4'],5);snd('clank')}else if(!o.dead)hurtFoe(o,d*RULES.turned,{from:e,kb:70,tear:.8})}
+function meet(p,d,e){if(p.fake){if(p.o&&p.fake!=='spot'&&p.fake!=='friend'&&!(e.mtT>S.time)){e.mtT=S.time+.5;dent(p.o,d,e)}return''}return e.ally>0?'':hurtHero(d,e.x,e.y,0,e)} // it ran into what it was after
+// a round of theirs that finds something else first
+function sideShot(s){for(const o of lures)if(hypot(s.x-o.x,s.y-o.y)<8){dent(o,0);return true}for(const e of S.E)if(e.ally>0&&!e.dead&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1){hurtFoe(e,s.d*RULES.turned,{from:{x:s.x-s.vx*.1,y:s.y-s.vy*.1},kb:30});return true}return false}
+// a shell from a turned machine, on its way down
+function allyMark(m,dt){if((m.t-=dt)>0)return true;fx.blast(m.x,m.y,m.r);fx.shake(4);snd('boom');circleTiles(m.x,m.y,m.r-4,m.b||2);for(const e of S.E)if(mean(e)&&hypot(e.x-m.x,e.y-m.y)<m.r+FOES[e.k].r)hurtFoe(e,m.d*RULES.turned,{from:{x:m.x,y:m.y},heavy:1,kb:120,stun:.3});return false}
+// its swing, tried against everything but you. Once a blow
+function sideBlow(e){if(!lures.length&&!turnedN||e.hitO===e.sc0||e.sw&&e.sc<STROKE)return;const R=FOES[e.k].r+(man(e)?26*boneOf(mechOf(e)):11);for(const o of e.ally>0?S.E:[...lures,...S.E.filter(q=>q.ally>0)]){if(o===e||o.dead||e.ally>0&&!mean(o))continue;const d=gapTo(o,e);if(d>R+(o.k==='decoy'?5:FOES[o.k].r)||abs(angDiff(atan2(o.y-e.y,o.x-e.x),e.dir))>1.15)continue;e.hitO=e.sc0;dent(o,e.lp,e);snd('hit');fx.stop(.02);return}}
+// the things a class puts on a machine: a charge, a running wound, a turned head
+function marksOn(e,dt){if(e.lost_>0)e.lost_-=dt;if(e.vol>0){e.vol-=dt;if(random()<dt*5)fx.arc(e.x-6,e.y-rr(4,24),e.x+6,e.y-rr(4,24))}if(e.wd>0){e.wd-=dt;hurtFoe(e,e.wdD*dt,{quiet:1});if(e.wd<=0)e.wdD=0;if(random()<dt*14)fx.blood(e.x,e.y,random()*6,1,14);if(e.dead)return true}
+ if(e.ally>0&&(e.ally-=dt)<=0){e.ally=0;for(let k=0;k<8;k++)fx.arc(e.x+rr(-9,9),e.y-rr(0,30),e.x+rr(-9,9),e.y-rr(0,30));fx.puff(e.x,e.y-10,6);snd('snap');e.hp=0;kill(e,{blast:1});return true}
+ if(e.ally>0&&random()<dt*4)fx.arc(e.x-4,e.y-rr(16,30),e.x+4,e.y-rr(16,30));return false}
+// it lost you: it goes to where you were, looks around, and after a while it switches off again
+function search(e,p,d,s,dt,go){if(d>15&&(e.lk||0)<.4){go();return}e.lk=(e.lk||0)+dt;e.dir+=sin(e.lk*3.2+(e.x%6))*dt*2.6;if(e.lk>2.6){e.lk=0;e.st='idle';e.hold=false;fx.num(e.x,e.y-16,'?','#9fb8b4',1)}}
+
+// ---- poses. The same body coordinates as pose.js: forward, out to the weapon side, up ----
+const HAUL=[[0,5,-8,-7,.1,.5,1.6,-4,4],[.14,12,-4,-9,.5,3.8,4.6,-4,7],[.3,4,-7,9,.3,0,2.4,-4,6],[.42,0,-5.5,14,.1,-2.4,.8,-5,5],[.6,-3,-6,13,-.1,-3.4,.6,-6,5],[.68,15,-3,3,1,4.6,3.2,-4,8],[.8,13,-1,-7,1.15,5,3.8,-4,9],[1,5,-8,-7,.3,1,1.6,-4,5]],
+ TOSS=[[0,3,-8,-10,0,0,1,-3,3],[.3,-7,-10,3,-.7,-2,1.6,-5,4],[.52,6,-7,11,.2,1,1.6,-4,5],[.66,15,-3,4,.9,3.6,2.6,-4,8],[1,8,-7,-6,.3,1,1.4,-4,5]],HAULS=slopesOf(HAUL,10),TOSSS=slopesOf(TOSS,10);
+const LOWG={g:[-3,8.5,-10],d:unit([-.6,.5,-.62])},off_=(K,M,u)=>{const v=curveAt(K,M,clamp(u,0,1));return{l:[v[0],v[1],v[2]],tw:v[3],ln:v[4],cr:v[5],ft:[v[6],v[7],0,0]}};
+const bothOut=P=>{if(second())P.l=flip3(P.g),P.ld=flip3(P.d);return P}; // a weapon in each hand: the left one mirrors the right
+// [name, pose, seconds to get there] of the move you are in
+function doPose(dir,fwd){const o=doing,F=handsOnly(),n='do'+o.k+o.n,K=(k,t,f)=>F?punchAt(f,t):bothOut(keyAt(k,t));
+ switch(o.k){
+  case'dashcut':{const u=o.t<o.run?mix(.8,1.16,o.t/o.run):mix(1.16,1.75,min(1,(o.t-o.run)/(o.T-o.run)));return[n,K('flat',u,'lunge'),.05]}
+  case'whirl':return[n,{...K('spin',.82,'kick'),spin:-o.t*PI*2*2.6},.12];
+  case'rush':return[n,{g:[1,8.5,-8],d:unit([-.72,.4,-.5]),l:[10.5,-1.5,-1],tw:-.95,ln:o.t<.14?1:6.2,cr:3,tk:.6},.1];
+  case'haul':return[n,{...LOWG,...off_(HAUL,HAULS,o.t/o.T)},.08];
+  case'behind':return[n,K('pierce',o.t<.13?mix(.62,1,o.t/.13):mix(1,1.7,(o.t-.13)/(o.T-.13)),'cross'),.04];
+  case'skip':return[n,K('lunge',1.05+o.t,'lunge'),.03];
+  case'pinball':{const u=o.leg?.u??1,i=(o.i||0)&1;return[n+(o.i||0),K(i?'flat':'sweep',mix(.8,1.3,u),i?'hay':'hook'),.04]}}
+ return['stance',{...GUARDUP},.1]}
+// casting: what the free hand does
+const CASTS={palm:{g:[-1,9.5,-12],d:unit([-.3,.5,-.8]),l:[14.5,-3.5,4],tw:.85,ln:-1.4,cr:2.4,ft:[-6,6,0,0],palm:1},set:{...LOWG,l:[11,-3,-16],tw:.5,ln:4.4,cr:6.4,ft:[-5,6,0,0]},burst:{g:[2,13,0],d:unit([.2,.8,.5]),l:[2,-13,0],ld:unit([.2,-.8,.5]),tw:0,ln:-1.8,cr:2.8,ft:[-5,5,0,0],palm:1},
+ cloak:{g:[6,2,-7],d:unit([.3,-.5,-.8]),l:[7,-2.4,-1],tw:.2,ln:1.6,cr:3.2,ft:[-4,4,0,0]},roar:{g:[-2,11.5,-8],d:unit([-.4,.6,-.7]),l:[-2,-11.5,-8],ld:unit([-.4,-.6,-.7]),tw:0,ln:-3.4,cr:2.6,ft:[-6,6,0,0]}};
+function castPose(p){const u=1-p.ct/(p.cT||.3),k=p.ck;if(k==='toss')return['ct'+k,{...LOWG,...off_(TOSS,TOSSS,u)},.05];if(k==='hurl')return['ct'+k,handsOnly()?punchAt('hay',mix(.85,1.6,u)):keyAt('flat',mix(.85,1.6,u)),.04];if(k==='plant')return['ct'+k,handsOnly()?punchAt('slam',1.08):keyAt('slam',1.08),.08];
+ const q=CASTS[k]||HOLDS.cast;return['ct'+k,{...q,ln:q.ln-5*(p.ct||0)},k==='palm'?.045:.07]}
+// A Conductor with empty hands and something awake near it: one palm held out and up, the other hand low and open. Not a fist in sight
+const conducts=p=>isA('mage')&&alert_>0&&!p.mv&&!(p.dash>0)&&!(p.run>0);
+const conduct=dir=>({g:[-1,MECH.hero.W/RS+3.4,-11.5+sin(mine*2.1+1)*.4],l:[12,dir===2?-2.6:-7.5,7.5+sin(mine*2.1)*.7],d:[1,0,0],tw:.5,ln:-1,cr:1.8,ft:[-5,5,0,0]});
+// is hand i open? 0 no, 1 it just hangs, 2 bent back with the fingers spread
+const openHand=(p,i)=>{if(cut||rip)return 0;if(doing)return doing.k==='haul'?1:0;if(p.ct>0&&!(p.pf>0)&&CASTS[p.ck]?.palm)return p.ck==='burst'||i?2:1;if(!isA('mage')||!handsOnly()||p.sw>=0||p.mv||p.par>0||p.pf>0||p.gd>0||p.jump>0||p.dash>0||p.run>0)return 0;return i&&conducts(p)?2:1};
+// An open hand. up = bent back at the wrist, fingers spread, the way a Conductor holds one out; otherwise the fingers just hang
+function palmArt(x,y,a,jt,up,hot){const f=up?-PI/2+clamp(cos(a),-1,1)*.45:a,c=cos(f),s=sin(f),q=(d,n)=>[x+c*d-s*n,y+s*d+c*n],F=up?[[-2.6,-.5],[-1,-.16],[.8,.16],[2.4,.46]]:[[-1.4,-.16],[-.4,0],[.7,.1],[1.6,.24]],L=up?5:4,all=(w,col)=>{for(const[n,k]of F)for(let d=1;d<=L;d+=.5){const[X,Y]=q(d,n+k*d*.6);box(col(d),X-w/2,Y-w/2,w,w)}};
+ all(3,()=>LINE);box(LINE,x-3,y-3,6,6);all(1,d=>hot&&d>L-2?'#e4f3ff':jt[d>L-1?0:1]);box(jt[1],x-2,y-2,4,4);box(jt[0],x-2,y-2,3,1);if(up){const[X,Y]=q(0,c*cos(a)>=0?-3:3);box(LINE,X-1.5,Y-1.5,3,3);box(jt[1],X-.5,Y-.5,1,1)}}
+
+// ---- drawing ----
+const veilA=mk(150,130),va=veilA.getContext('2d'),veilB=mk(150,130),vb=veilB.getContext('2d'),nowhere=mk(1,1).getContext('2d');
+let camK=0;
+// Bent light. paint() draws the machine (through lit), k = how much of it has gone, from the feet up. What is behind it shows through in strips that slide,
+// a little brighter than it should be, with a glassy edge: light on one side, dark on the other. see = how much of the machine itself is left. tall = where the sweep ends
+function cloak(x,y,k,paint,tint='#cfe6e4',see=.2,tall=50){if(k<=0)return paint();const G=g,W_=150,H_=130,ox=75,oy=104;x=round(x);y=round(y);const M=G.getTransform(),ln=y+10-round(k*tall);
+ if(k<1){G.save();G.beginPath();G.rect(x-120,y-170,240,ln-(y-170));G.clip();paint();G.restore()}else{g=nowhere;try{paint()}finally{g=G}}
+ const t=still?0:clock,shape=c=>{c.globalCompositeOperation='destination-in';c.drawImage(lay,LX-ox,LY-oy,W_,H_,0,0,W_,H_)},rim=(dx,dy,col,al)=>{va.globalCompositeOperation='copy';va.drawImage(lay,LX-ox,LY-oy,W_,H_,0,0,W_,H_);va.globalCompositeOperation='destination-out';va.drawImage(lay,LX-ox,LY-oy,W_,H_,dx,dy,W_,H_);va.globalCompositeOperation='source-in';va.fillStyle=col;va.fillRect(0,0,W_,H_);G.globalAlpha=al;G.drawImage(veilA,x-ox,y-oy)};
+ va.setTransform(1,0,0,1,0,0);va.globalCompositeOperation='copy';va.drawImage(scene,x-ox+M.e,y-oy+M.f,W_,H_,0,0,W_,H_);vb.globalCompositeOperation='source-over';vb.clearRect(0,0,W_,H_);
+ for(let j=0;j<H_;j+=2){const o=round(sin(j*.23+t*7)*2+sin(j*.071-t*4)*2.4);vb.drawImage(veilA,0,max(0,j-5),W_,2,o,j,W_,2)}
+ vb.globalCompositeOperation='source-atop';vb.globalAlpha=.1;vb.fillStyle=tint;vb.fillRect(0,0,W_,H_);const b=still?-99:oy+12-((t*62)%150);vb.globalAlpha=.3;for(let j=-3;j<=3;j++){vb.globalAlpha=.3-abs(j)*.07;vb.fillRect(0,round(b)+j*2,W_,2)}vb.globalAlpha=1;shape(vb); // a band of light climbs it every few seconds
+ G.save();G.beginPath();G.rect(x-ox,max(ln,y-oy),W_,H_);G.clip();G.drawImage(veilB,x-ox,y-oy);G.globalAlpha=see;G.drawImage(lay,LX-ox,LY-oy,W_,H_,x-ox,y-oy,W_,H_);
+ rim(-1,-1,'#10130f',.3);rim(1,1,tint,see>.1?.5+(still?0:.14*sin(clock*5)):.34);va.globalCompositeOperation='source-over';G.restore();G.globalAlpha=1;
+ if(k<1)for(let i=0;i<16;i++)box(i%3?tint:'#fff',x+rr(-13,13),ln+rr(-2,2),random()<.5?3:1,1)}
+// one bolt: the points it joins, bent anew every frame. 0 = your open hand
+function drawBolts(rt){bolts=bolts.filter(b=>{const p=S.p,P=b.P.map(q=>!q?[p.x+(muz1?.[0]||0),p.y+(muz1?.[1]||-18)]:[q.x,q.y-(q.g?4:(q.k&&FOES[q.k]?GUNZ+4+(liftOf(q)||0)*.5:GUNZ))]);if(!paused||!b.L)b.L=P.slice(1).map((q,i)=>{const a=P[i],n=max(2,ceil(hypot(q[0]-a[0],q[1]-a[1])/8)),l=[];for(let k=0;k<=n;k++){const e=k&&k<n?5:0;l.push([mix(a[0],q[0],k/n)+rr(-e,e),mix(a[1],q[1],k/n)+rr(-e,e)])}return l});
+  const u=min(1,b.t*7);for(const[w,col,al]of b.c?[[5,'#b0441f',.4],[3,'#ffb070',.75],[1,'#fff6e6',1]]:[[5,'#3f7fb8',.35],[3,'#8fc4ea',.75],[1,'#ffffff',1]]){g.globalAlpha=al*u;for(const l of b.L)for(let k=1;k<l.length;k++){const[x0,y0]=l[k-1],[x1,y1]=l[k],n=max(1,ceil(max(abs(x1-x0),abs(y1-y0))));for(let i=0;i<n;i++)box(col,x0+(x1-x0)*i/n-(w-1)/2,y0+(y1-y0)*i/n-(w-1)/2,w,w)}}g.globalAlpha=1;return(b.t-=rt)>0});
+ slits=slits.filter(q=>{const u=1-q.t/.24,c=cos(q.a),s=sin(q.a),L=q.L*min(1,u*4),w=u<.35?3:2;for(const[W_,col]of[[w+2,'#7d2a24'],[w,'#fff6e6']])for(let d=-L;d<=L;d++){const v=max(1,round(W_*(1-abs(d)/L)*(1-max(0,u-.4)*1.4)));if(abs(d)<L*(1-max(0,u-.5)*2)||u<.5)box(col,q.x+c*d-v/2,q.y+s*d-v/2,v,v)}return(q.t-=rt)>0})}
+// what lies on the floor: under everything that stands
+function drawDevFloor(){for(const o of S.dev||[]){if(o.k==='burn'){const P=o.P;for(let i=0;i<P.length;i++){const[x,y,t]=P[i],a=P[i-1],u=min(1,t/1.2);if(a&&hypot(a[0]-x,a[1]-y)<16)for(const[w,c,al]of[[5,'#2f6ea6',.3],[3,'#8fc4ea',.6],[1,'#f2faff',1]]){g.globalAlpha=al*u;const n=ceil(hypot(a[0]-x,a[1]-y));for(let k=0;k<n;k++)box(c,mix(a[0],x,k/n)+(still?0:rr(-1.2,1.2))-w/2,mix(a[1],y,k/n)+(still?0:rr(-1.2,1.2))-w/2,w,w)}}g.globalAlpha=1}
+  if(o.k==='well'&&o.u>=1){const R=o.R,t=clock*2.2;g.globalAlpha=.5;for(let k=0;k<3;k++){const q=R*(1-((t*.35+k/3)%1));circ(o.x,o.y,q,'#7fb2d6',1)}g.globalAlpha=.24;disk(o.x,o.y,18,'#0d141a');g.globalAlpha=1}}
+ const p=S.p;if(p.dig>0){const u=.5+.5*sin(clock*6);g.globalAlpha=.35+.3*u;circ(p.x,p.y+3,17+u*2,'#ffb35c',1);g.globalAlpha=1;for(let k=0;k<4;k++){const a=k*PI/2+PI/4,x=round(p.x+cos(a)*13),y=round(p.y+4+sin(a)*8);box(INK,x-3,y-9,6,11);box(RAMP.steel[1],x-2,y-8,4,8);box(RAMP.steel[0],x-2,y-8,1,8);box(RAMP.haz[1],x-2,y-6,4,2)}}
+ for(const e of S.E)if(!e.dead&&e.ally>0&&shown(e)){g.globalAlpha=.75;circ(e.x,e.y+3,FOES[e.k].r+7,'#7fd0ec',1);g.globalAlpha=1}}
+const slabPic=(()=>{let im;return()=>{if(im)return im;im=mk(24,18);const c=im.getContext('2d'),b=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};b(INK,2,2,20,14);b(INK,0,5,24,8);b('#807f75',3,3,18,12);b('#807f75',1,6,22,6);b('#9b998c',3,3,18,2);b('#9b998c',1,6,3,2);b('#5f5e55',3,12,18,3);b('#504f47',9,5,1,7);b('#504f47',10,9,5,1);b(RUST[0],4,8,3,1);b(RUST[1],16,5,3,1);return im}})();
+// what stands or flies: sorted in with the machines
+function devLayer(L,vis){for(const o of S.dev||[]){if(o.k==='burn'||!vis(o.x,o.y,70))continue;
+  if(o.k==='gun')L.push([o.y,()=>drawSentry(o)]);
+  if(o.k==='blade')L.push([o.y+4,()=>{const y=o.y-GUNZ-2,a=still?o.a:mine*26;shadow(o.x,o.y+4,18);for(let k=0;k<9;k++){const b=a-k*.2,R=o.R+9;g.globalAlpha=.5*(1-k/9);for(let d=R*.5;d<R;d+=1.5)box(k<3?'#fff':'#c9c3a8',o.x+cos(b)*d,y+sin(b)*d*.92,2,2)}g.globalAlpha=1;weaponArt(o.x-cos(a)*10,y-sin(a)*9,a,o.type,1,0,1,[-sin(a),cos(a)])}]);
+  if(o.k==='thrown'&&!o.e)L.push([o.y+2,()=>{shadow(o.x,o.y+3,20);spinPic(slabPic(),o.x,o.y-o.z-6,o.spin)}]);
+  if(o.k==='well'||o.k==='chaff'&&o.u<1)L.push([o.y+3,()=>{const z=o.u<1?o.z:15+(still?0:sin(clock*5)*1.5),x=o.x,y=o.y-z;shadow(o.x,o.y+3,o.u<1?8:12);if(o.k==='chaff'){box(INK,x-3,y-4,6,9);box('#8b8d84',x-2,y-3,4,7);box('#dfeae6',x-2,y-3,1,7);box(RAMP.haz[1],x-2,y-1,4,2);return}
+    const r=o.u<1?4:6+(still?0:sin(clock*17))*.8;disk(x,y,r+2,'#8fc4ea');disk(x,y,r+1,'#1b2733');disk(x,y,r-1,'#05080a');box('#dff1ff',x-r*.5,y-r*.5,2,1);if(o.u>=1)for(let k=0;k<10;k++){const a=clock*(4+k%3)+k*2.1,q=10+k%4*4+((k*7+clock*20)%9);box(k%2?'#a9d3f5':'#9b998c',x+cos(a)*q,y+sin(a)*q*.55,k%3?1:2,1)}}]);
+  if(o.k==='decoy'&&o.im)L.push([o.y,()=>{const q=o.im,dx=round(o.x)-round(q.x),dy=round(o.y)-round(q.y),bad=o.hit>0||!still&&sin(clock*23+o.x)>.965;const paint=()=>lit(o.x,o.y,()=>{g.save();g.translate(dx,dy);drawRig(q.x,q.y+3,q.V,q.fr,q.H,o.hit>0);g.restore();g.globalCompositeOperation='source-atop';g.globalAlpha=.34;const s_=still?0:floor(clock*12)%4;for(let j=-8;j<76;j+=4)box('#dfeae6',o.x-60,o.y+4-j-s_,120,1);g.globalAlpha=1;g.globalCompositeOperation='source-over'},0,66,100,{gy:o.y+4,air:0,feet:null,v:castDir(o.x,o.y,S.p.x,S.p.y)});if(bad){const G=g;g.save();g.translate(rr(-2,2),0);g.globalAlpha=.7;paint();g.restore()}else paint()}])}}
+// over everything: foil in the air
+function drawFoil(vis){for(const o of S.dev||[]){if(o.k!=='chaff'||o.u<1||!vis(o.x,o.y,80))continue;const a=min(1,o.t)*.55;for(let k=0;k<7;k++){const q=k*.9+clock*.12,r=o.R*(.35+.3*(k%3)/2);g.globalAlpha=a*.26;disk(o.x+cos(q)*r,o.y-12+sin(q)*r*.6,o.R*(.3+.04*(k%4)),k%2?'#8f9690':'#747a75')}for(let k=0;k<120;k++){const q=rnd(k,3,o.x|0)*6.3+clock*(rnd(k,5,1)-.5)*.7,r=o.R*sqrt(rnd(k,9,2)),z=((rnd(k,1,4)*46+clock*(6+k%5*3))%46),on=still?k%3===0:sin(clock*(7+k%6)+k)>.35;if(on){g.globalAlpha=min(1,o.t);box(k%4?'#c9d6d2':'#fff',o.x+cos(q)*r,o.y+sin(q)*r*.62-46+z+10,k%5?1:2,1)}}g.globalAlpha=1}}
+// three legs, a battery and a short barrel
+function drawSentry(o){const x=round(o.x),y=round(o.y),u=o.up;lit(x,y,()=>{const S_=RAMP.steel,K_=RAMP.dark,O_=RAMP.olive,h=round(11*u),leg=(dx,dy)=>{for(let k=0;k<=8;k++)box(LINE,x+dx*k/8-1.5,y-h+(h+dy)*k/8-1.5,3,3);for(let k=0;k<=8;k++)box(k<3?S_[0]:S_[1],x+dx*k/8-.5,y-h+(h+dy)*k/8-.5,1,1);box(K_[0],x+dx-1,y+dy,3,1)};leg(-6,2);leg(6,2);leg(0,-3);
+   box(LINE,x-5,y-h-6,10,8);box(O_[1],x-4,y-h-5,8,6);box(O_[0],x-4,y-h-5,8,1);box(O_[2],x+2,y-h-4,2,5);box(RAMP.haz[1],x-4,y-h-1,3,1);const c=cos(o.a),s=sin(o.a),r=o.hot>0?-2:0;for(let k=1;k<13;k++)box(LINE,x+c*(k+r)-2,y-h-4+s*(k+r)*.9-2,4,4);for(let k=1;k<12;k++)box(k<6?K_[0]:S_[k&1],x+c*(k+r)-1,y-h-4+s*(k+r)*.9-1,2,2);box(o.t<2&&sin(clock*18)>0?'#3a322a':'#8fe08a',x-1,y-h-5,2,1)},0,24,34,{gy:y+3,air:0,feet:null,v:castDir(x,y,S.p.x,S.p.y)},8)}
+
+// a reload with a mark on it: shoot as the bright line crosses it. A miss turns the mark dull
+function hotBar(p,st,u,y){const w=28,x=round(p.x-w/2),[a,b]=hotSpan(),on=u>=a&&u<=b&&!st.jam;y=round(y);box(INK,x-1,y,w+2,5);box('#3a3c35',x,y+1,w,3);box('#8a8776',x,y+1,round(w*u),3);box(st.jam?'#6a3428':on?'#fff':'#ffb35c',x+round(w*a),y+1,round(w*(b-a)),3);if(!st.jam)box('#fff',x+round(w*u)-1,y-1,1,7)}
+// ---- the one meter a class has: [label, how full, lit] ----
+function classMeter(){const p=S.p;switch(p.cls){
+ case'gunner':{if(p.dump>0)return['Empty the Mag',p.dump/(1.1+.15*(p.sk.dump||1)),1];const A=D.arms.find(q=>q.w.mag&&q.i<2),st=A&&armState(A.i);if(!st)return['No gun in your hands',0,0];if(st.rl>0)return[st.jam?'Missed it':'Reloading',1-st.rl/A.w.rl,0];return st.hot>0?['Hot rounds',st.hot/A.w.mag,1]:['Magazine',(st.am??A.w.mag)/A.w.mag,0]}
+ case'blade':return['Fury',(p.fury||0)/RULES.fury.max,(p.fury||0)>=RULES.fury.max];
+ case'tank':return p.dig>0?['Dug in',p.dig/(5+(p.sk.digin||1)),1]:['Payback',(p.pay||0)/(D.hp*RULES.pay.cap),(p.pay||0)>D.hp*.1];
+ case'mage':{const n=S.E.filter(e=>e.vol>0&&!e.dead).length;return[n?n+' charged':'Charge',min(1,n/4),n>0]}
+ case'ghost':{if(p.camo)return['Unseen',p.pr/D.pr,1];const n=S.E.some(e=>!e.dead&&e.st!=='idle'&&!(e.ally>0)&&gapTo(e,p)<200);return[n?'They see you':'Nobody sees you',n?0:1,!n]}
+ case'runner':return['Momentum',p.mom||0,(p.mom||0)>.92]}return null}
+
+// ---- picking a class ----
+// what a class wears to begin with, made fresh at your level
+const outfit=(id,l)=>{const p=S.p;return CLASSES[id].start.map(([k,slot,w])=>{const it=slot==='weapon'?{id:++S.id,slot,type:w,name:'Issue '+WEAPONS[w].name,rar:0,lvl:l,aff:[],val:round(10*pow(l))}:mkPart(slot,w,l,0);it.gift=1;return[k,it]})};
+const pointsIn=p=>{let n=max(0,Object.values(p.sk).reduce((a,b)=>a+b,0)-1);for(const k in p.up)if(UPGRADES[k]?.cls)n+=p.up[k];return n};
+function pickClass(id){const p=S.p,c=CLASSES[id];if(!c||p.cls===id)return;recall();classOff();const back=pointsIn(p),new_=!p.cls&&!p.kills&&p.lvl===1;for(const k in p.up)if(UPGRADES[k]?.cls)delete p.up[k];
+ p.cls=id;p.sk={[c.skills[0]]:1};p.sk5='';p.cd={};p.pts+=back;p.fist=0;
+ if(!(p.had||(p.had={}))[id]){p.had[id]=1;const set=outfit(id,p.lvl);
+  if(new_){if(id==='mage'||id==='tank')for(const k of HANDS)if(p.eq[k]&&p.inv.length<INV){p.inv.push(p.eq[k]);p.eq[k]=null}for(const[k,it]of set){const o=p.eq[k];p.eq[k]=it;if(o&&!(o.type&&o.type===it.type)&&p.inv.length<INV)p.inv.push(o)}emptyBuilt()}
+  else{let n=0;for(const[,it]of set)if(p.inv.length<INV){p.inv.push(it);n++}if(n)toast(`${n} ${c.name} parts in your pack`,'up')}}
+ const f=p.hp/D.hp;stats();p.hp=round(D.hp*min(1,f));p.pr=D.pr;S.clsAsk=1;snd('level')}
+const canSwitch=()=>!S.p.cls||atDepot()||dbg.on;
+let picking=false,five='';                // is the class page open, and which borrowed skill you are looking at
+const facePics={};
+// your rig in the starting parts of a class, drawn by the game itself
+function classPic(c,id){if(!facePics[id]){const p=S.p,keep={eq:p.eq,cls:p.cls,fist:p.fist,inv:p.inv},H=p.hp,Q=p.pr,n=S.id,d=rigDir,z=mk(74,80);p.eq={weapon:null,weapon2:null,legs:null,plating:null,boiler:null,module:null};p.cls=id;p.fist=0;for(const[k,it]of outfit(id,1))p.eq[k]=it;rigDir=0;try{stats();rigPic(z)}finally{Object.assign(p,keep);S.id=n;rigDir=d;stats();p.hp=H;p.pr=Q}facePics[id]=z}
+ c.width=58;c.height=62;c.getContext('2d').drawImage(facePics[id],-8,-15)}
+const pickCards=()=>`<h2>${S.p.cls?'Change class':'Pick a class'}</h2><p>${S.p.cls?'Every point in a skill or a class upgrade comes back to spend again.':'It decides your skills, how a fight goes for you, and what you start in. You can change it for free at any depot.'}</p><div class="cards">${Object.entries(CLASSES).map(([id,c])=>`<button class="cc ${S.p.cls===id?'on':''}" data-cls="${id}" style="--c:${c.c}"><canvas data-c3="${id}"></canvas><div><b>${c.name}</b><small>${c.role}</small><p>${c.play}</p><p class="r"><b>${c.rule[0]}.</b> ${c.rule[1]}</p><ul><li class="u">${c.up}</li><li class="d">${c.down}</li></ul><small>${c.skills.map(k=>SKILLS[k].name).join(', ')}</small></div></button>`).join('')}</div>${S.p.cls?'<div class="row"><button id="cback">Keep it as it is</button></div>':''}`;
+const classHead=()=>{const c=CLASSES[S.p.cls];if(!c)return`<div class="ch"><div><b>No class yet</b><p>Pick one and you get its four skills, its rule and its parts. Your points come back.</p></div><button class="go" id="cpick">Pick a class</button></div>`;
+ return`<div class="ch" style="--c:${c.c}"><canvas data-c3="${S.p.cls}"></canvas><div><b>${c.name}</b><p><em>${c.rule[0]}.</em> ${c.rule[1]}</p></div><button id="cpick" ${canSwitch()?'':'disabled'}>${canSwitch()?'Change class':'Change it at a depot'}</button></div>`};
+// the skills on your bar, each with its line, and then the slot you can put anything in
+function skillLines(line){const p=S.p,c=CLASSES[p.cls];if(!c)return OLDBAR.map(k=>line(k,SKILLS[k],p.sk[k]||0,1)).join('');const other=Object.keys(SKILLS).filter(k=>SKILLS[k].cls!==p.cls),k=five||p.sk5;
+ return c.skills.map(k=>line(k,SKILLS[k],p.sk[k]||0,1)).join('')+`<div class="b5"><h3>Slot 5: borrow one</h3><div class="b5s">${other.map(q=>`<button data-b5="${q}" class="${q===k?'on':''} ${q===p.sk5?'mine':''}" title="${SKILLS[q].name}" aria-label="${SKILLS[q].name}, ${CLASSES[SKILLS[q].cls].name}"><canvas data-i="${q}"></canvas></button>`).join('')}</div>${k?line(k,SKILLS[k],p.sk5===k?p.sk[k]||0:0,1)+(p.sk5&&k!==p.sk5?`<p>It takes the place of ${SKILLS[p.sk5].name}, and those points come back.</p>`:''):'<p>Any one skill of another class.</p>'}</div>`}
+// a point into a skill. A borrowed one pushes out the one that was in the slot
+function learn(k){const p=S.p;if(p.cls&&SKILLS[k].cls!==p.cls&&p.sk5!==k){if(p.sk5){p.pts+=p.sk[p.sk5]||0;delete p.sk[p.sk5]}p.sk5=k;five=''}p.sk[k]=(p.sk[k]||0)+1}
+function classButtons(b){const all=q=>b.querySelectorAll(q);all('canvas[data-c3]').forEach(c=>classPic(c,c.dataset.c3));all('[data-cls]').forEach(q=>q.onclick=()=>{const first=!S.p.cls;pickClass(q.dataset.cls);picking=false;five='';buildBar();$('pb').scrollTop=0;if(first&&S.p.lvl===1)closePanel();else render()});if($('cpick'))$('cpick').onclick=()=>{picking=true;$('pb').scrollTop=0;render()};if($('cback'))$('cback').onclick=()=>{picking=false;render()};all('[data-b5]').forEach(q=>q.onclick=()=>{five=five===q.dataset.b5?'':q.dataset.b5;render()})}
