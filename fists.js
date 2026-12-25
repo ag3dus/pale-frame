@@ -37,7 +37,7 @@ function drawFists(){const p=S.p;if(p.over||cut||rip||p.sw>=0||p.jump>0||p.dash>
 
 // does the fist (or the foot) on the screen touch this machine as it lands?
 function fistMeets(p,m,e){const k=poseOf(p.mv),H=quad(p.face,heroQ),[w,y0,y1]=bodyBox(e);if(hypot(e.x-p.x,e.y-p.y)>60)return false;
- for(let t=.9;t<1.13;t+=.05){const K=punchAt(k,t),U=viewOf(H,K.spin),z=skel('hero',U.dir,bodyCode({b:[K.tw,K.ln,K.cr],ft:K.ft},U,false));for(const v of limbsOf(m,K)){const q=see3(U,v),X=p.x+z.U*(U.dir===2?U.m:1)+q[0]-e.x,Y=p.y+10-z.h+z.top+q[1]-e.y;if(abs(X)<w+4&&Y>y0-3&&Y<y1+3)return true}}return false}
+ for(let t=.9;t<1.13;t+=.05){const K=punchAt(k,t),U=viewMe(H,K.spin),z=skel('hero',U.dir,bodyCode({b:[K.tw,K.ln,K.cr],ft:K.ft},U,false));for(const v of limbsOf(m,K)){const q=see3(U,v),X=p.x+z.U*(U.dir===2?U.m:1)+q[0]-e.x,Y=p.y+10-z.h+z.top+q[1]-e.y;if(abs(X)<w+4&&Y>y0-3&&Y<y1+3)return true}}return false}
 function landIt(m,q){const p=S.p,a=p.face,w=WEAPONS.fist,big=!!m.big,reach=m.reach*(m.fin?D.reach:1),d_=fistDmg(m)*(p.pow||1)*inTime(p)*(m.fin?D.fin:1),bd=w.demo*D.demo*(m.demo||1),o={from:p,kb:m.kb,heavy:big,stun:m.stun,tear:w.tear,fin:!!m.fin};if(m.head)o.part='H';let hits=0,any=0;
  fx.dust(p.x+cos(a)*7,p.y+4+sin(a)*5,big?6:2);
  const hurt_=(e,k=1)=>{const n={...o};if(n.part==='H'&&(lost(e,'H')||!LIMBS(e)||FOES[e.k].boss))delete n.part;hurtFoe(e,d_*k,n);hits++;any=1};
@@ -55,5 +55,5 @@ function fistArt(x,y,a,r,big,hot,calm){if(calm&&abs(angDiff(a,PI/2))<.3)a=PI/2;c
 // where the hitting limb is, for the streak behind it
 const limbsOf=(m,K)=>m.arm==='leg'?[[K.ft[0]+1,2.5,-19+K.ft[2]]]:m.arm==='L'?[K.l]:m.arm==='R'?[K.g]:[K.g,K.l];
 function fistSmear(p,P,V,X,sy){const m=FIST[p.mv],k=poseOf(p.mv),t=whenOf(p.sw,hitAt(p)),t0=swT!=null&&t>swT&&t-swT<.4?swT:t;if(t0===t||swT==null)smearN+=4;swT=t;if(t<.8||t0>1.24)return;
- const at_=u=>{const K=punchAt(k,u),U=viewOf(heroQ,K.spin),lx=(U.dir===2?U.m*K.ln*.85:0)-(P.b[1]&&V.dir===2?V.m*P.b[1]*.85:0);return limbsOf(m,K).map(v=>{const q=see3(U,v);return[X+lx+q[0],sy+q[1]]})},w=m.big?3:2,L=m.big?.17:.11;
+ const at_=u=>{const K=punchAt(k,u),U=viewMe(heroQ,K.spin),lx=(U.dir===2?U.m*K.ln*.85:0)-(P.b[1]&&V.dir===2?V.m*P.b[1]*.85:0);return limbsOf(m,K).map(v=>{const q=see3(U,v);return[X+lx+q[0],sy+q[1]]})},w=m.big?3:2,L=m.big?.17:.11;
  for(let j=1;j<=6;j++){const u=mix(t0,t,j/6);if(u<.8||u>1.24)continue;const A=at_(u),B=at_(u-.03);A.forEach(([x,y],i)=>{const dx=x-B[i][0],dy=y-B[i][1],n=hypot(dx,dy)||1,nx=-dy/n*w,ny=dx/n*w;trail.push({x0:x-nx,y0:y-ny,x1:x+nx,y1:y+ny,t:L,L,b:m.big?2:0,n:smearN+i*.25})})}}

@@ -220,10 +220,8 @@ function inkBox(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(
 function aside(w,h,draw){const c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true}),G=g,cw=castW;g=x;x.imageSmoothingEnabled=false;castW=[];try{draw()}finally{g=G;castW=cw}return c}
 // a weapon laid across the corner, grip at the bottom. The long ones are drawn a little shorter so they fit
 function weaponPic(type){let c,b,k=1;for(let n=0;n<9;n++,k-=.06){c=aside(130,130,()=>weaponArt(65,65,-PI/4,type,0,0,k,[-SQ2,-SQ2]));b=inkBox(c);if(b[2]<=PW&&b[3]<=PW)break}return[c,b]}
-// both legs and the hips they hang from, cut out of the machine itself
-function legsPic(from){const q=skel(from,0,STAND),im=mech(from,0),y=round(q.hip)-3,h=im.height-y,c=mk(im.width,h+3),x=c.getContext('2d');x.drawImage(im,0,y,im.width,h,0,3,im.width,h);const m=round(q.cx);x.fillStyle=LINE;x.fillRect(m-3,0,6,4);x.fillStyle=RAMP.flesh[1];x.fillRect(m-2,1,4,3);x.fillStyle=RAMP.bone[0];x.fillRect(m-1,0,2,2);x.fillStyle=BLOOD[2];x.fillRect(m-2,2,1,2);return c}
 const SQ2=Math.SQRT1_2,itemPics=new Map;
 const gearName=it=>it.uniq?it.name:Object.keys(GEARART).find(n=>it.name.includes(n))||{plating:'Hull Plate',boiler:'Cell Pack',module:'Servo Bus'}[it.slot];
 function itemPic(it){const id=it.type||(it.from?it.slot+it.from:gearName(it));let p=itemPics.get(id);if(p)return p;
- let c,b;if(it.type)[c,b]=weaponPic(it.type);else{c=it.slot==='leg'?legsPic(it.from):it.from?partPic(it.slot,it.from):inkPic(GEARART[gearName(it)]);b=inkBox(c)}
- p=mk(PW,PW);const x=p.getContext('2d'),m_=max(b[2],b[3]),f=it.slot==='head'&&m_*2<=PW&&!MECH[it.from]?.big?2:min(1,PW/m_),w=round(b[2]*f),h=round(b[3]*f);x.imageSmoothingEnabled=false;x.drawImage(c,...b,(PW-w)>>1,(PW-h)>>1,w,h);itemPics.set(id,p);return p}
+ let c,b;if(it.type)[c,b]=weaponPic(it.type);else{c=it.from?partPic(it.slot==='leg'?'legs':it.slot,it.from):inkPic(GEARART[gearName(it)]);b=inkBox(c)}
+ p=mk(PW,PW);const x=p.getContext('2d'),m_=max(b[2],b[3]),f=(it.slot==='head'||it.slot==='body')&&m_*2<=PW&&!MECH[it.from]?.big?2:min(1,PW/m_),w=round(b[2]*f),h=round(b[3]*f);x.imageSmoothingEnabled=false;x.drawImage(c,...b,(PW-w)>>1,(PW-h)>>1,w,h);itemPics.set(id,p);return p}

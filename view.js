@@ -98,9 +98,6 @@ function gunArt(px,type,hot){const st=RAMP.steel,dk_=RAMP.dark,ol=RAMP.olive,run
  if(type==='dose'){run(-6,6,0,7,LINE);run(6,12,0,3,LINE);run(-5,-2,0,5,st[1]);run(-5,-2,-2,1,st[0]);run(-2,3,0,5,hot?'#a3201c':'#30332d');run(-2,3,-1,1,hot?'#f0705a':'#6b6e66');run(3,6,0,5,st[1]);run(3,6,-2,1,st[0]);run(6,11,0,1,RAMP.pearl[0]);return}
 }
 // two-piece arm from a shoulder to the grip: bare muscle, then plate. up = elbow above the shoulder, like a spider's leg
-function limb(x0,y0,x1,y1,r,w=3,up,jt=RAMP.joint,band,el=1,E,only=0){const L=hypot(x1-x0,y1-y0),mx=E?E[0]:up?(x0+x1)/2+(x0<x1?-3:3):(x0+x1)/2+(y1-y0)*.22*el,my=E?E[1]:up?min(y0,y1)-max(5,13-L*.25):(y0+y1)/2+3+max(0,8-L*.5),t=max(2,w-1),sg=[[x0,y0,mx,my,t,0],[mx,my,x1,y1,w,1]].filter((_,n)=>!only||only===n+1);
- for(const[a,b,c,d,v]of sg){const n=ceil(hypot(c-a,d-b));for(let i=0;i<=n;i++)box(LINE,a+(c-a)*i/n-v/2-1,b+(d-b)*i/n-v/2-1,v+2,v+2)}
- for(const[a,b,c,d,v,fore]of sg){const n=ceil(hypot(c-a,d-b));for(let i=0;i<=n;i++){const u=i/n,hand=fore&&u>.82,v_=hand?min(v,v>4?4:3):v,X=a+(c-a)*u-v_/2,Y=b+(d-b)*u-v_/2,q=hand?jt:band&&fore&&u>.7?band:fore?r:u<.15||u>.8?RAMP.flesh:r;box(fore&&u>.1&&u<.2?q[2]:q[1],X,Y,v_,v_);box(q[0],X,Y,1,1);if(v_>2)box(q[2],X+v_-1,Y+v_-1,1,1)}}box(jt[1],mx-t/2,my-t/2,t,t);box(jt[0],mx-t/2,my-t/2,1,1)}
 // An arm of the front pair and what it holds, each at its own depth: 0 is the body, more is nearer to you
 function frontArm(put,H,i,{dir,far,arm,hold,fist,jt,w}){const h=H[i],z=h.z??0;let za=dir===2?far?z>2?3:-4:5:z>(dir===1?-3:-2)?4-i*.1:-4+i*.1; // it is in front of the body when it is nearer to you than the chest is
  if(fist)put(za+.05,fist);else if(h.type){const zw=dir===2?h.zw<-2.5?-5:far?za+.1:4.9:h.zw>(dir===1?-3:-1.5)?dir===1&&h.zw>14?4.3:3.8:-4.2;put(zw,hold);
@@ -108,34 +105,42 @@ function frontArm(put,H,i,{dir,far,arm,hold,fist,jt,w}){const h=H[i],z=h.z??0;le
   if(zw<0&&za>0&&!h.built)put(za-.04,()=>{wcut=gripped(H,i);hold();wcut=null}); // the blade goes behind you, the part in your hand does not
   if(h.built){if(zw>0)za=max(za,zw)+.02} // the forearm lies over the end of the blade it grew
   else if(zw>za)put(zw+.02,()=>knuckles(h.x,h.y,jt,w))}put(za,arm)} // the weapon lies over the arm: the fingers still close round it
-// the plate over a back shoulder, cut like the front ones: flat on top, the outer corner knocked off
-function backPad(x,y,r,e,tr){const o=MECH.hero,w=o.sw+1,h=o.sh+1,X=round(x-w/2),Y=round(y-h/2)-1,c=e>0?w-2:0;box(LINE,X-1,Y,w+2,h+1);box(LINE,X-1+(e>0?0:2),Y-1,w,1);box(r[1],X,Y,w,h);box(LINE,X+c+(e>0?1:0),Y,1,1);box((tr||r)[0],X+(e>0?0:1),Y,w-1,1);box(r[2],X,Y+h-1,w,1);box(r[2],e>0?X:X+w-1,Y+1,1,h-1);box(r[3],X+(w>>1),Y+(h>>1),1,1)}
+// a shoulder plate on its own, for the back pair and for loose arms: [picture, how far its middle is from the left and the top]
+const padPics=new Map;
+function padPic(n,r,w,h,s,tr){const id=[n,r[1],w,h,s,tr?.[1]].join();let q=padPics.get(id);if(q)return q;if(padPics.size>200)padPics.clear();const W_=w+18,H_=h+20,B=shaper(painter(W_,H_));PADS[n](B,{x:9,y:10,w,h,s,C:r,z:1,TR:tr,k3:RAMP.joint[3]});q=[B.done(),9+w/2,10+h/2];padPics.set(id,q);return q}
+const backPad=(x,y,r,s,tr,n,w,h)=>{const[im,a,b]=padPic(n,r,w,h,s,tr);g.drawImage(im,round(x-a),round(y-b)-1)};
 // the hero's body with every arm it carries, each one in the colours of the machine it came from
 function drawRig(x,y,V,fr,H,white){const dir=V.dir,q=skel('hero',dir,fr),o=q.o,look_=V.flip&&heroLook==='r'?'l':V.flip&&heroLook==='l'?'r':heroLook,im=mech('hero',dir,fr,white,0,'',look_),m=dir===2?V.m:1,top=y+3-q.h+q.top,sy=top+4,X=x+q.U*m,sd=(dir===1?-1:1)*V.M,E=S.p.eq,L=[],put=(z,f)=>L.push([z,f]);
- const blOf=i=>RAMP[S.p.eyec?'eyec':MECH[E['arm'+(i+1)]?.from]?.bl||'bone'],jn=S.p.jnt?RAMP.jnt:null,tr=S.p.trim?RAMP.trim:null,look=i=>{const f=E['arm'+(i+1)]?.from,M_=MECH[f];if(S.p.paint)return[RAMP.paint,M_?M_.big?5+(M_.fw>8?1:0):min(5,M_.fw):f?3:4,jn||RAMP.joint,tr||(M_?.big?deep(RAMP.joint):null)];return f?[M_?RAMP[M_.main]:f==='drone'?RAMP.slate:RAMP.bone,M_?M_.big?5+(M_.fw>8?1:0):min(5,M_.fw):3,jn||(M_&&!M_.big?RAMP[M_.jt]:RAMP.joint),tr||(M_?.big?deep(RAMP[M_.jt]):null)]:[RAMP[MECH.hero.main],4,jn||RAMP.joint,tr]};
+ const blOf=i=>RAMP[S.p.eyec?'eyec':MECH[E['arm'+(i+1)]?.from]?.bl||'bone'],jn=S.p.jnt?RAMP.jnt:null,tr=S.p.trim?RAMP.trim:null;
+ // the paint of an arm, how thick it is, its joints, the band round it, and what shape its forearm has
+ const look=i=>{const f=E['arm'+(i+1)]?.from,M_=MECH[f];return[S.p.paint?RAMP.paint:RAMP[M_?M_.main:o.main],M_?M_.big?5+(M_.fw>8?1:0):clamp(M_.fw,3,5):4,jn||(M_&&!M_.big?RAMP[M_.jt]:RAMP.joint),tr||(M_?.big?deep(RAMP[M_.jt]):null),M_?.fa]};
  const sh=anchorsAt(V,q.P.tw||0,o.W),at_=i=>[X+sh[i][0],sy+sh[i][1]];
  put(0,()=>blit(im,x-im.width/2,y-base(im)+3,V.flip));
- H.forEach((h,i)=>{if(!h)return;const[r,w,jt,bd]=look(i),back=i>1,far=dir===2&&i===(V.hs>0?1:0),c=far?deep(r):r,hold=()=>{gunGlow=h.glow||0;gunSpin=h.spin||0;gunOut=h.out||0;weaponArt(h.x,h.y,h.a,h.type,h.hot,h.built?blOf(i):0,h.k,h.e);gunGlow=gunSpin=gunOut=0},own=builtIn(i),bone=(a,b,c_,j_,bd_,el,n)=>{if(!own){limb(...a,h.x,h.y,c_,w,0,j_,bd_,el,b,n);return}if(n!==2)limb(...a,h.x,h.y,c_,w,0,j_,bd_,el,b,1);if(n!==1){caseArt(b,[h.x,h.y],X,{r:c_,jt:j_,w,kind:own});if(!h.built&&h.type!=='fist')knuckles(h.x,h.y,j_,w)}};
+ H.forEach((h,i)=>{if(!h)return;const[r,w,jt,bd,fa]=look(i),back=i>1,far=dir===2&&i===(V.hs>0?1:0),c=far?deep(r):r,hold=()=>{gunGlow=h.glow||0;gunSpin=h.spin||0;gunOut=h.out||0;weaponArt(h.x,h.y,h.a,h.type,h.hot,h.built?blOf(i):0,h.k,h.e);gunGlow=gunSpin=gunOut=0},own=builtIn(i),bone=(a,b,c_,j_,bd_,n)=>{const q={r:c_,jt:j_,u:max(2,w-1),w,fa,X,tr:bd_};if(!own){armArt(a,b,[h.x,h.y],{...q,hand:2,part:n});return}if(n!==2)armArt(a,b,[h.x,h.y],{...q,hand:0,part:1});if(n!==1){caseArt(b,[h.x,h.y],X,{r:c_,jt:j_,w,kind:own});if(!h.built&&h.type!=='fist')knuckles(h.x,h.y,j_,w)}};
   // the back pair is built like the front one and layered like it: shoulder and upper arm behind you, the forearm wherever the hand has gone
-  if(back){const off_=dir===2&&i===(V.hs>0?3:2),near=dir===1||dir===2&&!off_,c_=near?r:deep(r),j_=near?jt:deep(jt),b_=bd&&!near?deep(bd):bd,Z=(dir===1?8:dir===2?off_?-4.7:4.3:-6)+(i===2?.1:0),Q=dir===2||(dir?h.z>-3:h.z<=1)?Z+.02:dir?-4.5:3.4,half=n=>bone(h.S,h.E,c_,j_,b_,1,n);
-   put(Z,()=>{half(1);backPad(...h.S,c_,dir===2?-m:Math.sign(h.S[0]-X)||1,tr)});
+  if(back){const off_=dir===2&&i===(V.hs>0?3:2),near=dir===1||dir===2&&!off_,c_=near?r:deep(r),j_=near?jt:deep(jt),b_=bd&&!near?deep(bd):bd,Z=(dir===1?8:dir===2?off_?-4.7:4.3:-6)+(i===2?.1:0),Q=dir===2||(dir?h.z>-3:h.z<=1)?Z+.02:dir?-4.5:3.4,half=n=>bone(h.S,h.E,c_,j_,b_,n);
+   put(Z,()=>{half(1);backPad(...h.S,c_,dir===2?-m:Math.sign(h.S[0]-X)||1,tr,o.pds[i]||'wedge',o.psw[i]||o.sw,(o.psh[i]||o.sh)+1)});
    put(Q,()=>{half(2);if(!h.type)return;wdim=near?0:1;if(h.type==='claw')weaponArt(h.x+cos(h.a)*2,h.y+sin(h.a)*2,h.a,'claw',0);else{const hot_=h.hot;h.hot=0;hold();h.hot=hot_;if(!h.built)knuckles(h.x,h.y,j_,w)}wdim=0});return} // only the front pair flashes white when it lands
-  frontArm(put,H,i,{dir,far,hold,jt,w,arm:()=>bone(at_(i),h.E,h.dim?deep(c):c,jt,bd,dir===2?1:(i?1:-1)*sd,0),fist:h.type==='fist'?()=>fistArt(h.x,h.y,h.a,h.dim?deep(c):c,w>4,h.hot,h.calm):null})});
+  frontArm(put,H,i,{dir,far,hold,jt,w,arm:()=>bone(at_(i),h.E,h.dim?deep(c):c,jt,bd,0),fist:h.type==='fist'?()=>fistArt(h.x,h.y,h.a,h.dim?deep(c):c,w>4,h.hot,h.calm):null})});
  L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]())}
-// a grafted head replaces the rig's own
-// and the frame spreads to carry what is bolted to it: wide arms push the shoulders and chest out, heavy legs widen the hips
-let headOn=null,HEAD0;
-const heft=f=>{const m=MECH[f];return!m?0:m.big?m.fw>8?3:2:m.fw>6?2:m.fw>4?1:0}; // 0 slim to 3 boss-sized
+// ---- how you are put together. Every piece brings its own shape and its own size ----
+// The frame spreads and grows to carry the biggest thing bolted to it, and small parts let it shrink. FRAME = -2 (all small) to 4 (carrying boss parts), 0 = the issue rig
+let headOn=null,HEAD0,FRAME=0;
+const bulk=f=>MECH[f]?.sz||0;
+function frameOf(q){const a=[1,2,3,4].map(i=>q['arm'+i]?.from),t=bulk(q.body?.from),l=bulk(q.legs?.from),n=a.map(bulk),back=a[2]||a[3]?1+max(a[2]?n[2]:0,a[3]?n[3]:0,0):0,h=bulk(q.head?.from);
+ return clamp(max(0,n[0]*.75,n[1]*.75,t*.85,l*.5,h*.3)+back*.45+.36*min(0,t)+.3*min(0,l)+.13*(min(0,n[0])+min(0,n[1]))+.08*min(0,h),-2,4)}
 const spread=()=>MECH.hero.W-6;       // how far the frame has grown past the issue rig
 // four shades from one colour, spaced like the ones the machines are painted in
 const shadesOf=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),hex=f=>'#'+v.map(n=>clamp(round(f(n)),0,255).toString(16).padStart(2,'0')).join('');return[hex(n=>n+(255-n)*.16+n*.12),c,hex(n=>n*.69),hex(n=>n*.45)]};
 const hue=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
-function rigFit(from,legs,arms=[]){const p_=S.p;for(const k in DYES)p_[k]=hue(p_[k]);const paint=p_.paint,id=[from,legs,...arms,...Object.keys(DYES).map(k=>p_[k])].join('|');if(id===headOn)return;for(const k in DYES)if(p_[k])RAMP[k]=shadesOf(p_[k]);headOn=id;const h=MECH.hero,s=MECH[from],l=MECH[legs];HEAD0=HEAD0||{main:h.main,jt:h.jt,tr:0,eye:h.eye,slit:0,hr:0,hw:h.hw,hh:h.hh,lens:0,ears:0,bl:0,lr:0,lj:0,lw:h.lw,W:h.W,tw:h.tw,th:h.th,sw:h.sw,sh:h.sh,ll:h.ll,h:h.h};Object.assign(h,HEAD0);
- if(s)Object.assign(h,{eye:s.eye,slit:s.big?s.slit:0,lens:s.lens,ears:s.ears,bl:s.bl,hr:s.main,hw:s.big?s.slit>1?9:7:s.hw+(s.low?1:0),hh:s.big?8:s.hh+(s.low?1:0)});if(l)Object.assign(h,{lr:l.main,lj:l.jt,lw:min(5,l.lw)});
- const a=max(heft(arms[0]),heft(arms[1])),b=arms[2]||arms[3]?1+max(heft(arms[2]),heft(arms[3])):0,c=max(0,h.lw-3),n=max(0,h.hw-6);
- const k=min(4,a+b*.45); // 0 = issue rig, 4 = carrying boss parts everywhere
- Object.assign(h,{W:min(12,6+round(k*1.15+n*.3)),tw:min(19,9+2*round((k*2.1+c*.6+n*.4)/2)),th:7+round(k*.7),sw:5+round(k*.8),sh:3+(k>1.5?1:0),lw:max(h.lw,min(5,3+round(k*.6))),ll:HEAD0.ll+(k>2?1:0),h:HEAD0.h+round(k*.7)+(k>2?1:0)+(h.hh-HEAD0.hh)});if(!s&&k>1.5)Object.assign(h,{hw:6,hh:8,h:h.h+1});
- if(paint)Object.assign(h,{main:'paint',hr:0,lr:0,lj:0});if(p_.trim)h.tr='trim';if(p_.jnt)Object.assign(h,{jt:'jnt',lj:0});if(p_.eyec)Object.assign(h,{eye:p_.eyec,bl:'eyec'});ownLight(p_.eyec?RAMP.eyec:0,p_.jnt?RAMP.jnt:0);
+function rigFit(q){const p_=S.p;for(const k in DYES)p_[k]=hue(p_[k]);const paint=p_.paint,arms=[1,2,3,4].map(i=>q['arm'+i]?.from),id=[q.head?.from,q.body?.from,q.legs?.from,...arms,...Object.keys(DYES).map(k=>p_[k])].join('|');if(id===headOn)return;for(const k in DYES)if(p_[k])RAMP[k]=shadesOf(p_[k]);headOn=id;
+ const h=MECH.hero,s=MECH[q.head?.from],b=MECH[q.body?.from],l=MECH[q.legs?.from],k=FRAME=frameOf(q),up=max(0,k);HEAD0=HEAD0||{...h};for(const n in h)delete h[n];Object.assign(h,HEAD0,{hr:0,cr:0,lr:0,lj:0,tr:0});
+ if(s)Object.assign(h,{eye:s.eye,hd:s.hd,bl:s.bl,hr:s.main});h.gr=clamp((s?.gr||0)+(k>2.4?1:k<-1.4?-1:0),-1,2);if(b)Object.assign(h,{ch:b.ch,wst:b.wst,pack:b.pack,cr:b.main});if(l)Object.assign(h,{lg:l.lg,hp:l.hp,lr:l.main,lj:l.big?'joint':l.jt});
+ const own=(v,n,a,c)=>v?clamp(round(v-n),a,c):0; // a piece keeps some of its own build
+ Object.assign(h,{W:6+round(k*1.05)+own(b&&!b.big&&b.W,6+(b?.sz||0),-1,1),tw:9+round(k*(k>0?2.2:1))+own(b&&!b.big&&b.tw,9+(b?.sz||0)*2,-1,1),th:7+round(k*(k>0?.75:.5))+own(b&&!b.big&&b.th,7+max(0,b?.sz||0),0,1),sw:5+round(k*(k>0?.7:.4)),sh:3+(k>1.5?1:0),
+  lw:max(l?min(5,l.lw):3,3+(k>1.2?1:0)+(k>3?1:0)),ll:(l&&!l.big?l.ll:HEAD0.ll)+round(k>0?k*.9:k*.6)});RS=1+k*.05;
+ const m=arms.map(f=>MECH[f]);h.pds=m.map(a=>a?a.pd:0);h.pr=m.map((a,i)=>paint?'paint':a?a.main:0);h.psw=m.map(a=>a?a.big?a.fw>8?8:6:clamp(a.sw,3,7)+round(up*.4):0);h.psh=m.map(a=>a?a.big?4:clamp(a.sh,2,4):0);
+ if(paint)Object.assign(h,{main:'paint',hr:0,cr:0,lr:0,lj:0});if(p_.trim)h.tr='trim';if(p_.jnt)Object.assign(h,{jt:'jnt',lj:0});if(p_.eyec)Object.assign(h,{eye:p_.eyec,bl:'eyec'});ownLight(p_.eyec?RAMP.eyec:0,p_.jnt?RAMP.jnt:0);roomFor(h);
  for(const k in mechCache)if(k.startsWith('hero'))delete mechCache[k];for(const k in picCache)if(k.endsWith('hero'))delete picCache[k]}
 function husk(k,x,y,seed){const im=mech(k,2,'x',0,1,'A');g.save();g.translate(round(x),round(y));g.rotate(seed<.5?PI/2:-PI/2);g.globalAlpha=k==='hero'&&seed===.2?1:.42;g.drawImage(im,-im.width/2,-base(im)/2);g.restore();g.globalAlpha=1}
 const ease=(u,a,b)=>{u=clamp((u-a)/(b-a),0,1);return u*u*(3-2*u)},whip=(u,a,b)=>clamp((u-a)/(b-a),0,1)**2,mix=(a,b,u)=>a+(b-a)*u;
@@ -147,22 +152,22 @@ let heroQ=null,heroLook='',busyT=-9,lookQ=null;
 function bodyFace(p){const b=p.ar?.[1];if(p.sw>=0||p.cbt>0||p.par>0||p.pf>0||p.gd>0||p.ct>0||p.jump>0||p.lnd>0||p.kt>0||rip||cut||held||held2||b&&(b.sw>=0||b.act>0))busyT=mine;return p.dash>0?p.da:p.pf>0&&p.pa!=null?p.pa:p.wk&&p.mA!=null&&mine-busyT>.1?p.mA:p.face}
 function headTurn(p,q=heroQ){lookQ=quad(p.face,lookQ);if(cos(lookQ-q)>.5||cos(lookQ-q)<-.5)return'';const d=facing(lookQ);return d===0?'f':d===1?'b':cos(lookQ)<0?'l':'r'}
 let onShow=0; // the gear page: every arm is out and holds up what it has
-function handPoses(p,V,P,X,sy,ws,fL){const H=[],dir=V.dir,o=MECH.hero,act=i=>armState(i).act||0,front=act(2)>=act(3)?2:3,tw=P.b[0],
-  spot=(v,base=[X,sy])=>{const q=see3(V,v);return[base[0]+q[0],base[1]+q[1],q[2]]},aimOf=(U,v)=>{const q=see3(U,v);return[atan2(q[1],q[0]),clamp(hypot(q[0],q[1]),.22,1),q[2]]},
-  arm=(i,v,x,e)=>{const q=spot(v),E=spot(e||elbow(V,tw,o.W,v,i,P.tk));return{x:q[0],y:q[1],z:(q[2]+E[2])/2,E:[E[0],E[1]],built:!!e,...x}},grown=(A,g_,d_,tk=0)=>A.w.built?stiffArm(V,tw,o.W,A.i,g_,d_,tk):[g_,d_];
- const behind=(i,v,x,e)=>{const[a,b]=backArm(V,tw,o.W,v,i&1?-1:1),q=spot(v),E=spot(e||b),r=spot(a);return{x:q[0],y:q[1],z:q[2],S:[r[0],r[1]],E:[E[0],E[1]],built:!!e,...x}},
-  atEase=(i,A,st)=>{const s=i&1?-1:1,[v0,d0,e,k]=reach(i,'c',[EASE[0],EASE[1]*s,EASE[2]],[-.5,.1*s,-.86],.24),[v,d,e3]=k>.15?grown(A,v0,d0):[v0,d0],a=aimOf(V,d),q=see3(V,e);H[i]=behind(i,v,{a:a[0],k:a[1]*k,e:[q[0],q[1]],type:k>.15&&A.type!=='claw'?A.type:'',...(k>.15?{A,st}:{})},e3)};
+function handPoses(p,V,P,X,sy,ws,fL){const H=[],dir=V.dir,W_=MECH.hero.W/RS,act=i=>armState(i).act||0,front=act(2)>=act(3)?2:3,tw=P.b[0],
+  spot=(v,base=[X,sy])=>{const q=see3(V,v);return[base[0]+q[0],base[1]+q[1],q[2]]},aimOf=(U,v)=>{const q=see3(U,v,1);return[atan2(q[1],q[0]),clamp(hypot(q[0],q[1]),.22,1),q[2]]},
+  arm=(i,v,x,e)=>{const q=spot(v),E=spot(e||elbow(V,tw,W_,v,i,P.tk));return{x:q[0],y:q[1],z:(q[2]+E[2])/2,E:[E[0],E[1]],built:!!e,...x}},grown=(A,g_,d_,tk=0)=>A.w.built?stiffArm(V,tw,W_,A.i,g_,d_,tk):[g_,d_];
+ const behind=(i,v,x,e)=>{const[a,b]=backArm(V,tw,W_,v,i&1?-1:1),q=spot(v),E=spot(e||b),r=spot(a);return{x:q[0],y:q[1],z:q[2],S:[r[0],r[1]],E:[E[0],E[1]],built:!!e,...x}},
+  atEase=(i,A,st)=>{const s=i&1?-1:1,[v0,d0,e,k]=reach(i,'c',[EASE[0],EASE[1]*s,EASE[2]],[-.5,.1*s,-.86],.24),[v,d,e3]=k>.15?grown(A,v0,d0):[v0,d0],a=aimOf(V,d),q=see3(V,e,1);H[i]=behind(i,v,{a:a[0],k:a[1]*k,e:[q[0],q[1]],type:k>.15&&A.type!=='claw'?A.type:'',...(k>.15?{A,st}:{})},e3)};
  const F=handsOnly(),mv=p.sw>=0&&FIST[p.mv],hot_=i=>!!(P.hot&&mv&&(mv.arm===(i?'L':'R')||mv.arm==='both')),fist=(i,v)=>{const h=arm(i,v,{type:cut?'claw':'fist',hot:hot_(i)});h.a=atan2(h.y-h.E[1],h.x-h.E[0]);h.zw=h.z;h.calm=!!P.legs&&!(p.cbt>0)&&!p.mv;h.dim=dir!==2&&P.legs&&fL*(i?1:-1)*V.M*(dir===1?-1:1)<-.3;return h};
  for(const A of D.arms){const i=A.i,st=armState(i),gun=A.w.kind==='gun',out=i<2||onShow||st.act>0&&(i===front||!D.arms.some(B=>B.i===front));
   if(!i&&F){H[0]=Object.assign(fist(0,P.g),{A,st});continue}
-  if(!i){const[g_,d_,e3]=grown(A,P.g,P.d,P.tk),a=aimOf(V,d_);{const q=see3(V,P.e);var e0=[q[0],q[1]]}H[0]=arm(0,g_,{a:a[0],k:a[1],e:e0,zw:see3(V,[g_[0]+d_[0]*14,g_[1]+d_[1]*14,0])[2],type:A.type,hot:P.hot,A,st},e3);continue}
+  if(!i){const[g_,d_,e3]=grown(A,P.g,P.d,P.tk),a=aimOf(V,d_);{const q=see3(V,P.e,1);var e0=[q[0],q[1]]}H[0]=arm(0,g_,{a:a[0],k:a[1],e:e0,zw:see3(V,[g_[0]+d_[0]*14,g_[1]+d_[1]*14,0])[2],type:A.type,hot:P.hot,A,st},e3);continue}
   if(gun&&!out){atEase(i,A,st);continue}
-  const s=i&1?-1:1,on=st.sw>=0||gun&&A.w.built&&st.act>0,flat=v=>{const q=see3(V,v);return[q[0],q[1]]};
+  const s=i&1?-1:1,on=st.sw>=0||gun&&A.w.built&&st.act>0,flat=v=>{const q=see3(V,v,1);return[q[0],q[1]]};
   if(gun){const q=A.w.built?armAim(A.w,st.sw,-1,1):gunPose(A.w,st.sw,-1),g_=i&1?q.g:[q.g[0],q.g[1]*s,q.g[2]],d=[q.d[0],q.d[1]*s,q.d[2]];
    if(i===1){const r_=on?reach(1,'g',g_,d,.08):reach(1,'c',P.l,P.ld,.14),[h_,d_,e3]=grown(A,r_[0],r_[1]),a=aimOf(V,d_);H[1]=arm(1,h_,{a:a[0],k:a[1],zw:see3(V,[h_[0]+d_[0]*14,h_[1]+d_[1]*14,0])[2],type:A.type,A,st},e3);continue}
    // a gun on a back arm comes up over the shoulder and turns to its own target
-   st.q=quad(st.face,st.q);const t=st.q-V.y,c_=cos(t),n_=sin(t)*(V.mu<0?-1:1),f=g_[0]+2.5,[h1,d1,,o_]=reach(i,'g',[BACK[0]+f*c_,s*(o.W+2)+f*n_,2.6-g_[2]*.1],[d[0]*c_,d[0]*n_,d[2]],.12),[h_,d_,e3]=grown(A,h1,d1),a=aimOf(V,d_);H[i]=behind(i,h_,{a:a[0],k:a[1]*max(onShow||.3,o_),type:A.type,A,st},e3);continue}
-  const q=onShow&&i>1?{g:[-1,s*(o.W+5),5],d:unit([.12,s*.5,.86]),e:[0,s,0]}:on||i>1&&st.act>0&&st.lm?otherAt(st,i,on?whenOf(st.sw,A.w.hit):2):null,hot=hotAt(st.sw,A.w.hit),key=on?'s'+(st.n||0):'c';
+   st.q=quad(st.face,st.q);const t=st.q-V.y,c_=cos(t),n_=sin(t)*(V.mu<0?-1:1),f=g_[0]+2.5,[h1,d1,,o_]=reach(i,'g',[BACK[0]+f*c_,s*(W_+2)+f*n_,2.6-g_[2]*.1],[d[0]*c_,d[0]*n_,d[2]],.12),[h_,d_,e3]=grown(A,h1,d1),a=aimOf(V,d_);H[i]=behind(i,h_,{a:a[0],k:a[1]*max(onShow||.3,o_),type:A.type,A,st},e3);continue}
+  const q=onShow&&i>1?{g:[-1,s*(W_+5),5],d:unit([.12,s*.5,.86]),e:[0,s,0]}:on||i>1&&st.act>0&&st.lm?otherAt(st,i,on?whenOf(st.sw,A.w.hit):2):null,hot=hotAt(st.sw,A.w.hit),key=on?'s'+(st.n||0):'c';
   if(i===1){const[h1,d1,e_]=q?reach(1,key,q.g,q.d,.08,q.e):reach(1,'c',P.l,P.ld,.14),[h_,d_,e3]=grown(A,h1,d1),a=aimOf(V,d_);H[1]=arm(1,h_,{a:a[0],k:a[1],e:flat(e_),zw:see3(V,[h_[0]+d_[0]*14,h_[1]+d_[1]*14,0])[2],type:A.type,hot,A,st},e3);continue}
   // the back pair comes out from behind the back to swing, and folds its hands there again when the fight goes quiet
   if(!q){atEase(i,A,st);continue}
@@ -186,7 +191,7 @@ let muz1=null; // where your free hand was last drawn
 function drawHero(){const p=S.p;if(p.over){shadow(p.x,p.y+3,22);husk('hero',p.x,p.y-2,.2);return}
  heroQ=quad(bodyFace(p),heroQ);const A=D.arms[0],w=A.w,run=p.dash>0||p.run>0,stride=(p.dash>0&&!p.wk?mine*24:p.wk*2.6)%WALK,walk=floor(stride*2)/2,moving=(p.dash>0||p.wk>0&&!planted(p))&&!rip,air=p.jump>0?sin((1-p.jump/JUMP)*PI)*26:0,d0=facing(heroQ),ph=moving?stride/WALK:-1,ws=ph<0?0:cos(ph*PI*2-.3),fL=d0===2?ws:armSwing(ph,d0,1);
  // where the legs are when no attack is placing them
- const o=MECH.hero,G=pose((moving?run?'r':'w':'i')+(moving?walk:0)),leg=q=>gaitOf(o,1,G,d0,q),b=d0===1?-1:1,wl=leg(-b),ol=leg(b),P=posing(p,d0,fL*(run?1.3:1),moving?[wl.f,ol.f,wl.h,ol.h]:[d0===2?-1.5:0,d0===2?1.5:0,0,0],moving),R_=turning(heroQ,cut?clock:mine+between()),V=viewOf(heroQ,P.spin+mirrored(heroQ)*R_.left,R_.mu),dir=V.dir;heroLook=headTurn(p,V.q);
+ const o=MECH.hero,G=pose((moving?run?'r':'w':'i')+(moving?walk:0)),leg=q=>gaitOf(o,1,G,d0,q),b=d0===1?-1:1,wl=leg(-b),ol=leg(b),P=posing(p,d0,fL*(run?1.3:1),moving?[wl.f,ol.f,wl.h,ol.h]:[d0===2?-1.5:0,d0===2?1.5:0,0,0],moving),R_=turning(heroQ,cut?clock:mine+between()),V=viewMe(heroQ,P.spin+mirrored(heroQ)*R_.left,R_.mu),dir=V.dir;heroLook=headTurn(p,V.q);
  P.hot=P.hot||p.sw>=0&&w.kind!=='gun'&&hotAt(p.sw,hitAt(p));
  const legs=moving&&P.legs?(run?'r':'w')+walk:'',calm=P.legs&&abs(P.b[0]-V.r)+abs(P.b[1])+abs(P.b[2])<.2,fr=rip?(rip.done?'h2':'a'+min(3,floor(rip.t*8))):calm?legs||'i'+floor(clock*2.6)%4:(legs?legs+'/':'')+bodyCode(P,V,!!legs),z=skel('hero',dir,fr);
  if(p.wk&&(walk===0||walk===6)&&heroStep!==walk){fx.dust(p.x,p.y+3,run?2:1);snd('step')}heroStep=walk;
@@ -208,7 +213,7 @@ let smearN=0;
 const TIP={armblade:28,armdrill:17,blade:33,hammer:22,cutter:23,spear:32,claw:12,scythe:29,twinscythe:28,longscythe:33};
 function smear(p,H,P,V,X,sy){if(freeze>0||paused)return;const add=(x0,y0,x1,y1,L,b)=>trail.push({x0,y0,x1,y1,t:L,L,b,n:smearN});
  const A=D.arms[0];if(p.sw>=0&&handsOnly()&&FIST[p.mv])fistSmear(p,P,V,X,sy);
- else if(p.sw>=0&&A.w.kind!=='gun'){const h=hitAt(p),t=whenOf(p.sw,h),t0=swT!=null&&t>swT&&t-swT<.4?swT:t;if(t0===t||swT==null)smearN++;swT=t;if(t>.84&&t0<1.3)for(let k=1;k<=6;k++){const u=mix(t0,t,k/6);if(u<.84||u>1.3)continue;const K=keyAt(swingOf(p,A),u),U=viewOf(heroQ,K.spin);if(A.w.built)[K.g,K.d]=stiffArm(U,K.tw,MECH.hero.W,0,K.g,K.d);const a=see3(U,K.g),L=TIP[A.type]||26,b=see3(U,K.g.map((c,i)=>c+K.d[i]*L)),lx=(U.dir===2?U.m*K.ln*.85:0)-(P.b[1]&&V.dir===2?V.m*P.b[1]*.85:0),T_=p.pw?.2:.14,B_=p.pw?2:0;if(A.w.scy){const e=see3(U,K.e),hx=X+lx+b[0],hy=sy+b[1],l=SCY[A.type].L;add(hx,hy,hx+e[0]*l,hy+e[1]*l,T_,B_)}else if(THRUST[swingOf(p,A)]){const n=hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/n,ny=(b[0]-a[0])/n;for(const e of[-1,1]){const x=X+lx+mix(a[0],b[0],.86),y=sy+mix(a[1],b[1],.86);trail.push({x0:x+nx*e*5,y0:y+ny*e*5,x1:x+nx*e*6,y1:y+ny*e*6,t:T_,L:T_,b:B_,n:smearN+e*.25})}}else add(X+lx+mix(a[0],b[0],.5),sy+mix(a[1],b[1],.5),X+lx+b[0],sy+b[1],T_,B_)}}
+ else if(p.sw>=0&&A.w.kind!=='gun'){const h=hitAt(p),t=whenOf(p.sw,h),t0=swT!=null&&t>swT&&t-swT<.4?swT:t;if(t0===t||swT==null)smearN++;swT=t;if(t>.84&&t0<1.3)for(let k=1;k<=6;k++){const u=mix(t0,t,k/6);if(u<.84||u>1.3)continue;const K=keyAt(swingOf(p,A),u),U=viewMe(heroQ,K.spin);if(A.w.built)[K.g,K.d]=stiffArm(U,K.tw,MECH.hero.W/RS,0,K.g,K.d);const a=see3(U,K.g),L=TIP[A.type]||26,b=see3(U,K.d,1).map((c,i)=>a[i]+c*L),lx=(U.dir===2?U.m*K.ln*.85:0)-(P.b[1]&&V.dir===2?V.m*P.b[1]*.85:0),T_=p.pw?.2:.14,B_=p.pw?2:0;if(A.w.scy){const e=see3(U,K.e,1),hx=X+lx+b[0],hy=sy+b[1],l=SCY[A.type].L;add(hx,hy,hx+e[0]*l,hy+e[1]*l,T_,B_)}else if(THRUST[swingOf(p,A)]){const n=hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/n,ny=(b[0]-a[0])/n;for(const e of[-1,1]){const x=X+lx+mix(a[0],b[0],.86),y=sy+mix(a[1],b[1],.86);trail.push({x0:x+nx*e*5,y0:y+ny*e*5,x1:x+nx*e*6,y1:y+ny*e*6,t:T_,L:T_,b:B_,n:smearN+e*.25})}}else add(X+lx+mix(a[0],b[0],.5),sy+mix(a[1],b[1],.5),X+lx+b[0],sy+b[1],T_,B_)}}
  else{swT=null;if(p.pf>0&&P.hot&&H[0]&&A.w.kind!=='gun'&&!handsOnly()){const q=H[0],L=(TIP[A.type]||26)*q.k;add(q.x+cos(q.a)*L*.4,q.y+sin(q.a)*L*.4,q.x+cos(q.a)*L,q.y+sin(q.a)*L,.2,1)}else smearN++}
  for(const h of H)if(h&&h.A&&h.A.i&&h.hot&&h.A.w.kind!=='gun'){const L=(TIP[h.type]||26)*h.k;if(SCY[h.type]&&h.e){const hx=h.x+cos(h.a)*L,hy=h.y+sin(h.a)*L,l=SCY[h.type].L;trail.push({x0:hx,y0:hy,x1:hx+h.e[0]*l,y1:hy+h.e[1]*l,t:.12,L:.12,b:-1,n:-h.A.i})}else trail.push({x0:h.x+cos(h.a)*L*.55,y0:h.y+sin(h.a)*L*.55,x1:h.x+cos(h.a)*L,y1:h.y+sin(h.a)*L,t:.12,L:.12,b:-1,n:-h.A.i})}}
 function drawTrail(){const seen=new Set,last={};for(let i=trail.length-1;i>=0;i--){const b=trail[i],a=last[b.n];last[b.n]=b;if(!a||a.b!==b.b)continue;const u=b.t/b.L;if(u<=0)continue;g.globalAlpha=min(1,u*1.5)*(b.b<0?.35:.85);g.fillStyle=b.b?u>.72?'#fff':u>.4?'#f0e2bd':'#c0a26c':u>.66?'#f4efdc':u>.33?'#c9c3a8':'#8d8872';
@@ -222,36 +227,36 @@ function drawMound(e){const x=round(e.x)+(e.lock&&!still?floor(clock*40)%2*2-1:0
  const h=e.lock?8:15;for(let r=0;r<h;r++){const w=1+round(r*.55),Y=y-h+r-1;box(INK,x-w-1,Y,w*2+2,1);box((r+floor(still?0:clock*36))%4<2?RAMP.steel[0]:RAMP.steel[2],x-w,Y,w*2,1)}box(INK,x-1,y-h-2,2,1);
  for(let i=0;i<11;i++)if(sin(i/11*PI*2+.2)>=0)plate(i)}
 function drawFoe(e){const f=FOES[e.k];if(e.st==='under'){drawMound(e);return}
- const sk=sunk(e),R=MECH[e.k]?foeNow(e):null,k_=skin(e),off=e.st==='idle'||e.stun>0||e.st==='daze',wh=e.fl>0,lift=liftOf(e)-sinkOf(e)-sk*64+(e.st==='burst'?sin(clamp((e.dt-e.tm)/.44,0,1)*PI)*15:0),up=max(0,lift);let x=round(e.x);const y=round(e.y),Y=y+f.r-1-lift;drawZone(e,x,y);
+ const sk=sunk(e),M=man(e),R=M?foeNow(e):beastNow(e),k_=skin(e),off=e.st==='idle'||e.stun>0||e.st==='daze',wh=e.fl>0,lift=liftOf(e)-sinkOf(e)-sk*64+(e.st==='burst'?sin(clamp((e.dt-e.tm)/.44,0,1)*PI)*15:0),up=max(0,lift);let x=round(e.x);const y=round(e.y),Y=y+f.r-1-lift;drawZone(e,x,y);
  if(freeze>0&&!paused)e.fl-=cutDt;if(e.thr>0&&!paused)e.thr-=cutDt;
- if(R&&R.moving&&(f.boss||e.k==='breacher')){const n=floor(R.walk/6);if(n!==e.fs){e.fs=n;fx.dust(x+(n?6:-6),y+f.r,f.boss?4:2);snd('stomp');if(f.boss)fx.shake(R.runs?3.5:1.8)}}
- const feet=R&&!legsLost(e)&&!f.fly&&!(sk>0)?feetOf(k_,R.V.dir,R.fr,R.V.flip):null,im=R?null:mech(e.k,facing(faced(e)),littleFrame(e),wh,off);underfoot(x,y+f.r,feet,up,f.r*2+(f.boss?22:8));
+ if(M&&R.moving&&(f.boss||e.k==='breacher')){const n=floor(R.walk/6);if(n!==e.fs){e.fs=n;fx.dust(x+(n?6:-6),y+f.r,f.boss?4:2);snd('stomp');if(f.boss)fx.shake(R.runs?3.5:1.8)}}
+ const feet=M&&!legsLost(e)&&!f.fly&&!(sk>0)?feetOf(k_,R.V.dir,R.fr,R.V.flip):null,bk=M?0:mechOf(e).b;underfoot(x,y+f.r,feet,up,f.r*2+(f.boss?22:8));
  if(e.st==='sight'){const L=ray(x,y,e.dir,190)?.d??190,m=tipOf.get(e),c=cos(e.dir),s=sin(e.dir),d0=m?max(8,(m[0]-x)*c+(m[1]+GUNZ-y)*s):20,ox=m?m[0]-x-c*d0:0,oy=m?m[1]-y-s*d0+GUNZ:0,hot=e.tm<.2;g.globalAlpha=hot?.95:.5;for(let d=d0+4;d<L;d+=hot?4:7){const k=max(0,1-(d-d0)/38);box(hot?'#fff1cf':'#c9c3ad',x+c*d+ox*k,y-GUNZ+s*d+oy*k,hot?2:1,1)}g.globalAlpha=1}
  if(e.st==='draw'){g.globalAlpha=.75;for(let d=f.r+5;d<88;d+=5)box(RAMP[MECH[k_].bl][0],x+cos(e.dir)*d,y+sin(e.dir)*d,2,2);g.globalAlpha=1}
  if(e.st==='aim'){g.globalAlpha=.8;for(let d=f.r+6;d<(f.boss?230:110);d+=6)box('#d4652c',x+cos(e.dir)*d,y+sin(e.dir)*d,2,2);g.globalAlpha=1}
- if(!still&&e.fl>0&&(f.boss||!R))x+=floor(clock*30)&1?1:-1;
- const busy=R&&(e.st!=='walk'||sliceT(e)<.7||e.stun>0||e.rk>0),W_=f.boss?112:!R?26:busy?56:MECH[e.k].wp||e.k==='bulwark'?46:36;
- lit(x,y,()=>{if(sk>0){g.beginPath();g.rect(x-112,y-200,224,204+f.r);g.clip()}if(R)tipOf.set(e,foeBody(e,x,Y,R,wh,off));else blit(im,x-im.width/2,y+f.r-base(im)+2-lift,R)},0,W_,f.boss?150:e.st==='leap'?96:80,{gy:y+f.r,air:up,feet,v:castDir(x,y,S.p.x,S.p.y,f.boss?.55:.8)},f.boss?40:28);
- if(e.gl>0&&!(e.stun>0)){const L=f.boss?18:9,t=R&&tipOf.get(e);glints.push(t?[t[0],t[1],e.gl,e.gc]:[x+cos(e.dir)*L,y-(f.boss?34:e.k==='tick'?4:GUNZ+7)-lift+sin(e.dir)*L*.6,e.gl,e.gc])}
+ if(!still&&e.fl>0&&f.boss)x+=floor(clock*30)&1?1:-1;
+ const busy=M&&(e.st!=='walk'||sliceT(e)<.7||e.stun>0||e.rk>0),W_=f.boss?112:!M?ceil(bk.room[0]*(bk.k||1)/2)+2:busy?56:mechOf(e).wp||e.k==='bulwark'?46:36;
+ lit(x,y,()=>{if(sk>0){g.beginPath();g.rect(x-112,y-200,224,204+f.r);g.clip()}const t=M?foeBody(e,x,Y,R,wh,off):beastBody(e,x,Y,R,wh,off);if(t)tipOf.set(e,t)},0,W_,f.boss?150:!M?60:e.st==='leap'?96:80,{gy:y+f.r,air:up,feet,v:castDir(x,y,S.p.x,S.p.y,f.boss?.55:.8),beast:M?0:R},f.boss?40:28);
+ if(e.gl>0&&!(e.stun>0)){const L=f.boss?18:9,t=tipOf.get(e);glints.push(t?[t[0],t[1],e.gl,e.gc]:[x+cos(e.dir)*L,y-(f.boss?34:e.k==='tick'?4:GUNZ+7)-lift+sin(e.dir)*L*.6,e.gl,e.gc])}
  if(!paused&&headAimed(e)&&e.st!=='idle'){const b=headBox(e),w=b.w/2+3,h=b.h/2+3;for(const i of[-1,1])for(const j of[-1,1]){box('#f0a868',b.x+i*w-(i>0?2:0),b.y+j*h,3,1);box('#f0a868',b.x+i*w,b.y+j*h-(j>0?2:0),1,3)}} // the cursor is on its head
  if(e.beams)for(const[a,L]of e.beams)drawBearing(e.x,e.y-GUNZ,a,L);
  if(!paused&&!(e.rk>0)&&(rip?rip.e===e:e===markE)){const r=f.r+9+sin(clock*9)*1.5,c='#e8b45a';for(const i of[-1,1])for(const j of[-1,1]){box(c,e.x+i*r-(i>0?4:0),y-14+j*(r+4),5,1);box(c,e.x+i*r,y-14+j*(r+4)-(j>0?4:0),1,5)}}
  if((e.k==='breacher'||e.k==='foreman')&&freeze<=0&&!bare&&['run','slam','aim'].includes(e.st)&&R?.sh&&random()<cutDt*30){const[a,b]=R.sh[random()<.5?0:1];puffs.push({x:x+a-cos(e.dir)*f.r*.4,y:Y+b-3,vx:-cos(e.dir)*24+rr(-5,5),vy:-rr(16,34),t:0,l:rr(.35,.7),r:rr(1.2,f.boss?3.4:2.2),c:'#6b6960'})} // hot air off the vents behind its shoulders
- const ty=Y-(R?MECH[e.k].h+2:16);if(e.stun>0||e.st==='daze')for(let k=0;k<3;k++)if(random()<.4)box(k?'#d9a24a':'#f1ead0',x+rr(-f.r,f.r),ty+rr(8,22),1,2);
+ const ty=Y-(M?mechOf(e).h+2:(bk.z+(bk.kind==='mule'?20:12))*(bk.k||1));if(e.stun>0||e.st==='daze')for(let k=0;k<3;k++)if(random()<.4)box(k?'#d9a24a':'#f1ead0',x+rr(-f.r,f.r),ty+rr(8,22),1,2);
  if(!f.boss&&e.hp<e.mx&&S.time-(e.hc??-9)<2.5){const w=e.el?22:16;box(LINE,e.x-w/2-1,ty+1,w+2,4);box(e.el?ELITE[e.el].col:'#b5432f',e.x-w/2,ty+2,ceil(w*e.hp/e.mx),2)}}
-// the two that have no arms or shoulders: a step of their walk, or how far down they have crouched
-const littleFrame=e=>e.k==='drone'?'w'+floor(clock*24)%3:e.st==='idle'||e.stun>0||e.ht>0?e.ht>0||e.stun>0?'x':STAND:e.st==='wind'?'a'+clamp(floor((1-e.tm/(e.tw||.3))*4),0,3):e.hitT>0?'h0':'w'+floor(e.wk*5.2)/2%WALK;
 let markE=null; // the one machine close enough to grab or slice
 // a dead machine keeps its feet for a moment, topples, and stays on the floor as wreckage
 let wrecks=[];
-function wreckPic(w){if(w.e){foeNow(w.e);return w.P=foePic(w.e,1,w.t<-1.44||w.t>=0&&w.t<.05)}const im=mech(w.k,w.dir,'x',w.t<.05,1);return w.P={im,ax:im.width/2,ay:base(im)-2}}
-function drawWreck(w){const f=FOES[w.k],{im,ax,ay}=wreckPic(w),u=clamp(w.t/.42,0,1),lift=w.fly*(1-u*u),A=w.t<0?sin(clock*50)*.04:(u*u+(u===1?sin(min(1,(w.t-.42)/.18)*PI)*-.07:0))*PI/2*w.s;
+// The ones on four legs roll over on their side, a tick on its back: that is worked out in beasts.js, so their picture is not turned
+function wreckPic(w){const e=w.e,M=man(e);if(M)foeNow(e);else{const u=clamp(w.t/.42,0,1);beastNow(e).rl=round(u*u*(e.k==='tick'?8:4))*w.s}return w.P=foePic(e,1,w.t<-1.44||w.t>=0&&w.t<.05)}
+const topple=(w,u)=>man(w.e)?u:0;
+function drawWreck(w){const f=FOES[w.k],{im,ax,ay}=wreckPic(w),u=clamp(w.t/.42,0,1),lift=w.fly*(1-u*u),A=w.t<0?sin(clock*50)*.04:topple(w,(u*u+(u===1?sin(min(1,(w.t-.42)/.18)*PI)*-.07:0))*PI/2*w.s);
  if(w.t<.5)shadow(w.x,w.y+f.r-1,f.r*2+8);g.save();g.translate(round(w.x),round(w.y+f.r-lift));g.rotate(A);g.drawImage(im,-ax,-ay);g.restore()}
 function stepWrecks(dt){wrecks=wrecks.filter(w=>{const f=FOES[w.k],t0=w.t;w.t+=dt;if(w.t<0){if(floor(t0/.17)!==floor(w.t/.17)){fx.blast(w.x+rr(-16,16),w.y-rr(4,38),rr(12,20));snd('boom')}return true}
   w.x+=w.vx*dt;w.y+=w.vy*dt;w.vx*=.9;w.vy*=.9;if(solid(floor(w.x/T),floor(w.y/T))){w.x-=w.vx*dt*1.2;w.y-=w.vy*dt*1.2;w.vx=w.vy=0}
   if(t0<.42&&w.t>=.42){const h=f.boss?26:12;fx.dust(w.x+w.s*h*.6,w.y+4,f.boss?30:6);fx.blood(w.x+w.s*h,w.y,w.s>0?0:PI,f.boss?60:12,3);fx.pool(w.x+w.s*h,w.y+2,f.boss?40:13);snd(f.boss?'boom':'slam');fx.shake(f.boss?11:1.5)}
   if(w.t<.62)return true;
-  const{im,ax,ay}=w.P||wreckPic(w);if(!solid(floor(w.x/T),floor(w.y/T))){jg.save();jg.imageSmoothingEnabled=false;jg.globalAlpha=.72;jg.translate(round(w.x),round(w.y+f.r-2));jg.rotate(PI/2*w.s);jg.drawImage(im,-ax,-ay);jg.restore();scrub(w.x,w.y,f.boss?70:40)}return false})}
+  const{im,ax,ay}=w.P||wreckPic(w);if(!solid(floor(w.x/T),floor(w.y/T))){jg.save();jg.imageSmoothingEnabled=false;jg.globalAlpha=.72;jg.translate(round(w.x),round(w.y+f.r-2));jg.rotate(topple(w,PI/2*w.s));jg.drawImage(im,-ax,-ay);jg.restore();scrub(w.x,w.y,f.boss?70:40)}return false})}
 // wreckage must not lie on top of walls
 function scrub(x,y,R){for(let j=floor((y-R)/T);j<=(y+R)/T;j++)for(let i=floor((x-R)/T);i<=(x+R)/T;i++)if(solid(i,j)){jg.clearRect(i*T,j*T,T,T);bitG.clearRect(i*T,j*T,T,T)}}
 // a piece comes to rest: a dark edge under it, then the piece itself, above all the blood, and there it stays
@@ -288,7 +293,7 @@ const fx={shake(n){if(!still)shakeN=max(shakeN,n)},stop(t){freeze=max(freeze,t)}
  muzzle(x,y,a,big){flares.push({x,y,t:.07,s:big?11:6,a});for(let k=0;k<(big?6:random()<.4?1:0);k++)puffs.push({x,y,vx:cos(a)*50,vy:sin(a)*50-6,t:0,l:rr(.2,.5),r:rr(1.5,3.5),c:'#a9a596'});if(!big)parts.push({x:x-cos(a)*12,y:y+GUNZ,z:GUNZ,vx:-sin(a)*40+rr(-10,10),vy:cos(a)*40,vz:70,c:'#a9853f',s:1})},
  dust(x,y,n){for(let k=0;k<n&&puffs.length<300;k++){const a=random()*6.3,v=rr(15,30+n*3);puffs.push({x:x+cos(a)*3,y:y+sin(a)*2,vx:cos(a)*v,vy:sin(a)*v*.6-3,t:0,l:rr(.3,.75),r:rr(1.5,3.5+min(3,n*.12)),c:ZONES[S.zone].rock[1]})}},
  crater(x,y,r){jg.fillStyle=INK;for(let k=0;k<9;k++){let a=k/9*6.28+random()*.5,X=x,Y=y;const L=r*rr(.6,1.15);for(let d=0;d<L;d++){X+=cos(a);Y+=sin(a)*.85;a+=rr(-.28,.28);jg.globalAlpha=.75*(1-d/L*.6);jg.fillRect(round(X),round(Y),d<L*.4?2:1,1)}}jg.globalAlpha=.3;for(let j=-r*.5;j<r*.5;j++){const q=sqrt(r*r*.25-j*j);jg.fillRect(round(x-q),round(y+j*.85),round(q*2),1)}jg.globalAlpha=1;scrub(x,y,r*1.3)},
- wreck(e,from){const f=FOES[e.k];if(e.k==='kettle'||e.st==='under')return;const a=from?atan2(e.y-from.y,e.x-from.x):random()*6.3;e.st='dead';e.stun=0;e.rk=0;wrecks.push({k:e.k,e:MECH[e.k]?e:null,dir:0,x:e.x,y:e.y,t:f.boss?-1.5:0,s:cos(a)<0?-1:1,vx:f.boss?0:cos(a)*70,vy:f.boss?0:sin(a)*70,fly:f.fly?15:0})},
+ wreck(e,from){const f=FOES[e.k];if(e.k==='kettle'||e.st==='under')return;const a=from?atan2(e.y-from.y,e.x-from.x):random()*6.3;e.st='dead';e.stun=0;e.rk=0;wrecks.push({k:e.k,e,x:e.x,y:e.y,t:f.boss?-1.5:0,s:cos(a)<0?-1:1,vx:f.boss?0:cos(a)*70,vy:f.boss?0:sin(a)*70,fly:f.fly?15:0})},
  hit(e,d,c,tag){const o=numOf.get(e),say_=q=>(q.tag?q.tag+' ':'')+round(q.v);if(o&&o.t<.5&&nums.includes(o)){o.v+=d;o.tag=tag||o.tag;if(tag&&!o.big)o.c='#f0a868';o.s=say_(o);o.t=min(o.t,.12);if(c){o.c='#ffd23a';o.big=1}return}const n={x:e.x+rr(-3,3),y:e.y-FOES[e.k].r-14,s:'',v:d,tag,c:c?'#ffd23a':tag?'#f0a868':'#fff',big:c,t:0};n.s=say_(n);if(nums.length<60)nums.push(n);numOf.set(e,n)}, // fast hits add up into one number
  num:addNum,
  blast(x,y,r){fx.shake(7);fx.stop(.04);blasts.push({x,y,r,t:0});fx.bits(x,y,['#fff','#c98f45','#b8502f'],18);for(let k=0;k<14;k++){const a=random()*6.3,d=r*sqrt(random())*.75;puffs.push({x:x+cos(a)*d,y:y+sin(a)*d*.8,vx:cos(a)*14,vy:sin(a)*8-rr(6,20),t:-rr(.1,.5),l:rr(.5,1.1),r:rr(2.5,6),c:k%3?'#6b6960':'#4d4b44'})}jg.fillStyle=INK;jg.globalAlpha=.35;for(let k=0;k<200;k++){const a=random()*6.3,d=random()*r*.8;jg.fillRect(round(x+cos(a)*d),round(y+sin(a)*d),2,2)}jg.globalAlpha=1}};

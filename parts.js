@@ -4,25 +4,38 @@ const ARMS={
  tick:{name:'Scout Foreleg',str:.85,rt:1.3,aff:['spd',4]},welder:{name:'Butcher Arm',str:1,rt:1.08,aff:['tear',15],w:'armblade'},riveter:{name:'Gunner Arm',str:.95,rt:1.05,aff:['gun',10],w:'armgun'},
  breacher:{name:'Ram Arm',str:1.25,rt:.82,aff:['demo',25]},bulwark:{name:'Guard Arm',str:1.08,rt:.95,aff:['guard',5]},drone:{name:'Lineman Pod Arm',str:.9,rt:1.12,aff:['reload',12]},
  longblade:{name:'Long Arm',str:1.12,rt:1,aff:['crit',5]},twinblade:{name:'Twin Arm',str:.92,rt:1.22,aff:['rate',7]},hare:{name:'Shield Forearm',str:1,rt:1.1,aff:['tear',18]},whitehare:{name:'Steady Arm',str:1.02,rt:1,aff:['gun',14]},
+ headsman:{name:'Headsman Arm',str:1.18,rt:.96,aff:['tear',20]},mower:{name:'Mower Arm',str:1.06,rt:1.06,aff:['rate',6]},bastion:{name:'Bastion Arm',str:1.14,rt:.9,aff:['guard',6]},conductor:{name:'Conductor Arm',str:.9,rt:1.1,aff:['skill',12]},shade:{name:'Shade Arm',str:.95,rt:1.25,aff:['crit',6]},
+ hound:{name:'Hound Foreleg',str:.98,rt:1.24,aff:['tear',17]},mule:{name:'Mule Strut',str:1.22,rt:.84,aff:['demo',22]},
  foreman:{name:"Foreman's Arm",str:1.35,rt:.85,aff:['demo',50]},governor:{name:"Governor's Arm",str:1.15,rt:1.12,aff:['gun',22],w:'armchain'},deepwell:{name:"Deepwell's Arm",str:1.45,rt:.82,aff:['hp',12],w:'armdrill'}};
 const HEADS={
  welder:{name:'Butcher Head',aff:['tear',18]},riveter:{name:'Gunner Eye',aff:['gun',12]},breacher:{name:'Ram Skull',aff:['hp',10]},bulwark:{name:'Guard Mask',aff:['guard',7]},
  longblade:{name:'Round Lens',aff:['crit',7]},twinblade:{name:'Narrow Lens',aff:['rate',9]},hare:{name:'Hare Ears',aff:['spd',8]},whitehare:{name:'White Hare Ears',aff:['gun',15]},
+ headsman:{name:'Headsman Cap',aff:['dmg',8]},mower:{name:'Mower Prongs',aff:['rate',8]},bastion:{name:'Bastion Helm',aff:['hp',9]},conductor:{name:'Conductor Tower',aff:['skill',18]},shade:{name:'Shade Cowl',aff:['crit',8]},
+ tick:{name:'Scout Lens',aff:['crit',5]},drone:{name:'Lineman Stack',aff:['reload',12]},hound:{name:'Hound Muzzle',aff:['dmg',7]},mule:{name:'Mule Lens',aff:['gun',11]},
  foreman:{name:"Foreman's Faceplate",aff:['dmg',14]},governor:{name:"Governor's Faceplate",aff:['crit',11]},deepwell:{name:"Deepwell's Faceplate",aff:['skill',20]}};
 const LEGS={
  welder:{name:'Butcher Legs',aff:['spd',5]},riveter:{name:'Gunner Legs',aff:['reload',14]},breacher:{name:'Ram Legs',aff:['hp',9]},bulwark:{name:'Guard Legs',aff:['guard',6]},
- longblade:{name:'Duelist Legs',aff:['dmg',9]},twinblade:{name:'Dancer Legs',aff:['spd',9]},hare:{name:'Hare Legs',aff:['spd',12]},whitehare:{name:'White Hare Legs',aff:['spd',10]}};
-const PARTS={arm:ARMS,head:HEADS,leg:LEGS},baseOf=k=>k.split('+')[0]; // 'welder+fast' is a marked machine's own colours
+ longblade:{name:'Duelist Legs',aff:['dmg',9]},twinblade:{name:'Dancer Legs',aff:['spd',9]},hare:{name:'Hare Legs',aff:['spd',12]},whitehare:{name:'White Hare Legs',aff:['spd',10]},
+ headsman:{name:'Headsman Boots',aff:['dmg',7]},mower:{name:'Mower Stilts',aff:['rate',6]},bastion:{name:'Bastion Legs',aff:['hp',9]},conductor:{name:'Conductor Struts',aff:['regen',22]},shade:{name:'Shade Legs',aff:['spd',13]},
+ tick:{name:'Scout Legs',aff:['spd',7]},hound:{name:'Hound Legs',aff:['spd',14]},mule:{name:'Mule Struts',aff:['hp',8]}};
+// a body can't be ripped off. Now and then one is still whole when the machine around it is not
+const BODIES={
+ welder:{name:'Butcher Frame',aff:['hp',9]},riveter:{name:'Gunner Vest',aff:['gun',10]},breacher:{name:'Ram Hull',aff:['hp',14]},bulwark:{name:'Guard Hull',aff:['guard',8]},
+ longblade:{name:'Duelist Keel',aff:['dmg',8]},twinblade:{name:'Dancer Ribs',aff:['rate',7]},hare:{name:'Hare Spine',aff:['spd',8]},whitehare:{name:'White Hare Shell',aff:['regen',24]},
+ headsman:{name:'Headsman Rig',aff:['tear',16]},mower:{name:'Mower Hull',aff:['crit',6]},bastion:{name:'Bastion Hull',aff:['guard',7]},conductor:{name:'Conductor Chest',aff:['skill',16]},shade:{name:'Shade Wraps',aff:['crit',7]},
+ tick:{name:'Scout Shell',aff:['spd',5]},drone:{name:'Lineman Ribs',aff:['reload',13]},hound:{name:'Hound Ribs',aff:['regen',20]},mule:{name:'Mule Hull',aff:['hp',12]},
+ foreman:{name:"Foreman's Hull",aff:['hp',18]},governor:{name:"Governor's Ribs",aff:['regen',35]},deepwell:{name:"Deepwell's Hull",aff:['guard',10]}};
+const PARTS={arm:ARMS,head:HEADS,leg:LEGS,body:BODIES},baseOf=k=>k.split(/[+~]/)[0]; // 'welder~b+fast' is a heavy one in a marked machine's own colours
 // where things fit on the rig
-const SOCK={weapon:'Right hand',weapon2:'Left hand',weapon3:'Right back hand',weapon4:'Left back hand',arm1:'Right arm',arm2:'Left arm',arm3:'Right back arm',arm4:'Left back arm',head:'Head',legs:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
-const FITS={weapon:['weapon','weapon2','weapon3','weapon4'],arm:['arm3','arm4','arm2','arm1'],head:['head'],leg:['legs'],plating:['plating'],boiler:['boiler'],module:['module']};
+const SOCK={weapon:'Right hand',weapon2:'Left hand',weapon3:'Right back hand',weapon4:'Left back hand',arm1:'Right arm',arm2:'Left arm',arm3:'Right back arm',arm4:'Left back arm',head:'Head',body:'Body',legs:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
+const FITS={weapon:['weapon','weapon2','weapon3','weapon4'],arm:['arm3','arm4','arm2','arm1'],head:['head'],body:['body'],leg:['legs'],plating:['plating'],boiler:['boiler'],module:['module']};
 const HANDS=['weapon','weapon2','weapon3','weapon4'],OFF=[1,.35,.28,.28];  // damage share of each hand
 // what an arm ends in instead of a hand. Such an arm can't hold anything else
 const builtIn=i=>{const f=S.p.eq['arm'+(i+1)]?.from;return f?ARMS[baseOf(f)]?.w||'':''};
 const hasArm=k=>{const i=HANDS.indexOf(k);return i<0||!builtIn(i)&&(i<2||!!S.p.eq['arm'+(i+1)])};
 const sockets=it=>FITS[it.slot].filter(hasArm),bestSock=it=>{const l=sockets(it);return l.find(k=>!S.p.eq[k])||l[0]};
-function mkPart(slot,from,lvl,rar){const P=PARTS[slot][baseOf(from)],it={id:++S.id,slot,from,rar,lvl,aff:[]};finish(it,rar);it.name=P.name;const q=1+.07*rar;
- if(slot==='arm'){it.str=+(P.str*q).toFixed(2);it.rt=P.rt;it.val=round(10*RAR[rar].m*pow(lvl))}else it.val=0;
+function mkPart(slot,from,lvl,rar){const P=PARTS[slot][baseOf(from)],it={id:++S.id,slot,from,rar,lvl,aff:[]};finish(it,rar);const B=BUILD[from.match(/~(\w)/)?.[1]];it.name=B?B.n+' '+P.name:P.name;const q=1+.07*rar;
+ if(slot==='arm'){it.str=+(P.str*q*(B?.str||1)).toFixed(2);it.rt=+(P.rt*(B?.rt||1)).toFixed(2);it.val=round(10*RAR[rar].m*pow(lvl))}else it.val=0;
  it.aff=[[P.aff[0],round(P.aff[1]*q)],...it.aff.filter(a=>a[0]!==P.aff[0])];return it}
 const bigMag=w=>w.mag&&rank('mag')?{...w,mag:ceil(w.mag*(1+.2*rank('mag')))}:w; // Deep Magazines
 // everything about each hand, worked out once per gear change
@@ -35,7 +48,7 @@ function armStats(g){const p=S.p,away=!!p.fist,own=i=>away?'':builtIn(i),held_=k
  // which moves you fight with: bare hands, one weapon, one in each hand, or three and four at once
  D.set=!M.length?'':D.arms[0].type==='fist'?'fist':M.length>2?'four':M.length===2&&M[1].i===1?'pair':M[0].type;
  if(setWas!==D.set){setWas=D.set;p.sw=-1;p.pw=0;p.fs=0;for(const i in p.ar)p.ar[i].sw=-1;endString()} // a new set of moves: whatever swing was under way is over
- rigFit(p.eq.head?.from,p.eq.legs?.from,[1,2,3,4].map(i=>p.eq['arm'+i]?.from))}
+ rigFit(p.eq)}
 const isMelee=A=>A.w.kind!=='gun';
 const armDps=A=>{if(A.type==='fist')return fistDps();if(!isMelee(A)){const w=A.w,u=w.burst||1,s=w.swing/D.rate/A.rate,q=w.mag/u;return A.dmg*w.dmg*(w.n||1)*u*q/(s*(q-1)+max(s,s*w.hit+w.rl/D.reload))*(1+D.crit)}
  const C=leftString(D.set==='fist'?'blade':D.set),t=C.reduce((n,m)=>n+(m.time||1),0);return A.dmg*A.w.dmg*C.reduce((n,m)=>n+(m.dmg||1)*(m.name?A.w.fin*D.fin:1),0)*D.rate/(D.beat*t)*(1+D.crit)},dps=()=>D.arms.reduce((n,A)=>n+armDps(A),0);
@@ -81,12 +94,12 @@ function strike(A,st){const p=S.p,w=A.w,a=st.face,main=A.i===0||A===D.lead,gun=w
 const aimFor=(e,o)=>o.hd&&LIMBS(e)&&!lost(e,'H')&&!FOES[e.k].boss?{...o,part:'H'}:o;
 
 // ---- taking machines apart ----
-const LIMBS=e=>MECH[e.k]&&e.k!=='kettle',lost=(e,s)=>!!e.lost&&e.lost.includes(s);
+const NOLIMB={kettle:1,tick:1,drone:1},LIMBS=e=>!!MECH[e.k]&&!NOLIMB[e.k],man=e=>!!MECH[e.k]&&!MECH[e.k].b,lost=(e,s)=>!!e.lost&&e.lost.includes(s);
 const slotOf=s=>s==='H'?'head':s==='l'||s==='r'?'leg':'arm';
-const legsLost=e=>lost(e,'l')+lost(e,'r'),skin=e=>e.el&&MECH[e.k]?e.k+'+'+e.el:e.k,sinkOf=e=>legsLost(e)===2?MECH[e.k].ll-4:0; // no legs: it drags itself along
-const stump=(e,s)=>{const j=(s==='L'||s==='R')&&rigOf.get(e)?.sh;if(j){const[x,y]=j[s==='L'?1:0];return[e.x+x,e.y+FOES[e.k].r-1-liftOf(e)+sinkOf(e)+y]}const o=MECH[e.k],a=facing(e.dir),q=(s==='L'||s==='l'?-1:1)*(a===1?-1:1)*(a===2&&cos(e.dir)<0?-1:1),y=e.y+sinkOf(e);return s==='H'?[e.x,y-o.ll-o.th]:slotOf(s)==='leg'?[e.x+q*o.tw*.25,y-o.ll*.6]:[e.x+q*o.W,y-o.ll-o.th*.6]};
+const legsLost=e=>lost(e,'l')+lost(e,'r')+(man(e)?0:lost(e,'L')+lost(e,'R')),skin=e=>MECH[e.k]?e.k+(e.sz?'~'+e.sz:'')+(e.el?'+'+e.el:''):e.k,mechOf=e=>MECH[skin(e)],sinkOf=e=>man(e)&&legsLost(e)===2?mechOf(e).ll-4:0; // no legs: it drags itself along
+const stump=(e,s)=>{if(!man(e)){const q=rigOf.get(e)?.j?.[s]||[0,-9];return[e.x+q[0],e.y+FOES[e.k].r-1-liftOf(e)+q[1]]}const j=(s==='L'||s==='R')&&rigOf.get(e)?.sh;if(j){const[x,y]=j[s==='L'?1:0];return[e.x+x,e.y+FOES[e.k].r-1-liftOf(e)+sinkOf(e)+y]}const o=mechOf(e),a=facing(e.dir),q=(s==='L'||s==='l'?-1:1)*(a===1?-1:1)*(a===2&&cos(e.dir)<0?-1:1),y=e.y+sinkOf(e);return s==='H'?[e.x,y-o.ll-o.th]:slotOf(s)==='leg'?[e.x+q*o.tw*.25,y-o.ll*.6]:[e.x+q*o.W,y-o.ll-o.th*.6]};
 // the part under the cursor, if the cursor is on this machine
-function aimedPart(e){if(!aim.on||TOUCH)return null;const o=MECH[e.k],x=aim.x+cam.x-e.x,up=e.y+FOES[e.k].r+sinkOf(e)-(aim.y+cam.y),boss=FOES[e.k].boss;if(abs(x)>o.W+9||up<-5||up>o.ll+o.th+o.hh+14)return null;
+function aimedPart(e){if(!aim.on||TOUCH)return null;const o=mechOf(e),x=aim.x+cam.x-e.x,up=e.y+FOES[e.k].r+sinkOf(e)-(aim.y+cam.y),boss=FOES[e.k].boss;if(!man(e)){if(!lost(e,'H')&&onHead(e))return'H';let b=null,m=9;for(const s of['L','R','l','r'])if(!lost(e,s)){const q=stump(e,s),d=hypot(q[0]-e.x-x,(q[1]+4-aim.y-cam.y)*.8);if(d<m){m=d;b=s}}return b}if(abs(x)>o.W+9||up<-5||up>o.ll+o.th+o.hh+14)return null;
  const side=(a,b)=>{const l=[a,b].filter(s=>!lost(e,s));return l.length?l.sort((p,q)=>abs(stump(e,p)[0]-e.x-x)-abs(stump(e,q)[0]-e.x-x))[0]:null};return boss?side('L','R'):!lost(e,'H')&&onHead(e)?'H':up<o.ll*.85?side('l','r'):side('L','R')}
 const NEED={H:1.1,L:.6,R:.6,l:.6,r:.6}; // damage to one part, as a share of the hull, before it goes
 function wound(e,d,o){ // each part takes its own damage, apart from hull; blades take parts off clean, hammers just ruin them

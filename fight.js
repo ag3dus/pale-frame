@@ -37,22 +37,22 @@ function parryShot(s){const p=S.p;if(!parryOpen()||!facingIt(s.x-s.vx*.05,s.y-s.
 
 // ---- warnings: every attack gives the same star, the same time before it lands. Pale = you can parry it. Red = get out of the way ----
 // which hand it swings with next: 0 right, 1 left, -1 when there is no blade left to swing
-const handOf=e=>{const o=MECH[e.k];if(!o||!o.wp||o.wp==='pistol')return-1;const gone=h=>lost(e,h?'L':'R')||h&&!o.wp2,h=o.wp2?(e.n||0)&1:0;return!gone(h)?h:o.wp2&&!gone(h^1)?h^1:-1};
+const handOf=e=>{const o=mechOf(e);if(!o||!o.wp||o.wp==='pistol')return-1;const gone=h=>lost(e,h?'L':'R')||h&&!o.wp2,h=o.wp2?(e.n||0)&1:0;return!gone(h)?h:o.wp2&&!gone(h^1)?h^1:-1};
 // what happens when both arms, or a fist, come down: the ground takes it at the same moment you would
-function touchDown(e){const w=e.sw,a=e.dir,big=w.k==='slam'&&!w.b,z=boneOf(MECH[e.k]),x=e.x+cos(a)*(big?SLAMAT(e):13),y=e.y+sin(a)*(big?SLAMAT(e):13);circleTiles(x,y,e.k==='breacher'?16:e.k==='bulwark'?11:10,e.k==='breacher'?4:1);
+function touchDown(e){const w=e.sw,a=e.dir,big=w.k==='slam'&&!w.b,z=boneOf(mechOf(e)),x=e.x+cos(a)*(big?SLAMAT(e):13),y=e.y+sin(a)*(big?SLAMAT(e):13);circleTiles(x,y,e.k==='breacher'?16:e.k==='bulwark'?11:10,e.k==='breacher'?4:1);
  if(big){fx.crater(x,y,13);fx.dust(x,y,12);fx.shake(5);snd('slam')}else if(!w.b){fx.dust(x,y,3);snd(e.k==='welder'?'hit':'slam')}}
 function blowStep(e,dt,d){if(e.sw&&!e.fell&&e.sc>=STROKE){e.fell=1;touchDown(e)}if(!(e.lv>0))return;e.lv-=dt;const p=S.p;
  if(e.sw?!crossed(e,dt):!(d<FOES[e.k].r+8))return;
  e.lv=0;const hp=p.hp;if(hurtHero(e.lp,e.x,e.y,0,e)!=='p'&&p.hp<hp){fx.kick(e.dir,4);fx.stop(.05)}}
 function incoming(e,d){const r=PACE.tempo; // seconds until it lands on you, or null
- const x=MECH[e.k]&&!gunIn(e)&&e.k!=='kettle'?STROKE:0;switch(e.st){case'wind':return e.tm/r+x;case'sight':return e.tm/r;case'draw':return e.tm/r+max(0,d-26)/390+x;case'dash':return max(0,d-26)/390+x;case'leap':return e.tm+x;case'run':return max(0,d-19)/(FOES[e.k].boss?215:190);default:return null}}
+ const x=man(e)&&!gunIn(e)&&e.k!=='kettle'?STROKE:0;switch(e.st){case'crouch':return e.k==='hound'?e.tm/r+max(0,d-17)/POUNCE.v:null;case'pounce':return max(0,d-17)/POUNCE.v;case'wind':return e.tm/r+x;case'sight':return e.tm/r;case'draw':return e.tm/r+max(0,d-26)/390+x;case'dash':return max(0,d-26)/390+x;case'leap':return e.tm+x;case'run':return max(0,d-19)/(FOES[e.k].boss?215:190);default:return null}}
 function foresee(e,d){const t=incoming(e,d);if(t===null){e.cq=0;return}if(e.cq||t>CUE.lead)return;e.cq=1;warn(e,e.k!=='kettle')}
 function warn(e,ok){e.gl=CUE.lead;e.gc=ok?1:0;snd(ok?'cue':'warn')}
 
 // the floor a blow is about to land on, filling up as it comes
 function drawZone(e,x,y){if(e.st!=='wind')return;const u=clamp(1-e.tm/(e.tw||.5),0,1);
  if(e.k==='kettle'){g.globalAlpha=.16;disk(x,y,36*u,'#c23a2a');g.globalAlpha=.8;circ(x,y,36,'#d8452e');g.globalAlpha=1;return}
- if(MECH[e.k]&&!gunIn(e)&&e.wu)drawPath(e,x,y,u)}
+ if(man(e)&&!gunIn(e)&&e.wu)drawPath(e,x,y,u)}
 // a slice of floor in front of something, filled in rows, or just its edge
 function wedge(x,y,F,arc,r,edge,col='#d9c08a'){r=round(r);if(edge){for(let a=-arc;a<=arc;a+=.8/r)box(col,x+cos(F+a)*r,y+sin(F+a)*r,1,1);for(const k of[-1,1])for(let d=6;d<r;d++)box(col,x+cos(F+k*arc)*d,y+sin(F+k*arc)*d,1,1);return}
  for(let n=-r;n<=r;n++){const b=floor(sqrt(r*r-n*n));let l=null;for(let m=-b;m<=b+1;m++){const on=m<=b&&abs(angDiff(atan2(n,m),F))<=arc;if(on&&l===null)l=m;else if(!on&&l!==null){box(col,x+l,y+n,m-l,1);l=null}}}}
@@ -64,14 +64,14 @@ function drawGuard(p,y){if(!(p.par>PARRY.t-D.par))return;const u=.55+.45*clamp((
 
 // ---- weak spots ----
 // the head as it is drawn, in world pixels: centre and size
-function headBox(e){const o=MECH[e.k],f=FOES[e.k],h=rigOf.get(e)?.head,Y=e.y+f.r-1-liftOf(e)+sinkOf(e);if(h)return{x:e.x+h[0],y:Y+h[1],w:o.hw+1,h:o.hh+(o.ears?4:1)};
- const q=skel(e.k,0,STAND);return{x:e.x,y:Y+3-q.h+q.top-o.hh/2,w:o.hw+1,h:o.hh+(o.ears?4:1)}}
+function headBox(e){const o=mechOf(e),f=FOES[e.k],h=rigOf.get(e)?.head,Y=e.y+f.r-1-liftOf(e)+sinkOf(e);if(h)return{x:e.x+h[0],y:Y+h[1],w:o.hw+1,h:o.hh+1};
+ if(!man(e))return{x:e.x,y:Y-o.b.z-5,w:o.hw+1,h:o.hh+1};const q=skel(skin(e),0,STAND);return{x:e.x,y:Y+3-q.h+q.top-o.hh/2,w:o.hw+1,h:o.hh+1}}
 const onHead=(e,pad=2.5)=>{const b=headBox(e);return abs(aim.x+cam.x-b.x)<b.w/2+pad&&abs(aim.y+cam.y-b.y)<b.h/2+pad};
 const headAimed=e=>LIMBS(e)&&!lost(e,'H')&&!!aim.on&&!TOUCH&&onHead(e);
 // what the cursor is on: the machine, the part of it, and how high off the floor that spot is. You turn to that machine and your shots climb to exactly there
 function aimLock(){if(!aim.on||TOUCH)return null;const x=aim.x+cam.x,y=aim.y+cam.y;let b=null;
- for(const e of S.E){if(e.dead||e.st==='under'||abs(e.x-x)>44||y>e.y+30||y<e.y-120||!shown(e))continue;const f=FOES[e.k],o=MECH[e.k],up=e.y+f.r+(o?sinkOf(e):0)-y-(f.fly?f.boss?10:15:0),head=headAimed(e);
-  if(!head&&!(abs(e.x-x)<(o?o.W+5:f.r+6)&&up>-4&&up<(o?o.ll+o.th+o.hh+8:19)))continue;if(!b||head>b.head||head===b.head&&e.y>b.e.y)b={e,head,part:head?'H':LIMBS(e)?aimedPart(e):null,z:max(2,e.y-y)}}return b}
+ for(const e of S.E){if(e.dead||e.st==='under'||abs(e.x-x)>44||y>e.y+30||y<e.y-120||!shown(e))continue;const f=FOES[e.k],o=mechOf(e),up=e.y+f.r+(o?sinkOf(e):0)-y-(f.fly?f.boss?10:15:0),head=headAimed(e);
+  if(!head){if(man(e)){if(!(abs(e.x-x)<o.W+5&&up>-4&&up<o.ll+o.th+o.hh+8))continue}else{const[w,t,b_]=beastBox(e);if(abs(e.x-x)>w+3||y<e.y+t-3||y>e.y+b_+3)continue}}if(!b||head>b.head||head===b.head&&e.y>b.e.y)b={e,head,part:head?'H':LIMBS(e)?aimedPart(e):null,z:max(2,e.y-y)}}return b}
 const locks=new WeakMap; // shot -> what it was aimed at
 function lockShot(s,L,one){locks.set(s,L);s.z1=L.z;s.D=max(20,hypot(L.e.x-s.x,L.e.y-s.y));s.n=0;s.z=GUNZ;s.one=one}
 // a round on its way: it climbs or dips to the height of the spot, and a single round leans after a machine that keeps walking
@@ -82,4 +82,4 @@ function spotOf(e,o){if(!LIMBS(e)||o.env||o.blast||o.quiet||!o.from)return null;
  const at_=o.part!==undefined; // a round knows what it was aimed at. A blade goes where the cursor is
  if((at_?o.part==='H'&&!lost(e,'H'):headAimed(e))||o.fin&&(!aim.on||TOUCH)&&!lost(e,'H'))return{m:boss?SPOT.bossHead:SPOT.head,tag:'Head'};
  if(e.st!=='idle'&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))>2.1)return{m:SPOT.back,tag:'Back'};
- const s=at_?o.part:aimedPart(e);return s==='l'||s==='r'?{m:SPOT.leg,slow:1}:null}
+ const s=at_?o.part:aimedPart(e);return s==='l'||s==='r'||!man(e)&&(s==='L'||s==='R')?{m:SPOT.leg,slow:1}:null}

@@ -58,9 +58,19 @@ Ten guns, all of them ballistic. Some do more than shoot straight:
 | Long Rifle | Goes through three machines |
 | Shell Gun | Bursts where it lands |
 
-## Arms
+## Parts
 
-Arms come off the machines you fight. Most end in a hand that can hold any weapon. Four of them end in a weapon instead: the Butcher Arm (a blade), the Gunner Arm (a gun), the Deepwell's Arm (a drill) and the Governor's Arm (a triple barrel). The first pair of arms replaces your own, and there is room for two more on your back.
+Heads, bodies, arms and legs come off the machines you fight, and every one of them fits on you with the shape it had on them. Every part also brings a bonus of its own, such as speed, damage, health or a faster reload.
+
+Most arms end in a hand that can hold any weapon. Four of them end in a weapon instead: the Butcher Arm (a blade), the Gunner Arm (a gun), the Deepwell's Arm (a drill) and the Governor's Arm (a triple barrel). The first pair of arms replaces your own, and there is room for two more on your back.
+
+### Sizes
+
+Machines come light, standard and heavy, and so do their parts. Light parts shrink you and heavy ones build you up, a little with every part you wear. A bigger rig has more health and moves a little slower.
+
+## Machines
+
+Most of what walks down there stands on two legs. Hounds do not: they circle in packs and pounce from a crouch. Mules carry a mortar that lobs shells over walls, and stamp on whatever gets close.
 
 ## Focus
 
@@ -84,8 +94,10 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `focus.js` | Focus mode and the two clocks it needs |
 | `fight.js`, `clash.js` | Parrying, attack warnings, weak spots, impact frames |
 | `guns.js`, `pics.js` | What every gun looks like, and the pictures of the gear in the menus |
-| `mechs.js`, `pose.js`, `view.js` | Bodies, key poses for every swing, animation, and drawing |
+| `shapes.js`, `mechs.js` | Every head, chest, shoulder, hip and leg, and the bodies built from them |
+| `pose.js`, `view.js` | Key poses for every swing, animation, and drawing |
 | `rig.js` | The machines' joints, blows, and the floor warning that shows where a blow will pass |
+| `beasts.js` | The four-legged machines, the scouts and the flyers, and their gaits |
 | `light.js`, `shade.js` | Lamps, fog of war, per-pixel lighting, shadows |
 | `cut.js` | Slow-motion slicing |
 | `sound.js`, `modem.js`, `music.js` | Synthesized sound effects, the machines' modem screams, and the chiptune soundtrack |

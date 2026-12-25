@@ -10,10 +10,10 @@ function newHero(){return{x:0,y:0,hp:1e9,pr:1e9,lvl:1,xp:0,pts:0,sk:{lance:1},sp
 function newGame(){S={v:1,bio:1,sword:1,id:10,tier:0,zone:0,time:0,p:newHero(),won:0};stats();buildZone();stats()}
 const statN=k=>{const n=S.p.st?.[k]||0;return n<=LEVEL.soft?n:LEVEL.soft+(n-LEVEL.soft)/2},rank=k=>S.p.up?.[k]||0;
 function stats(){const p=S.p,s={},u={};for(const k in p.eq){const it=p.eq[k];if(!it)continue;for(const[a,v]of it.aff)s[a]=(s[a]||0)+v;if(it.uniq)u[it.uniq]=1}
- const g=k=>(s[k]||0)/100,L=p.lvl-1,w=p.eq.weapon,q=k=>STATS[k].own*L+STATS[k].pt*statN(k); // q = what levels and points add to a stat
- D={uniq:u,hp:round((70+STATS.hp.own*p.lvl+(p.eq.plating?.val||0))*(1+g('hp')+STATS.hp.pt*statN('hp'))),
+ const g=k=>(s[k]||0)/100,L=p.lvl-1,w=p.eq.weapon,fr=frameOf(p.eq),q=k=>STATS[k].own*L+STATS[k].pt*statN(k); // q = what levels and points add to a stat
+ D={uniq:u,hp:round((70+STATS.hp.own*p.lvl+(p.eq.plating?.val||0))*(1+g('hp')+STATS.hp.pt*statN('hp'))*(1+FRAMES.hp*fr)),
   pr:round(100+(p.eq.boiler?.val||0)+q('en')),regen:5.5*(1+g('regen')+.01*L+.04*statN('en')),sta:round(PACE.sta.max+q('sta')),srg:PACE.sta.regen*(1+.01*L+.02*statN('sta')),
-  might:(1+STATS.dmg.own*p.lvl)*(1+g('dmg')+STATS.dmg.pt*statN('dmg')),spd:PACE.hero*(1+g('spd')+q('spd')),rate:1+g('rate')+q('spd'),
+  might:(1+STATS.dmg.own*p.lvl)*(1+g('dmg')+STATS.dmg.pt*statN('dmg')),spd:PACE.hero*(1+g('spd')+q('spd'))*(1-FRAMES.spd*fr),frame:fr,rate:1+g('rate')+q('spd'),
   guard:(1-min(.4,g('guard')))*(1-STATS.def.own)**L*(1-STATS.def.pt)**statN('def'),crit:.05+g('crit')+q('crit'),spot:1+.03*statN('crit'),luck:.01*statN('luck'),scrap:1+g('scrap')+q('luck'),
   leech:g('leech'),skill:1+g('skill'),reload:1+g('reload')+.1*rank('mag'),tear:g('tear')+.2*rank('rip'),rip:(1+.25*rank('rip'))*(p.fist||!HANDS.some(k=>p.eq[k])?1.35:1),demo:1+g('demo')+.5*rank('demo'),env:1+.3*rank('demo'),
   fin:1+.15*rank('fin'),reach:1+.08*rank('fin'),roll:1-.15*rank('roll'),far:1+.08*rank('roll'),par:PARRY.win+.03*rank('ctr'),open:PARRY.stun+.3*rank('ctr'),kits:KITS+rank('kit')};
@@ -73,7 +73,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.st==='under')return 0;const f=FOES[e.k];
  if(!o.env&&o.from===S.p&&!f.boss&&e.st==='rest')d*=PACE.punish; // caught recovering from its own attack
  if(e.op>0&&!o.env)d*=PARRY.punish; // thrown open by a parry
  const sp=o.tear===.1?null:spotOf(e,o);if(sp){d*=sp.m*(sp.tag?D.spot:1);if(sp.slow)e.slw=1.6}if(dbg.kill&&!o.env)d=e.hp+1;
- const c=!o.env&&random()<D.crit;if(c)d*=2;d*=rr(.92,1.08);e.hp-=d;if(!o.quiet){e.fl=.045;e.ht=o.heavy?.3:.16;if(o.heavy&&!f.boss&&!e.el&&e.k!=='kettle'&&['wind','aim','draw','crouch','sight'].includes(e.st)){e.st='rest';e.tm=.4;e.wait=max(e.wait,.5)}if(o.from){const a=atan2(e.y-o.from.y,e.x-o.from.x);const z=o.z??(sp?.tag==='Head'&&MECH[e.k]?e.y-headBox(e).y:GUNZ);fx.sparks(e.x,e.y-z,a,o.heavy?5:2);if(!(o.tear===.1))fx.blood(e.x,e.y,a,o.heavy?16:7,z+3)}}
+ const c=!o.env&&random()<D.crit;if(c)d*=2;d*=rr(.92,1.08);e.hp-=d;if(!o.quiet){e.fl=.045;e.ht=o.heavy?.3:.16;if(o.heavy&&!f.boss&&!e.el&&e.k!=='kettle'&&['wind','aim','draw','crouch','sight','lob'].includes(e.st)){e.st='rest';e.tm=.4;e.wait=max(e.wait,.5)}if(o.from){const a=atan2(e.y-o.from.y,e.x-o.from.x);const z=o.z??(sp?.tag==='Head'?e.y-headBox(e).y:GUNZ);fx.sparks(e.x,e.y-z,a,o.heavy?5:2);if(!(o.tear===.1))fx.blood(e.x,e.y,a,o.heavy?16:7,z+3)}}
  if(o.from&&o.kb){const a=atan2(e.y-o.from.y,e.x-o.from.x);e.vx+=cos(a)*o.kb/f.mass;e.vy+=sin(a)*o.kb/f.mass}
  if(!f.boss&&!e.brink&&LIMBS(e)&&e.hp>0&&e.hp<e.mx*.35){e.brink=1;e.stun=max(e.stun,.6)} // nearly dead: it staggers and lies open
  if(o.stun&&!f.boss)e.stun=max(e.stun,o.stun/(e.el?2:1));
@@ -83,8 +83,8 @@ function hurtFoe(e,d,o={}){if(e.dead||e.st==='under')return 0;const f=FOES[e.k];
  if(!o.env&&D.leech)S.p.hp=min(D.hp,S.p.hp+d*D.leech);
  if(e.hp<=0)kill(e,o);return d}
 function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!split){const a=o.from?atan2(e.y-o.from.y,e.x-o.from.x):random()*6.3,u=random();if((o.tear||0)>.8){if(u<.3){e.dead=1;const s=['H','H','L','R','l','r'].filter(s=>!lost(e,s));if(s.length)sever(e,pick(s),'cut',o.from)}else if(u<.6){fx.bisect(e,a);split=1}}else if((o.blast||o.env)&&u<.45){fx.bisect(e,a,3);split=1}}
- if(FOES[e.k].boss)dropPart(e,'head',2,random()*6.3);
- e.dead=1;const f=FOES[e.k],p=S.p;p.kills++;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],f.boss?70:9);fx.blood(e.x,e.y,o.from?atan2(e.y-o.from.y,e.x-o.from.x):random()*6,f.boss?160:26,12);fx.pool(e.x,e.y+f.r,f.boss?34:e.k==='tick'?6:12);if((e.k==='tick'||e.k==='drone')&&random()<.1)S.items.push({k:'item',it:mkPart('arm',e.k,e.lvl,e.el?1:0),x:e.x,y:e.y,t:.5});snd('flesh');{const q=(p.ov?.04:0)+(rank('pump')?.02+.02*rank('pump'):0);if(q&&!p.over)p.hp=min(D.hp,p.hp+D.hp*q)}if(!split)fx.wreck(e,o.from);fx.puff(e.x,e.y,f.boss?20:2);snd(f.boss?'boom':'wreck');if(MECH[e.k]&&(f.boss||cries()))scream(clamp(1.32-.033*MECH[e.k].tw,.5,1.1),lost(e,'H')?0:1,f.boss?2:1,!!o.sliced);if(!f.boss)fx.shake(2);
+ if(FOES[e.k].boss){dropPart(e,'head',2,random()*6.3);if(random()<.5)dropPart(e,'body',2,random()*6.3)}
+ e.dead=1;const f=FOES[e.k],p=S.p;p.kills++;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],f.boss?70:9);fx.blood(e.x,e.y,o.from?atan2(e.y-o.from.y,e.x-o.from.x):random()*6,f.boss?160:26,12);fx.pool(e.x,e.y+f.r,f.boss?34:e.k==='tick'?6:12);if(NOLIMB[e.k]&&e.k!=='kettle'&&random()<.12)dropPart(e,pick(['arm','head','body','leg']),e.el?1:0,random()*6.3);snd('flesh');{const q=(p.ov?.04:0)+(rank('pump')?.02+.02*rank('pump'):0);if(q&&!p.over)p.hp=min(D.hp,p.hp+D.hp*q)}if(!split&&LIMBS(e)&&!f.boss&&random()<(e.el?.4:.09))dropPart(e,'body',min(3,(e.el?1:0)+(random()<.18?1:0)),random()*6.3);if(!split)fx.wreck(e,o.from);fx.puff(e.x,e.y,f.boss?20:2);snd(f.boss?'boom':'wreck');if(man(e)&&(f.boss||cries()))scream(clamp(1.32-.033*mechOf(e).tw,.5,1.1),lost(e,'H')?0:1,f.boss?2:1,!!o.sliced);if(!f.boss)fx.shake(2);
  gainXp(f.xp*(1+.25*(e.lvl-1))*(e.el?3:1));if(o.env||o.steam)job('scald');if(e.el)job('elite');
  if(D.uniq.refund)p.pr=min(D.pr,p.pr+12);
  scrap(e.x,e.y,ri(2,5)*(e.el?4:1)*(1+e.lvl*.12));if(random()<.07)S.items.push({k:'heal',x:e.x,y:e.y});
@@ -137,9 +137,9 @@ function foesStep(dt){const p=S.p;
  if((pathT-=dt)<0||pathOld&&pathT<.22){field=findPaths(clamp(floor(p.x/T),0,W-1),clamp(floor(p.y/T),0,H-1));pathOld=false;pathT=.3}
  for(const e of S.E)if(!e.dead&&(FOES[e.k].boss||hypot(e.x-p.x,e.y-p.y)<330))foeStep(e,dt);
  // keep machines from stacking. The nearest three fight, the rest wait their turn at arm's length
- const live=S.E.filter(e=>!e.dead&&e.st!=='idle'&&e.st!=='under'&&hypot(e.x-p.x,e.y-p.y)<330);let turn_=0;for(const e of live.map(e=>[hypot(e.x-p.x,e.y-p.y)+(e.hold?9:0),e]).sort((a,b)=>a[0]-b[0]).map(q=>q[1])){const f=FOES[e.k];const h=!f.boss&&!f.fly&&e.k!=='tick'&&e.k!=='kettle'&&e.k!=='riveter'&&e.k!=='whitehare'&&e.stun<=0&&++turn_>PACE.attackers;if(h!==!!e.hold&&S.time>(e.hoT||0)){e.hold=h;e.hoT=S.time+GAIT.swap}}
- for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j],R=FOES[a.k].r+FOES[b.k].r+(MECH[a.k]&&MECH[b.k]?10:0),dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy);if(d<R&&d>.01){const q=(R-d)*.2,x=dx/d*q,y=dy/d*q,ma=FOES[a.k],mb=FOES[b.k];if(!ma.boss)move(a,-x,-y,ma.r,ma.fly);if(!mb.boss)move(b,x,y,mb.r,mb.fly)}}
- for(const e of live)if(e.st==='walk'&&MECH[e.k]&&!FOES[e.k].boss&&e.k!=='kettle'){const dx=e.x-p.x,dy=e.y-p.y,d=hypot(dx,dy);if(d<18&&d>.01)move(e,dx/d*(18-d)*.15,dy/d*(18-d)*.15,FOES[e.k].r)} // nobody stands on top of you
+ const live=S.E.filter(e=>!e.dead&&e.st!=='idle'&&e.st!=='under'&&hypot(e.x-p.x,e.y-p.y)<330);let turn_=0;for(const e of live.map(e=>[hypot(e.x-p.x,e.y-p.y)+(e.hold?9:0),e]).sort((a,b)=>a[0]-b[0]).map(q=>q[1])){const f=FOES[e.k];const h=!f.boss&&!f.fly&&man(e)&&e.k!=='kettle'&&e.k!=='riveter'&&e.k!=='whitehare'&&e.stun<=0&&++turn_>PACE.attackers;if(h!==!!e.hold&&S.time>(e.hoT||0)){e.hold=h;e.hoT=S.time+GAIT.swap}}
+ for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j],R=FOES[a.k].r+FOES[b.k].r+(man(a)&&man(b)?10:man(a)||man(b)?4:0),dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy);if(d<R&&d>.01){const q=(R-d)*.2,x=dx/d*q,y=dy/d*q,ma=FOES[a.k],mb=FOES[b.k];if(!ma.boss)move(a,-x,-y,ma.r,ma.fly);if(!mb.boss)move(b,x,y,mb.r,mb.fly)}}
+ for(const e of live)if(e.st==='walk'&&e.k!=='tick'&&!FOES[e.k].fly&&!FOES[e.k].boss&&e.k!=='kettle'){const dx=e.x-p.x,dy=e.y-p.y,d=hypot(dx,dy);if(d<18&&d>.01)move(e,dx/d*(18-d)*.15,dy/d*(18-d)*.15,FOES[e.k].r)} // nobody stands on top of you
  S.E=S.E.filter(e=>!e.dead);for(const e of S.E)if(FOES[e.k].boss||hypot(e.x-p.x,e.y-p.y)<330)settle(e,dt);}
 function step(dt,w=due()){ // w = the world moves on this tick as well. In focus it only does now and then
  const p=S.p,r_=rateNow();lag=r_===1?0:lag+r_-(w?1:0);mine+=dt;if(w)S.time+=dt;
@@ -196,7 +196,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
 
 // ===== MACHINES =====
 const STRIDE=12/2.6;                      // one full walking cycle, in walk time
-const gaitRate=e=>.15*16.5/(MECH[e.k]?.ll||16.5); // long legs take slow steps
+const gaitRate=e=>.15*16.5/(mechOf(e)?.ll||16.5); // long legs take slow steps
 function advance(e,s,f){ // follow the field one tile lane at a time; hit what is in the way
  const x=floor(e.x/T),y=floor(e.y/T);let b=field[y*W+x]??1e9,n=null;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+i,Y=y+j;if(at(X,Y)<0)continue;const v=field[Y*W+X];if(v<b){b=v;n=[X,Y]}}
  if(!n)return null;const gx=n[0]*T+8,gy=n[1]*T+8;e.dir=turn(e,atan2(gy-e.y,gx-e.x));
@@ -211,7 +211,7 @@ const turn=(e,a)=>e.k==='bulwark'?e.dir+clamp(angDiff(a,e.dir),-SHIELD.turn,SHIE
 // a Bulwark hides behind its shield only while it walks and waits. Swinging, and getting over a swing, it hangs open
 const shieldUp=e=>e.k==='bulwark'&&!lost(e,'L')&&!(e.stun>0)&&e.st!=='wind'&&e.st!=='rest';
 function foeStep(e,dt){
- const p=S.p,f=FOES[e.k],d=hypot(p.x-e.x,p.y-e.y),to=atan2(p.y-e.y,p.x-e.x),pw=f.dmg*HARD.dmg*(S.tier?1:HARD.ramp[S.zone])*pow(e.lvl)*(e.el?1.25:1)*(1-.15*((e.lost||'').length)),q=e.el==='fast'?1.45:1,shoots=e.k==='riveter'&&!lost(e,'R'),nl=LIMBS(e)&&!f.boss?legsLost(e):0;
+ const p=S.p,f=FOES[e.k],d=hypot(p.x-e.x,p.y-e.y),to=atan2(p.y-e.y,p.x-e.x),pw=f.dmg*HARD.dmg*(S.tier?1:HARD.ramp[S.zone])*pow(e.lvl)*(e.el?1.25:1)*(BUILD[e.sz]?.dmg||1)*(1-.15*((e.lost||'').length)),q=e.el==='fast'?1.45:1,shoots=e.k==='riveter'&&!lost(e,'R'),M=man(e),nl=LIMBS(e)&&!f.boss?M?legsLost(e):legsLost(e)>>1:0;
  if(e.bl>0){e.bl-=dt;e.hp-=e.mx*(f.boss?.004:.045)*dt;const[sx,sy]=stump(e,e.bs);if(random()<dt*(20+30*abs(sin(e.bl*9))))fx.blood(sx,e.y,(e.bs==='L'?PI:0)+rr(-.7,.7),2,e.y-sy);if(e.hp<=0){if(e.st==='under')e.hp=1;else{kill(e,{});return}}}else if((e.lost||e.hp<e.mx*.4)&&e.st!=='under'&&random()<dt*3)fx.blood(e.x+rr(-4,4),e.y,0,1,10);
  e.gl=(e.gl||0)-dt;e.op=(e.op||0)-dt;e.slw=(e.slw||0)-dt;e.fl-=dt;e.ht=(e.ht||0)-dt;if(e.rk>0)reelStep(e,dt);e.hitT=(e.hitT||0)-dt;e.sc=(e.sc??9)+dt;e.wait-=dt*q*PACE.tempo;if(e.vx||e.vy){move(e,e.vx*dt,e.vy*dt,f.r);e.vx*=.84;e.vy*=.84;if(abs(e.vx)+abs(e.vy)<2)e.vx=e.vy=0}
  if(e.el==='volatile'&&e.st!=='idle'&&random()<dt*4)fx.arc(e.x-6,e.y-rr(4,24),e.x+6,e.y-rr(4,24));
@@ -221,7 +221,7 @@ function foeStep(e,dt){
  blowStep(e,dt,d);if(e.stun>0||e.dead)return;
  if(e.st==='idle'){if(!p.over&&d<f.sight&&(d<34||sees(e,p)))wake(e);return}
  if(p.over){e.st='walk';return}
- const s=f.spd*PACE.foe*q*dt*[1,.5,.24][nl]*(e.slw>0?SPOT.slow:1),los=d<220&&sees(e,p);e.tm-=dt*(['wind','draw','crouch','sight','aim','rest'].includes(e.st)?PACE.tempo:1);
+ const s=f.spd*PACE.foe*q*(BUILD[e.sz]?.spd||1)*dt*(M?[1,.5,.24]:[1,.8,.5,.3,.2])[LIMBS(e)&&!f.boss?legsLost(e):0]*(e.slw>0?SPOT.slow:1),los=d<220&&sees(e,p);e.tm-=dt*(['wind','draw','crouch','sight','aim','rest','lob'].includes(e.st)?PACE.tempo:1);
  const chase=()=>{if(los&&(d<70||f.fly)&&!blocked(e.x+cos(to)*8,e.y+sin(to)*8,f.r)){e.dir=turn(e,to);move(e,cos(to)*s,sin(to)*s,f.r)}else{const b=advance(e,s,f);if(b&&e.wait<0){hurtTile(...b,e.k==='breacher'?4:1.2);e.wait=.7;e.wk+=1}}e.wk+=s*gaitRate(e)};
  const lean=(a,b)=>{const n=d<a||!!e.bk&&d<b;if(n!==!!e.bk&&S.time>(e.bT||0)){e.bk=n;e.bT=S.time+GAIT.swap*.6}return e.bk}; // too close: step back until there is room, and do not change your mind every tick
  const back=()=>{e.dir=turn(e,to);const x=e.x,y=e.y;move(e,-cos(to)*s,-sin(to)*s,f.r);e.wk-=hypot(e.x-x,e.y-y)*gaitRate(e);if(e.wk<1)e.wk+=STRIDE*50}; // facing you, stepping away
@@ -240,16 +240,26 @@ function foeStep(e,dt){
   else if(e.k==='hare'){e.dg=(e.dg||0)-dt;const at_=atan2(e.y-p.y,e.x-p.x);if(!nl&&e.dg<0&&d>22&&d<130&&(held||held2||p.sw>=0)&&abs(angDiff(at_,p.face))<.3&&random()<dt*4){const a=to+(random()<.5?1:-1)*1.4;e.dg=1.7;e.vx+=cos(a)*250;e.vy+=sin(a)*250;fx.dust(e.x,e.y+4,4)} // sidesteps when you line it up
    if(d<27&&e.wait<0)windUp(e,.44,to);else if(!nl&&los&&d>34&&d<95&&e.wait<0)windUp(e,.44,to,'crouch','slam');else if(d>21)chase();else e.dir=to}
   else if(e.k==='whitehare'){if(lost(e,'R')){if(d<24&&e.wait<0)windUp(e,.4,to);else if(d>17)chase()}else if(los&&d<180&&d>26&&e.wait<0){e.st='sight';e.cq=0;e.tm=e.tw=.95;e.dir=to}else if(!los||d>140)chase();else if(lean(75,88))back();else e.dir=to}
+  // it runs rings round you just out of reach, watching, and only one of a pack goes for you at a time
+  else if(e.k==='hound'){const n=e.hs||(e.hs=random()<.5?1:-1);if(!nl&&los&&d>26&&d<104&&e.wait<0&&!S.E.some(o=>o!==e&&!o.dead&&o.k==='hound'&&(o.st==='crouch'||o.st==='pounce'))){e.dir=to;windUp(e,.5,to,'crouch');snd('growl')}
+    else if(nl&&d<22&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.35;e.dir=to}else if(nl||!los||d>84)chase();else{const a=d<42?to+PI-n*.7:d>62?to+n*1.05:to+n*1.5,x=e.x,y=e.y;move(e,cos(a)*s,sin(a)*s,f.r);e.wk+=s*gaitRate(e);if(hypot(e.x-x,e.y-y)<s*.4&&S.time>(e.bT||0)){e.hs=-n;e.bT=S.time+.5}else e.dir+=angDiff(a,e.dir)*min(1,dt*7)}}
+  // it keeps its distance and drops shells on you over the walls. Get close and it rears up and stamps
+  else if(e.k==='mule'){if(los)e.sn=S.time;if(nl<2&&d<25&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.62;e.dir=to;snd('servo')}else if(d>54&&d<190&&e.wait<0&&S.time-(e.sn??-9)<4){e.st='lob';e.tm=e.tw=.85;e.dir=to;snd('servo')}else if(!los&&S.time-(e.sn??-9)>2||d>160)chase();else if(d>25&&lean(72,92))back();else if(d<40)chase();else e.dir=to}
   else if(e.k==='breacher'){if(d<28&&e.wait<0)windUp(e,.62,to);else if(!nl&&d>50&&d<170&&e.wait<0){e.st='aim';e.tm=.75;e.dir=to;snd('growl')}else if(d>20)chase()}
  }
  else if(e.st==='wind'){if(shoots)e.dir=to;
   if(e.tm<0){e.st='rest';e.tm=e.k==='bulwark'?.75:.42;e.wait=.85;
-   if(e.k==='tick'){e.vx=cos(to)*170;e.vy=sin(to)*170;letFly(e,pw);e.lv=.15;e.wait=1}
+   if(!M&&!f.fly&&e.k!=='tick'){letFly(e,pw);if(e.k==='mule'){const x=e.x+cos(e.dir)*12,y=e.y+sin(e.dir)*12;e.lv=.12;e.tm=.8;e.wait=1.4;fx.crater(x,y,11);fx.dust(x,y,12);fx.shake(4);circleTiles(x,y,12,2);snd('slam')}else snd('dash')}
+   else if(e.k==='tick'){e.vx=cos(to)*170;e.vy=sin(to)*170;letFly(e,pw);e.lv=.15;e.wait=1}
    else if(e.k==='kettle'){e.hp=0;kill(e,{env:0});S.booms[S.booms.length-1].t=0}
    else if(shoots||e.k==='drone'){const m=tipOf.get(e);e.sc=0;shot(e.x+cos(to)*8,e.y+sin(to)*8-2,to+rr(-.06,.06),e.k==='drone'?110:145,pw*(e.k==='drone'?1.2:1.7),1);snd('rivet');if(m&&shoots){fx.muzzle(m[0],m[1],to);fromTip(S.shots[S.shots.length-1],m[0],m[1])}else fx.muzzle(e.x+cos(to)*18,e.y-GUNZ+sin(to)*18,to);e.vx-=cos(to)*30;e.vy-=sin(to)*30;if(--e.n>0){e.st='wind';e.cq=0;e.tm=e.tw=.16}else e.wait=rr(1.8,2.8)}
    else{const v=e.wu.b?70:110;letFly(e,pw);snd('swing');e.vx+=cos(e.dir)*v;e.vy+=sin(e.dir)*v;if(e.k==='breacher'){e.tm=.6;e.wait=1.3}if(e.k==='twinblade'&&--e.n>0)windUp(e,.3,to)}}}
  else if(e.st==='draw'){if(e.tm>.16)e.dir=to;if(e.tm<0){e.st='dash';e.tm=.22;e.hd=0;snd('dash')}} // one long lunge down the line it showed you
  else if(e.st==='dash'){const b=move(e,cos(e.dir)*390*dt,sin(e.dir)*390*dt,f.r);if(b||e.tm<0||d<26){e.st='rest';e.tm=.75;e.wait=rr(1.6,2.6);letFly(e,pw*1.15);snd('swing')}} // it stops where the blade can reach you and cuts
+ else if(e.st==='crouch'&&e.k==='hound'){if(e.tm>.1)e.dir=to;if(e.tm<0){e.st='pounce';e.tm=e.tw=POUNCE.t;snd('dash');fx.dust(e.x-cos(e.dir)*8,e.y+3,5)}}
+ else if(e.st==='pounce'){const b=move(e,cos(e.dir)*POUNCE.v*dt,sin(e.dir)*POUNCE.v*dt,f.r),end=t=>{e.st='rest';e.tm=t;e.wait=rr(1.3,2.4);e.hs=random()<.5?1:-1};
+  if(d<17){end(.55);const r=hurtHero(pw,e.x,e.y,0,e);if(r==='p')return;e.vx-=cos(e.dir)*150;e.vy-=sin(e.dir)*150;snd('hit')}else if(b){hurtTile(...b,1.2);end(.9);fx.dust(e.x,e.y,6)}else if(e.tm<0){end(.65);fx.dust(e.x,e.y+3,5)}}
+ else if(e.st==='lob'){e.dir=to;if(e.tm<0){const L=rr(.2,.55),x=p.x+p.ux*L+rr(-7,7),y=p.y+p.uy*L+rr(-7,7),m=tipOf.get(e);mark(x,y,17,1.05,pw,{b:3,arc:1,sx:m?m[0]:e.x,sy:m?m[1]:e.y-26});e.fired=S.time;e.st='rest';e.tm=.6;e.wait=rr(1.7,2.7);snd('cannon');fx.muzzle(m?m[0]:e.x,m?m[1]:e.y-26,-PI/2+cos(to)*.5,1);fx.dust(e.x,e.y+4,6);fx.shake(1.6)}}
  else if(e.st==='crouch'){e.dir=to;if(e.tm<0){e.st='leap';e.tm=.42;const q=max(0,d-16);e.lx=e.x+cos(to)*q;e.ly=e.y+sin(to)*q;snd('dash')}}
  else if(e.st==='leap'){const u=min(1,dt/max(dt,e.tm+dt));move(e,(e.lx-e.x)*u,(e.ly-e.y)*u,f.r);if(e.tm<0){e.st='rest';e.tm=.6;e.wait=rr(1.3,2.2);e.dir=to;letFly(e,pw*1.1);fx.dust(e.x,e.y+3,8);snd('slam')}}
  else if(e.st==='sight'){if(e.tm>.2)e.dir=to;if(!los&&e.tm>.2){e.st='walk';e.wait=.5}else if(e.tm<0){const a=e.dir,m=tipOf.get(e);e.sc=0;shot(e.x+cos(a)*10,e.y+sin(a)*10,a,340,pw,1,{life:.8,b:1});snd('rifle');fx.muzzle(m?m[0]:e.x+cos(a)*20,m?m[1]:e.y-GUNZ+sin(a)*20,a,1);if(m)fromTip(S.shots[S.shots.length-1],m[0],m[1]);e.vx-=cos(a)*90;e.vy-=sin(a)*90;e.st='rest';e.tm=.5;e.wait=rr(1.7,2.7)}}

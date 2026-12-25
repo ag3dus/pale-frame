@@ -13,15 +13,15 @@ const ZONES=[
  {name:'Relay Yards',job:'The quiet end of the line. Nobody has swept the ash out in years.',amb:'#0b0e0c',dark:.8,
   floor:['#4f5049','#53544c','#4a4b45'],joint:'#37382f',hi:'#5f6057',ground:['#45443b','#4c4a40','#3c3b33'],
   rock:['#6a675a','#817d6d','#434137'],panel:['#8f8d80','#a8a595','#55544a','#77756a'],accent:'#8f6d33',
-  foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2},boss:'foreman'},
+  foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2,hound:2},boss:'foreman'},
  {name:'Generator Halls',job:'Where the power is made. Half the roof is down and it is still spinning.',amb:'#0f0a07',dark:.81,
   floor:['#50473d','#554b40','#4a4239'],joint:'#352e26',hi:'#61574a',ground:['#463c32','#4e4338','#3b332a'],
   rock:['#6e5c4a','#85705a','#42372c'],panel:['#87796a','#a0917f','#4d443a','#6f6457'],accent:'#96622f',
-  foes:{tick:3,welder:3,riveter:2,kettle:2,breacher:2,bulwark:3,drone:3,longblade:2,twinblade:3,hare:2,whitehare:2},boss:'governor'},
+  foes:{tick:3,welder:3,riveter:2,kettle:2,breacher:2,bulwark:3,drone:3,longblade:2,twinblade:3,hare:2,whitehare:2,hound:2,mule:2},boss:'governor'},
  {name:'The Shaft',job:'Nine kilometres down, where the rock itself glows.',amb:'#060605',dark:.84,
   floor:['#3f3f3c','#444440','#3a3a37'],joint:'#292925',hi:'#50504b',ground:['#33322f','#3a3935','#2b2a27'],
   rock:['#4e4c47','#66635c','#2e2c29'],panel:['#6d6b63','#84817a','#3d3c37','#595750'],accent:'#8a4a28',lava:1,
-  foes:{tick:3,welder:2,riveter:2,kettle:3,breacher:2,bulwark:3,drone:3,longblade:3,twinblade:4,hare:3,whitehare:3},boss:'deepwell'}];
+  foes:{tick:3,welder:2,riveter:2,kettle:3,breacher:2,bulwark:3,drone:3,longblade:3,twinblade:4,hare:3,whitehare:3,hound:3,mule:3},boss:'deepwell'}];
 
 // r = body radius in px (under 8 fits a one-tile gap). mass resists knockback.
 const FOES={
@@ -36,9 +36,17 @@ const FOES={
  twinblade:{name:'Twinblade',hp:36,dmg:8,spd:60,r:5,mass:.9,xp:17,sight:140},
  hare:{name:'Hare',hp:26,dmg:11,spd:66,r:5,mass:.8,xp:15,sight:150},
  whitehare:{name:'White Hare',hp:24,dmg:17,spd:40,r:5,mass:.8,xp:17,sight:185},
+ headsman:{name:'Headsman',hp:44,dmg:16,spd:42,r:5,mass:1.3,xp:19,sight:145},
+ mower:{name:'Mower',hp:40,dmg:15,spd:46,r:5,mass:1,xp:20,sight:155},
+ bastion:{name:'Bastion',hp:70,dmg:12,spd:30,r:6,mass:2.6,xp:24,sight:140},
+ conductor:{name:'Conductor',hp:30,dmg:10,spd:34,r:5,mass:1,xp:22,sight:175},
+ shade:{name:'Shade',hp:26,dmg:15,spd:58,r:5,mass:.7,xp:21,sight:150},
+ hound:{name:'Hound',hp:22,dmg:11,spd:74,r:5,mass:.7,xp:13,sight:175},
+ mule:{name:'Mule',hp:64,dmg:17,spd:25,r:8,mass:3.2,xp:24,sight:190},
  foreman:{name:'Foreman 09',hp:620,dmg:19,spd:42,r:12,mass:30,xp:170,boss:1,line:'It was built to clear old walls. Nobody told it which ones were old.'},
  governor:{name:'The Governor',hp:760,dmg:11,spd:26,r:13,mass:30,xp:240,boss:1,fly:1,line:'It keeps the generators in step. You are a load it did not schedule.'},
  deepwell:{name:'Deepwell',hp:1080,dmg:11,spd:36,r:13,mass:40,xp:340,boss:1,line:'The drill that dug this place. It never got the order to stop.'}};
+const POUNCE={v:300,t:.34}; // how fast a Hound comes at you, and for how long
 const ELITE={fast:{name:'Overclocked',col:'#c97a35'},plated:{name:'Plated',col:'#8fa9ad'},volatile:{name:'Volatile',col:'#b5432f'}};
 
 // swing = seconds per hit, dmg = damage multiplier, demo = damage to blocks
@@ -127,7 +135,9 @@ const BEAT={early:.06,clean:.15,slow:.3,end:.85,bonus:1.15,gain:.06,heat:5,thrif
 const MELEE=['hammer','cutter','spear','blade','scythe','twinscythe','longscythe'],GUNS=['rivet','chain','scatter','rifle','shell','smg','cannon','needle','harpoon','rail'];
 // what a gun does besides shooting straight
 const GUNSAY={twinscythe:'Two blades, so every cut bites twice.',longscythe:'The longest reach of anything you can swing, and the slowest.',chain:'Holds the trigger down for you.',scatter:'Seven pellets. Get close.',rifle:'Goes through three machines.',shell:'Bursts where it lands.',smg:'Three rounds a pull.',cannon:'Staggers whatever it hits.',needle:'Quiet. Hits far harder from behind, or on something that has not seen you.',harpoon:'Drags what it hits to your feet.',rail:'Charges, then puts a slug through every machine in line and three blocks. It will push you back.'};
-const SLOTS={weapon:'Weapon',arm:'Arm',head:'Head',leg:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
+// your size, from -2 (all small parts) to 4 (boss parts): what each step adds in health and takes off your speed
+const FRAMES={hp:.035,spd:.018,name:f=>f<-.6?'Light':f<.7?'Standard':f<2.2?'Heavy':'Giant'};
+const SLOTS={weapon:'Weapon',arm:'Arm',head:'Head',body:'Body',leg:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
 const BASES={plating:['Hull Plate','Field Shell','Layered Plate'],boiler:['Cell Pack','Twin Cell','Deep Cell'],module:['Servo Bus','Relay Pack','Survey Lens']};
 const RAR=[{n:'Salvage',c:'#45473f',g:'#b0ae9e',m:1,a:0},{n:'Machined',c:'#2c5069',g:'#84a5b5',m:1.1,a:1},{n:'Prototype',c:'#5c3f6b',g:'#a68bb3',m:1.22,a:2},{n:'One-off',c:'#86390f',g:'#d98a45',m:1.38,a:3}];
 const AFFIX={dmg:['damage',6,14],crit:['critical chance',3,7],hp:['health',6,14],regen:['energy recovery',12,30],spd:['move speed',3,7],demo:['block damage',20,50],leech:['of damage returned as health',1,3],skill:['skill damage',8,18],rate:['attack speed',5,11],scrap:['scrap found',15,40],gun:['gun damage',6,14],tear:['limb damage',10,25],guard:['of each hit soaked',2,5],reload:['reload speed',8,20]};
