@@ -24,11 +24,30 @@ Progress is saved in the browser, on the device you play on.
 | Slow-motion slicing on a nearly dead machine | F |
 | Repair kit | Q |
 | Reload | R |
+| Put every weapon away, or take them out again | X |
 | Skills | 1 to 5 |
 | Gear, levels, map, menu | I, K, M, Esc |
 | Debug mode | ` |
 
 Touch controls appear on phones and tablets.
+
+## Bare hands
+
+Take your weapons off in the gear screen, or press X to put them away. The timing of each click picks the next blow.
+
+| Timing | Blow |
+| --- | --- |
+| Click as each hit lands | Jab, cross, hook, haymaker, each one harder than the last |
+| Pause before the second click | Gut punch. Pause again for a ground slam |
+| Pause before the third click | Uppercut to the head |
+| Pause before the fourth click | Spinning kick that hits everything around you |
+| Click out of a dodge or a sprint | Lunge |
+| Click right after a parry | Counter |
+| Both mouse buttons together | Two-fisted ground slam |
+
+## Paint
+
+The gear screen can paint every part of the mech one color, from a preset or a color you pick. Weapons keep their own.
 
 ## Code
 
@@ -40,6 +59,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `world.js` | Map generation and tiles |
 | `sim.js` | Rules: hero, machines, bosses, loot, progress |
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
+| `fists.js` | Bare-handed blows and the click timing that links them |
 | `fight.js`, `clash.js` | Parrying, attack warnings, weak spots, impact frames |
 | `mechs.js`, `pose.js`, `view.js` | Bodies, key poses for every swing, animation, and drawing |
 | `light.js`, `shade.js` | Lamps, fog of war, per-pixel lighting, shadows |

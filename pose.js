@@ -39,11 +39,15 @@ const HOLDS={
  cast:{g:[2,9,-7],d:unit([-.3,.7,-.6]),tw:.8,ln:-1,cr:2.4,ft:[-5,6,0,0],l:[13,-4,1]},
  kit:{g:[0,9,-9],d:unit([-.6,.6,-.5]),tw:.2,ln:1.5,cr:4.6,ft:[-4,4,0,0],l:[5,-1,-3]},
  hurt:{g:[-3,10,-5],d:unit([-.6,.6,-.5]),tw:.6,ln:-3.8,cr:1.6,ft:[-4,3,0,1],l:[-2,-11,-5]}};
+// the same with nothing in your hands: the forearms do the work
+const BAREHOLDS={...HOLDS,raise:{...HOLDS.raise,g:[8,4,4],l:[9,-4,4]},meet:{...HOLDS.meet,g:[13,1,5],l:[12,-3,4]},guard:{...HOLDS.guard,g:[8,3,3],l:[10,-3,3]}};
 // ---- filling in: a smooth curve through the keys that never overshoots ----
 const KEYN=14,SLOPES={};
-for(const k in MOVES){const K=MOVES[k];for(const r of K)while(r.length<KEYN)r.push(0);SLOPES[k]=K.map((r,i)=>r.map((_,c)=>{if(!i||i===K.length-1)return 0;const a=(r[c]-K[i-1][c])/(r[0]-K[i-1][0]),b=(K[i+1][c]-r[c])/(K[i+1][0]-r[0]);return a*b<=0?0:2*a*b/(a+b)}))}
+function slopesOf(K,N){for(const r of K)while(r.length<N)r.push(0);return K.map((r,i)=>r.map((_,c)=>{if(!i||i===K.length-1)return 0;const a=(r[c]-K[i-1][c])/(r[0]-K[i-1][0]),b=(K[i+1][c]-r[c])/(K[i+1][0]-r[0]);return a*b<=0?0:2*a*b/(a+b)}))}
+for(const k in MOVES)SLOPES[k]=slopesOf(MOVES[k],KEYN);
 const dirOf=(a,b)=>{a*=PI/180;b*=PI/180;return[cos(a),sin(a)*sin(b),sin(a)*cos(b)]};
-function keyAt(k,t){const K=MOVES[k],M=SLOPES[k];let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const A=K[i],B=K[i+1],h=B[0]-A[0],s=clamp((t-A[0])/h,0,1),q=s*s,c=q*s,v=[];for(let n=1;n<KEYN;n++)v.push((2*c-3*q+1)*A[n]+(c-2*q+s)*h*M[i][n]+(3*q-2*c)*B[n]+(c-q)*h*M[i+1][n]);
+function curveAt(K,M,t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const A=K[i],B=K[i+1],h=B[0]-A[0],s=clamp((t-A[0])/h,0,1),q=s*s,c=q*s,v=[];for(let n=1;n<A.length;n++)v.push((2*c-3*q+1)*A[n]+(c-2*q+s)*h*M[i][n]+(3*q-2*c)*B[n]+(c-q)*h*M[i+1][n]);return v}
+function keyAt(k,t){const v=curveAt(MOVES[k],SLOPES[k],t);
  return{g:[v[0],v[1],v[2]],d:dirOf(v[3],v[4]),tw:v[5],ln:v[6],cr:v[7],ft:[v[8],v[9],v[10],v[11]],spin:v[12]*PI/180}}
 const mixV=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
 // from one direction to another, the short way round. Straight opposites go out past the weapon side
@@ -63,25 +67,28 @@ function elbow(V,tw,W,H,i){const K=tw+(V.dir===2?CHEST*V.hs:0),z=1+(W-6)*.07,sd=
  const x=clamp(.3-H[1]*sd/6,0,1),P=[mix(-.45,.5,x),sd*mix(.75,.35,x),-.62],d=min(L,(A+B)*.995),a=L>d?L*A/(A+B):(A*A-B*B+d*d)/(2*d),h=L>d?0:sqrt(max(0,A*A-a*a)),k=P[0]*n[0]+P[1]*n[1]+P[2]*n[2],o=unit(P.map((c,j)=>c-k*n[j]));return s0.map((c,j)=>c+n[j]*a+o[j]*h)}
 
 // ---- what the rig wants to be doing: [name, pose, seconds to get there] ----
-const hitAt=(p=S.p)=>p.pw?POWER.hit:D.w.hit; // how far into its swing the main hand lands
+const hitAt=(p=S.p)=>p.pw?POWER.hit:handsOnly()&&FIST[p.mv]?FIST[p.mv].at/FIST[p.mv].end:D.w.hit; // how far into its swing the main hand lands
 const whenOf=(u,h)=>u<h?u/h:1+(u-h)/(1-h);
 const comboOf=A=>COMBO[A.type]||COMBO.blade;
 const swingOf=(p,A)=>p.pw?POWER.moves[A.type]||'slam':comboOf(A)[p.cb||0].m;
 const stowed=i=>!(armState(i).act>0); // a weapon in the other hand is out of the way until you use it
 function gunPose(w,u,s=1){const k=u<0?0:1-ease(u,.05,.7),b=min(8,2+w.rec*.045)*k;return{g:[6-b,5*s,-8+b*.3],d:dirOf(.13*w.rec*k,0),tw:.35+.2*k,ln:-min(3,w.rec*.02)*k,cr:.6+.8*k,ft:[-3,3,0,0]}}
-function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',low={g:LOW[dir][0].slice(),d:LOW[dir][1],tw:0,ln:0,cr:0,ft:null,l:[(dir===2?4:1)+fwd*5,-8+max(0,fwd)*2,(dir===2?-14:-11.3)+fwd*fwd*1.5]};low.g[0]-=fwd*2;
- if(cut){const a=cut.last>0?cut.last-cut.t:9;return a<.4?['cut'+cut.n,keyAt(cut.n%2?'fall':'sweep',min(1.4,.94+a*3.4)),.03]:['poise',keyAt(cut.n%2?'sweep':'fall',.62),.2]}
- if(p.pf>0){const u=1-max(0,p.pf-between())/PARRY.beat,k=1-(1-clamp(u/.2,0,1))**3,a=HOLDS.meet,b=HOLDS.wide;return['beat',{...b,g:mixV(a.g,b.g,k),d:turnV(a.d,b.d,k),tw:mix(a.tw,b.tw,k),ln:mix(a.ln,b.ln,k),cr:mix(a.cr,b.cr,k),l:k<.15?null:b.l,hot:u<.3},0]}
- if(p.par>0&&PARRY.t-p.par<D.par)return['raise',{...HOLDS.raise,hot:1},.05];
- if(p.gd>0){const k=max(0,p.gh||0)/GUARD.jolt,q=HOLDS.guard;return['guard',{...q,g:[q.g[0]-4*k,q.g[1],q.g[2]+k],ln:q.ln-3*k,cr:q.cr+k,brace:1},.08]}
- if(p.jump>0){const j=1-p.jump/JUMP;return['drop',keyAt('slam',j<.55?mix(.3,.8,j/.55):mix(.8,1,((j-.55)/.45)**2)),.08]}
+function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsOnly(),H_=F?BAREHOLDS:HOLDS,down_=t=>F?punchAt('slam',t):keyAt('slam',t),low={g:LOW[dir][0].slice(),d:LOW[dir][1],tw:0,ln:0,cr:0,ft:null,l:[(dir===2?4:1)+fwd*5,-8+max(0,fwd)*2,(dir===2?-14:-11.3)+fwd*fwd*1.5]};low.g[0]-=fwd*2;if(F)Object.assign(low,{g:[(dir===2?-3:1)-fwd*5,8+min(0,fwd)*2,low.l[2]],d:[1,0,0]});
+ if(cut){const a=cut.last>0?cut.last-cut.t:9;if(F)return a<.4?['cut'+cut.n,punchAt(cut.n%2?'hay':'hook',min(1.4,.94+a*3.4)),.03]:['poise',GUARDUP,.2];return a<.4?['cut'+cut.n,keyAt(cut.n%2?'fall':'sweep',min(1.4,.94+a*3.4)),.03]:['poise',keyAt(cut.n%2?'sweep':'fall',.62),.2]}
+ if(p.pf>0){const u=1-max(0,p.pf-between())/PARRY.beat,k=1-(1-clamp(u/.2,0,1))**3,a=H_.meet,b=H_.wide;return['beat',{...b,g:mixV(a.g,b.g,k),d:turnV(a.d,b.d,k),tw:mix(a.tw,b.tw,k),ln:mix(a.ln,b.ln,k),cr:mix(a.cr,b.cr,k),l:k<.15?null:b.l,hot:u<.3},0]}
+ if(p.par>0&&PARRY.t-p.par<D.par)return['raise',{...H_.raise,hot:1},.05];
+ if(p.gd>0){const k=max(0,p.gh||0)/GUARD.jolt,q=H_.guard;return['guard',{...q,g:[q.g[0]-4*k,q.g[1],q.g[2]+k],...(F?{l:[q.l[0]-4*k,q.l[1],q.l[2]+k]}:{}),ln:q.ln-3*k,cr:q.cr+k,brace:1},.08]}
+ if(p.jump>0){const j=1-p.jump/JUMP;return['drop',down_(j<.55?mix(.3,.8,j/.55):mix(.8,1,((j-.55)/.45)**2)),.08]}
+ if(F&&p.sw>=0&&FIST[p.mv])return['f'+p.fn,punchAt(poseOf(p.mv),whenOf(p.sw,hitAt(p))),p.cq===2?.05:.08];
  if(p.sw>=0)return gun?['gun',{...gunPose(w,p.sw),l:stowed(1)?null:undefined},.06]:['swing'+(p.pw?'P':p.cb||0),keyAt(swingOf(p,A),whenOf(p.sw,hitAt(p))),p.pw?.16:.1];
  if(p.fx>0)return['hurt',HOLDS.hurt,.05];
  if(p.ct>0){const q=HOLDS.cast;return['cast',{...q,ln:q.ln-9*p.ct},.05]}
  if(p.kt>0)return['kit',HOLDS.kit,.16];
- if(p.lnd>0)return['drop',keyAt('slam',1+(1-p.lnd/LAND)*.8),0];
+ if(p.lnd>0)return['drop',down_(1+(1-p.lnd/LAND)*.8),0];
  if(gun)return['gun',{...gunPose(w,-1),ft:null,tw:0,ln:0,cr:0},.12];
+ if(F&&(p.cbt>0||p.mv)&&!(p.dash>0))return['stance',{...GUARDUP,g:[5,4,3+sin(clock*5)*.6],l:[9,-4,3+sin(clock*5+.6)*.6]},.13];
  if(p.cbt>0&&!(p.dash>0))return['swing'+(p.pw?'P':p.cb||0),keyAt(swingOf(p,A),2),.1];
+ if(F&&(p.dash>0||p.run>0))return['run',{...low,g:[(dir===2?-2:2)-fwd*8,7,-6],l:[2+fwd*8,-7,-6]},.1];
  if(p.dash>0||p.run>0)return['run',{...low,g:[-5-fwd*2,8,-7],d:unit([-.92,.2,-.3])},.1];
  return['low',low,.28]}
 const LAND=.36; // seconds the rig stays down after Drop Hammer lands

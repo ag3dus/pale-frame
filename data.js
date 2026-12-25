@@ -55,6 +55,7 @@ const WEAPONS={
  scatter:{name:'Breach Shotgun',swing:1.15,dmg:0.62,demo:.45,kb:55,kind:'gun',hit:.05,slow:0.4,step:0,stop:0,shake:4.5,fin:1,tear:1.4,mag:3,rl:2.3,v:380,life:.25,n:7,sp:.24,rec:120,sta:22},
  rifle:{name:'Long Rifle',swing:1.5,dmg:4.4,demo:3,kb:150,kind:'gun',hit:.05,slow:0.3,step:0,stop:0,shake:4,fin:1,tear:1.5,mag:3,rl:2.4,v:680,life:.48,pc:3,sp:.008,rec:130,sta:24},
  shell:{name:'Shell Gun',swing:1.7,dmg:4.1,demo:2,kb:120,kind:'gun',hit:.05,slow:0.3,step:0,stop:0,shake:4.5,fin:1,tear:.5,mag:2,rl:2.8,v:240,life:.8,he:27,sp:.02,rec:140,sta:26},
+ fist:{name:'Bare Hands',swing:.52,dmg:1.1,demo:.7,reach:19,arc:.5,kb:40,kind:'arc',hit:.42,slow:.45,step:60,stop:.04,shake:1.4,fin:1.6,tear:.55,sta:7},
  claw:{name:'Claws',swing:0.58,dmg:1.35,demo:.6,reach:23,arc:.7,kb:40,kind:'arc',hit:.4,slow:0.5,step:0,stop:0,shake:1.2,fin:1.2,tear:1.6,sta:12}};
 // Every swing in a combo is its own move, posed in pose.js. The numbers multiply the weapon's own: reach, arc = how wide, step = how far it carries you, dmg, time.
 const COMBO={
@@ -63,6 +64,24 @@ const COMBO={
  hammer:[{m:'heave',reach:1.08,arc:1.1,step:1,dmg:1,time:1},{m:'sweep',reach:.95,arc:1.5,step:.8,dmg:.95,time:.95},{m:'slam',reach:1.15,arc:1,step:1.7,dmg:1,time:1.25}],
  spear:[{m:'stab',reach:1,arc:1,step:1,dmg:1,time:1},{m:'pierce',reach:1.14,arc:1,step:1.1,dmg:.95,time:.95},{m:'lunge',reach:1.32,arc:1,step:1.8,dmg:1,time:1.25}]};
 COMBO.claw=COMBO.blade;
+// Bare hands. next = what follows a click in time, wait = what follows a click after a pause. No next: it ends the string.
+// arm = what it is thrown with (R, L, both, leg). at, end = seconds until it lands and until it is over. dmg is times your bare-hand damage, kb = shove, stun = seconds, sta = stamina.
+// big = heavy, fin = finisher, wide = hits everything in the arc, all = everything around you, slam = everything this near the fists, head = goes for the head.
+const FIST={
+ jab:{arm:'L',at:.2,end:.46,dmg:.75,kb:24,stun:.16,reach:19,arc:.4,step:60,stop:.035,shake:1,sta:6,next:'cross',wait:'gut'},
+ cross:{arm:'R',at:.23,end:.52,dmg:1.05,kb:36,stun:.18,reach:21,arc:.4,step:80,stop:.045,shake:1.6,sta:8,next:'hook',wait:'upper'},
+ hook:{arm:'L',at:.25,end:.56,dmg:1.25,kb:48,stun:.2,reach:18,arc:.9,step:60,stop:.055,shake:2,sta:9,wide:1,next:'hay',wait:'kick'},
+ gut:{arm:'R',at:.27,end:.6,dmg:1.3,kb:30,stun:.36,reach:18,arc:.45,step:80,stop:.06,shake:2,sta:9,next:'hook',wait:'slam'},
+ upper:{name:'Uppercut',arm:'R',at:.3,end:.8,dmg:1.6,kb:70,stun:.8,reach:18,arc:.5,step:60,stop:.1,shake:3.5,sta:16,big:1,fin:1,head:1},
+ hay:{name:'Haymaker',arm:'R',at:.42,end:1,dmg:2.6,kb:280,stun:.5,reach:22,arc:.9,step:130,stop:.12,shake:5,sta:20,big:1,fin:1,wide:1,demo:2.4},
+ kick:{name:'Spin Kick',arm:'leg',at:.42,end:.96,dmg:2.1,kb:240,stun:.5,reach:25,step:40,stop:.1,shake:4,sta:18,big:1,fin:1,all:1,demo:1.8},
+ slam:{name:'Ground Slam',arm:'both',at:.47,end:1.08,dmg:2.4,kb:130,stun:.7,reach:20,slam:27,step:60,stop:.11,shake:6,sta:20,big:1,fin:1,demo:3},
+ lunge:{arm:'R',at:.2,end:.6,dmg:1.5,kb:95,stun:.32,reach:22,arc:.45,step:230,stop:.07,shake:2.6,sta:12,big:1,next:'hook',wait:'upper'},
+ counter:{pose:'cross',arm:'R',at:.17,end:.54,dmg:1.9,kb:90,stun:.5,reach:22,arc:.5,step:140,stop:.1,shake:3.4,sta:6,big:1,next:'hook',wait:'upper'},
+ smash:{name:'Ground Slam',pose:'slam',arm:'both',at:.95,end:1.62,dmg:3.9,kb:190,stun:1,reach:20,slam:32,step:90,stop:.15,shake:8,sta:34,big:1,fin:1,demo:4}};
+// The beat: seconds around the moment a hit lands. A click from early before it to clean after it is on the beat. After slow it is a pause, after end the string is over.
+// bonus = extra damage on the beat, gain = more for every hit in a row on it (up to heat of them), thrift = what it costs in stamina. lunge, counter = how long after a dodge or a parry the first hit is a special one.
+const BEAT={early:.06,clean:.15,slow:.3,end:.85,bonus:1.15,gain:.06,heat:5,thrift:.7,lunge:.2,counter:.9};
 const MELEE=['hammer','cutter','spear','blade'],GUNS=['rivet','chain','scatter','rifle','shell'];
 const SLOTS={weapon:'Weapon',arm:'Arm',head:'Head',leg:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
 const BASES={plating:['Hull Plate','Field Shell','Layered Plate'],boiler:['Cell Pack','Twin Cell','Deep Cell'],module:['Servo Bus','Relay Pack','Survey Lens']};
@@ -95,6 +114,7 @@ const STATS={
 const UPRANK=3,UPGRADES={
  roll:{name:'Loose Joints',lvl:1,text:r=>`Dodging costs ${15*r}% less stamina and carries you ${8*r}% further`},
  pump:{name:'Blood Pump',lvl:1,text:r=>`Every machine you scrap gives you back ${2+2*r}% of your health`},
+ knuck:{name:'Knuckle Plate',lvl:1,text:r=>`Bare hands hit ${20*r}% harder`},
  fin:{name:'Full Swing',lvl:2,text:r=>`Finishers hit ${15*r}% harder and reach ${8*r}% further`},
  mag:{name:'Deep Magazines',lvl:2,text:r=>`${20*r}% more rounds in every gun, and reloads are ${10*r}% faster`},
  ctr:{name:'Counterweight',lvl:3,text:r=>`You have ${round(3*r/PARRY.win)}% longer to catch a blow, and a parried machine lies open ${(.3*r).toFixed(1)}s longer`},
@@ -116,6 +136,8 @@ const GUARD={soak:.88,blast:.5,sta:.9,slow:.42,regen:.3,jolt:.2,broke:.9};
 // Sprint: hold Shift, or keep holding dodge. spd = times walking speed, sta = stamina a second, min = what you need to start
 const SPRINT={spd:1.62,sta:17,min:12};
 const CUE={lead:.3};                      // every attack flashes a star this long before it lands
+// Paint: one colour over every part of your rig, wherever it came from. Weapons keep their own.
+const PAINTS=[['Bone','#a9a79f'],['Ash','#7b7e75'],['Gunmetal','#565c60'],['Soot','#3d3f3d'],['Olive','#666850'],['Sand','#8c7d60'],['Rust','#7d4733'],['Oxblood','#6c2d28'],['Hazard','#a37a30'],['Navy','#3b4a63'],['Sea','#3e6663'],['Plum','#5b4560']];
 const SPOT={head:1.75,bossHead:1.4,back:1.35,leg:.9,slow:.55}; // damage by where it lands. A leg hit also slows it down
 const VALVES=3,HARD={hp:2.5,dmg:2.75,boss:5.5,ramp:[.75,.9,1]};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
 const MAXRANK=5,INV=30,KITS=3;
@@ -129,6 +151,7 @@ const RADIO={
  2:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',
  pipe:'Live cables run in the walls. Cut one and stand by it: your battery fills, and they fry.',
  rip:'They bleed. Nobody signed off on that. If one is hurt or stunned, get your hands on it and pull. Arms still work after.',
+ fist:'Bare hands, then. Click as each hit lands and the next one flows out of it. Leave a gap and it goes somewhere else.',
  cut:'That one is finished. Slow it down and take it apart properly. The lit core is worth having.',
  vault:'Survey has a sealed room with no door on your map. So go and make it one.',
  valve:'Breaker thrown. They heard that.',gate:'All three breakers thrown. Bulkhead is open.',low:'Battery is low. Find a cable or give it a second.',

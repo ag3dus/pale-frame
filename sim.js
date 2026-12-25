@@ -11,13 +11,13 @@ function newGame(){S={v:1,bio:1,sword:1,id:10,tier:0,zone:0,time:0,p:newHero(),w
 const statN=k=>{const n=S.p.st?.[k]||0;return n<=LEVEL.soft?n:LEVEL.soft+(n-LEVEL.soft)/2},rank=k=>S.p.up?.[k]||0;
 function stats(){const p=S.p,s={},u={};for(const k in p.eq){const it=p.eq[k];if(!it)continue;for(const[a,v]of it.aff)s[a]=(s[a]||0)+v;if(it.uniq)u[it.uniq]=1}
  const g=k=>(s[k]||0)/100,L=p.lvl-1,w=p.eq.weapon,q=k=>STATS[k].own*L+STATS[k].pt*statN(k); // q = what levels and points add to a stat
- D={uniq:u,type:w.type,hp:round((70+STATS.hp.own*p.lvl+(p.eq.plating?.val||0))*(1+g('hp')+STATS.hp.pt*statN('hp'))),
+ D={uniq:u,hp:round((70+STATS.hp.own*p.lvl+(p.eq.plating?.val||0))*(1+g('hp')+STATS.hp.pt*statN('hp'))),
   pr:round(100+(p.eq.boiler?.val||0)+q('en')),regen:5.5*(1+g('regen')+.01*L+.04*statN('en')),sta:round(PACE.sta.max+q('sta')),srg:PACE.sta.regen*(1+.01*L+.02*statN('sta')),
   might:(1+STATS.dmg.own*p.lvl)*(1+g('dmg')+STATS.dmg.pt*statN('dmg')),spd:PACE.hero*(1+g('spd')+q('spd')),rate:1+g('rate')+q('spd'),
   guard:(1-min(.4,g('guard')))*(1-STATS.def.own)**L*(1-STATS.def.pt)**statN('def'),crit:.05+g('crit')+q('crit'),spot:1+.03*statN('crit'),luck:.01*statN('luck'),scrap:1+g('scrap')+q('luck'),
-  leech:g('leech'),skill:1+g('skill'),reload:1+g('reload')+.1*rank('mag'),tear:g('tear')+.2*rank('rip'),rip:1+.25*rank('rip'),demo:1+g('demo')+.5*rank('demo'),env:1+.3*rank('demo'),
+  leech:g('leech'),skill:1+g('skill'),reload:1+g('reload')+.1*rank('mag'),tear:g('tear')+.2*rank('rip'),rip:(1+.25*rank('rip'))*(p.fist||!HANDS.some(k=>p.eq[k])?1.35:1),demo:1+g('demo')+.5*rank('demo'),env:1+.3*rank('demo'),
   fin:1+.15*rank('fin'),reach:1+.08*rank('fin'),roll:1-.15*rank('roll'),far:1+.08*rank('roll'),par:PARRY.win+.03*rank('ctr'),open:PARRY.stun+.3*rank('ctr'),kits:KITS+rank('kit')};
- D.dmg=w.val*D.might;armStats(g);D.w=D.arms[0].w;p.hp=min(p.hp,D.hp);p.pr=min(p.pr,D.pr)}
+ D.dmg=(w?w.val:10*pow(p.lvl))*D.might;armStats(g);D.w=D.arms[0].w;p.hp=min(p.hp,D.hp);p.pr=min(p.pr,D.pr)}
 const needXp=l=>round(95*(1+.55*(l-1)));
 // what a level gave you, in words
 const gains=(a,b)=>{const pc=n=>'+'+ +(n*100).toFixed(1)+'%';return[`+${b.hp-a.hp} health`,`+${b.pr-a.pr} energy`,`+${b.sta-a.sta} stamina`,pc(b.might-a.might)+' damage',pc(b.rate-a.rate)+' speed',pc(1-b.guard/a.guard)+' defense']};
@@ -38,9 +38,13 @@ function finish(it,n){const m=RAR[it.rar].m*pow(it.lvl)*rr(.94,1.08);it.val=roun
 const worth=it=>round((8+it.lvl*4)*(1+it.rar*1.1));
 function scrap(x,y,n){n=round(n*D.scrap);for(let k=0;k<min(n,8);k++)S.items.push({k:'scrap',n:ceil(n/min(n,8)),x:x+rr(-7,7),y:y+rr(-7,7)})}
 function dropItem(it,x,y){S.items.push({k:'item',it,x:x+rr(-10,10),y:y+rr(-10,10),t:.5})}
-function equip(it,k=bestSock(it)){const p=S.p,i=p.inv.indexOf(it);if(i<0||!hasArm(k))return;const o=p.eq[k];p.eq[k]=it;if(o)p.inv[i]=o;else p.inv.splice(i,1);stats();snd('gear')}
+function equip(it,k=bestSock(it)){const p=S.p,i=p.inv.indexOf(it);if(i<0||!hasArm(k))return;const o=p.eq[k];p.eq[k]=it;if(o)p.inv[i]=o;else p.inv.splice(i,1);if(it.slot==='weapon')p.fist=0;rightHand();stats();snd('gear')}
 // taking a back arm off also empties its hand
-function unfit(k){const p=S.p,ks=[k,...(k==='arm3'?['weapon3']:k==='arm4'?['weapon4']:[])].filter(q=>p.eq[q]);if(k==='weapon'||p.inv.length+ks.length>INV)return false;for(const q of ks){p.inv.push(p.eq[q]);p.eq[q]=null}stats();snd('gear');return true}
+function unfit(k){const p=S.p,ks=[k,...(k==='arm3'?['weapon3']:k==='arm4'?['weapon4']:[])].filter(q=>p.eq[q]);if(p.inv.length+ks.length>INV)return false;for(const q of ks){p.inv.push(p.eq[q]);p.eq[q]=null}rightHand();stats();snd('gear');return true}
+// a blade on its own always goes in the right hand
+function rightHand(){const q=S.p.eq;if(!q.weapon&&q.weapon2&&WEAPONS[q.weapon2.type].kind!=='gun'){q.weapon=q.weapon2;q.weapon2=null}}
+// every weapon off at once, and you fight with your hands
+function stripAll(){const p=S.p,ks=HANDS.filter(k=>p.eq[k]);if(!ks.length||p.inv.length+ks.length>INV)return false;for(const k of ks){p.inv.push(p.eq[k]);p.eq[k]=null}p.fist=0;stats();snd('gear');return true}
 function job(id){const j=S.jobs.find(j=>j.id===id&&!j.done);if(!j)return;if(++j.n>=j.need){j.done=1;const l=S.p.lvl;gainXp(45*(1+.25*l));S.p.scrap+=40+l*12;dropItem(mkItem(l+1,.25),S.p.x,S.p.y);toast('Contract done: '+JOBS.find(q=>q.id===id).text.toLowerCase(),'up');snd('level')}}
 
 // ---- damage ----
@@ -113,7 +117,7 @@ function use(){const o=near(),t=ripTarget();if(t){startRip(t);return}if(!o||S.p.
   if(S.valves>=VALVES){S.gate=1;setGate(0);say('gate',1);toast('Bulkhead open','boss')}else say('valve',1);save()}
  if(o.k==='lift'){if(S.zone<2)S.zone++;else{S.zone=0;S.tier++}buildZone();stats();enterZone();save()}}
 function kit(){const p=S.p;if(p.kits<1||p.hp>=D.hp||p.over||p.kt>0||p.sw>=0||p.dash>0)return;p.kt=PACE.kit;snd('servo')} // takes a moment, and a hit stops it
-function respawn(){const p=S.p,m=mid(S.rooms[0]);Object.assign(p,{x:m.x,y:m.y+14,over:0,hp:D.hp,pr:D.pr,kits:D.kits,inv_t:1.5,vx:0,vy:0,dash:0,sw:-1,ov:0,jump:0,fx:0,ct:0,cb:0,rl:0,par:0,pg:0,pf:0,gd:0,run:0,lnd:0,pw:0,ar:{}});rip=null;cut=null;S.shots=[];S.marks=[];S.clouds=[];S.booms=[];S.E.forEach(e=>{if(e.st!=='idle'&&!FOES[e.k].boss){e.st='idle';e.stun=0}});
+function respawn(){const p=S.p,m=mid(S.rooms[0]);Object.assign(p,{x:m.x,y:m.y+14,over:0,hp:D.hp,pr:D.pr,kits:D.kits,inv_t:1.5,vx:0,vy:0,dash:0,sw:-1,ov:0,jump:0,fx:0,ct:0,cb:0,rl:0,par:0,pg:0,pf:0,gd:0,run:0,lnd:0,pw:0,mv:'',nx:'',tc:9,fs:0,heat:0,ar:{}});rip=null;cut=null;S.shots=[];S.marks=[];S.clouds=[];S.booms=[];S.E.forEach(e=>{if(e.st!=='idle'&&!FOES[e.k].boss){e.st='idle';e.stun=0}});
  if(S.boss===1){S.boss=0;S.tries=(S.tries||0)+1;S.E=S.E.filter(e=>!FOES[e.k].boss&&!e.add);arenaReset()}save()}
 
 // ===== STEP =====

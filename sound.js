@@ -40,6 +40,11 @@ flesh(){noise(520,.09,.2);tone(150*f,48,.07,.09,'sine')},tear(){noise(900,.28,.3
  parry(){const o=mixer(1,.55);duck(.35,.55);noise(6800,.02,.22,'highpass');crunch(3200,.05,.05,o);steel(466*f**.4,1.5,.085,o);steel(699*f**.4,1.1,.035,o);scrape(2300,8200,.26,.09,1.6,o,n+.01);tone(172,38,.32,.36,'sine')},
  // the big one: lower, longer, two blows deep, and the hall answers
  clash(){const o=mixer(1,.95);duck(.15,1.3);noise(6200,.03,.24,'highpass');crunch(4200,.1,.06,o);steel(311*f**.3,2.8,.095,o);steel(466*f**.3,2,.045,o);steel(932*f**.3,.9,.02,o,n+.07);scrape(1700,9200,.45,.1,1.3,o,n+.015);tone(146,24,.75,.38,'sine');tone(73,30,.6,.1,'triangle');noise(420,.3,.12)},
+ // a fist landing. m = how much is behind it, 1 to 3
+ punch(){const k=m||1;tone((118+k*14)*f,34,.09+k*.045,.2+k*.045,'sine');noise(560-k*60,.05+k*.03,.16+k*.03);noise(2600,.018,.12+k*.02,'highpass');if(k>1){crunch(900+k*200,.05+k*.02,.035+k*.013);steel(196*f,.12+k*.08,.01*k)}},
+ whip(){noise(1100*f,.08,.07,'bandpass')},
+ // a click right on the beat: a small bright tick, one step higher every time in a row
+ beat(){const b=880*2**([0,2,4,7,9,12][min(m||0,5)]/12);tone(b,b,.07,.035,'triangle');tone(b*2,b*2,.035,.014,'sine')},
  // the guard taking a hit: dull, short, heavy
  block(){noise(2300,.035,.26,'bandpass');crunch(1500,.07,.14);steel(247*f,.3,.11,mixer(1,.15));tone(138,44,.17,.36,'sine')},
  broke(){const o=mixer(1,.5);crunch(2200,.35,.09,o);steel(196,.9,.06,o);scrape(3600,420,.55,.13,1,o);tone(220,34,.5,.2,'sawtooth');tone(110,28,.4,.3,'sine')},

@@ -27,14 +27,14 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||$('title').cla
  if(PK[c]){e.preventDefault();openPanel(PK[c]);return}
  if(KEYS[c]){key[KEYS[c]]=1;if(aim.on&&performance.now()-aim.t>5000)aim.on=0}
  else if(e.repeat){if(c==='Space')e.preventDefault();return}
- else if(c==='KeyJ'){aim.on=0;if(!e.repeat)press('l',1)}else if(c==='Space'){want.dash=1;key.run=1}else if(c==='KeyQ')want.kit=1;else if(c==='KeyE')want.use=1;else if(c==='KeyC'||c==='KeyV'){want.par=1;key.par=1}else if(c==='ShiftLeft'||c==='ShiftRight')key.run=1;else if(c==='KeyF')want.cut=1;else if(c==='KeyR')want.load=1;else if(c==='KeyL'){aim.on=0;if(!e.repeat)press('r',1)}
+ else if(c==='KeyJ'){aim.on=0;if(!e.repeat)press('l',1)}else if(c==='Space'){want.dash=1;key.run=1}else if(c==='KeyQ')want.kit=1;else if(c==='KeyE')want.use=1;else if(c==='KeyC'||c==='KeyV'){want.par=1;key.par=1}else if(c==='ShiftLeft'||c==='ShiftRight')key.run=1;else if(c==='KeyF')want.cut=1;else if(c==='KeyR')want.load=1;else if(c==='KeyX')drawFists();else if(c==='KeyL'){aim.on=0;if(!e.repeat)press('r',1)}
  else if(/^Digit[1-5]$/.test(c)){const k=Object.keys(SKILLS)[c[5]-1];S.p.sk[k]?want.cast=k:toast(`${SKILLS[k].name} is not learned yet`)}else return;e.preventDefault()});
 addEventListener('keyup',e=>{if(KEYS[e.code])key[KEYS[e.code]]=0;if(e.code==='KeyJ')held=false;if(e.code==='KeyL')held2=false;if(e.code==='KeyC'||e.code==='KeyV')key.par=0;if(e.code==='Space'||e.code.startsWith('Shift'))key.run=0});
 const point=e=>{aim.x=e.clientX/innerWidth*VW;aim.y=e.clientY/innerHeight*VH;aim.on=1;aim.t=performance.now()};
 // Left button swings every melee weapon, right button fires every gun, whichever hand holds them. Carry only one kind and both buttons use it.
 const down={l:0,r:0};
 function press(k,on){down[k]=on?1:0;const has=g=>!!D.arms&&D.arms.some(A=>(A.w.kind==='gun')===g),m=has(false),g=has(true);held=!!(down.l&&m||down.r&&!g);held2=!!(down.r&&g||down.l&&!m);
- if(on&&D.w&&(k==='l'?!m:g)===(D.w.kind==='gun'))want.hit=.25}
+ if(on&&D.w&&(k==='l'?!m:g)===(D.w.kind==='gun')){want.hit=.25;want.tap=1}}
 // A browser only says "pointer down" for the first mouse button. Press or let go of another one while it is held and all you get is a move, so read the whole set every time.
 let btns=0;
 function buttons(e){if(e.pointerType!=='mouse'||e.buttons===btns)return;const on=e.buttons&~btns,off=btns&~e.buttons;btns=e.buttons;if(off&1)press('l',0);if(off&2)press('r',0);if(e.target!==cv||paused||cut)return;if(on&1)press('l',1);if(on&2)press('r',1);if(on&4)want.par=1}

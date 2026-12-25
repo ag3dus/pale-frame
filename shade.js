@@ -26,7 +26,7 @@ function throwCast(G,x,y,c,x0,y0,w,h){const[vx,vy]=c.v,B=LY+c.gy-y,F=c.feet,M=B-
  const put=(a,b,p,q,n=0)=>{const W=held[n];if(W&&W.l<p&&W.r>a&&W.t<q){put(a,b,p,min(q,W.t),n+1);put(a,max(b,W.t),min(p,W.l),q,n+1);put(max(a,W.r),max(b,W.t),p,q,n+1);return}raw(a,b,p,q)},raw=(a,b,p,q)=>{const l=max(a,x0),t=max(b,y0),W=min(p,x1)-l,H_=min(q,y1)-t;if(W>0&&H_>0)cg.drawImage(lay,l,t,W,H_,l,t,W,H_)},flat=()=>cg.setTransform(1,0,-vx,-vy,M*vx,M*(1+vy));
  if(!F||F.side||!F.legs.length){flat();put(0,0,LW,M+2)}
  else{const W_=ceil(max(...F.legs.map(l=>abs(l.x)))+F.w/2+3);flat();put(0,0,LW,hip+1);put(0,hip,LX-W_,M+2);put(LX+W_,hip,LW,M+2);for(const q of held){cg.setTransform(1,0,0,1,q.h*vx,q.h*(1+vy));raw(q.l,q.t,q.r,LH)}
-  for(const l of F.legs){const g_=B-l.g,h=l.h+(c.air||0),yf=g_-h,Yf=g_+h*vy,Yh=M+(M-hip)*vy,d=(Yh-Yf)/(hip-yf),q=((M-hip)*vx-h*vx)/(hip-yf);cg.setTransform(1,0,q,d,(M-hip)*vx-q*hip,Yh-d*hip);l.x<0?put(LX-W_,hip-1,LX,yf+3):put(LX,hip-1,LX+W_,yf+3)}}
+  for(const l of F.legs){const g_=B-l.g,h=l.h+(c.air||0),yf=max(g_-h,hip+3),Yf=g_+h*vy,Yh=M+(M-hip)*vy,d=(Yh-Yf)/(hip-yf),q=((M-hip)*vx-h*vx)/(hip-yf);cg.setTransform(1,0,q,d,(M-hip)*vx-q*hip,Yh-d*hip);l.x<0?put(LX-W_,hip-1,LX,yf+3):put(LX,hip-1,LX+W_,yf+3)}}
  cg.setTransform(1,0,0,1,0,0);cg.globalCompositeOperation='source-atop';cg.fillStyle='#080906';cg.fillRect(bx,by,bw,bh);
  G.globalAlpha=.46;G.drawImage(fall,bx,by,bw,bh,x-LX+bx,y-LY+by,bw,bh);G.globalAlpha=1}
 // a dark patch under each foot. It shrinks as the foot comes up

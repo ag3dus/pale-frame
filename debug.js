@@ -7,7 +7,7 @@ addEventListener('error',e=>e.message&&dbgErr(e.message,e.error?.stack));addEven
 const DTOG={god:"Can't be hurt",free:'Endless stamina, energy and ammo',kill:'One hit kills',freeze:'Freeze the machines',boxes:'Show hitboxes and states',see:'No darkness or fog',imp:'Impact frames on every parry'};
 function dbgToggle(on=!dbg.on){if(on&&!S)return;dbg.on=on?1:0;if(on){if(!S.cheat)try{localStorage.setItem(DSAVE,JSON.stringify(S))}catch{}dbgBuild()}else Object.assign(dbg,{god:0,free:0,kill:0,freeze:0,boxes:0,see:0,imp:0,speed:1});$('dbg').classList.toggle('on',!!on);document.body.classList.toggle('dbg',!!on)}
 const dbgOpts=(l,f)=>l.map(k=>`<option value="${k}">${f(k)}</option>`).join('');
-function dbgBuild(){const foes=Object.keys(FOES),gear=[...Object.keys(WEAPONS).filter(k=>k!=='claw').map(k=>'weapon:'+k),...Object.keys(PARTS).flatMap(s=>Object.keys(PARTS[s]).map(k=>s+':'+k))];
+function dbgBuild(){const foes=Object.keys(FOES),gear=[...Object.keys(WEAPONS).filter(k=>k!=='claw'&&k!=='fist').map(k=>'weapon:'+k),...Object.keys(PARTS).flatMap(s=>Object.keys(PARTS[s]).map(k=>s+':'+k))];
  $('dbg').innerHTML=`<header><b>Debug</b><span id="dst"></span><button data-d="fold" aria-label="Fold the debug panel">Fold</button><button data-d="off" aria-label="Turn debug mode off">Off</button></header>
  <pre id="dinf"></pre>
  <div class="dt">${Object.entries(DTOG).map(([k,v])=>`<label><input type="checkbox" data-t="${k}" ${dbg[k]?'checked':''}>${v}</label>`).join('')}</div>

@@ -24,15 +24,15 @@ function mkPart(slot,from,lvl,rar){const P=PARTS[slot][baseOf(from)],it={id:++S.
  it.aff=[[P.aff[0],round(P.aff[1]*q)],...it.aff.filter(a=>a[0]!==P.aff[0])];return it}
 const bigMag=w=>w.mag&&rank('mag')?{...w,mag:ceil(w.mag*(1+.2*rank('mag')))}:w; // Deep Magazines
 // everything about each hand, worked out once per gear change
-function armStats(g){const p=S.p,two=!p.eq.weapon2;D.two=two;D.arms=[];
- HANDS.forEach((k,i)=>{const it=p.eq[k],arm=p.eq['arm'+(i+1)];if(i===1&&two||i>1&&!arm)return;const type=it?it.type:'claw',w=bigMag(WEAPONS[type]),gun=w.kind==='gun';
-  D.arms.push({i,type,w,from:arm?.from,rate:arm?.rt||1,dmg:(it?it.val:arm.val)*D.might*(gun?1+g('gun'):1)*(arm?.str||1)*OFF[i]*(i===0&&two?1.2:1)})});
+function armStats(g){const p=S.p,away=!!p.fist,held_=k=>away?null:p.eq[k],two=!held_('weapon2');D.two=two;D.arms=[];
+ HANDS.forEach((k,i)=>{const it=held_(k),arm=p.eq['arm'+(i+1)];if(i===1&&two||i>1&&!arm)return;const type=it?it.type:i?'claw':'fist',w=bigMag(WEAPONS[type]),gun=w.kind==='gun';
+  D.arms.push({i,type,w,from:arm?.from,rate:arm?.rt||1,dmg:(it?it.val:i?arm.val:10*pow(p.lvl))*D.might*(gun?1+g('gun'):1)*(arm?.str||1)*OFF[i]*(i===0&&two&&it?1.2:1)})});
  // every melee arm swings on the same beat: the first one leads, the rest follow it. The beat is the average of their weapons
  const M=D.arms.filter(isMelee);D.lead=M[0]||null;D.beat=M.length?M.reduce((n,A)=>n+A.w.swing/A.rate,0)/M.length:1;
- D.solo=HANDS.filter(k=>p.eq[k]).length===1&&!!p.eq.weapon&&D.arms[0].w.kind!=='gun'; // one melee weapon and nothing else
+ D.solo=HANDS.filter(held_).length===1&&!!held_('weapon')&&D.arms[0].w.kind!=='gun'; // one melee weapon and nothing else
  rigFit(p.eq.head?.from,p.eq.legs?.from,[1,2,3,4].map(i=>p.eq['arm'+i]?.from))}
 const isMelee=A=>A.w.kind!=='gun';
-const armDps=A=>{if(!isMelee(A))return A.dmg*A.w.dmg*(A.w.n||1)*D.rate*A.rate/(A.w.swing+(A.w.mag?A.w.rl/A.w.mag/D.reload:0))*(1+D.crit);
+const armDps=A=>{if(A.type==='fist')return fistDps();if(!isMelee(A))return A.dmg*A.w.dmg*(A.w.n||1)*D.rate*A.rate/(A.w.swing+(A.w.mag?A.w.rl/A.w.mag/D.reload:0))*(1+D.crit);
  const C=comboOf(A);return A.dmg*A.w.dmg*(C[0].dmg+C[1].dmg+C[2].dmg*A.w.fin*D.fin)*D.rate/(D.beat*(C[0].time+C[1].time+C[2].time))*(1+D.crit)},dps=()=>D.arms.reduce((n,A)=>n+armDps(A),0);
 
 // ---- the arms at work. Hand 0 keeps its swing on the hero itself, the others in p.ar ----
@@ -41,6 +41,7 @@ function reload(st,A){if(A.w.mag&&!(st.rl>0)&&st.am<A.w.mag){st.rl=A.w.rl;snd('m
 const bothDown=()=>!!(down.l&&down.r)&&D.solo; // the power attack
 function armStep(A,fire,dt){const p=S.p,st=armState(A.i),w=A.w,gun=w.kind==='gun',boost=D.rate*(p.ov?1.3:1),main=!A.i;
  if(st.ty!==A.type){st.ty=A.type;st.am=w.mag||0;st.rl=0;st.sw=-1}
+ if(A.type==='fist'){fistStep(fire,dt);return}
  if(st.rl>0&&(st.rl-=dt*D.reload)<=0){st.rl=0;st.am=w.mag;snd('mag')}
  if(!main){st.ct=max(0,st.ct-dt);
   if(A.i>1){const t=target(gun?w.v*w.life*.9:w.reach+8),wish=t?atan2(t.y-p.y,t.x-p.x):p.face;st.face+=angDiff(wish,st.face)*min(1,dt*14);st.t=!!t}else st.face=p.face}
