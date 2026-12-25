@@ -66,6 +66,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `focus.js` | Focus mode and the two clocks it needs |
 | `fight.js`, `clash.js` | Parrying, attack warnings, weak spots, impact frames |
 | `mechs.js`, `pose.js`, `view.js` | Bodies, key poses for every swing, animation, and drawing |
+| `rig.js` | The machines' joints, blows, and the floor warning that shows where a blow will pass |
 | `light.js`, `shade.js` | Lamps, fog of war, per-pixel lighting, shadows |
 | `cut.js` | Slow-motion slicing |
 | `sound.js`, `modem.js`, `music.js` | Synthesized sound effects, the machines' modem screams, and the chiptune soundtrack |

@@ -95,11 +95,11 @@ const twist=(V,tw)=>V.dir===2?V.hs*(tw-V.r)+CHEST*(cos(2*V.r)-1):tw-V.r;
 // both shoulders once the chest has turned, measured from its middle: the weapon side, then the other
 const CHEST=.85; // from the side you really see a three-quarter view
 const shoulders=(dir,tw,W)=>{const K=tw+(dir===2?CHEST:0),s=sin(K),c=cos(K);if(dir===2){const y=(c-.66)*W*.3;return[[-W*s,y],[W*s,-y]]}const d=dir?1:-1;return[[d*W*c,d*W*s*.5],[-d*W*c,-d*W*s*.5]]};
-function anchors(V,tw,W){const a=shoulders(V.dir,twist(V,tw),W),k=V.dir===2?V.m:V.M,l=a.map(([x,y])=>[x*k,y]);return V.dir===2&&V.hs<0?[l[1],l[0]]:l}
+function anchorsAt(V,K,W){const k=V.dir===2?V.m:V.M,l=shoulders(V.dir,K,W).map(([x,y])=>[x*k,y]);return V.dir===2&&V.hs<0?[l[1],l[0]]:l} // K = the turn as twist() gives it, which is what the body code carries
 // where the elbow has to be. Two bones; the joint hangs down and out, and swings in front when the arm reaches across
 const BONE=[7,7.8];
 const bend=(s0,H,P,z)=>{const A=BONE[0]*z,B=BONE[1]*z,v=H.map((c,n)=>c-s0[n]),L=hypot(...v)||1,n=v.map(c=>c/L),d=min(L,(A+B)*.995),a=L>d?L*A/(A+B):(A*A-B*B+d*d)/(2*d),h=L>d?0:sqrt(max(0,A*A-a*a)),k=P[0]*n[0]+P[1]*n[1]+P[2]*n[2],o=unit(P.map((c,j)=>c-k*n[j]));return s0.map((c,j)=>c+n[j]*a+o[j]*h)};
-function elbow(V,tw,W,H,i,tk=0){const K=tw+(V.dir===2?CHEST*V.hs:0),z=1+(W-6)*.07,sd=i?-1:1,s0=[-sd*W*sin(K),sd*W*cos(K),0],v=H.map((c,n)=>c-s0[n]),L=hypot(...v)||1,n=v.map(c=>c/L);
+function elbow(V,tw,W,H,i,tk=0,z=1+(W-6)*.07){const K=tw+(V.dir===2?CHEST*V.hs:0),sd=i?-1:1,s0=[-sd*W*sin(K),sd*W*cos(K),0],v=H.map((c,n)=>c-s0[n]),L=hypot(...v)||1,n=v.map(c=>c/L);
  const x=clamp(.3-H[1]*sd/6,0,1),q=V.dir===2?0:clamp(abs(H[0]-.6)/4.6,0,1),T_=V.dir===2||tk<1?[n[2],sd*.1,-n[0]]:[mix(-.8,-.5,q),sd*mix(.2,.62,q),mix(-.5,-.3,q)];return bend(s0,H,[mix(mix(-.45,.5,x),T_[0],tk),mix(sd*mix(.75,.35,x),T_[1],tk),mix(-.62,T_[2],tk)],z)}
 // The back pair is the same arm again. Its shoulders sit behind the front ones, a little wider and a little higher, and whatever the front pair does it can do from there.
 // At ease the hands are folded behind the back, like a soldier's.
@@ -109,7 +109,7 @@ function backArm(V,tw,W,v,s){const K=tw+(V.dir===2?CHEST*V.hs:0),c=cos(K),n=sin(
 
 // Turning: how far the drawn body still has to go. Half turns go round by the front, so you see its face, and a quarter takes about a tenth of a second.
 const TURNS=32;let turn_={q:null,left:0,lv:0,mu:1,mv:0,now:0};
-function turning(q,now){const t=turn_,M=mirrored(q),dt=t.q===null?-1:now-t.now;t.now=now;if(dt<0||dt>.3){Object.assign(t,{q,left:0,lv:0,mu:M,mv:0});return t}
+function turning(q,now,t=turn_){const M=mirrored(q),dt=t.q===null?-1:now-t.now;t.now=now;if(dt<0||dt>.3){Object.assign(t,{q,left:0,lv:0,mu:M,mv:0});return t}
  if(q!==t.q){let d=angDiff(q,t.q);if(abs(d)>3)d=abs(cos(q))>.5?cos(t.q)>0?PI:-PI:sin(t.q)>0?-PI:PI;t.left+=d;if(abs(t.left)>4)t.left-=Math.sign(t.left)*PI*2;t.q=q}
  const e=Math.exp(-TURNS*dt),soft=(x,v)=>{const a=(v+TURNS*x)*dt;return[(x+a)*e,(v-TURNS*a)*e]};[t.left,t.lv]=soft(t.left,t.lv);const[m,v]=soft(t.mu-M,t.mv);t.mu=M+m;t.mv=v;if(abs(t.left)<.01&&abs(t.lv)<.5)t.left=t.lv=0;return t}
 
@@ -173,8 +173,10 @@ function posing(p,dir,fwd,feet,walking){const now=cut?clock:mine+between(),[k,to
  // the other hand: on the weapon, or wherever the pose puts it. A weapon of its own takes it away
  if(to.l===undefined&&free&&HOLD[h]!==undefined)to.l=null;const B2=second(),c2=B2&&!handsOnly()?carried(k,to,B2,dir,fwd):null,l=c2?c2[0]:to.l===null?to.g.map((c,i)=>c+to.d[i]*(brace?BRACE[h]??HOLD[h]:HOLD[h]??6)):to.l||[4,-9,-6];
  const view=k==='low'||k==='run'||k==='gun'&&!!c2,key_=view?k+dir:k,even=(D.set==='pair'||D.set==='four')&&k==='s'+(p.fn||0)&&!setNow()[p.mv]?.twin?.35:1,t={g:to.g,d:to.d,e:to.e||square(to.d,to.w||[-.35,0,-1]),l,ld:unit(c2?c2[1]:[-.6,-.5,-.6]),b:[to.tw*even,to.ln,to.cr],ft:to.ft||feet,spin:to.spin||0,hot:to.hot,tk:to.tk||0,k},leg=to.ft?k:walking?'walk':'stand';
- let R=rigNow;const dt=R?now-R.now:0;if(!R||dt<0||dt>.3)R=rigNow={k,key:key_,leg,t:9,u:9,T:0,a:t,q:t.ft,on:t};R.now=now;
- if(key_!==R.key){R.T=k===R.k?.15:T;R.key=key_;R.k=k;R.a=R.on;R.t=0}if(leg!==R.leg){R.leg=leg;R.q=R.on.ft;R.u=0}R.t+=dt;R.u+=dt;
- const u=R.T?ease(R.t/R.T,0,1):1,v=ease(R.u/.12,0,1),a=R.a;return R.on={...t,g:mixV(a.g,t.g,u),d:turnV(a.d,t.d,u),e:turnV(a.e||t.e,t.e,u),l:mixV(a.l,t.l,u),ld:turnV(a.ld||t.ld,t.ld,u),b:mixV(a.b,t.b,u),tk:mix(a.tk||0,t.tk,u),ft:mixV(R.q,t.ft,v),legs:!to.ft&&v>=1,done:u>=1}} // legs = the feet are back under the walk
+ return glide(rigNow||(rigNow={}),now,key_,k,T,t,leg)}
+// From wherever the body R was, into pose t: T seconds for the arms and the trunk, a little less for the feet. leg = what is moving the feet: 'walk', 'stand', or the name of a pose that places them itself
+function glide(R,now,key_,k,T,t,leg){const dt=R.on?now-R.now:-1;if(dt<0||dt>.3)Object.assign(R,{k,key:key_,leg,t:9,u:9,T:0,a:t,q:t.ft,on:t});R.now=now;
+ if(key_!==R.key){R.T=k===R.k?.15:T;R.key=key_;R.k=k;R.a=R.on;R.t=0}if(leg!==R.leg){R.leg=leg;R.q=R.on.ft;R.u=0}if(dt>0&&dt<=.3){R.t+=dt;R.u+=dt}
+ const u=R.T?ease(R.t/R.T,0,1):1,v=ease(R.u/.12,0,1),a=R.a;return R.on={...t,g:mixV(a.g,t.g,u),d:turnV(a.d,t.d,u),e:turnV(a.e||t.e,t.e,u),l:mixV(a.l,t.l,u),ld:turnV(a.ld||t.ld,t.ld,u),b:mixV(a.b,t.b,u),tk:mix(a.tk||0,t.tk,u),ft:mixV(R.q,t.ft,v),legs:(leg==='walk'||leg==='stand')&&v>=1,done:u>=1}} // legs = the feet are back under the walk
 // the body frame that goes with a pose, as a short code for mechs.js: crouch, lean, shoulders, then the feet
 function bodyCode(P,V,walking){const s=V.dir===2&&V.hs<0,f=s?[P.ft[1],P.ft[0],P.ft[3],P.ft[2]]:P.ft;return'b'+[round(P.b[2]*2),round(P.b[1]*2),round(twist(V,P.b[0])*6),...(walking?[]:f.map(round))].join('.')}

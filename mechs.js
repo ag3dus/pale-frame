@@ -9,16 +9,16 @@ const midHex=(a,b)=>'#'+[1,3,5].map(i=>round((parseInt(a.slice(i,i+2),16)+parseI
 // Tall, slim, jointed: a faceted head with one lit slit, wedge shoulders, a cropped chest over a bare waist, long gauntlets, three-toed feet.
 // main = plate, jt = joints and hands. fw = gauntlet width, slit = how many slits the face has
 const MECH={
- hero:{w:46,h:44,tw:9,th:7,ll:17,lw:3,W:6,sw:5,sh:3,al:13,aw:3,fw:4,hw:5,hh:7,main:'pearl',jt:'joint',eye:'#e04a2c',pack:'plug',arms:0},
+ hero:{w:46,h:44,tw:9,th:7,ll:17,lw:3,W:6,sw:5,sh:3,al:13,aw:3,fw:4,hw:5,hh:7,main:'pearl',jt:'joint',eye:'#e04a2c',pack:'plug'},
  welder:{w:42,h:42,tw:8,th:6,ll:16,lw:3,W:5,sw:4,sh:3,al:14,aw:2,fw:3,hw:5,hh:6,main:'matte',jt:'red',eye:'#4fbf6a',lens:'tall',bl:'bGreen',pack:'plug',arm:'blade'},
- riveter:{w:42,h:44,tw:8,th:7,ll:17,lw:2,W:5,sw:5,sh:3,al:12,aw:2,fw:3,hw:4,hh:7,main:'olive',jt:'pale',eye:'#e08a34',pack:'box',arms:0},
+ riveter:{w:42,h:44,tw:8,th:7,ll:17,lw:2,W:5,sw:5,sh:3,al:12,aw:2,fw:3,hw:4,hh:7,main:'olive',jt:'pale',eye:'#e08a34',pack:'box'},
  breacher:{w:62,h:46,tw:16,th:11,ll:15,lw:5,W:11,sw:9,sh:5,al:16,aw:4,fw:7,hw:6,hh:6,main:'matte',jt:'pale',eye:'#d9502e',low:1,pack:'box',arm:'ram'},
  kettle:{w:38,h:38,tw:7,th:5,ll:15,lw:2,W:4,sw:3,sh:2,al:11,aw:2,fw:2,hw:4,hh:5,main:'matte',jt:'pale',eye:'#f0a24a',pack:'sac',arm:'claw'},
  bulwark:{w:50,h:46,tw:12,th:9,ll:16,lw:4,W:8,sw:7,sh:4,al:13,aw:3,fw:5,hw:5,hh:7,main:'slate',jt:'pale',eye:'#d9502e',pack:'box',arm:'fist'},
- longblade:{w:50,h:46,tw:8,th:7,ll:18,lw:3,W:6,sw:5,sh:4,al:14,aw:3,fw:5,hw:6,hh:7,main:'bone',jt:'joint',eye:'#4a78e0',lens:'round',bl:'bBlue',wp:'blade',pack:'plug',arms:0},
- twinblade:{w:46,h:48,tw:8,th:7,ll:19,lw:3,W:5,sw:4,sh:4,al:13,aw:2,fw:3,hw:5,hh:8,main:'plum',jt:'joint',eye:'#3fb5b5',lens:'dot',bl:'bTeal',wp:'blade',wp2:'blade',pack:'plug',arms:0},
- hare:{w:48,h:52,tw:8,th:7,ll:18,lw:3,W:6,sw:5,sh:4,al:13,aw:3,fw:6,hw:5,hh:6,main:'matte',jt:'pale',eye:'#e8452e',lens:'hex',ears:1,bl:'bRed',wp:'blade',pack:'plug',arms:0},
- whitehare:{w:48,h:52,tw:8,th:7,ll:18,lw:3,W:6,sw:5,sh:4,al:13,aw:3,fw:4,hw:5,hh:6,main:'pearl',jt:'joint',eye:'#e8452e',lens:'hex',ears:1,bl:'bRed',wp:'pistol',pack:'plug',arms:0},
+ longblade:{w:50,h:46,tw:8,th:7,ll:18,lw:3,W:6,sw:5,sh:4,al:14,aw:3,fw:5,hw:6,hh:7,main:'bone',jt:'joint',eye:'#4a78e0',lens:'round',bl:'bBlue',wp:'blade',pack:'plug'},
+ twinblade:{w:46,h:48,tw:8,th:7,ll:19,lw:3,W:5,sw:4,sh:4,al:13,aw:2,fw:3,hw:5,hh:8,main:'plum',jt:'joint',eye:'#3fb5b5',lens:'dot',bl:'bTeal',wp:'blade',wp2:'blade',pack:'plug'},
+ hare:{w:48,h:52,tw:8,th:7,ll:18,lw:3,W:6,sw:5,sh:4,al:13,aw:3,fw:6,hw:5,hh:6,main:'matte',jt:'pale',eye:'#e8452e',lens:'hex',ears:1,bl:'bRed',wp:'blade',pack:'plug'},
+ whitehare:{w:48,h:52,tw:8,th:7,ll:18,lw:3,W:6,sw:5,sh:4,al:13,aw:3,fw:4,hw:5,hh:6,main:'pearl',jt:'joint',eye:'#e8452e',lens:'hex',ears:1,bl:'bRed',wp:'pistol',pack:'plug'},
  foreman:{w:96,h:78,tw:26,th:17,ll:26,lw:8,W:17,sw:16,sh:8,al:29,aw:6,fw:11,hw:11,hh:12,main:'matte',jt:'haz',eye:'#e0532e',low:1,pack:'box',arm:'ram',slit:1,big:1},
  governor:{w:92,h:84,tw:18,th:15,ll:24,lw:0,W:13,sw:12,sh:6,al:30,aw:4,fw:7,hw:10,hh:15,main:'pearl',jt:'joint',eye:'#e04a2c',pack:'plug',arm:'gun',slit:3,big:1},
  deepwell:{w:106,h:80,tw:30,th:19,ll:24,lw:9,W:20,sw:18,sh:9,al:29,aw:7,fw:11,hw:13,hh:13,main:'rust',jt:'pale',eye:'#e8862e',low:1,pack:'plug',arm:'drill',slit:2,big:1}};
@@ -58,13 +58,14 @@ function gaitOf(o,z,P,dir,q){
  const T=STEP[P.amp>1?'r':'w'],i=stepOf(P,q),L=(o.ll-2*z)/2,th=step12(T.th,i),a=th*RAD,b=(th-step12(T.kn,i))*RAD,ft=step12(T.ft,i);
  const rk=P.amp>1&&dir!==2;return{f:L*(sin(a)+sin(b))*(rk?.62:1),h:step12(T.h,i)*o.ll*(rk?.74:1),ft,pit:ft>8?1:ft<-12?-1:0,out:0}}
 // where each foot stands: x across, g up the screen from the sole line, h off the floor. mid = the line the body stands over
-const feetC={};
-function feetOf(k,dir,f,flip){const id=k+dir+f+(flip?1:0)+MECH[k].ll+'.'+MECH[k].tw;if(feetC[id])return feetC[id];const{o,z,P,by,cr,U,hip}=skel(k,dir,f),m=flip?-1:1;
+const feetC={};let feetN=0;
+function feetOf(k,dir,f,flip){const id=k+dir+f+(flip?1:0)+MECH[k].ll+'.'+MECH[k].tw;if(feetC[id])return feetC[id];if(++feetN>4000){feetN=0;for(const n in feetC)delete feetC[n]}const{o,z,P,by,cr,U,hip}=skel(k,dir,f),m=flip?-1:1;
  return feetC[id]={mid:0,hip:by-hip,w:o.lw,side:dir===2,legs:o.lw?[-1,1].map(q=>{const G=gaitOf(o,z,P,dir,q);return dir===2?{x:m*(q*o.tw*.1-U*.25+G.f),g:q>0?z:0,h:G.h}:{x:q*(footX(o,z,P)+G.out),g:(dir===1?1:-1)*G.f*TILT,h:G.h}}):[]}}
 // from the front: hips this far apart, feet closer to the middle once it walks
 const hipX=o=>o.tw*.17+o.lw*.5,footX=(o,z,P)=>P.ph>=0?(o.lw+z)/2+(o.low?.12*o.tw:.4*z)+(P.amp>1?.9*z:0):o.tw*.2+o.lw*.6+.9*z;
 // PAD = rows under the sole line, so a foot can step towards you. base = the height to line a sprite up by
 const PAD=6,base=im=>im.base||im.height;
+const C32=new Map,c32=c=>{let v=C32.get(c);if(v===undefined){const q=mk(1,1).getContext('2d');q.fillStyle=c;q.fillRect(0,0,1,1);C32.set(c,v=new Uint32Array(q.getImageData(0,0,1,1).data.buffer)[0])}return v}; // a color as one number, looked up once
 function painter(w,h,bs){const px=Array(w*h).fill(null);let part=0;
  let mir=null;const mirror=v=>mir=v,dot=(x,y,c)=>{x=round(x);y=round(y);if(mir!==null)x=mir-x;if(x>=0&&y>=0&&x<w&&y<h)px[y*w+x]=c};
  // one armour plate. o.c = diagonal cut on [top-left, top-right, bottom-left, bottom-right]; the shade line runs corner to corner
@@ -76,7 +77,7 @@ function painter(w,h,bs){const px=Array(w*h).fill(null);let part=0;
    dot(x+i,y+j,k)}};
  // a tapered plate between two joints, at any angle
  const S=(x0,y0,x1,y1,w0,w1,r,o={})=>{part++;const dx=x1-x0,dy=y1-y0,V_=abs(dy)>=abs(dx),n=max(1,round(V_?abs(dy):abs(dx)));for(let j=0;j<=n;j++){const t=j/n,wf=w0+(w1-w0)*t,X=x0+dx*t,Y=y0+dy*t,a=round((V_?X:Y)-wf/2),w=max(1,round((V_?X:Y)+wf/2)-a);for(let i=0;i<w;i++){let k=w<2?r[1]:i===0?r[0]:i===w-1?r[2]:r[1];if(!o.clean){if(j===0&&i<w-1)k=r[0];if(j===n)k=i===w-1?r[3]:r[2];if(j&&rnd(i+part*7,j,part)<.03)k=RUST[(i+j)%3]}V_?dot(a+i,Y,k):dot(X,a+i,k)}}};
- const done=(white)=>{const c=mk(w,h),q=c.getContext('2d'),on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&px[j*w+i];for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=px[j*w+i];if(v){q.fillStyle=white?'#e9e6d8':v;q.fillRect(i,j,1,1)}else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)||on(i-1,j-1)||on(i+1,j-1)||on(i-1,j+1)||on(i+1,j+1)){q.fillStyle=white?'#e9e6d8':LINE;q.fillRect(i,j,1,1)}}c.base=bs||h;return c};
+ const done=(white)=>{const c=mk(w,h),q=c.getContext('2d'),im=q.createImageData(w,h),D_=new Uint32Array(im.data.buffer),wh=c32('#e9e6d8'),ln=white?wh:c32(LINE),on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&px[j*w+i];for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=px[j*w+i];if(v)D_[j*w+i]=white?wh:c32(v);else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)||on(i-1,j-1)||on(i+1,j-1)||on(i-1,j+1)||on(i+1,j+1))D_[j*w+i]=ln}q.putImageData(im,0,0);c.base=bs||h;return c};
  // draw one part on its own, then lay it over the rest with a dark edge, so two limbs that cross stay two limbs
  const over=fn=>{const old=px.slice();px.fill(null);fn();const nu=px.slice(),on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&nu[j*w+i];for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=j*w+i;px[n]=nu[n]||(old[n]&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1))?LINE:old[n])}};
  return{dot,R,S,done,over,mirror}}
@@ -140,7 +141,7 @@ function buildMech(k,dir,f,white,off,lost='',look=''){
   {const gap=max(1,ab-top-o.th+1),ww=o.tw*(o.big?.4:.46),X=cx+(tq?U*.5:U)-ww/2,y=top+o.th-1; // bare waist, one small barrel of plate, bare again
    R(X+z*.5,y,ww-z,gap+2,M,{clean:1});for(let j=0;j<gap;j+=2)R(X+z*.5,y+j,ww-z,1,deep(M),{clean:1});if(gap>2)R(X,y+max(1,round(gap*.3)),ww,max(2,round(gap*.45)),A)}
   if(o.lw){const X=cx+(tq?0:U),H=o.tw*.36;if(dip){for(const i of[-1,1])R(i<0?X-H:X,hip-2*z+(i*dip>0?z:0),H+.5,2*z,A,{c:i<0?[0,0,z,0]:[0,0,0,z]})}else R(X-H,hip-2*z,H*2,2*z,A,{c:[0,0,z,z]});R(X-1.5*z,hip-z,3*z,(o.big?4:3)*z,TR||A,{c:[0,0,z,z]})}
-  if(o.arms!==0||lost.includes('A'))for(const q of[1,-1]){const X=tx+q*(o.W+.5)*(tq&&q>0?.8:1)-o.aw/2;if(gone(q)){R(X,top+o.sh-2,o.aw,3*z,M,{clean:1});dot(X+o.aw/2,top+o.sh-2+3*z,RAMP.bone[0]);dot(X+o.aw/2-1,top+o.sh-1+3*z,BLOOD[2]);dot(X,top+o.sh+3*z,BLOOD[0])}else arm(X,q*s,B,q<0?P.L:P.R,q)}
+  if(lost.includes('A'))for(const q of[1,-1]){const X=tx+q*(o.W+.5)*(tq&&q>0?.8:1)-o.aw/2;if(gone(q)){R(X,top+o.sh-2,o.aw,3*z,M,{clean:1});dot(X+o.aw/2,top+o.sh-2+3*z,RAMP.bone[0]);dot(X+o.aw/2-1,top+o.sh-1+3*z,BLOOD[2]);dot(X,top+o.sh+3*z,BLOOD[0])}else arm(X,q*s,B,q<0?P.L:P.R,q)}
   R(tx-cw/2,top,cw,o.th,A,{c:[0,0,cw*.22,cw*.22]});
   if(shut){R(tx-cw*.3,top+z,cw*.45,o.th*.6,deep(A),{clean:1})}
   else if(dir!==1){const D_=deep(A),q=o.tw*.22;R(tx-o.tw*.28+(SH?clamp(sg,-1.5,1.5):sg),top,o.tw*.56,z,TR||J,{clean:1}); // open collar, then a panel cut into the chest
@@ -160,7 +161,8 @@ function buildTick(dir,f,white,off){const{dot,R,done}=painter(26,18),A=RAMP.pale
 function buildDrone(dir,f,white,off){const{dot,R,done}=painter(34,18),A=RAMP.matte,J=RAMP.dark;for(const q of[-1,1]){R(17+q*7-(q<0?4:0),7,4,2,J);R(17+q*11-4,3,8,3,A,{c:q<0?[0,2,2,0]:[2,0,0,2]});for(let i=-5;i<=5;i++)if((i+5+(+f.slice(1)||0))%3)dot(17+q*11+i,2,RAMP.bone[1])}
  R(11,4,12,7,A,{c:[0,0,5,5]});R(14,3,6,2,RAMP.pale);R(12,10,10,4,RAMP.flesh,{c:[0,0,3,3]});R(16,13,2,4,J);for(let i=0;i<3;i++)dot(13+i*3,14+i%2,RAMP.flesh[1]);if(dir!==1){const x=dir===2?19:15;for(let i=0;i<4;i++){dot(x+1,5+i,off?'#3a322a':'#e08a34');dot(x+2,5+i,off?'#2c2620':'#a85e22')}}return done(white)}
 let poseN=0;
-function mech(k,dir=0,f=STAND,white=0,off=0,lost='',look=''){if(lost.length>1)lost=[...lost].sort().join('');const id=k+dir+'.'+f+(white?'w':'')+(off?'o':'')+lost+(look&&'^'+look);if(k==='hero'&&!mechCache[id]&&f.includes('b')&&++poseN>900){poseN=0;for(const n in mechCache)if(n.startsWith('hero')&&n.includes('b'))delete mechCache[n]}return mechCache[id]||(mechCache[id]=k==='tick'?buildTick(dir,f,white,off):k==='drone'?buildDrone(dir,f,white,off):buildMech(k,dir,f,white,off,lost,look))}
+const foePoses=[]; // one-off poses of the machines, oldest first, so they can be thrown away again
+function mech(k,dir=0,f=STAND,white=0,off=0,lost='',look=''){if(lost.length>1)lost=[...lost].sort().join('');const id=k+dir+'.'+f+(white?'w':'')+(off?'o':'')+lost+(look&&'^'+look);if(k==='hero'&&!mechCache[id]&&f.includes('b')&&++poseN>900){poseN=0;for(const n in mechCache)if(n.startsWith('hero')&&n.includes('b'))delete mechCache[n]}if(k!=='hero'&&!mechCache[id]&&f.includes('b')&&foePoses.push(id)>1600)for(const n of foePoses.splice(0,800))delete mechCache[n];return mechCache[id]||(mechCache[id]=k==='tick'?buildTick(dir,f,white,off):k==='drone'?buildDrone(dir,f,white,off):buildMech(k,dir,f,white,off,lost,look))}
 const facing=a=>abs(cos(a))>.55?2:sin(a)<0?1:0;
 
 // Bodies and weapons only ever point four ways: right, left, up, down. o = the way it points now, so it doesn't flicker on the diagonals.

@@ -81,7 +81,7 @@ const aimFor=(e,o)=>o.hd&&LIMBS(e)&&!lost(e,'H')&&!FOES[e.k].boss?{...o,part:'H'
 const LIMBS=e=>MECH[e.k]&&e.k!=='kettle',lost=(e,s)=>!!e.lost&&e.lost.includes(s);
 const slotOf=s=>s==='H'?'head':s==='l'||s==='r'?'leg':'arm';
 const legsLost=e=>lost(e,'l')+lost(e,'r'),skin=e=>e.el&&MECH[e.k]?e.k+'+'+e.el:e.k,sinkOf=e=>legsLost(e)===2?MECH[e.k].ll-4:0; // no legs: it drags itself along
-const stump=(e,s)=>{const o=MECH[e.k],a=facing(e.dir),q=(s==='L'||s==='l'?-1:1)*(a===1?-1:1)*(a===2&&cos(e.dir)<0?-1:1),y=e.y+sinkOf(e);return s==='H'?[e.x,y-o.ll-o.th]:slotOf(s)==='leg'?[e.x+q*o.tw*.25,y-o.ll*.6]:[e.x+q*o.W,y-o.ll-o.th*.6]};
+const stump=(e,s)=>{const j=(s==='L'||s==='R')&&rigOf.get(e)?.sh;if(j){const[x,y]=j[s==='L'?1:0];return[e.x+x,e.y+FOES[e.k].r-1-liftOf(e)+sinkOf(e)+y]}const o=MECH[e.k],a=facing(e.dir),q=(s==='L'||s==='l'?-1:1)*(a===1?-1:1)*(a===2&&cos(e.dir)<0?-1:1),y=e.y+sinkOf(e);return s==='H'?[e.x,y-o.ll-o.th]:slotOf(s)==='leg'?[e.x+q*o.tw*.25,y-o.ll*.6]:[e.x+q*o.W,y-o.ll-o.th*.6]};
 // the part under the cursor, if the cursor is on this machine
 function aimedPart(e){if(!aim.on||TOUCH)return null;const o=MECH[e.k],x=aim.x+cam.x-e.x,up=e.y+FOES[e.k].r+sinkOf(e)-(aim.y+cam.y),boss=FOES[e.k].boss;if(abs(x)>o.W+9||up<-5||up>o.ll+o.th+o.hh+14)return null;
  const side=(a,b)=>{const l=[a,b].filter(s=>!lost(e,s));return l.length?l.sort((p,q)=>abs(stump(e,p)[0]-e.x-x)-abs(stump(e,q)[0]-e.x-x))[0]:null};return boss?side('L','R'):!lost(e,'H')&&onHead(e)?'H':up<o.ll*.85?side('l','r'):side('L','R')}

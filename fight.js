@@ -38,30 +38,21 @@ function parryShot(s){const p=S.p;if(!parryOpen()||!facingIt(s.x-s.vx*.05,s.y-s.
 // ---- warnings: every attack gives the same star, the same time before it lands. Pale = you can parry it. Red = get out of the way ----
 // which hand it swings with next: 0 right, 1 left, -1 when there is no blade left to swing
 const handOf=e=>{const o=MECH[e.k];if(!o||!o.wp||o.wp==='pistol')return-1;const gone=h=>lost(e,h?'L':'R')||h&&!o.wp2,h=o.wp2?(e.n||0)&1:0;return!gone(h)?h:o.wp2&&!gone(h^1)?h^1:-1};
-const blowOf=e=>MECH[e.k]?.wp&&handOf(e)<0||!BLOW[e.k]||LIMBS(e)&&lost(e,'L')&&lost(e,'R')?BLOW.claw:BLOW[e.k];
-// how far round the blade is at this moment of its swing. view.js draws it with the same line, so it hits when and where you see it
-const slashAt=t=>mix(-2.3,1.5,whip(1-t/.34,0,.4));
-// a blow leaves the shoulder. From here on it is dangerous until it lands or has gone past
-function letFly(e,pw){e.sh=handOf(e);e.hitT=.34;e.lv=BLOW.live;e.lp=pw}
-// the blade in hand h with t seconds of its swing left: grip x, grip y, angle. view.js draws the blade from here, so what you see pass through you is what hits you
-function edgeOf(e,h,t){const o=MECH[e.k],F=faced(e),side=abs(cos(F))>.5,m=side&&cos(F)<0?-1:1,a=arcAt(F,side?m:h?1:-1,slashAt(t)),w=t>.1?5*min(1,(t-.1)*6):0;
- return[e.x+cos(e.dir)*w+(side?m*(h?6:-1):(h?1:-1)*(sin(F)<0?-1:1)*(o.wp2==='blade'?o.W+1:8))+cos(a)*4,e.y+sin(e.dir)*w*.7+FOES[e.k].r+2-o.ll-o.th*.45+sinkOf(e)+sin(a)*3,a]}
-// did the edge cross your body since the last tick? An open parry reaches out a little to meet it
-function crossed(e,dt){const p=S.p,g=parryOpen()?4:0;for(let t=min(.34,e.hitT+dt);t>=e.hitT;t-=.004){const[x,y,a]=edgeOf(e,e.sh,t);for(let l=4;l<=31+g;l+=3){const X=x+cos(a)*l-p.x,Y=y+sin(a)*l-p.y;if(abs(X)<7+g&&Y>-36-g&&Y<-2)return true}}return false}
-function blowStep(e,dt,d,to){if(!(e.lv>0))return;e.lv-=dt;const p=S.p,B=blowOf(e),off=c=>abs(angDiff(to,c));
- if(!(e.k==='tick'?d<FOES.tick.r+8:e.sh>=0?d<B.r+12&&(d<12||off(faced(e))<1.8)&&crossed(e,dt):d<B.r+5&&(d<10||off(e.dir)<B.arc+6/d)))return;
+// what happens when both arms, or a fist, come down: the ground takes it at the same moment you would
+function touchDown(e){const w=e.sw,a=e.dir,big=w.k==='slam'&&!w.b,z=boneOf(MECH[e.k]),x=e.x+cos(a)*(big?SLAMAT(e):13),y=e.y+sin(a)*(big?SLAMAT(e):13);circleTiles(x,y,e.k==='breacher'?16:e.k==='bulwark'?11:10,e.k==='breacher'?4:1);
+ if(big){fx.crater(x,y,13);fx.dust(x,y,12);fx.shake(5);snd('slam')}else if(!w.b){fx.dust(x,y,3);snd(e.k==='welder'?'hit':'slam')}}
+function blowStep(e,dt,d){if(e.sw&&!e.fell&&e.sc>=STROKE){e.fell=1;touchDown(e)}if(!(e.lv>0))return;e.lv-=dt;const p=S.p;
+ if(e.sw?!crossed(e,dt):!(d<FOES[e.k].r+8))return;
  e.lv=0;const hp=p.hp;if(hurtHero(e.lp,e.x,e.y,0,e)!=='p'&&p.hp<hp){fx.kick(e.dir,4);fx.stop(.05)}}
 function incoming(e,d){const r=PACE.tempo; // seconds until it lands on you, or null
- const x=handOf(e)<0?0:BLOW.cross;switch(e.st){case'wind':return e.tm/r+x;case'sight':return e.tm/r;case'draw':return e.tm/r+max(0,d-26)/390+x;case'dash':return max(0,d-26)/390+x;case'leap':return e.tm+x;case'run':return max(0,d-19)/(FOES[e.k].boss?215:190);default:return null}}
+ const x=MECH[e.k]&&!gunIn(e)&&e.k!=='kettle'?STROKE:0;switch(e.st){case'wind':return e.tm/r+x;case'sight':return e.tm/r;case'draw':return e.tm/r+max(0,d-26)/390+x;case'dash':return max(0,d-26)/390+x;case'leap':return e.tm+x;case'run':return max(0,d-19)/(FOES[e.k].boss?215:190);default:return null}}
 function foresee(e,d){const t=incoming(e,d);if(t===null){e.cq=0;return}if(e.cq||t>CUE.lead)return;e.cq=1;warn(e,e.k!=='kettle')}
 function warn(e,ok){e.gl=CUE.lead;e.gc=ok?1:0;snd(ok?'cue':'warn')}
 
-// how far a machine leans back into its wind-up, then throws itself forward
-const swayOf=e=>['wind','draw','crouch','shove'].includes(e.st)&&e.tw?-4.5*ease(1-e.tm/e.tw,0,.7):e.hitT>.1&&!FOES[e.k].fly?5*min(1,(e.hitT-.1)*6):0;
 // the floor a blow is about to land on, filling up as it comes
 function drawZone(e,x,y){if(e.st!=='wind')return;const u=clamp(1-e.tm/(e.tw||.5),0,1);
  if(e.k==='kettle'){g.globalAlpha=.16;disk(x,y,36*u,'#c23a2a');g.globalAlpha=.8;circ(x,y,36,'#d8452e');g.globalAlpha=1;return}
- if(e.k==='tick'||e.k==='drone'||e.k==='riveter'&&!lost(e,'R')||e.k==='whitehare'&&!lost(e,'R'))return;const B=blowOf(e),F=handOf(e)<0?e.dir:faced(e);g.globalAlpha=.1;wedge(x,y,F,B.arc,B.r+3);g.globalAlpha=.12+.14*u;wedge(x,y,F,B.arc,(B.r+3)*u);g.globalAlpha=.3+.35*u;wedge(x,y,F,B.arc,B.r+3,1);g.globalAlpha=1}
+ if(MECH[e.k]&&!gunIn(e)&&e.wu)drawPath(e,x,y,u)}
 // a slice of floor in front of something, filled in rows, or just its edge
 function wedge(x,y,F,arc,r,edge,col='#d9c08a'){r=round(r);if(edge){for(let a=-arc;a<=arc;a+=.8/r)box(col,x+cos(F+a)*r,y+sin(F+a)*r,1,1);for(const k of[-1,1])for(let d=6;d<r;d++)box(col,x+cos(F+k*arc)*d,y+sin(F+k*arc)*d,1,1);return}
  for(let n=-r;n<=r;n++){const b=floor(sqrt(r*r-n*n));let l=null;for(let m=-b;m<=b+1;m++){const on=m<=b&&abs(angDiff(atan2(n,m),F))<=arc;if(on&&l===null)l=m;else if(!on&&l!==null){box(col,x+l,y+n,m-l,1);l=null}}}}
@@ -73,7 +64,8 @@ function drawGuard(p,y){if(!(p.par>PARRY.t-D.par))return;const u=.55+.45*clamp((
 
 // ---- weak spots ----
 // the head as it is drawn, in world pixels: centre and size
-function headBox(e){const o=MECH[e.k],f=FOES[e.k],q=skel(e.k,0,STAND),d=faced(e),side=sideOn(e)&&facing(d)===2?(cos(d)<0?-1:1):0,lift=f.fly?10:-sinkOf(e);return{x:e.x+side*(f.boss?5:2),y:e.y+f.r+2-q.h+q.top-o.hh/2-lift,w:o.hw+1,h:o.hh+(o.ears?4:1)}}
+function headBox(e){const o=MECH[e.k],f=FOES[e.k],h=rigOf.get(e)?.head,Y=e.y+f.r-1-liftOf(e)+sinkOf(e);if(h)return{x:e.x+h[0],y:Y+h[1],w:o.hw+1,h:o.hh+(o.ears?4:1)};
+ const q=skel(e.k,0,STAND);return{x:e.x,y:Y+3-q.h+q.top-o.hh/2,w:o.hw+1,h:o.hh+(o.ears?4:1)}}
 const onHead=(e,pad=2.5)=>{const b=headBox(e);return abs(aim.x+cam.x-b.x)<b.w/2+pad&&abs(aim.y+cam.y-b.y)<b.h/2+pad};
 const headAimed=e=>LIMBS(e)&&!lost(e,'H')&&!!aim.on&&!TOUCH&&onHead(e);
 // what the cursor is on: the machine, the part of it, and how high off the floor that spot is. You turn to that machine and your shots climb to exactly there

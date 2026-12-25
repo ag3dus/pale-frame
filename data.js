@@ -170,7 +170,7 @@ const SLIDE={go:22,stop:17}; // how fast it gets up to speed, and how fast it ru
 const SPRINT={spd:1.62,sta:17,min:12};
 // What a machine's blow covers. The game draws it on the floor, swings the weapon through it and checks it, all from these numbers.
 // r = reach from its middle, arc = how far round to each side (radians), claw = anything that has lost its weapon. live = seconds a blow stays dangerous, cross = how long a blade takes to come round to the front
-const BLOW={live:.15,cross:.1,welder:{r:26,arc:1},breacher:{r:33,arc:1.05},bulwark:{r:28,arc:1},longblade:{r:36,arc:1.4},twinblade:{r:33,arc:1.4},hare:{r:34,arc:1.4},claw:{r:20,arc:1}};
+const BLOW={live:.24}; // seconds an edge stays dangerous after it lets fly. Where it reaches is worked out from the drawn pose (rig.js)
 const CUE={lead:.3};                      // every attack flashes a star this long before it lands
 // Paint: one colour over every part of your rig, wherever it came from. Weapons keep their own.
 // The same goes for the trim, the joints and the eye

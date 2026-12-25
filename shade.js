@@ -1,6 +1,6 @@
 // ===== SHADING: every machine is drawn on its own small layer, then each pixel is lit from the lamps, blasts and sparks around it =====
 // The outline splits a machine into plates. Each plate is treated as a rounded surface, so one side catches the light and the other falls dark.
-const LW=230,LH=190,LX=115,LY=150,lay=mk(LW,LH),lg=lay.getContext('2d',{willReadFrequently:true}),nX=new Float32Array(LW*LH),nY=new Float32Array(LW*LH),INKN=0x151610;
+const LW=230,LH=190,LX=115,LY=150,lay=mk(LW,LH),lg=lay.getContext('2d',{willReadFrequently:true}),nX=new Float32Array(LW*LH),nY=new Float32Array(LW*LH),mask=new Uint8Array(LW*LH),INKN_=0x101615; // the outline colour, as the canvas stores it
 const GLOWS=new Set;for(const k in MECH)for(const c of[MECH[k].eye,...(MECH[k].bl?RAMP[MECH[k].bl].slice(0,2):[])])if(c)GLOWS.add(parseInt(c.slice(1),16));
 // your eye makes its own light and your joints can glow, whatever colour you gave them
 const GLOW0=[...GLOWS];function ownLight(eye,jnt){const n=c=>parseInt(c.slice(1),16);GLOWS.clear();for(const v of GLOW0)GLOWS.add(v);if(eye)for(const c of eye.slice(0,2))GLOWS.add(n(c));JOINTED.clear();for(const v of JOINT0)JOINTED.add(v);if(jnt)for(const c of jnt.slice(0,3))JOINTED.add(n(c))}
@@ -36,16 +36,19 @@ function throwCast(G,x,y,c,x0,y0,w,h){const[vx,vy]=c.v,B=LY+c.gy-y,F=c.feet,M=B-
 function underfoot(x,gy,F,air,w){const a=max(0,1-air/40);g.globalAlpha=(F?.12:.34)*a;disk2(x,gy-(F?.mid||0),w/2);if(F)for(const l of F.legs){const u=max(0,1-(l.h+air)/9);if(u<=0)continue;g.globalAlpha=.42*u;disk2(x+l.x,gy-l.g,(F.w/2+3)*(.55+.45*u))}g.globalAlpha=1}
 const disk2=(x,y,r)=>{g.fillStyle=INK;const h=max(1,round(r*.36));for(let j=-h;j<=h;j++){const w=r*sqrt(max(0,1-(j/(h+.6))**2));g.fillRect(round(x-w),round(y+j),max(1,round(w*2)),1)}};
 // draw = paints the machine at world position. R = how far to the side it can reach. c = where and which way its shadow falls
-function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g,x0=max(0,LX-R),x1=min(LW,LX+R),y0=max(0,LY-H_),y1=min(LH,LY+D_),w=x1-x0,h=y1-y0;
+function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g;let x0=max(0,LX-R),x1=min(LW,LX+R),y0=max(0,LY-H_),y1=min(LH,LY+D_),w=x1-x0,h=y1-y0;
  lg.setTransform(1,0,0,1,0,0);lg.globalAlpha=1;lg.clearRect(0,0,LW,LH);lg.imageSmoothingEnabled=false;lg.translate(LX-x,LY-y);g=lg;castW=[];try{draw()}finally{g=G}
  if(bare){G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);return}
- G.save();if(c)throwCast(G,x,y,c,x0,y0,w,h);const ls=lightsFor(x,y-14,self),im=lg.getImageData(x0,y0,w,h),d=im.data,px=new Uint32Array(d.buffer);let ex=0,ey=0,en=0;
- const solidAt=i=>{const v=px[i];return v>>>24>200&&!((v&255)===21&&(v>>8&255)===22&&(v>>16&255)===16)};
- for(let j=0;j<h;j++)for(let i=0,s=-1;i<=w;i++){const on=i<w&&solidAt(j*w+i);if(on&&s<0)s=i;else if(!on&&s>=0){const n=i-s;for(let k=s;k<i;k++)nX[j*w+k]=n<2?0:((k-s)/(n-1)*2-1)*min(1,.45+n*.09);s=-1}}
- for(let i=0;i<w;i++)for(let j=0,s=-1;j<=h;j++){const on=j<h&&solidAt(j*w+i);if(on&&s<0)s=j;else if(!on&&s>=0){const n=j-s;for(let k=s;k<j;k++)nY[k*w+i]=n<2?0:((k-s)/(n-1)*2-1)*min(.8,.35+n*.05);s=-1}}
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=j*w+i,q=n*4;if(!solidAt(n))continue;const a=d[q],b=d[q+1],c=d[q+2];if(GLOWS.has(a<<16|b<<8|c)){ex+=i;ey+=j;en++;continue}if(a>222&&b>220&&c>205)continue; // hit flashes and lenses make their own light
-  if(self&&surge>0&&JOINTED.has(a<<16|b<<8|c)){const k=min(1,surge*2.2);d[q]=mix(a,232,k);d[q+1]=mix(b,56,k);d[q+2]=mix(c,38,k);if(surge>.12)continue}
-  const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8));let R_=.56,G_=.575,B_=.61;for(const l of ls){const k=nx*l.x+ny*l.y+nz*l.z;if(k<=.04)continue;const v=ceil(min(1.7,k*l.i*1.15)*5+((i+j)&1?.18:-.18))/5;R_+=v*l.c[0]*.62;G_+=v*l.c[1]*.62;B_+=v*l.c[2]*.62} // five steps of light, with a dithered edge
+ // only the box that has paint in it gets lit and casts a shadow: most of the layer is empty
+ const im=lg.getImageData(x0,y0,w,h),d=im.data,px=new Uint32Array(d.buffer),N=w,X0=x0,Y0=y0;let l=w,r=-1,t=-1,b=-1;
+ for(let j=0;j<h;j++){const o=j*N;let i=0;while(i<w&&!px[o+i])i++;if(i===w)continue;if(t<0)t=j;b=j;if(i<l)l=i;let k=w-1;while(k>r&&!px[o+k])k--;if(k>r)r=k}if(t<0)return;x0+=l;y0+=t;w=r-l+1;h=b-t+1;x1=x0+w;y1=y0+h;
+ G.save();if(c)throwCast(G,x,y,c,x0,y0,w,h);const ls=lightsFor(x,y-14,self),nl=ls.length;let ex=0,ey=0,en=0;
+ // which pixels are plate, and which way each one faces: across its own stretch of plate, side to side and top to bottom
+ for(let j=t;j<=b;j++)for(let i=l,s=-1,o=j*N;i<=r+1;i++){const v=i<=r?px[o+i]:0,on=v>>>24>200&&(v&0xffffff)!==INKN_;if(i<=r)mask[o+i]=on?1:0;if(on){if(s<0)s=i}else if(s>=0){const n=i-s,m=min(1,.45+n*.09);if(n<2)nX[o+s]=0;else for(let k=s;k<i;k++)nX[o+k]=((k-s)/(n-1)*2-1)*m;s=-1}}
+ for(let i=l;i<=r;i++)for(let j=t,s=-1;j<=b+1;j++){if(j<=b&&mask[j*N+i]){if(s<0)s=j}else if(s>=0){const n=j-s,m=min(.8,.35+n*.05);if(n<2)nY[s*N+i]=0;else for(let k=s;k<j;k++)nY[k*N+i]=((k-s)/(n-1)*2-1)*m;s=-1}}
+ for(let j=t;j<=b;j++)for(let i=l;i<=r;i++){const n=j*N+i;if(!mask[n])continue;const q=n*4,a=d[q],b=d[q+1],c=d[q+2],id=a<<16|b<<8|c;if(GLOWS.has(id)){ex+=i;ey+=j;en++;continue}if(a>222&&b>220&&c>205)continue; // hit flashes and lenses make their own light
+  if(self&&surge>0&&JOINTED.has(id)){const k=min(1,surge*2.2);d[q]=mix(a,232,k);d[q+1]=mix(b,56,k);d[q+2]=mix(c,38,k);if(surge>.12)continue}
+  const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8)),di=(i+j)&1?.18:-.18;let R_=.56,G_=.575,B_=.61;for(let u=0;u<nl;u++){const l=ls[u],k=nx*l.x+ny*l.y+nz*l.z;if(k<=.04)continue;const v=ceil(min(1.7,k*l.i*1.15)*5+di)/5;R_+=v*l.c[0]*.62;G_+=v*l.c[1]*.62;B_+=v*l.c[2]*.62} // five steps of light, with a dithered edge
   d[q]=min(255,a*min(1.75,R_));d[q+1]=min(255,b*min(1.75,G_));d[q+2]=min(255,c*min(1.75,B_))}
- if(self)eyeAt=en&&en<16?[x-LX+x0+ex/en,y-LY+y0+ey/en]:null;
- lg.setTransform(1,0,0,1,0,0);lg.putImageData(im,x0,y0);G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore()}
+ if(self)eyeAt=en&&en<16?[x-LX+X0+ex/en,y-LY+Y0+ey/en]:null;
+ lg.setTransform(1,0,0,1,0,0);lg.putImageData(im,X0,Y0,l,t,w,h);G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore()}
