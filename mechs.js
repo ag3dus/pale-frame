@@ -34,6 +34,8 @@ const MECH={
  governor:{sz:3,w:92,h:84,tw:18,th:15,ll:24,lw:0,W:13,sw:12,sh:6,al:30,aw:4,fw:7,hw:10,hh:15,main:'pearl',jt:'joint',eye:'#e04a2c',pack:'plug',arm:'gun',slit:3,big:1,hd:'governor',ch:'ribs',wst:'cord',hp:'bow',pd:'wing',fa:'fin',lg:'plain'},
  deepwell:{sz:4,w:106,h:80,tw:30,th:19,ll:24,lw:9,W:20,sw:18,sh:9,al:29,aw:7,fw:11,hw:13,hh:13,main:'rust',jt:'pale',eye:'#e8862e',low:1,pack:'plug',arm:'drill',slit:2,big:1,hd:'deepwell',ch:'panel',wst:'full',hp:'box',pd:'dome',fa:'tube',lg:'knee'}};
 PADS.none=()=>{};
+// what you were issued, as a machine of its own, so it comes in three builds like the rest
+MECH.own={...MECH.hero,ch:'crop',wst:'one',hp:'belt',pd:'wedge',fa:'plain',lg:'plain'};
 // how big a picture a body needs, and how big its head is
 const coreOf=(C=>c=>C[c]||(C[c]=shadesOf(c)[0]))({}); // the bright spot in an eye: the eye's own color, a little lighter
 const roomFor=o=>{if(!o.big){const f=faceOf(o.hd,o.gr);o.hw=f.w;o.hh=f.h;o.h=o.ll+o.th+o.hh+8;o.w=2*(o.W+o.sw+7)}return o};
@@ -41,6 +43,10 @@ for(const k in MECH)roomFor(MECH[k]);
 // Every kind comes off the line in three builds: ~s is a light one, ~b a heavy one. The parts you take off it are as light or as heavy as it was
 const BUILD={s:{k:.86,sz:-1,n:'Light',hp:.8,spd:1.12,dmg:.9,str:.93,rt:1.08},b:{k:1.17,sz:1,n:'Heavy',hp:1.3,spd:.9,dmg:1.12,str:1.1,rt:.93}};
 for(const k of Object.keys(MECH))if(k!=='hero'&&!MECH[k].big)for(const b in BUILD){const o=MECH[k],B=BUILD[b],q=MECH[k+'~'+b]={...o,sz:(o.sz||0)+B.sz,gr:B.sz};for(const n of['tw','th','ll','W','al','sw','sh'])q[n]=max(2,round(o[n]*B.k));if(B.sz>0){q.lw++;q.fw++;q.aw=min(4,o.aw+1)}else q.fw=max(2,o.fw-1);if(o.b)q.b={...o.b,k:B.k};roomFor(q)}
+// GUISES = every machine whose shapes you can wear. guise(f, w) = the shapes of w in the size of the part f. A boss's shapes come in everybody's size, and a boss's part takes the heavy build of the others
+const GUISES=['own',...Object.keys(MECH).filter(k=>k!=='hero'&&k!=='own'&&!k.includes('~'))],GUISED={},sizeOf=f=>MECH[f]?.big?'~b':(/~[sb]/.exec(f||'')||[''])[0];
+function guise(f,w){if(!GUISES.includes(w))return MECH[f];const z=sizeOf(f),q=MECH[w];if(!q.big)return MECH[w+z];if(MECH[f]?.big)return q;
+ return GUISED[w+z]||(GUISED[w+z]={...MECH['own'+z],...Object.fromEntries(['hd','ch','wst','hp','pd','fa','lg','pack','main','eye','bl'].map(n=>[n,q[n]]))})}
 // marked machines wear their own colours, so you can pick them out of a crowd
 for(const k of Object.keys(MECH))if(k!=='hero'&&!MECH[k].big){MECH[k+'+fast']={...MECH[k],main:'orange',jt:'joint',eye:'#4fbf6a',bl:'bGreen'};MECH[k+'+volatile']={...MECH[k],main:'plum',jt:'joint',eye:'#3fb5b5',bl:'bTeal'};MECH[k+'+plated']={...MECH[k],main:'pearl',jt:'joint',eye:'#4a78e0',bl:'bBlue'}}
 const STAND='s',WALK=12,mechCache={};

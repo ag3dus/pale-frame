@@ -59,7 +59,7 @@ function tallPic(k,on){const id=k+(on?1:0);if(tallC[id])return tallC[id];const K
  return tallC[id]=im}
 const standing=s=>{if(s.gone||!TALL[s.k])return false;const b=BUILT[s.k];let n=0;for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++)n+=solid(s.x+i,s.y+j)?1:0;return n>=b.w*b.h*.7};
 function drawTall(s){const b=BUILT[s.k],K=TALL[s.k],x=(s.x+b.w/2)*T,y=(s.y+b.h)*T-5,p=S.p,l=s.k==='mast'&&lamps.find(l=>l.k==='mast'&&l.wx===s.x&&l.wy===s.y),on=!!l&&lampLight(l)>.5,im=tallPic(s.k,on),veil=p.y<y+2&&p.y>y-K.h-6&&abs(p.x-x)<K.w/2+9;
- if(veil)g.globalAlpha=.42;lit(x,y,()=>g.drawImage(im,x-K.w/2,y-K.h),0,ceil(K.w/2)+1,K.h+2,null,2);g.globalAlpha=1;
+ if(veil)g.globalAlpha=.42;lit(x,y,()=>g.drawImage(im,x-K.w/2,y-K.h),0,ceil(K.w/2)+1,K.h+2,null,2);if(s.k==='rack_'&&!veil)reflect(x-K.w/2+10,y);g.globalAlpha=1;
  if(on&&!still){g.globalAlpha=.05;for(let r=0;r<3;r++)disk(x,y-K.h+13,9+r*5,`rgb(${lampC(l)})`);g.globalAlpha=1}}
 function drawFall(f){const K=TALL[f.k],u=min(1,f.t/K.t),h=u*u*PI/2,r=K.h*sin(h),z=K.h*cos(h),X=cos(f.a)*r,Y=sin(f.a)*r-z,L=hypot(X,Y);g.save();g.imageSmoothingEnabled=false;g.translate(round(f.x),round(f.y));g.rotate(atan2(Y,X)+PI/2);g.scale(1,max(.12,L/K.h));g.drawImage(tallPic(f.k,0),-K.w/2,-K.h);g.restore()}
 // cables slung from tower to tower

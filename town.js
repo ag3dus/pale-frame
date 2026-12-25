@@ -59,7 +59,8 @@ Object.assign(BUILT,{
  bed_:{w:3,h:2,m:STUFF,d(P,v){const s=v>>2;P.slab(0,6,48,18,8,CK.wood);P.q('#2a2018',2,8,44,14,0,-.1);for(let i=0;i<34;i++)P.q(i%3?'#3a2c20':'#4b3a2a',3+rnd(i,1,v)*41,9+rnd(i,2,v)*12,2,1,rnd(i,3,1)-.5,-.4);for(let x=4;x<46;x+=7)for(const y of[10,16]){if(!s){if((x+y)%3===0)P.q('#4a4338',x,y,1,2);continue}const g_=['#6f8f4a','#8fb05c','#46602f'];if(s===1){P.q(g_[0],x,y-1,1,3);P.q(g_[1],x-1,y-1,1,1);P.q(g_[1],x+1,y-2,1,1);continue}const h=s===2?6:11;P.q(CK.wood[1],x+1,y-h,1,h+2);for(let j=0;j<h;j+=2){P.q(g_[(j>>1)%2],x-1+(j%4?1:0),y-j,3,2,-.3,-.4);P.q(g_[2],x+(j%4?2:-1),y-j+1,1,1)}if(s===3&&(x+y)%2)P.q('#c9d08a',x+2,y-5,1,4)}P.run(9,25,6)}},
  fdrum:{w:1,h:1,m:STUFF,d(P){P.drum(2,-2+2,12,15,CK.rust);P.q('#1a0f08',4,2,8,3);P.q('#f08a34',5,3,6,1);for(const[x,y]of[[5,8],[8,10],[10,7],[6,12]]){P.q('#f0a24a',x,y,1,2)}}},
  cntr:{w:6,h:1,m:STUFF,d(P){P.q('#191510',0,2,96,14)}},
- post_:{w:1,h:1,m:STUFF,d(P){P.slab(4,6,8,4,4,CK.iron)}}});
+ post_:{w:1,h:1,m:STUFF,d(P){P.slab(4,6,8,4,4,CK.iron)}},
+ rack_:{w:3,h:1,m:STUFF,d(P){P.q('#191510',2,6,44,9)}}});
 Object.assign(MATS,{
  lift_:{w:6,h:6,d(P){for(let j=0;j<6;j++)for(let i=0;i<6;i++){P.q(INK,i*16,j*16,16,16);P.q(CK.steel[3],i*16+1,j*16+1,14,14,0,0);P.q(CK.steel[0],i*16+1,j*16+1,14,1,0,-.4);for(let y=3;y<14;y+=4)for(let x=3;x<14;x+=5)P.q(CK.steel[0],i*16+x+(y%8?2:0),j*16+y,2,1)}P.haz(0,0,96,4);P.haz(0,92,96,4);for(let y=4;y<92;y++)for(const x of[0,92])for(let i=0;i<4;i++)P.q((x+i+y)%8<4?'#93793d':'#1f1f1a',x+i,y,1,1);P.c.globalAlpha=.55;P.word('MAX 9',33,44,'#cfc6a8',1);P.c.globalAlpha=1}},
  rug:{w:4,h:3,d(P,v){const k=[['#6b3630','#8a5a3e','#3c2320'],['#3f5256','#7a7458','#26343a'],['#5a5536','#8a6a3e','#36331f']][v%3];for(let y=2;y<46;y++)for(let x=2;x<62;x++){const e=min(x-2,61-x,y-2,45-y);if(rnd(x,y,v)<.06||e===0&&(x+y)%2)continue;const d=abs(x-32)+abs(y-24)*1.3;P.q(e<3?k[1]:e===4?k[2]:(d%16)<2?k[1]:(x+y)%7===0?k[2]:k[0],x,y,1,1)}}},
@@ -75,7 +76,7 @@ function layTown(M){const P=(u,v)=>[TX0+u,TY0+v],U=46,V_=27,put=(k,u,v,n=0)=>{co
  put('hall_',14,0,14);put('paper',19,0,0);put('paper',27,0,1);
  put('stall',8,0);put('booth',15,0);put('work_',20,0,t.open?4:won(t));put('tagw',28,0,t.given||0);put('pipew',37,0,t.lights||0);M.fill(...P(45,0),1,3,HULL);
  M.floor(...P(20,4),7,3,FL.HALL);M.floor(...P(8,4),6,1,FL.HALL);
- put('cntr',8,5);
+ put('cntr',8,5);put('rack_',24,5);
  // the lift, and the edge of the drop next to it
  mat('lift_',1,4);M.floor(...P(0,3),1,8,FL.GRID);M.floor(...P(7,3),1,8,FL.GRID);
  // the line that used to stop here
@@ -88,7 +89,7 @@ function layTown(M){const P=(u,v)=>[TX0+u,TY0+v],U=46,V_=27,put=(k,u,v,n=0)=>{co
  // the garden
  for(const[u,v]of[[32,15],[36,15],[40,15],[32,19],[36,19],[40,19]])put('bed_',u,v,(t.green||0)*4+(u+v)%4);M.floor(...P(31,14),13,9,FL.OPEN);put('locker',42,13,1);
  // what gets pushed up against the walls of any place people live in
- for(const[k,u,v,n]of[['crateL',14,25,1],['crateL',17,25,3],['crateS',21,25,2],['sleepers',24,26,1],['crateL',29,25,0],['cabinet',33,26,2],['spool',36,25,2],['crateL',39,25,4],['crateS',43,25,1],['cases',28,24,2],['bunk',5,26,1],['bunk',8,26,3],['locker',1,26,0],['cases',13,16,7],['cases',27,7,4],['sleepers',42,13+10,0]])put(k,u,v,n);
+ for(const[k,u,v,n]of[['crateL',14,25,1],['crateL',17,25,3],['crateS',21,25,2],['sleepers',24,26,1],['crateL',29,25,0],['cabinet',33,26,2],['spool',36,25,2],['crateL',39,25,4],['crateS',43,25,1],['cases',28,24,2],['bunk',5,26,1],['bunk',8,26,3],['locker',1,26,0],['cases',13,16,7],['cases',29,5,4],['sleepers',42,13+10,0]])put(k,u,v,n);
  mat('squares',39,3,0);mat('drain',26,8);mat('drain',12,8);mat('oil',29,12,3);mat('oil',18,24,5);
  for(const[k,u,v]of[['bulb',11,4.2],['cool',17,4.3],['bulb',23.5,4.2],['bulb',29.5,3.3],['bulb',35.4,3.3],['small',41,3.5],['bulb',3.4,15.3],['bulb',12.4,14.3],['bulb',34.6,12.4],['fire',21,16.2],['grow',34.5,17.5],['grow',39.5,17.5],['bulb',3.5,4.2],['bulb',12.5,20],['bulb',22,12.3],['cool',6.5,18.3],['bulb',3,24.4]])lamp(k,u,v);
  if(t.bulbs)for(const[u,v]of BULBS)lamp('bulb',u,v);
@@ -113,6 +114,13 @@ Object.assign(TALL,{
    b(INK,11,8,15,7);b('#cfc6a8',12,8,6,6);b('#bdb393',19,8,6,6);for(let y=9;y<13;y+=2){b('#7a7360',13,y,4,1);b('#7a7360',20,y,4,1)} // the ledger
    b(INK,58,1,8,10);b('#cfcdc4',59,2,5,8);b('#ece8dc',59,2,5,1);b('#a3a093',63,3,1,6);b(INK,65,4,3,4);b('#cfcdc4',66,5,1,2);b('#2a2722',60,3,3,1); // her cup
    b(INK,78,9,14,5);b(s[0],79,10,12,3);b(INK,84,0,3,9);b(s[1],85,1,1,8);b(INK,77,2,16,3);b(CK.mustard[0],78,3,6,1);b(CK.mustard[0],87,3,5,1);b(INK,37,11,9,4);b(CK.clay[0],38,12,7,2)}},
+ // the body shop: a polished plate to look at yourself in, faces on hooks, and every color there is
+ rack_:{w:50,h:42,t:9,r:0,d(b){const s=CK.steel,k=CK.wood,face=(x,c,f)=>{b(INK,x-1,8,9,12);b(c[0],x,10,7,8);b(c[1],x,10,7,1);b(c[1],x,10,1,7);b(c[2],x+1,18,5,1);b(INK,x+3,7,1,3);f(x)};
+   b(INK,20,3,30,4);b(k[0],21,4,28,2);b(k[1],21,4,28,1);for(const x of[21,46]){b(INK,x-1,4,5,38);b(k[0],x,5,3,36);b(k[1],x,5,1,36)}
+   face(24,CK.bone,x=>{b(INK,x+3,12,1,5);b('#8f3a26',x+5,11,1,2)});face(33,CK.rust,x=>{b(INK,x+1,13,5,2);b(CK.rust[1],x-1,5,2,5);b(CK.rust[1],x+6,5,2,5)});face(42,CK.sea||CK.sick,x=>{b(INK,x+1,12,2,2);b(INK,x+4,12,2,2);b(INK,x+2,16,3,1)});
+   b(INK,20,28,30,4);b(k[0],21,29,28,2);b(k[1],21,29,28,1);[['#6c2d28','#8f4038'],['#a37a30','#c99a45'],['#a9a79f','#cfcdc4'],['#3b4a63','#566a8c'],['#3e6663','#5a8a86']].forEach(([c,h],i)=>{const x=21+i*6;b(INK,x-1,21,6,8);b(s[0],x,22,4,6);b(s[1],x,22,1,6);b(c,x,22,4,3);b(h,x,22,4,1);b(c,x+1+i%2,25,1,2+i%3)});
+   b(INK,24,33,20,8);b(s[3],25,34,18,6);b(s[0],25,34,18,1);b(CK.clay[0],27,32,7,3);b(CK.clay[1],27,32,7,1);b(INK,36,31,8,3);b(s[1],37,32,3,1);b(k[1],40,32,3,1);
+   b(INK,0,0,21,42);b(s[0],1,1,19,40);b(s[1],1,1,19,1);b(s[1],1,1,1,40);b(s[3],19,2,1,39);b(s[2],1,40,19,1);b(INK,3,3,15,36);for(let y=0;y<34;y++)b(['#66716f','#59635f','#4c5552','#414946','#373e3b'][floor(y/7)],4,4+y,13,1);for(let y=0;y<34;y++){const x=15-floor(y*.62);if(x>3&&x<16)b('#8b9a96',x,4+y,1,1);if(x>0&&x+4<17&&x+4>3)b('#76837f',x+4,4+y,1,1)}for(const[x,y]of[[2,2],[18,2],[2,39],[18,39]])b(CK.bone[0],x,y,1,1)}},
  // a post for the lights
  post_:{w:26,h:50,t:9,r:0,d(b){const k=CK.wood,s=CK.steel;b(INK,11,2,5,48);b(k[0],12,3,3,46);b(k[1],12,3,1,46);b(k[3],14,14,1,35);b(INK,1,6,24,4);b(k[0],2,7,22,2);b(k[1],2,7,22,1);for(const x of[3,21]){b(INK,x-1,3,4,4);b(CK.bone[0],x,4,2,2)}b(s[1],11,22,5,1);b(s[1],11,36,5,1);b(INK,8,46,11,4);b(s[0],9,47,9,2);b('#8c7038',12,28,3,5);b('#5c4a24',12,30,3,1)}}});
 const topOf=(u,v)=>[(TX0+u+.5)*T,(TY0+v+1)*T-5-46],POSTS=[[16,13],[28,13],[16,23],[28,23]],STRINGS=[[0,1,15],[2,3,15],[0,2,3],[1,3,3]];
@@ -142,6 +150,13 @@ function drawMite(m){const x=round(m.x),y=round(m.y),h=m.small?3:4,s=m.g&&floor(
 function townLayer(L,vis){for(const e of folk)if(vis(e.x,e.y,60))L.push([e.y+(e.k==='mags'?-6:0),()=>drawFoe(e)]);if(S.zone!==TOWN)return;for(const m of mites)if(!(m.in>0)&&vis(m.x,m.y))L.push([m.y,()=>drawMite(m)]);
  const x=(TX0+21.5)*T,y=(TY0+18)*T-7;if(vis(x,y))L.push([y+3,()=>{for(let k=0;k<5;k++){const h=still?6:4+abs(sin(clock*(7+k)+k*2))*(k===2?9:6),X=x-6+k*3;box('#7a2a12',X,y-h,3,h);box('#f08a34',X,y-h*.7,2,h*.7);if(k%2===0)box(GLOW[0],X+1,y-h*.4,1,h*.4)}if(!still&&!paused&&random()<cutDt*2.2)puffs.push({x:x+rr(-4,4),y:y-12,vx:rr(-3,5),vy:-rr(10,20),t:0,l:rr(1.4,2.4),r:rr(1.5,3),c:'#4d4b44'});if(!still&&!paused&&random()<cutDt*3)parts.push({x:x+rr(-4,4),y:y+6,z:14,vx:rr(-9,9),vy:rr(-3,3),vz:rr(30,70),c:pick(['#f0a24a','#f08a34','#7a2a12']),s:1})}])}
 
+// your reflection in Ansel's plate. The picture is made between frames, and again when you look different
+let glass=null,glassOf='';
+const glassAt=()=>spot(24.6,6);
+function glassStep(){const m=glassAt(),p=S.p;if(abs(p.x-m.x)>30||p.y-m.y>52||p.y<m.y||glassOf===headOn)return;glass=mk(74,80);const d=rigDir,G=g;rigDir=0;try{bared(()=>rigPic(glass,1))}finally{rigDir=d;g=G}glassOf=headOn}
+// x, y = the foot of the plate
+function reflect(x,y){const p=S.p,dx=p.x-x,dy=p.y-y;if(!glass||glassOf!==headOn||dy<0)return;const a=min(1,(34-abs(dx))/12,(56-dy)/18);if(a<=0)return;g.save();g.beginPath();g.rect(x-6,y-38,13,34);g.clip();g.globalAlpha=a*.8;g.drawImage(glass,round(x-37+dx*.55),round(y-52-dy*.12));g.restore()}
+
 // ---- coming and going ----
 // what a stage is made of: put away while you are on the Landing, so you come back to the same holes in the same walls
 const STAGE=['zone','t','fl','hp','seen','rooms','E','props','items','gate','valves','boss','tries','cleared','arena','door','dgo','shop','said','st','lm','train','falls','live','jobs','hid'];
@@ -158,6 +173,6 @@ function drawRide(x,y){shadow(x,y+7,18);box(INK,x-8,y-13,16,21);box('#8d8c7e',x-
 // the big map: the hall alone, with a name and a word on everybody. Oda's goes over the dot, there is no room beside Halden's
 const TMAP={x:TX0,y:TY0-1.5,w:44,h:27.5,s:14};
 const folkAt=()=>Object.entries(SPOTS).filter(([k])=>k==='oda'||folk.some(e=>e.k===k)).map(([k,s])=>{const e=folk.find(q=>q.k===k),q=e||spot(s.u,s.v);return[q.x,q.y,k]});
-function townMap(c){const M=TMAP,s=M.s;drawMap(c,s,-M.x,-M.y,1);c.imageSmoothingEnabled=false;for(const[x,y,k]of folkAt()){const a=glyphPic(FOLK[k].name,'#e8b45a'),b=glyphPic(DEALS[k].sign,'#e6e0cc'),X=(x/T-M.x)*s,Y=(y/T-M.y)*s,Z=2,put_=(p,y)=>c.drawImage(p,clamp(round(X-p.width*Z/2),2,c.canvas.width-p.width*Z-2),y,p.width*Z,p.height*Z);const up=k!=='oda'&&Y+58<c.canvas.height;c.fillStyle='rgba(11,12,8,.72)';const w=max(a.width,b.width)*Z+8,x0=clamp(round(X-w/2),0,c.canvas.width-w),y0=round(up?Y+9:Y-51);c.fillRect(x0,y0,w,42);put_(a,y0+3);put_(b,y0+21)}}
+function townMap(c){const M=TMAP,s=M.s;drawMap(c,s,-M.x,-M.y,1);c.imageSmoothingEnabled=false;for(const[x,y,k]of folkAt()){const a=glyphPic(FOLK[k].name,'#e8b45a'),b=glyphPic(DEALS[k].sign,'#e6e0cc'),X=(x/T-M.x)*s,Y=(y/T-M.y)*s,Z=2,put_=(p,y)=>c.drawImage(p,clamp(round(X-p.width*Z/2),2,c.canvas.width-p.width*Z-2),y,p.width*Z,p.height*Z);const up=k!=='oda'&&Y+58<c.canvas.height;c.fillStyle='rgba(11,12,8,.72)';const w=max(a.width,b.width)*Z+8,x0=clamp(round(X-w/2),0,c.canvas.width-w),y0=round(up?Y+(k==='ansel'?30:9):Y-51);c.fillRect(x0,y0,w,42);put_(a,y0+3);put_(b,y0+21)}}
 // on top of the light: bulbs that are lit, and who has something to say
 function townTop(vis){if(S.zone!==TOWN)return;bulbs(vis);for(const e of folk)if(e.st!=='idle'&&!e.pet&&vis(e.x,e.y))bubble(e);const q=spot(SPOTS.oda.u,SPOTS.oda.v);if(vis(q.x,q.y))signOver('oda',q.x,q.y-26)}

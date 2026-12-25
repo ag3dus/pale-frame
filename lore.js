@@ -3,12 +3,19 @@
 // t = tale(), what has happened so far: beat = bosses scrapped, slain = machines by kind, open = Halden has done it once
 const FOLK={
  mags:{name:'Mags',post:'Depot',story:[
-   ['m1',t=>1,['You came in on the right side of the counter. The ones who come in on the other side never buy anything.','No tag on you. Everybody has a tag. Well, your scrap spends the same.','Mags. This is the Landing. Six of us, a mule, and nobody giving orders. Look round. Don\'t lean on Tove\'s wall.']],
+   ['m1',t=>1,['You came in on the right side of the counter. The ones who come in on the other side never buy anything.','No tag on you. Everybody has a tag. Well, your scrap spends the same.','Mags. This is the Landing. Seven of us, a mule, and nobody giving orders. Look round. Don\'t lean on Tove\'s wall.']],
    ['m2',t=>t.beat.foreman,['The Foreman, was it. He used to sign for my deliveries. Always spelled my name right.','I\'m not blaming you. I\'m only saying he had nice handwriting.']],
    ['m3',t=>t.beat.governor,['The lamps went down for a second and came back up without him. So they never needed him.','Half my prices were his idea. I\'m keeping them.']],
    ['m4',t=>t.beat.deepwell,['It\'s quiet under the floor. I had got so used to it I thought it was me.','Buy something. I don\'t like how much I can hear.']],
    ['m5',t=>t.open,['Brandt owes me for a belt. Owed. I don\'t know which.','What would he want with it now. It would go round him six times.']]],
   idle:['That cup is mine. No, there is nothing in it. I like having it there.','I count the shelves every morning. I couldn\'t tell you when I last slept, but I can tell you it\'s morning.','I had a shop before. Same shop, I think. Smaller door.','If a thing has a name written inside it, I don\'t sell it. I give it to Tove.']},
+ ansel:{name:'Ansel',post:'Body shop',story:[
+   ['a1',t=>1,['Stand in front of the mirror. No, don\'t fix anything yet. Look first.','Ansel. I hammer out the dents. Some of them are on the inside.']],
+   ['a2',t=>t.beat.foreman,['They brought me the Foreman\'s faceplate to straighten, once. He asked me to leave the dent.','He said it was from a door frame, at home.']],
+   ['a3',t=>t.beat.governor,['The Governor had eleven coats of white on him. Under the last one there was a handprint.','I left it where it was.']],
+   ['a4',t=>t.beat.deepwell,['Nobody ever painted the deep one. No point, they said. Who would see it.','There was a face drawn on the inside of the plate. Two eyes and a mouth, the way a child does it.']],
+   ['a5',t=>t.open,['Brandt came by to use the mirror, after. He had to stand on a crate.','He laughed so much that he had to sit down again.']]],
+  idle:['Everybody asks for the same thing first. Taller.','Most people look in the mirror once and then look at their hands.','Paint covers everything except the walk.','You want the Governor\'s shoulders, you can have the Governor\'s shoulders. I\'m not a snob.','I had red hands when I came here. It took me a week to find out it was only paint.']},
  tove:{name:'Tove',post:'The wall',story:[
    ['t1',t=>1,['Mind the string.','Every one of these came off somebody. I hang them by row, the way they stood. Not by number. They have had enough of numbers.']],
    ['t2',t=>t.beat.foreman,['He had two tags, the Foreman. One said FOREMAN 09. The other was sewn inside the collar.','I can\'t read the sewn one. It\'s in a child\'s writing.']],
@@ -82,6 +89,7 @@ const QUESTS={
 // sign = over the head, job = what they want and where it is, deal = what it pays, one for each time you hand it in, give = when you have it on you, hand = the same once you stand there, rest = when there is nothing left to do
 const DEALS={
  mags:{sign:'Gear shop',job:'Sells gear for scrap. At the counter you can also change class and take your points back.',deal:['Gear for scrap']},
+ ansel:{sign:'New look',job:'Changes how you look. Any shape and any color, for free. It never changes what a part does.',deal:['Any shape, any color']},
  tove:{sign:'Name tags',job:'Wants the name tags off marked machines, the ones that shine.',deal:['3 name tags for 1 skill point','4 name tags for a module: 30% more damage to marked machines','5 name tags for 3 stat points'],give:'Take the name tags to Tove',hand:'Hand over the name tags',rest:'The wall is full. There is nothing left to bring here.'},
  halden:{sign:'Lit cores',job:'Wants lit cores. Slice a nearly dead machine apart and cut through the light in it.',deal:['2 lit cores for a prototype part','4 lit cores for a module: half again as long to slice a machine apart','6 lit cores for 3 stat points'],give:'Take the lit cores to Halden',hand:'Hand over the lit cores',rest:'Has every core that was needed. There is nothing left to bring here.'},
  brandt:{sign:'Sparring',job:'Fights you in the pen. First one down to a quarter loses.',deal:['Win once for plating: a hit no longer stops your swing'],rest:'You won. There is nothing left to fight for here.'},

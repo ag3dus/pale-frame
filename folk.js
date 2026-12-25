@@ -4,6 +4,7 @@
 FACES.hound1=FACES.hound.replaceAll('1.....3','1......').replaceAll('12...23','12....3'); // the one with one ear
 const WORN={
  mags:{sz:1,tw:13,th:9,ll:14,lw:4,W:9,sw:6,sh:3,al:13,aw:3,fw:4,main:'tan',jt:'dark',eye:'#e8b45a',hd:'dome',ch:'barrel',wst:'full',hp:'skirt',pd:'round2',fa:'tube',lg:'pillar',arm:'palm',pack:'box'},
+ ansel:{tw:10,th:8,ll:16,lw:3,W:7,sw:5,sh:3,al:14,aw:3,fw:3,main:'slate',hr:'bone',cr:'rust',lr:'olive',pr:['orange','sea'],jt:'joint',eye:'#e8b45a',hd:'vents',ch:'vest',wst:'full',hp:'skirt',pd:'cube',fa:'cuffs',lg:'boot',arm:'palm',pack:'box'},
  tove:{tw:8,th:8,ll:20,lw:2,W:5,sw:4,sh:2,al:14,aw:2,fw:2,main:'bone',jt:'joint',eye:'#9fc6c2',hd:'hood',ch:'smooth',wst:'cord',hp:'tails',pd:'rag',fa:'wrap',lg:'slim',arm:'palm',pack:'plug'},
  halden:{tw:11,th:8,ll:17,lw:3,W:7,sw:5,sh:3,al:14,aw:3,fw:3,main:'slate',jt:'joint',eye:'#7fc9c6',hd:'lamp',ch:'tac',hp:'pouch',pd:'cube',fa:'cuffs',lg:'boot',arm:'palm',pack:'box'},
  brandt:{sz:.4,tw:11,th:9,ll:17,lw:4,W:7,sw:5,sh:3,al:14,aw:3,fw:4,main:'matte',jt:'joint',eye:'#e08a34',bl:'bone',wp:'cleaver',hd:'cap',ch:'block',wst:'full',hp:'belt',pd:'plank',fa:'brick',lg:'brick',pack:'box'},
@@ -19,7 +20,7 @@ MECH.post=roomFor({tw:10,th:8,ll:15,lw:3,W:6,sw:5,sh:3,al:13,aw:2,fw:3,main:'tan
 
 // ---- where they stand. u, v = tiles from the corner of the hall, d = which way. to = the spots one of them walks between, rest = how long at each. at = where you stand to talk, if that isn't next to them ----
 const UP=-PI/2,FRONT=PI/2;
-const SPOTS={mags:{u:11,v:4.55,d:FRONT,at:[11,6.55]},tove:{u:31.4,v:4.05,d:UP,to:[[31.4,4.05],[34.2,4.05],[29.6,4.05]],rest:[7,14]},halden:{u:21.5,v:4.55,d:UP},brandt:{u:13.9,v:19.4,d:FRONT},pim:{u:22,v:13.6,d:FRONT,to:[[22,13.6],[26.4,13.6],[18,13.6]],rest:[2,6]},esk:{u:36,v:18.05,d:UP,to:[[36,18.05],[40.2,18.05],[33,18.05]],rest:[8,16]},corrin:{u:32.6,v:13.4,d:0},oda:{u:17,v:2.2,at:[17.1,4.7]}};
+const SPOTS={mags:{u:11,v:4.55,d:FRONT,at:[11,6.55]},ansel:{u:26.3,v:6.55,d:UP},tove:{u:31.4,v:4.05,d:UP,to:[[31.4,4.05],[34.2,4.05],[29.6,4.05]],rest:[7,14]},halden:{u:21.5,v:4.55,d:UP},brandt:{u:13.9,v:19.4,d:FRONT},pim:{u:22,v:13.6,d:FRONT,to:[[22,13.6],[26.4,13.6],[18,13.6]],rest:[2,6]},esk:{u:36,v:18.05,d:UP,to:[[36,18.05],[40.2,18.05],[33,18.05]],rest:[8,16]},corrin:{u:32.6,v:13.4,d:0},oda:{u:17,v:2.2,at:[17.1,4.7]}};
 const SIGNAT={pipe:[41,3.7],note:[19,3.6],card:[27,3.6],car:[38,12.6]};
 const spot=(u,v)=>({x:(TX0+u)*T,y:(TY0+v)*T});
 let folk=[];
@@ -28,12 +29,12 @@ function folkIn(){folk=[];mites=[];duel=null;chat=null;$('talk').classList.remov
  if(S.zone===TOWN){for(const k in SPOTS){const s=SPOTS[k];if(WORN[k])folk.push(person(k,s.u,s.v,s.d))}if(t.open)folk.find(e=>e.k==='brandt').st='idle';mitesIn();if(t.dog||t.got.dog){const e=person('biscuit',5.6,8.4,0);e.pet=1;folk.push(e)}}
  else for(const o of S.props)if(o.q==='dog'&&!o.done){const e=person('biscuit',o.x/T-TX0,o.y/T-TY0,FRONT);e.shy=o;folk.push(e)}}
 // every tick of the world: they walk to where they were going, turn to whoever is talking to them, and nobody walks through anybody
-function folkStep(dt){if(!folk.length)return;const p=S.p;mitesStep(dt);
+function folkStep(dt){if(!folk.length)return;const p=S.p;mitesStep(dt);if(S.zone===TOWN)glassStep();
  for(const e of folk){const s=SPOTS[e.k],d=hypot(p.x-e.x,p.y-e.y),me=atan2(p.y-e.y,p.x-e.x);
   if(e.st!=='idle'){
    if(e.shy){e.dir=me;if(d<120&&los.path&&shown(e)&&once('dogs'))hear(RADIO.dogs,6);if(d<30&&(e.near=(e.near||0)+dt)>1.1){foundDog(e);return}if(d>=30)e.near=0}
    else if(e.pet){if(d>34){const v=min(96,20+d);e.dir=me;move(e,cos(me)*v*dt,sin(me)*v*dt,4)}else e.dir=me}
-   else if(chat?.e===e){if(s.to||e.k==='halden'||e.k==='brandt'||e.k==='corrin')e.dir=me;e.w=max(e.w,2)}
+   else if(chat?.e===e){if(s.to||['halden','brandt','corrin','ansel'].includes(e.k))e.dir=me;e.w=max(e.w,2)}
    else if(s?.to){const q=spot(...s.to[e.n]),X=q.x-e.x,Y=q.y-e.y,L=hypot(X,Y);if(L>1.5){if(d>21||cos(me-atan2(Y,X))<0){const v=min(L,(e.k==='pim'?34:19)*dt);e.dir=atan2(Y,X);e.x+=X/L*v;e.y+=Y/L*v;e.wk+=v*gaitRate(e)}}else{e.dir=e.d0;if((e.w-=dt)<0){e.w=rr(...s.rest);e.n=(e.n+1)%s.to.length}}}
    else e.dir=e.d0;
    if(e.k==='halden'&&chat?.e!==e&&random()<dt*1.5){fx.sparks(e.x+rr(-2,4),e.y-13,-PI/2,2);if(flares.length)flares[flares.length-1].s=3}}
@@ -46,6 +47,7 @@ function folkWants(e,R,dir,fwd){const q=clock+e.br*7,side=(sd,k)=>[(dir===2?sd*-
  if(R.moving)return['low',{g:side(1,-fwd),l:side(-1,fwd)},.28];
  if(e.k==='tove'){const a=floor(q/4.6)%2,z=9+sin(q*1.1)*1.4;return['reach'+a,a?{g:[4.6,5,-4],l:[7,-3.4,z]}:{g:[7,3.4,z],l:[4.6,-5,-4]},.7]}
  if(e.k==='halden')return['bench',{g:[8.4,3.2,-4.6+sin(q*6)*.7],l:[8,-4.2,-5.4],ln:2,cr:.6},.4];
+ if(e.k==='ansel'){const a=q*4.4,up=q%11<7.5;return up?['buff',{g:[8.2,3.4+cos(a)*1.8,-1+sin(a)*1.8],l:[5.4,-6.2,-9.4],ln:1.2,tw:-.08},.4]:['step',{g:side(1,0),l:[5.2,-4.2,-2.6],ln:-1.4,tw:.1},.6]} // rubs a face until it shines, then leans back to look at it
  if(e.k==='esk'){const a=sin(q*1.4);return['tend',{g:[8.4+a*1.6,3.6,-9.4],l:[7.4-a*1.2,-4,-9.8],ln:4.4,cr:3},.5]}
  if(e.k==='pim'&&hypot(S.p.x-e.x,S.p.y-e.y)<70&&q%7<2)return['wave',{g:[2.4,6,7+sin(clock*11)*1.5],l:side(-1,0),ln:-.6},.22];
  return['stand',{g:side(1,sin(q*1.2)*.3),l:side(-1,-sin(q*1.2)*.3),ln:e.k==='pim'?-1.6+sin(q*2.4)*.8:0},.35]}
@@ -59,6 +61,7 @@ const ready=id=>!!tale().q[id]&&left(id)>0&&(id==='tapes'?inHand(id)>0:inHand(id
 const offered=id=>!tale().q[id]&&!(id==='spar'&&tale().open);
 const news=k=>!!unread(k)||asksOf(k).some(id=>offered(id)||ready(id));
 // who or what you are standing next to
+const SHOPS={mags:['Open the depot','shop','What will it be.'],ansel:['Change your look','look','So. Who are we today.']}; // the two who open a page
 const REACH={talk:38,sign:22};
 function someone(){const p=S.p;let b=null,m=1;for(const k in SPOTS){const s=SPOTS[k],e=folk.find(q=>q.k===k);if(k==='brandt'&&tale().open)continue;if(!e&&k!=='oda')continue;const q=s.at?spot(...s.at):e,d=hypot(q.x-p.x,q.y-p.y)/REACH.talk;if(d<m){m=d;b={k:'talk',who:k}}}
  const L=Object.entries(SIGNAT);if(tale().open)L.push(['empty',[SPOTS.brandt.u,SPOTS.brandt.v+.9]]);for(const[id,at_]of L){const q=spot(...at_),d=hypot(q.x-p.x,(q.y-p.y)*1.4)/REACH.sign;if(d<m){m=d;b={k:'sign',id}}}if(!b){const e=folk.find(q=>q.pet);if(e&&hypot(e.x-p.x,e.y-p.y)<26&&p.wk===0)b={k:'sign',id:'dog'}}return b||undefined}
@@ -70,7 +73,7 @@ const labelOf=o=>o.k==='talk'?(o.who==='oda'?'Listen to the set':'Talk to '+FOLK
 
 // ---- the talk box. One line at a time, whatever they have to say, then what they want ----
 let chat=null; // {k: who, e: their machine, L: lines, i: which one, n: letters shown so far, end: what happens after, pick: buttons, at: where to look}
-const VOICE={mags:210,tove:330,halden:180,brandt:120,pim:520,esk:270,corrin:98,oda:390};
+const VOICE={mags:210,ansel:150,tove:330,halden:180,brandt:120,pim:520,esk:270,corrin:98,oda:390};
 function speak(k){const e=folk.find(q=>q.k===k),s=SPOTS[k];letGo();cardT=0;$('card').classList.remove('on');chat={k,e,L:[],i:0,n:0,at:e?[e.x,e.y-16]:Object.values(spot(s.u,s.v))};$('talk').classList.add('on');$('hud').classList.add('talking');$('talk').classList.remove('plain');portrait($('tkf'),k);next(1)}
 // their name, their place, and what they are for. That line stays up the whole time
 const whoIs=()=>{if(chat.k)$('talk').querySelector('h3').innerHTML=`${FOLK[chat.k].name}<small>${FOLK[chat.k].post}</small><span>${jobOf(chat.k)}</span>`};
@@ -92,12 +95,12 @@ function next(first){const t=tale(),k=chat.k,s=unread(k),more=()=>next();
   if(id==='tapes'&&q&&inHand('tapes')>0){const T_=TAPES[t.played++];if(t.played>=TAPES.length)q.step=1;return tell_([T_],()=>{S.p.sp=(S.p.sp||0)+1;toast('+1 stat point','up');snd('level');more()})}
   if(q&&ready(id)&&id!=='tapes'){const n=q.step++,m=Q.need[n];if(id==='tags')t.given+=m;if(id==='cores')t.lights=(t.lights||0)+m;return tell_(Q.done[n],()=>{pay(id,n);more()})}
   if(offered(id)){t.q[id]={step:0};return tell_(Q.ask,()=>{toast(`${FOLK[k].name}: ${DEALS[k].deal[0].split(':')[0]}`,'up');snd('gear');if(S.zone===TOWN&&Q.now){choose();return}more()})}}
- if(!first)return k==='mags'?shopAsk():stopTalk();
+ if(!first)return SHOPS[k]?tell_([SHOPS[k][2]],0,shopPick(k)):stopTalk();
  // nothing new. What they are waiting for, or whatever is on their mind
  const w=asksOf(k).find(id=>t.q[id]&&left(id)>0),F=t.said['n_'+k]=(t.said['n_'+k]??-1)+1;
  if(w&&(F%2===0||QUESTS[w].now))return tell_([QUESTS[w].wait],QUESTS[w].now?0:stopTalk,QUESTS[w].now?penPick():null);
- const I=FOLK[k].idle;tell_([I[(w?F>>1:F)%I.length]],stopTalk,k==='mags'?shopPick():null)}
-const shopPick=()=>[['Open the depot',()=>{stopTalk();openPanel('shop')}],['Leave',stopTalk]],shopAsk=()=>tell_(['What will it be.'],0,shopPick()),penPick=()=>[[QUESTS.spar.now,startDuel],['Not now',stopTalk]],choose=()=>tell_([QUESTS.spar.wait],0,penPick());
+ const I=FOLK[k].idle;tell_([I[(w?F>>1:F)%I.length]],stopTalk,SHOPS[k]?shopPick(k):null)}
+const shopPick=k=>[[SHOPS[k][0],()=>{stopTalk();openPanel(SHOPS[k][1])}],['Leave',stopTalk]],penPick=()=>[[QUESTS.spar.now,startDuel],['Not now',stopTalk]],choose=()=>tell_([QUESTS.spar.wait],0,penPick());
 
 // ---- faces for the talk box, out of the same renderer ----
 const SHOTS={},FACEPX=28;

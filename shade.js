@@ -5,8 +5,9 @@ const GLOWS=new Set;for(const k in MECH)for(const c of[MECH[k].eye,coreOf(MECH[k
 // your eye makes its own light and your joints can glow, whatever colour you gave them
 const GLOW0=[...GLOWS];function ownLight(eye,jnt){const n=c=>parseInt(c.slice(1),16);GLOWS.clear();for(const v of GLOW0)GLOWS.add(v);if(eye)for(const c of eye.slice(0,2))GLOWS.add(n(c));JOINTED.clear();for(const v of JOINT0)JOINTED.add(v);if(jnt)for(const c of jnt.slice(0,3))JOINTED.add(n(c))}
 const JOINTED=new Set;for(const r of['joint','flesh',...Object.values(MECH).map(m=>m.jt)])for(const c of(RAMP[r]||[]).slice(0,3))JOINTED.add(parseInt(c.slice(1),16));const JOINT0=[...JOINTED];
+let studio=0;                            // a picture for a menu: one lamp in front, up and to the left, wherever you are
 let lampsNow=[];                         // lamps burning this frame, with their strength
-function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{const dx=lx-x,dy=ly-y,d=hypot(dx,dy);if(d>=r)return;const i=I*(1-d/r)**1.2;if(i<.05)return;const n=hypot(dx,dy*1.1,z*40)||1;L.push({x:dx/n,y:dy*1.1/n,z:z*40/n,i:i*a,w:i,c})};
+function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{const dx=lx-x,dy=ly-y,d=hypot(dx,dy);if(d>=r)return;const i=I*(1-d/r)**1.2;if(i<.05)return;const n=hypot(dx,dy*1.1,z*40)||1;L.push({x:dx/n,y:dy*1.1/n,z:z*40/n,i:i*a,w:i,c})};if(studio){add(x-30,y-26,400,.98,[1.03,1,.94],1);return L}
   for(const[l,a]of lampsNow)if(hypot(l.x-x,l.y-y)<l.r&&(l.path||lampLight(l))&&l.path&&sc.isPointInPath(l.path,x,y))l.k==='sky'?add(l.x,l.y-8,l.r*1.15,.8,lampC(l).split(',').map(v=>v/200),1.1,a):add(l.x,l.y-14,l.r*1.15,1.5,lampC(l).split(',').map(v=>v/200),.45,a);
  for(const b of blasts)add(b.x,b.y-8,b.r*3.6,2.4,[1.35,.95,.55]);
  for(const c of clashes)add(c.x,c.y,[70,110,170][c.n],2*clashLight(c),[1.3,1.02,.7],.35);

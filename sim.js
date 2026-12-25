@@ -7,7 +7,7 @@ const key={},stick={x:0,y:0},want={},aim={on:0,x:0,y:0};let held=false,held2=fal
 
 function newHero(){return{x:0,y:0,hp:1e9,pr:1e9,lvl:1,xp:0,pts:0,sk:{lance:1},sp:0,st:{},up:{},inv:[],eq:{weapon:{id:1,slot:'weapon',type:'blade',name:'Issue Sword',rar:0,lvl:1,aff:[],val:10},weapon2:{id:4,slot:'weapon',type:'rivet',name:'Issue Rivet Gun',rar:0,lvl:1,aff:[],val:10},legs:null,plating:{id:2,slot:'plating',name:'Issue Hull Plate',rar:0,lvl:1,aff:[],val:30},boiler:{id:3,slot:'boiler',name:'Issue Cell Pack',rar:0,lvl:1,aff:[],val:0},module:null},ar:{},
  scrap:0,kits:KITS,smashed:0,kills:0,face:0,dash:0,dw:0,inv_t:0,vx:0,vy:0,sw:-1,hit:0,wk:0,cd:{},over:0}}
-function newGame(){S={v:1,bio:1,sword:1,yoke:1,id:10,tier:0,zone:0,time:0,p:newHero(),won:0};stats();buildZone();stats()}
+function newGame(){S={v:1,bio:1,sword:1,yoke:1,guise:1,id:10,tier:0,zone:0,time:0,p:newHero(),won:0};stats();buildZone();stats()}
 const statN=k=>{const n=S.p.st?.[k]||0;return n<=LEVEL.soft?n:LEVEL.soft+(n-LEVEL.soft)/2},rank=k=>S.p.up?.[k]||0;
 function stats(){const p=S.p,s={},u={};for(const k in p.eq){const it=p.eq[k];if(!it)continue;for(const[a,v]of it.aff)s[a]=(s[a]||0)+v;if(it.uniq)u[it.uniq]=1}
  const g=k=>(s[k]||0)/100,L=p.lvl-1,w=p.eq.weapon,fr=frameOf(p.eq),q=k=>STATS[k].own*L+STATS[k].pt*statN(k); // q = what levels and points add to a stat

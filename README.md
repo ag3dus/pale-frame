@@ -109,6 +109,7 @@ Between stages the lift stops at the Landing, a small settlement of machines tha
 | --- | --- | --- |
 | Mags | The depot | Your scrap. This is a full shop |
 | Halden | The workshop | Lit cores, sliced out of nearly dead machines |
+| Ansel | The mirror beside the workshop | Nothing. Changes how you look, for free |
 | Tove | The wall of tags | Name tags, dropped by marked machines |
 | Pim | The square | Fuse boxes, hidden in the stages |
 | Esk | The garden | Seed tins, hidden in the stages |
@@ -140,9 +141,14 @@ Some rooms are filled with a planned group instead of a random mix.
 
 Press Z and everything slows to a crawl except you. Swinging and shooting cost nothing extra while it runs. It burns stamina and stops just before you run dry. Your eye lights up while it lasts, and you leave a faint trail when you move.
 
-## Colors
+## Appearance
 
-The gear screen sets the colors of the armor, the trim, the joints and the eye, from a preset or a color you pick. Weapons keep their own. Your lightning takes the color of your eye.
+How the mech looks is separate from what it wears, and can only be changed on the Landing. Talk to Ansel, or open the Look page there.
+
+- Head, body, shoulders, legs and each arm can take the shape of any of 21 machines or of the standard frame. Shapes keep the size of the part that is really fitted, and never change what it does.
+- The armor, the trim, the joints and the eye have a color each, and every part can have one of its own on top of that. Colors come from a preset or from a color you pick.
+- An arm that is itself a weapon keeps its forearm, and weapons keep their colors. Lightning takes the color of the eye.
+- Every choice can be undone, and nothing costs anything.
 
 ## Code
 
@@ -175,4 +181,5 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `cut.js` | Slow-motion slicing |
 | `sound.js`, `modem.js`, `music.js` | Synthesized sound effects, the machines' modem screams, and the chiptune soundtrack |
 | `ui.js`, `title.js`, `font.js` | Menus, the title screen, the pixel font of the damage numbers |
+| `guise.js` | How the mech looks apart from what it wears, and the page that changes it |
 | `main.js`, `debug.js` | Input, the main loop, saving, debug tools |
