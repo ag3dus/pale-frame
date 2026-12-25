@@ -75,6 +75,8 @@ Ten guns, all of them ballistic. Some do more than shoot straight:
 
 Heads, bodies, arms and legs come off the machines you fight, and every one of them fits on you with the shape it had on them. Every part also brings a bonus of its own, such as speed, damage, health or a faster reload.
 
+Bosses can be taken apart as well. At four points in the fight a boss is torn open and stays down for a moment, and pressing E up close pulls off an arm, later a leg, and at the very end its head. A boss without arms does not stop: it kicks, it jumps on you with its whole weight, and once both legs are gone it bounces around the room and throws its body at you. Its shadow on the floor shows where it will land.
+
 Most arms end in a hand that can hold any weapon. Four of them end in a weapon instead: the Butcher Arm (a blade), the Gunner Arm (a gun), the Deepwell's Arm (a drill) and the Governor's Arm (a triple barrel). The first pair of arms replaces your own, and there is room for two more on your back.
 
 ### Sizes
@@ -151,6 +153,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `sim.js` | Rules: hero, machines, bosses, loot, progress |
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
+| `maim.js` | What a boss does once its arms and legs are off |
 | `town.js`, `folk.js`, `lore.js` | The Landing, the people on it with their quests, and every word they say |
 | `class.js` | The six classes: their rules, their skills, and the class page |
 | `rivals.js` | The five machines that match the classes |

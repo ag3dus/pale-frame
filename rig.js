@@ -3,8 +3,8 @@
 const BLOWS={longblade:['fall','sweep'],hare:['sweep','fall'],twinblade:['fall','fall','shear'],
  headsman:['flat','sweep'],mower:['reap','sweep'],shade:['stab'],conductor:['cross'],bastion:['slam'],
  welder:['hay','hook','cross'],breacher:['slam'],bulwark:['cross','hay'],foreman:['slam'],
- one:['hay','cross'],none:['kick'],stumps:['lunge']};
-const STRIKES={jab:'L',hook:'L',cross:'R',gut:'R',upper:'R',hay:'R',lunge:'R',slam:'both',kick:'leg'}; // the limb that does it
+ one:['hay','cross'],none:['boot'],stumps:['lunge']};
+const STRIKES={jab:'L',hook:'L',cross:'R',gut:'R',upper:'R',hay:'R',lunge:'R',slam:'both',kick:'leg',boot:'leg'}; // the limb that does it
 const TWOHAND={longblade:-5,headsman:-5,mower:-9}; // both hands on one weapon: how far along it the other one holds
 const TOOL={blade:15,ram:4,claw:4,fist:4,gun:9,drill:15}; // how far whatever an arm ends in sticks out past the wrist
 const EDGES={blade:{L:29},cleaver:{L:28},knife:{L:15},reaper:{L:28,b:19,w:6}}; // how far the tip of what they hold is from the grip. b = and how long the blade across its end is, w = how far that bends back
@@ -31,7 +31,7 @@ function blowPose(e,w,t){t=min(t,2);const Q=w.b?keyAt(w.k,t):punchAt(w.k,t),P={g
 // your pose on a body of another size: longer arms reach further, wider shoulders carry the hands further out, longer legs take longer steps
 function fitted(o,P){const z=o.al/13,w=o.W-6*z,f=o.ll/17,v=h=>[h[0]*z,h[1]*z+Math.sign(h[1])*w*min(1,abs(h[1])/6),h[2]*z],g_=v(P.g),q={...P,g:g_,b:[P.tw||0,P.ln||0,P.cr||0],ft:P.ft&&P.ft.map(c=>c*f)};q.l=P.hold?g_.map((c,i)=>c+P.d[i]*P.hold*z):v(P.l);return q}
 // how far it is off the floor, and where the middle of its chest is on the screen in this pose
-const liftOf=e=>{const f=FOES[e.k];if(e.up>0)return e.up;return f.fly?(f.boss?10:15)+sin(clock*3+e.x)*1.5:e.st==='leap'?sin(clamp(1-(e.tm-since())/.42,0,1)*PI)*22:e.st==='pounce'?sin(clamp(1-(e.tm-since())/(e.tw||.34),0,1)*PI)*9:!man(e)?0:legsLost(e)===1&&e.mv?abs(sin(e.wk*1.4))*3:hopOf(e)};
+const liftOf=e=>{const f=FOES[e.k];if(e.up>0)return e.up;return f.fly?f.boss&&armless(e)?0:(f.boss?10:15)+sin(clock*3+e.x)*1.5:e.st==='leap'?sin(clamp(1-(e.tm-since())/.42,0,1)*PI)*22:e.st==='pounce'?sin(clamp(1-(e.tm-since())/(e.tw||.34),0,1)*PI)*9:!man(e)?0:legsLost(e)===1&&e.mv?abs(sin(e.wk*1.4))*3:hopOf(e)};
 function chestAtOf(e,k,V,fr,lift=0){const q=skel(k,V.dir,fr);return[e.x+q.U*(V.dir===2?V.m:1),e.y+FOES[e.k].r+2+sinkOf(e)-lift-q.h+q.top+(q.z>1?q.o.sh:4)]}
 const boneOf=o=>o.al/13;
 // what a blow is touching at moment t: a line on the screen for each limb, from the grip (or the elbow) out to the tip.
@@ -86,6 +86,9 @@ function foeWants(e,R,dir,fwd,s,d,runs){if(e.folk&&e.st!=='idle')return folkWant
  if(st==='dead')return['dead',S_.sag,.3];
  if(st==='idle')return['off',S_.off,.3];
  if(e.rk>0)return reelT(e)<.27?['flung',S_.flung,.07]:['sag',S_.sag,.28];
+ if(e.flat&&st==='daze')return['flat',{...S_.sag,ln:8.6,cr:8.4+sin(clock*3)*.3,ft:[-9,7,0,0]},.07];
+ if(boss&&st==='drop')return e.n===0?['coil',S_.coil,.2]:e.n<4?['tuck',{...S_.sag,ln:-1.4,cr:3.4,ft:[-3,5,7,10]},.16]:['fall',{...S_.sag,ln:7,cr:2,ft:[-9,-6,3,2]},.06];
+ if(boss&&st==='bounce')return e.n&&e.up>9?['tuck',{...S_.sag,ln:1.5,cr:2,ft:[-3,4,3,4]},.08]:['coil',S_.coil,.1];
  if(e.stun>0||st==='daze')return['sag',{...S_.sag,ln:4+sin(clock*2.2)*.7,tw:.2+sin(clock*1.7)*.12},.2];
  if(gun){const own=gun==='armgun',q=own?{...armAim(WEAPONS.armgun,s<.5?s*2:-1,1,1,6),l:[1,-7.4,-13]}:{...S_.aim1};
   if(!own&&s<.5){const k=1-ease(s,.03,.5);q.g=[14-5*k,3,-1+5*k];q.d=dirOf(48*k,0);q.ln=.6-3*k}
@@ -94,7 +97,7 @@ function foeWants(e,R,dir,fwd,s,d,runs){if(e.folk&&e.st!=='idle')return folkWant
  // a blow on its way through: it has the body until it has gone past, and longer if nothing else is waiting
  const w=e.sw,busy=['wind','draw','crouch','slam','shove','slabs'].includes(st)&&!(st==='slam'&&!e.n);
  if(w&&s<STROKE+FOLLOW*(busy?.26:.92))return['a'+w.n,blowPose(e,w,strokeT(s)),.05];
- if((st==='wind'||st==='shove'||st==='slam'&&e.n||st==='slabs')&&e.wu)return['a'+e.wu.n,blowPose(e,e.wu,windT(left+(boss?0:STROKE),all+(boss?0:STROKE),e.k==='headsman'&&e.wu.k==='slam'?.42:.72)*(e.wu.k==='mow'&&e.wu.b?.42/WOUND:1)),.14];
+ if((st==='wind'||st==='shove'||st==='slam'&&e.n||st==='slabs')&&e.wu)return['a'+e.wu.n,blowPose(e,e.wu,windT(left+(boss&&st!=='wind'?0:STROKE),all+(boss&&st!=='wind'?0:STROKE),e.k==='headsman'&&e.wu.k==='slam'?.42:.72)*(e.wu.k==='mow'&&e.wu.b?.42/WOUND:1)),.14];
  {const q=RIVALS[e.k]&&rivalWants(e,R,dir,fwd,runs,left);if(q)return q}
  if(st==='wind')return['clutch',left<.13?S_.burst:S_.clutch,left<.13?.1:.22]; // a Burster folds up round its core, then it can't hold it in
  if(st==='draw')return['drawn',S_.drawn,.3];if(st==='dash')return['rush',S_.rush,.1];

@@ -44,7 +44,7 @@ function touchDown(e){const w=e.sw,a=e.dir,big=w.k==='slam'&&!w.b,z=boneOf(mechO
 function blowStep(e,dt,d){if(e.sw&&!e.fell&&e.sc>=STROKE){e.fell=1;touchDown(e)}if(!(e.lv>0))return;e.lv-=dt;sideBlow(e);if(e.ally>0)return;const p=S.p;
  if(e.sw?!crossed(e,dt):!(hypot(p.x-e.x,p.y-e.y)<FOES[e.k].r+8))return;
  e.lv=0;const hp=p.hp;if(hurtHero(e.lp,e.x,e.y,0,e)!=='p'&&p.hp<hp){fx.kick(e.dir,4);fx.stop(.05);if(e.sw?.b&&e.sw.k==='hook'){const K=RIVAL.mower;p.vx=-cos(e.dir)*K.pull;p.vy=-sin(e.dir)*K.pull;windUp(e,K.next,e.dir,'wind','reap')}}} // hooked: it has you where it wants you
-function incoming(e,d){const r=PACE.tempo; // seconds until it lands on you, or null
+function incoming(e,d){const r=FOES[e.k].boss?1:PACE.tempo; // seconds until it lands on you, or null
  const x=man(e)&&!gunIn(e)&&e.k!=='kettle'?STROKE:0;switch(e.st){case'crouch':return e.k==='hound'?e.tm/r+max(0,d-17)/POUNCE.v:null;case'pounce':return max(0,d-17)/POUNCE.v;case'wind':return e.tm/r+x;case'sight':return e.tm/r;case'draw':case'dash':{const q=dashOf(e);return(e.st==='draw'?e.tm/r:0)+max(0,d-q.stop)/q.v+x}case'mow':return e.tm/2;case'leap':return e.tm+x;case'run':return max(0,d-19)/(FOES[e.k].boss?215:190);default:return null}}
 function foresee(e,d){const t=incoming(e,d);if(t===null){e.cq=0;return}if(e.cq||t>CUE.lead)return;e.cq=1;warn(e,e.k!=='kettle')}
 function warn(e,ok){e.gl=CUE.lead;e.gc=ok?1:0;snd(ok?'cue':'warn')}
