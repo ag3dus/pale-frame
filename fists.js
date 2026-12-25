@@ -40,7 +40,7 @@ function drawFists(){const p=S.p;if(p.over||cut||rip||p.sw>=0||locked()||lent||p
 // ---- four bare arms. The second pair hangs behind you and lets the first one box. It only comes out for the big ones, and then it throws the same blow right beside the fist you know ----
 // i = 2 the right one, 3 the left one
 const backArms=()=>D.arms.filter(A=>A.i>1&&isMelee(A)),joins=(m,i)=>!!m&&(m.back==='both'||m.back===(i&1?'L':'R'));
-const beside=(v,s)=>[v[0]-2,v[1]+s*2.4,v[2]+(v[2]<-6?4.5:6)];
+const beside=(v,s)=>[v[0]-2,v[1]+s*(BACK.hand[1]+.8),v[2]+(v[2]<-6?4.5:6)];
 // what the second pair adds to a hit: it goes in with the fist that lands, as one blow and one number
 const backing=m=>backArms().reduce((n,A)=>n+A.dmg*A.w.dmg*(m.fin?A.w.fin*D.fin:1),0);
 

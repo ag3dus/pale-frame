@@ -7,7 +7,7 @@ const key={},stick={x:0,y:0},want={},aim={on:0,x:0,y:0};let held=false,held2=fal
 
 function newHero(){return{x:0,y:0,hp:1e9,pr:1e9,lvl:1,xp:0,pts:0,sk:{lance:1},sp:0,st:{},up:{},inv:[],eq:{weapon:{id:1,slot:'weapon',type:'blade',name:'Issue Sword',rar:0,lvl:1,aff:[],val:10},weapon2:{id:4,slot:'weapon',type:'rivet',name:'Issue Rivet Gun',rar:0,lvl:1,aff:[],val:10},legs:null,plating:{id:2,slot:'plating',name:'Issue Hull Plate',rar:0,lvl:1,aff:[],val:30},boiler:{id:3,slot:'boiler',name:'Issue Cell Pack',rar:0,lvl:1,aff:[],val:0},module:null},ar:{},
  scrap:0,kits:KITS,smashed:0,kills:0,face:0,dash:0,dw:0,inv_t:0,vx:0,vy:0,sw:-1,hit:0,wk:0,cd:{},over:0}}
-function newGame(){S={v:1,bio:1,sword:1,id:10,tier:0,zone:0,time:0,p:newHero(),won:0};stats();buildZone();stats()}
+function newGame(){S={v:1,bio:1,sword:1,yoke:1,id:10,tier:0,zone:0,time:0,p:newHero(),won:0};stats();buildZone();stats()}
 const statN=k=>{const n=S.p.st?.[k]||0;return n<=LEVEL.soft?n:LEVEL.soft+(n-LEVEL.soft)/2},rank=k=>S.p.up?.[k]||0;
 function stats(){const p=S.p,s={},u={};for(const k in p.eq){const it=p.eq[k];if(!it)continue;for(const[a,v]of it.aff)s[a]=(s[a]||0)+v;if(it.uniq)u[it.uniq]=1}
  const g=k=>(s[k]||0)/100,L=p.lvl-1,w=p.eq.weapon,fr=frameOf(p.eq),q=k=>STATS[k].own*L+STATS[k].pt*statN(k); // q = what levels and points add to a stat
@@ -27,13 +27,16 @@ function gainXp(n){const p=S.p,a=D,l=p.lvl;p.xp+=round(n);while(p.xp>=needXp(p.l
 function resetPoints(){const p=S.p;p.sk=freeSk(p.cls);p.sk5='';p.st={};p.up={};p.pts=p.lvl-1;p.sp=LEVEL.points*(p.lvl-1);stats()}
 
 // ---- loot ----
+// a yoke for the back arms (yoke.js draws it). Its number is how much harder they hit when they hang from it
+function mkYoke(lvl,rar){const it={id:++S.id,slot:'back',name:'Outrigger',rar,lvl,aff:[]};finish(it,RAR[rar].a);return it}
+const hasYoke=()=>[...Object.values(S.p.eq),...S.p.inv].some(i=>i?.slot==='back');
 function mkItem(lvl,luck=0,force){
  if(force){const it={id:++S.id,slot:force.slot,type:force.type,name:force.name,rar:3,lvl,uniq:force.uniq,text:force.text,aff:[]};finish(it,2);return it}
- const r=random()-luck-(D.luck||0),rar=r<.05?3:r<.2?2:r<.52?1:0,slot=pick(['weapon','weapon','plating','boiler','module']),it={id:++S.id,slot,rar,lvl,aff:[]};
- if(slot==='weapon'){it.type=pick(random()<.45?MELEE:GUNS);it.name=WEAPONS[it.type].name}else it.name=pick(BASES[slot]);
+ const r=random()-luck-(D.luck||0),rar=r<.05?3:r<.2?2:r<.52?1:0,slot=lvl>2&&random()<.06?'back':pick(['weapon','weapon','plating','boiler','module']),it={id:++S.id,slot,rar,lvl,aff:[]};
+ if(slot==='weapon'){it.type=pick(random()<.45?MELEE:GUNS);it.name=WEAPONS[it.type].name}else it.name=slot==='back'?'Outrigger':pick(BASES[slot]);
  if(slot==='module'&&!rar)it.rar=1;finish(it,RAR[it.rar].a);
  it.name=[['Worn','Yard','Spare'],['Machined','Certified','Trued'],['Prototype','Test-bed','Unlisted'],['Oda\'s','Night Shift','Last-Run']][it.rar][it.id%3]+' '+it.name;return it}
-function finish(it,n){const m=RAR[it.rar].m*pow(it.lvl)*rr(.94,1.08);it.val=round(it.slot==='weapon'?10*m:it.slot==='plating'?30*m:it.slot==='boiler'?(8+it.lvl*2)*RAR[it.rar].m:0);
+function finish(it,n){const m=RAR[it.rar].m*pow(it.lvl)*rr(.94,1.08);it.val=round(it.slot==='weapon'?10*m:it.slot==='plating'?30*m:it.slot==='boiler'?(8+it.lvl*2)*RAR[it.rar].m:it.slot==='back'?min(60,18+8*it.rar+it.lvl):0);
  const ks=Object.keys(AFFIX).sort(()=>random()-.5).slice(0,n);it.aff=ks.map(k=>[k,ri(AFFIX[k][1],AFFIX[k][2])])}
 const worth=it=>round((8+it.lvl*4)*(1+it.rar*1.1));
 function scrap(x,y,n){n=round(n*D.scrap);for(let k=0;k<min(n,8);k++)S.items.push({k:'scrap',n:ceil(n/min(n,8)),x:x+rr(-7,7),y:y+rr(-7,7)})}
@@ -93,7 +96,7 @@ function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!sp
  if(e.el||random()<(e.k==='tick'?.04:.13))dropItem(mkItem(e.lvl,e.el?.22:0),e.x,e.y);
  if(e.el==='volatile'||e.k==='kettle')S.booms.push({x:e.x,y:e.y,t:.25,r:36,d:f.dmg*1.2*pow(e.lvl),b:3,env:1});
  if(f.boss){S.boss=2;S.cleared=1;S.marks=[];S.shots=S.shots.filter(s=>!s.foe);S.E.forEach(q=>{if(q!==e&&!q.dead&&q.add){q.dead=1;fx.bits(q.x,q.y,['#cfd8d8','#ff9a4a'],12)}});
-  dropItem(mkItem(e.lvl+1,0,UNIQ[e.k]),e.x,e.y);for(let k=0;k<2;k++)dropItem(mkItem(e.lvl+1,.35),e.x,e.y);scrap(e.x,e.y,60+e.lvl*8);for(let k=0;k<3;k++)S.items.push({k:'heal',x:e.x+rr(-20,20),y:e.y+rr(-20,20)});
+  dropItem(mkItem(e.lvl+1,0,UNIQ[e.k]),e.x,e.y);for(let k=0;k<2;k++)dropItem(mkItem(e.lvl+1,.35),e.x,e.y);if(e.k==='foreman'&&!hasYoke())dropItem(mkYoke(e.lvl+1,1),e.x,e.y);scrap(e.x,e.y,60+e.lvl*8);for(let k=0;k<3;k++)S.items.push({k:'heal',x:e.x+rr(-20,20),y:e.y+rr(-20,20)});
   fx.shake(12);fx.stop(.25);fx.slow(1.1);setGate(0);const c=mid(AR);S.props.push({k:'lift',x:c.x,y:c.y});circleTiles(c.x,c.y,20,99);
   toast(f.name+' is scrap','boss');if(S.zone===2){S.won++;say('win',1)}save()}}
 function boom(b){fx.blast(b.x,b.y,b.r);snd('boom');circleTiles(b.x,b.y,b.r,b.b,b.mine);

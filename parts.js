@@ -27,8 +27,8 @@ const BODIES={
  foreman:{name:"Foreman's Hull",aff:['hp',18]},governor:{name:"Governor's Ribs",aff:['regen',35]},deepwell:{name:"Deepwell's Hull",aff:['guard',10]}};
 const PARTS={arm:ARMS,head:HEADS,leg:LEGS,body:BODIES},baseOf=k=>k.split(/[+~]/)[0]; // 'welder~b+fast' is a heavy one in a marked machine's own colours
 // where things fit on the rig
-const SOCK={weapon:'Right hand',weapon2:'Left hand',weapon3:'Right back hand',weapon4:'Left back hand',arm1:'Right arm',arm2:'Left arm',arm3:'Right back arm',arm4:'Left back arm',head:'Head',body:'Body',legs:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
-const FITS={weapon:['weapon','weapon2','weapon3','weapon4'],arm:['arm3','arm4','arm2','arm1'],head:['head'],body:['body'],leg:['legs'],plating:['plating'],boiler:['boiler'],module:['module']};
+const SOCK={weapon:'Right hand',weapon2:'Left hand',weapon3:'Right back hand',weapon4:'Left back hand',arm1:'Right arm',arm2:'Left arm',arm3:'Right back arm',arm4:'Left back arm',head:'Head',body:'Body',legs:'Legs',back:'Back',plating:'Plating',boiler:'Battery',module:'Module'};
+const FITS={weapon:['weapon','weapon2','weapon3','weapon4'],arm:['arm3','arm4','arm2','arm1'],head:['head'],body:['body'],leg:['legs'],back:['back'],plating:['plating'],boiler:['boiler'],module:['module']};
 const HANDS=['weapon','weapon2','weapon3','weapon4'],OFF=[1,.35,.28,.28];  // damage share of each hand
 // what an arm ends in instead of a hand. Such an arm can't hold anything else
 const builtIn=i=>{const f=S.p.eq['arm'+(i+1)]?.from;return f?ARMS[baseOf(f)]?.w||'':''};
@@ -42,7 +42,7 @@ const bigMag=w=>w.mag&&rank('mag')?{...w,mag:ceil(w.mag*(1+.2*rank('mag')))}:w; 
 let setWas='';
 function armStats(g){const p=S.p,away=!!p.fist,own=i=>away?'':builtIn(i),held_=k=>away||lent===k||builtIn(HANDS.indexOf(k))?null:p.eq[k],two=!held_('weapon2')&&!own(1);D.two=two;D.arms=[];
  HANDS.forEach((k,i)=>{const it=held_(k),arm=p.eq['arm'+(i+1)];if(i===1&&two||i>1&&!arm)return;const w_=own(i),type=w_||(it?it.type:i||own(1)&&WEAPONS[own(1)].kind!=='gun'?'claw':'fist'),w=tuned(bigMag(WEAPONS[type])),gun=w.kind==='gun'; // a sword arm on the left and nothing on the right: that hand goes for them with its fingers
-  D.arms.push({i,type,w,from:arm?.from,rate:arm?.rt||1,dmg:(w_?arm.val:it?it.val:i&&arm?arm.val:10*pow(p.lvl))*D.might*(gun?(1+g('gun'))*D.gunK:D.melK)*(arm?.str||1)*OFF[i]*(i===0&&two&&(it||w_)?1.2:1)})});
+  D.arms.push({i,type,w,from:arm?.from,rate:arm?.rt||1,dmg:(w_?arm.val:it?it.val:i&&arm?arm.val:10*pow(p.lvl))*D.might*(gun?(1+g('gun'))*D.gunK:D.melK)*(arm?.str||1)*OFF[i]*(i>1&&p.eq.back?1+p.eq.back.val/100:1)*(i===0&&two&&(it||w_)?1.2:1)})});
  // every melee arm swings on the same beat: the first one leads, the rest follow it. The beat is the average of their weapons
  const M=D.arms.filter(isMelee);D.lead=M[0]||null;D.beat=M.length?M.reduce((n,A)=>n+A.w.swing/A.rate,0)/M.length:1;
  // which moves you fight with: bare hands, one weapon, one in each hand, or three and four at once

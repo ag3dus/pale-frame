@@ -22,6 +22,22 @@ const YOKEART={
 12223
 12233
 .333.`],
+ // the same block on the other side of your head: the light is on its other side
+ innerm:[`
+.1112.
+122223
+12kk23
+12kL23
+12kL23
+12kk23
+.3333.`,`
+.1112.
+122223
+12kk23
+12kL23
+12kL23
+12kk33
+.3334.`],
  // the block the arm hangs from: a light on top, a ball underneath
  outer:[`
 ..lLl..
@@ -75,7 +91,7 @@ const YOKEART={
 const yokePics=new Map;
 // one piece: [picture, its middle from the left, from the top]. wide = how much bigger than the issue rig you are, in pixels
 function yokePic(n,dir,r,l,wide){const id=[n,dir,r[1],l[0],wide].join();let q=yokePics.get(id);if(q)return q;if(yokePics.size>90)yokePics.clear();
- let R=YOKEART[n][dir].split('\n').slice(1);const m=R[0].length>>1,v=R.length>>1;for(let i=0;i<wide;i++){R=R.map(s=>s.slice(0,m)+s[m]+s.slice(m));if(i&1)R.splice(v,0,R[v])}
+ let R=YOKEART[n][dir].split('\n').slice(1);const v=R.length>>1;for(let i=0;i<wide;i++){const w=R[0].length,m=n==='outer'?w>>1:n==='plate'?i&1?w-3:2:(n==='inner')===(dir===1)?w-2:1;R=R.map(s=>s.slice(0,m)+s[m]+s.slice(m));if(i&1)R.splice(v,0,R[v])} // the shell gets wider, the slot in it does not
  const w=R[0].length,h=R.length,B=painter(w+2,h+2),J=RAMP.joint,C={1:r[0],2:r[1],3:r[2],4:r[3],k:J[3],L:l[0],l:l[1],j:J[0],J:J[2]};R.forEach((s,j)=>[...s].forEach((c,i)=>c!=='.'&&B.dot(i+1,j+1,C[c])));
  q=[B.done(),w/2+1,h/2+1];yokePics.set(id,q);return q}
 // where a point of the yoke is on the screen. It turns with your chest, like the shoulders do
@@ -84,4 +100,6 @@ function drawYoke(put,V,X,sy,tw,W,r,l){const dir=V.dir,wide=clamp(round((RS-1)*1
   piece=(n,z,F,S,U,c=r)=>put(z,()=>{const q=yokeAt(V,tw,F,S,U),[im,a,b]=yokePic(n,dir,c,l,wide);blit(im,X+q[0]-a,sy+q[1]-b,flip)});
  if(dir===2){piece('plate',-.3,f-1.2,0,-3.4);piece('inner',-.2,f+.6,near*(W+.4),u+1);piece('outer',4.36,f,near*(W+s),u);piece('outer',-4.55,f,-near*(W+s),u,deep(r));return}
  if(dir)piece('plate',7.4,-4,0,-1.6);
- for(const q of[-1,1]){piece('inner',dir?7.5:-5.4,f,q*(W+.6),u+1.1,dir?r:half(r));piece('outer',dir?8.15:-5.5,f,q*(W+s),u,dir?r:half(r))}}
+ for(const q of[-1,1]){piece(q<0?'innerm':'inner',dir?7.5:-5.4,f,q*(W+.6),u+1.1,dir?r:half(r));piece('outer',dir?8.15:-5.5,f,q*(W+s),u,dir?r:half(r))}}
+// the whole thing laid flat, for its picture in the pack
+const yokeItem=()=>aside(46,34,()=>{const r=RAMP[MECH.hero.main],l=RAMP[MECH.hero.bl||'bone'],P=(n,x,y)=>{const[im,a,b]=yokePic(n,1,r,l,0);blit(im,round(23+x-a),round(14+y-b))};P('plate',0,4);for(const q of[-1,1]){P(q<0?'innerm':'inner',q*6.5,-1);P('outer',q*12.5,0)}});

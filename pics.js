@@ -269,7 +269,7 @@ function aside(w,h,draw){const c=mk(w,h),x=c.getContext('2d',{willReadFrequently
 // a weapon laid across the corner, grip at the bottom. The long ones are drawn a little shorter so they fit
 function weaponPic(type){let c,b,k=1;for(let n=0;n<9;n++,k-=.06){c=aside(130,130,()=>weaponArt(65,65,-PI/4,type,0,0,k,[-SQ2,-SQ2]));b=inkBox(c);if(b[2]<=PW&&b[3]<=PW)break}return[c,b]}
 const SQ2=Math.SQRT1_2,itemPics=new Map;
-const gearName=it=>it.uniq?it.name:Object.keys(GEARART).find(n=>it.name.includes(n))||{plating:'Hull Plate',boiler:'Cell Pack',module:'Servo Bus'}[it.slot];
+const gearName=it=>it.uniq?it.name:Object.keys(GEARART).find(n=>it.name.includes(n))||{plating:'Hull Plate',boiler:'Cell Pack',module:'Servo Bus',back:'Outrigger'}[it.slot];
 function itemPic(it){const id=it.type||(it.from?it.slot+it.from:gearName(it));let p=itemPics.get(id);if(p)return p;
- let c,b;if(it.type)[c,b]=weaponPic(it.type);else{c=it.from?partPic(it.slot==='leg'?'legs':it.slot,it.from):inkPic(GEARART[gearName(it)]);b=inkBox(c)}
+ let c,b;if(it.type)[c,b]=weaponPic(it.type);else{c=it.slot==='back'?yokeItem():it.from?partPic(it.slot==='leg'?'legs':it.slot,it.from):inkPic(GEARART[gearName(it)]);b=inkBox(c)}
  p=mk(PW,PW);const x=p.getContext('2d'),m_=max(b[2],b[3]),f=(it.slot==='head'||it.slot==='body')&&m_*2<=PW&&!MECH[it.from]?.big?2:min(1,PW/m_),w=round(b[2]*f),h=round(b[3]*f);x.imageSmoothingEnabled=false;x.drawImage(c,...b,(PW-w)>>1,(PW-h)>>1,w,h);itemPics.set(id,p);return p}

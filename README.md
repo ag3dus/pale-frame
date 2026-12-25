@@ -79,7 +79,7 @@ Heads, bodies, arms and legs come off the machines you fight, and every one of t
 
 Bosses can be taken apart as well. At four points in the fight a boss is torn open and stays down for a moment, and pressing E up close pulls off an arm, later a leg, and at the very end its head. A boss without arms does not stop: it kicks, it jumps on you with its whole weight, and once both legs are gone it bounces around the room and throws its body at you. Its shadow on the floor shows where it will land.
 
-Most arms end in a hand that can hold any weapon. Four of them end in a weapon instead: the Butcher Arm (a blade), the Gunner Arm (a gun), the Deepwell's Arm (a drill) and the Governor's Arm (a triple barrel). The first pair of arms replaces your own, and there is room for two more on your back.
+Most arms end in a hand that can hold any weapon. Four of them end in a weapon instead: the Butcher Arm (a blade), the Gunner Arm (a gun), the Deepwell's Arm (a drill) and the Governor's Arm (a triple barrel). The first pair of arms replaces your own, and there is room for two more on your back. The Outrigger, a backpack with a yoke, carries that second pair out at your sides and makes it hit harder. The Foreman leaves the first one, and the depot sells one to anyone without.
 
 ### Sizes
 
@@ -168,6 +168,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `guns.js`, `pics.js` | What every gun looks like, and the pictures of the gear in the menus |
 | `shapes.js`, `mechs.js` | Every head, chest, shoulder, hip and leg, and the bodies built from them |
 | `pose.js`, `view.js` | Key poses for every swing, animation, and drawing |
+| `yoke.js` | The backpack that carries the second pair of arms |
 | `rig.js` | The machines' joints, blows, and the floor warning that shows where a blow will pass |
 | `beasts.js` | The four-legged machines, the scouts and the flyers, and their gaits |
 | `light.js`, `shade.js`, `relief.js` | Lamps, fog of war, shadows, and per-pixel lighting of the machines and of the stage (on the graphics chip, through WebGL) |

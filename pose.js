@@ -115,7 +115,9 @@ const RESTARM=[[[-4,4.6,-6.6],[-.1,.94,-.32]],[[-4,4.8,-6.4],[-.08,.95,-.3]],[[-
 const lowArm=dir=>dir===1&&fanned()?[[-1,10.4,-11.6],[-.12,.42,-.9]]:LOWARM[dir];
 // with nothing in them they just hang there, a little behind and outside the other two
 const RESTBARE=[[[-3,3.6,-11.8],[-.1,.2,-.97]],[[-3,3.6,-11.8],[-.1,.2,-.97]],[[-8.4,1.2,-9.4],[-.35,0,-.94]]];
-function restOf(dir,s,tw,fwd,W,A){const[h,d]=(A.w.built?RESTARM:A.type==='claw'?RESTBARE:REST)[dir],c=cos(tw*.8),n=sin(tw*.8),turn=v=>[v[0]*c-v[1]*n,v[0]*n+v[1]*c,v[2]];return[turn([h[0]-s*fwd*1.1,s*(W+BACK.at[dir][1]+h[1]),h[2]]),turn(unit([d[0],d[1]*s,d[2]]))]}
+// hung from the outrigger they are out at your sides, so they hang straight down
+const RESTOUT={arm:[[[-2.5,4.4,-8.4],[-.1,.85,-.52]],[[-2.5,4.4,-8.4],[-.1,.82,-.57]],[[-7.2,1.2,-5],[-.96,.03,-.26]]],bare:[[[-1.6,1.8,-13.2],[0,.08,-1]],[[-1.6,1.8,-13.2],[0,.08,-1]],[[-5.4,1,-12],[-.25,0,-.97]]],held:[[[-2,2.5,-11],[-.15,.8,-.58]],[[-2,2.6,-10.8],[-.15,.84,-.53]],[[-6.4,1,-8.4],[-.94,.05,-.33]]]};
+function restOf(dir,s,tw,fwd,W,A){const[h,d]=(BACK===MOUNTS.yoke?RESTOUT[A.w.built?'arm':A.type==='claw'?'bare':'held']:A.w.built?RESTARM:A.type==='claw'?RESTBARE:REST)[dir],c=cos(tw*.8),n=sin(tw*.8),turn=v=>[v[0]*c-v[1]*n,v[0]*n+v[1]*c,v[2]];return[turn([h[0]-s*fwd*1.1,s*(W+BACK.at[dir][1]+h[1]),h[2]]),turn(unit([d[0],d[1]*s,d[2]]))]}
 // Two ways to carry it: bolted straight to your shoulder blades, or hung from an outrigger (yoke.js). at = its shoulders seen from the front, from behind, from the side (forward, out from the front ones, up),
 // hand = how far its hands stay clear of the front pair's in a swing, turn = how far round it is when you are seen from the side
 const MOUNTS={bare:{at:[[-3.4,1.8,1.6],[-3.4,1.8,1.6],[-3.4,1.8,1.6]],hand:[-2.7,1.6,2.4],turn:CHEST},yoke:{at:[[-2.5,5.8,2.6],[-2.5,5.8,5],[-4.5,5.8,4]],hand:[-2,4,2.6],turn:.45}};

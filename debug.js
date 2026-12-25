@@ -7,13 +7,13 @@ addEventListener('error',e=>e.message&&dbgErr(e.message,e.error?.stack));addEven
 const DTOG={god:"Can't be hurt",free:'Endless stamina, energy and ammo',kill:'One hit kills',freeze:'Freeze the machines',boxes:'Show hitboxes and states',see:'No darkness or fog',imp:'Impact frames on every parry'};
 function dbgToggle(on=!dbg.on){if(on&&!S)return;dbg.on=on?1:0;if(on){if(!S.cheat)try{localStorage.setItem(DSAVE,JSON.stringify(S))}catch{}dbgBuild()}else Object.assign(dbg,{god:0,free:0,kill:0,freeze:0,boxes:0,see:0,imp:0,speed:1});$('dbg').classList.toggle('on',!!on);document.body.classList.toggle('dbg',!!on)}
 const dbgOpts=(l,f)=>l.map(k=>`<option value="${k}">${f(k)}</option>`).join('');
-function dbgBuild(){const foes=Object.keys(FOES).filter(k=>!FOES[k].post),gear=[...Object.keys(WEAPONS).filter(k=>k!=='claw'&&k!=='fist'&&!WEAPONS[k].built).map(k=>'weapon:'+k),...Object.keys(PARTS).flatMap(s=>Object.keys(PARTS[s]).map(k=>s+':'+k))];
+function dbgBuild(){const foes=Object.keys(FOES).filter(k=>!FOES[k].post),gear=[...Object.keys(WEAPONS).filter(k=>k!=='claw'&&k!=='fist'&&!WEAPONS[k].built).map(k=>'weapon:'+k),'back:outrigger',...Object.keys(PARTS).flatMap(s=>Object.keys(PARTS[s]).map(k=>s+':'+k))];
  $('dbg').innerHTML=`<header><b>Debug</b><span id="dst"></span><button data-d="fold" aria-label="Fold the debug panel">Fold</button><button data-d="off" aria-label="Turn debug mode off">Off</button></header>
  <pre id="dinf"></pre>
  <div class="dt">${Object.entries(DTOG).map(([k,v])=>`<label><input type="checkbox" data-t="${k}" ${dbg[k]?'checked':''}>${v}</label>`).join('')}</div>
  <label class="dr">Game speed<select id="dspd">${[[.1,'Tenth'],[.25,'Quarter'],[.5,'Half'],[1,'Normal'],[2,'Double']].map(([v,n])=>`<option value="${v}" ${v===dbg.speed?'selected':''}>${n}</option>`).join('')}</select></label>
  <div class="dr"><select id="dfoe" aria-label="Machine to spawn">${dbgOpts(foes,k=>FOES[k].name)}</select><button data-d="spawn">Spawn</button></div>
- <div class="dr"><select id="dgear" aria-label="Gear to add">${dbgOpts(gear,k=>{const[s,q]=k.split(':');return s==='weapon'?WEAPONS[q].name:PARTS[s][q].name})}</select><button data-d="give">Add</button></div>
+ <div class="dr"><select id="dgear" aria-label="Gear to add">${dbgOpts(gear,k=>{const[s,q]=k.split(':');return s==='weapon'?WEAPONS[q].name:s==='back'?'Outrigger':PARTS[s][q].name})}</select><button data-d="give">Add</button></div>
  <div class="dr"><select id="dzone" aria-label="Zone to go to">${ZONES.map((z,i)=>z&&z.foes?`<option value="${i}" ${i===S.zone?'selected':''}>${z.name}</option>`:'').join('')}</select><button data-d="zone">Go</button></div>
  <div class="dg"><button data-d="heal">Heal</button><button data-d="level">Level up</button><button data-d="scrap">+500 scrap</button><button data-d="boss">To the boss</button><button data-d="clear">Clear machines</button><button data-d="map">Show map</button></div>
  <div id="derr"></div>
@@ -26,7 +26,7 @@ function dbgList(){const n=dbg.errs.reduce((a,e)=>a+e.n,0);if($('derr'))$('derr'
 function dbgSpot(R){const p=S.p;for(let k=0;k<40;k++){const a=p.face+(k%2?1:-1)*ceil(k/2)*.35,d=R+k%5*8,x=p.x+cos(a)*d,y=p.y+sin(a)*d;if(!blocked(x,y,7)&&ray(p.x,p.y,a,d)===null)return{x,y}}return{x:p.x+20,y:p.y}}
 function dbgDo(k){const p=S.p;if(k==='off')return dbgToggle(false);if(k==='fold'){$('dbg').classList.toggle('fold');return}if(!['report','undo','map'].includes(k)){if(p.over)return;S.cheat=1}
  if(k==='spawn'){const q=$('dfoe').value,m=dbgSpot(FOES[q].boss?80:60);if(FOES[q].boss){if(S.boss===1||S.cleared)return dbgSay('One boss at a time, and only before the lift is open');return dbgBoss(q)}const e=foe(q,m.x,m.y,p.lvl);e.st='walk';e.wait=1;S.E.push(e);fx.puff(m.x,m.y,5)}
- if(k==='give'){const[s,q]=$('dgear').value.split(':');if(p.inv.length>=INV)return dbgSay('Your pack is full');let it;if(s==='weapon'){it={id:++S.id,slot:'weapon',type:q,rar:2,lvl:p.lvl,name:WEAPONS[q].name,aff:[]};finish(it,2)}else it=mkPart(s,q,p.lvl,2);p.inv.push(it);dbgSay(it.name+' is in your pack')}
+ if(k==='give'){const[s,q]=$('dgear').value.split(':');if(p.inv.length>=INV)return dbgSay('Your pack is full');let it;if(s==='weapon'){it={id:++S.id,slot:'weapon',type:q,rar:2,lvl:p.lvl,name:WEAPONS[q].name,aff:[]};finish(it,2)}else if(s==='back')it=mkYoke(p.lvl,2);else it=mkPart(s,q,p.lvl,2);p.inv.push(it);dbgSay(it.name+' is in your pack')}
  if(k==='zone'){const z=+$('dzone').value;if(z===TOWN){if(S.zone!==TOWN)toTown(S.boss!==1&&!S.cleared)}else{S.away=S.next=null;S.zone=z;buildZone();stats();enterZone()}save()}
  if(k==='heal'){p.hp=D.hp;p.pr=D.pr;p.sta=D.sta;p.kits=D.kits}
  if(k==='level')gainXp(needXp(p.lvl)-p.xp);if(k==='scrap')p.scrap+=500;
