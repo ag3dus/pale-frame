@@ -91,8 +91,8 @@ function foeWants(e,R,dir,fwd,s,d,runs){if(e.folk&&e.st!=='idle')return folkWant
  if(boss&&st==='bounce')return e.n&&e.up>9?['tuck',{...S_.sag,ln:1.5,cr:2,ft:[-3,4,3,4]},.08]:['coil',S_.coil,.1];
  if(e.stun>0||st==='daze')return['sag',{...S_.sag,ln:4+sin(clock*2.2)*.7,tw:.2+sin(clock*1.7)*.12},.2];
  if(gun){const own=gun==='armgun',q=own?{...armAim(WEAPONS.armgun,s<.5?s*2:-1,1,1,6),l:[1,-7.4,-13]}:{...S_.aim1};
-  if(!own&&s<.5){const k=1-ease(s,.03,.5);q.g=[14-5*k,3,-1+5*k];q.d=dirOf(48*k,0);q.ln=.6-3*k}
-  if(st==='wind'||st==='sight'||s<.5)return['aim',q,.2];if(own&&R.near)return['up',{g:[4.6,7.4,1.6],d:dirOf(82,0),l:[2,-7,-13],tw:.3,ln:-.4,cr:1.2,ft:[-3.5,3.5,0,0]},.24]; // barrel up beside its head, waiting for a line
+  if(!own&&s<.5){const k=ease(s,0,.06)*(1-ease(s,.07,.5));q.g=[14-5*k,3,-1+3*k];q.d=dirOf(24*k,0);q.ln=.6-3*k}
+  if(st==='wind'||st==='sight'||s<.5)return['aim',levelled(q,R.gu,dir,mirrored(R.q0),own),.2];if(own&&R.near)return['up',{g:[4.6,7.4,1.6],d:dirOf(82,0),l:[2,-7,-13],tw:.3,ln:-.4,cr:1.2,ft:[-3.5,3.5,0,0]},.24]; // barrel up beside its head, waiting for a line
   return ['low',{g:side(1,-fwd),l:side(-1,fwd),d:unit([.3,.1,-.95])},.26]}
  // a blow on its way through: it has the body until it has gone past, and longer if nothing else is waiting
  const w=e.sw,busy=['wind','draw','crouch','slam','shove','slabs'].includes(st)&&!(st==='slam'&&!e.n);
@@ -114,10 +114,12 @@ function foeWants(e,R,dir,fwd,s,d,runs){if(e.folk&&e.st!=='idle')return folkWant
 
 // ---- what the body is doing right now. Worked out once a frame, as it is drawn: wherever it was, it moves from there, so nothing ever jumps ----
 const rigOf=new WeakMap;
+function foeAim(e,R,q,dt,s){const u=R.gu||(R.gu={on:0,a:0,kick:0}),on=e.st==='wind'||e.st==='sight'||s<.5,p=quarry(e),d=max(20,hypot(p.x-e.x,p.y-e.y)),h=R.grip||[0,-20],t=on&&e.st!=='wind'?e.dir:atan2(p.y-e.y,p.x-e.x),b=atan2(sin(t)*d-GUNZ-FOES[e.k].r+1-h[1],cos(t)*d-h[0]),a=clamp(angDiff(b,q),-1.25,1.25);
+ if(R.q0!==undefined&&R.q0!==q)u.a+=angDiff(R.q0,q);R.q0=q;u.a=u.on<.05?a:u.a+angDiff(a,u.a)*min(1,dt*16);u.on+=((on?1:0)-u.on)*min(1,dt*(on?12:7))}
 function foeNow(e){let R=rigOf.get(e);if(!R)rigOf.set(e,R={turn:{q:null},jo:0,jv:0,near:0,ht:0,op:0});const p=S.p,o=mechOf(e),f=FOES[e.k],z=o.big?2:1,now=S.time+since(),dt=R.seen===undefined?0:clamp(now-R.seen,0,.05),d=hypot(p.x-e.x,p.y-e.y),s=sliceT(e);R.seen=now;
  const q0=e.st==='idle'?PI/2:f.boss&&f.fly?sin(e.dir)<-.6?-PI/2:PI/2:faced(e),d0=facing(q0),runs=e.st==='run',moving=!!e.mv&&e.st!=='dead'&&!f.fly&&!!o.lw,wk=(e.pwk??e.wk)+(e.wk-(e.pwk??e.wk))*clamp(since()*60,0,1),walk=floor(((runs?wk*1.8:wk*2.6)%WALK+WALK)%WALK*2)/2%WALK,ph=moving?walk/WALK:-1,ws=ph<0?0:cos(ph*PI*2-.3),fwd=d0===2?ws:armSwing(ph,d0,1);
  R.near=e.st==='walk'&&!e.stun&&d<(R.near?92:70)?1:0;
- const[k,to,T]=foeWants(e,R,d0,fwd,s,d,runs),P0=fitted(o,to),G=pose(moving?(runs?'r':'w')+walk:'s'),leg=q=>gaitOf(o,z,G,d0,q),b=d0===1?-1:1,own=!!P0.ft&&!moving;
+ if(gunIn(e))foeAim(e,R,q0,dt,s);const[k,to,T]=foeWants(e,R,d0,fwd,s,d,runs),P0=fitted(o,to),G=pose(moving?(runs?'r':'w')+walk:'s'),leg=q=>gaitOf(o,z,G,d0,q),b=d0===1?-1:1,own=!!P0.ft&&!moving;
  if(!own){const a=leg(-b),c=leg(b);P0.ft=moving?[a.f,c.f,a.h,c.h]:[d0===2?-1.5*z:0,d0===2?1.5*z:0,0,0]}
  const t={g:P0.g,l:P0.l,d:P0.d||[1,0,0],ld:P0.ld||[1,0,0],e:P0.e||square(P0.d||[1,0,0],[-.35,0,-1]),b:P0.b,ft:P0.ft,spin:P0.spin||0,tk:0},P={...glide(R,now,['low','ready'].includes(k)?k+d0:k,k,T,t,own?k:moving?'walk':'stand')};
  // a hit rocks it back on its heels, on top of whatever it was doing
@@ -182,6 +184,7 @@ function foeBody(e,x,y,R,white,off){const k=skin(e),o=MECH[k],{V,P,fr}=R,dir=V.d
  put(0,()=>blit(im,x-im.width/2,y-base(im)+3,V.flip));
  const hand=i=>{const own=!i&&gun==='armgun',v0=i?P.l:P.g,d0=i?P.ld:P.d,[v,d,e3]=own?stiffArm(V,P.b[0],o.W,i,v0,d0,P.tk,z):[v0,d0],c=see3(V,v),E=see3(V,e3||elbow(V,P.b[0],o.W,v,i,P.tk,z)),a=see3(V,d),e_=see3(V,P.e),t=i?o.wp2:gun||o.wp;return{x:X+c[0],y:sy+c[1],z:(c[2]+E[2])/2,E:[X+E[0],sy+E[1]],a:atan2(a[1],a[0]),k:clamp(hypot(a[0],a[1]),.22,1),zw:see3(V,[v[0]+d[0]*14,v[1]+d[1]*14,0])[2],type:t&&!(i===0&&!gun&&t==='pistol')?t:'',built:own,e:[e_[0],e_[1]],zh:c[2]}};
  for(const i of[0,1])H[i]=lost(e,i?'L':'R')?null:hand(i);
+ if(gun&&H[0]&&R.gu){const u=R.gu,h=H[0],b=R.q0+u.a-(abs(cos(R.q0))>.5?u.kick*(cos(R.q0)<0?-1:1):0);h.a+=angDiff(b,h.a)*u.on;R.grip=[h.x-x,h.y-y]}
  for(const i of[0,1]){const h=H[i];if(!h)continue;const far=dir===2&&i===(V.hs>0?1:0),dim=far||dir!==2&&P.legs&&R.fwd*(i?1:-1)*V.M*(dir===1?-1:1)<-.35,c=dim&&!white?deep(r):r,j=dim&&!white?deep(jt):jt,S_=[X+sh[i][0],sy+sh[i][1]],
    arm=()=>{armArt(S_,h.E,[h.x,h.y],{r:c,jt:j,u:max(2,o.aw-(o.aw>4?1:0)),w:o.fw,arm:h.type?'':o.arm,bl,hot,z:big,hand:!h.type,fa:o.fa,X});if(h.built)caseArt(h.E,[h.x,h.y],X,{r:c,jt:j,w:o.fw,kind:'armgun',z:big})},hold=()=>weaponArt(h.x,h.y,h.a,h.type,(hot&&e.sw&&e.sw.b)||e.st==='mow',h.type==='blade'||h.type==='cleaver'?bl:0,h.k,h.e);
   frontArm(put,H,i,{dir,far,arm,hold,jt:j,w:o.fw});if(h.type){const L_=gun?gunLen(gun):(EDGES[h.type]?.L||29)-2;h.tip=[h.x+cos(h.a)*h.k*L_,h.y+sin(h.a)*h.k*L_]}else{const n=hypot(h.x-h.E[0],h.y-h.E[1])||1,L_=(TOOL[o.arm]||4)*big*.8;h.tip=[h.x+(h.x-h.E[0])/n*L_,h.y+(h.y-h.E[1])/n*L_]}}

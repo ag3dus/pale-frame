@@ -1,6 +1,6 @@
 // ===== THE LANDING: the village between the stages. Its map, its houses, and everybody in it =====
 const TOWN=4; // its number among the stages. 3 is kept for the city
-ZONES[TOWN]={name:'The Landing',job:'The lift was never meant to stop here. Somebody jammed it, and somebody else hung up a lamp.',amb:'#0c0a0a',dark:.56,
+ZONES[TOWN]={name:'The Landing',job:'The lift was never meant to stop here. Everybody who got off wants something, and pays for it.',amb:'#0c0a0a',dark:.56,
  floor:['#55524a','#5b584f','#4e4b44'],joint:'#383630',hi:'#6a665b',ground:['#46423a','#4d4940','#3e3a33'],rock:['#5e5850','#756e63','#3a3631'],panel:['#8a8578','#a39d8e','#504c43','#726d61'],accent:'#96622f'};
 LOOKS[TOWN]={room:'slab',open:'dirt',rock:'brick'};LAMPC[TOWN]='238,170,96';
 Object.assign(LAMPK,{bulb:{r:104},fire:{r:138,c:'240,128,52'},cool:{r:92,c:'120,196,190'},grow:{r:96,c:'188,206,150'},small:{r:30,c:'244,190,110'}});
@@ -155,5 +155,9 @@ function toTown(stash){const p=S.p,t=tale();S.away=stash?Object.fromEntries(STAG
 function leaveTown(){const p=S.p;if(!penIn)p.fist=p.f0||0;p.f0=0;if(S.away){Object.assign(S,S.away);S.away=null;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);const m=mid(S.rooms[0]);p.x=m.x;p.y=m.y+14;S.E=S.E.filter(e=>!e.dead);wipeStage()}else{const n=S.next||{z:0};if(n.up)S.tier++;S.zone=n.z;S.next=null;buildZone()}stats();enterZone();save()}
 // the lever at the edge of the platform
 function drawRide(x,y){shadow(x,y+7,18);box(INK,x-8,y-13,16,21);box('#8d8c7e',x-7,y-12,14,2);box('#6f7065',x-7,y-10,14,13);box('#4c4e45',x-7,y+3,14,4);box('#93793d',x-7,y+1,14,2);for(let k=0;k<14;k+=4)box(INK,x-7+k,y+1,2,2);box(INK,x-2,y-10,4,10);const u=still?0:sin(clock*1.6)*.6;box(CK.bone[1],x-1,round(y-17+u),2,9);box(INK,x-3,round(y-20+u),6,5);box('#c26a2c',x-2,round(y-19+u),4,3);box('#e8b45a',x+3,y-8,2,2)}
+// the big map: the hall alone, with a name and a word on everybody. Oda's goes over the dot, there is no room beside Halden's
+const TMAP={x:TX0,y:TY0-1.5,w:44,h:27.5,s:14};
+const folkAt=()=>Object.entries(SPOTS).filter(([k])=>k==='oda'||folk.some(e=>e.k===k)).map(([k,s])=>{const e=folk.find(q=>q.k===k),q=e||spot(s.u,s.v);return[q.x,q.y,k]});
+function townMap(c){const M=TMAP,s=M.s;drawMap(c,s,-M.x,-M.y,1);c.imageSmoothingEnabled=false;for(const[x,y,k]of folkAt()){const a=glyphPic(FOLK[k].name,'#e8b45a'),b=glyphPic(DEALS[k].sign,'#e6e0cc'),X=(x/T-M.x)*s,Y=(y/T-M.y)*s,Z=2,put_=(p,y)=>c.drawImage(p,clamp(round(X-p.width*Z/2),2,c.canvas.width-p.width*Z-2),y,p.width*Z,p.height*Z);const up=k!=='oda'&&Y+58<c.canvas.height;c.fillStyle='rgba(11,12,8,.72)';const w=max(a.width,b.width)*Z+8,x0=clamp(round(X-w/2),0,c.canvas.width-w),y0=round(up?Y+9:Y-51);c.fillRect(x0,y0,w,42);put_(a,y0+3);put_(b,y0+21)}}
 // on top of the light: bulbs that are lit, and who has something to say
-function townTop(vis){if(S.zone!==TOWN)return;bulbs(vis);for(const e of folk)if(e.st!=='idle'&&!e.pet&&vis(e.x,e.y))bubble(e);const q=spot(SPOTS.oda.u,SPOTS.oda.v);if(!chat&&news('oda')&&vis(q.x,q.y))balloon(round(q.x),round(q.y-26+sin(clock*3)*1.4))}
+function townTop(vis){if(S.zone!==TOWN)return;bulbs(vis);for(const e of folk)if(e.st!=='idle'&&!e.pet&&vis(e.x,e.y))bubble(e);const q=spot(SPOTS.oda.u,SPOTS.oda.v);if(vis(q.x,q.y))signOver('oda',q.x,q.y-26)}

@@ -64,13 +64,13 @@ function armStep(A,fire,dt){const p=S.p,st=armState(A.i),w=A.w,gun=w.kind==='gun
  if(!gun){A===D.lead?stringStep(A,st,fire,dt):follow(A,st,armState(D.lead.i),D.lead);return}
  if(st.rl>0&&(st.rl-=dt*D.reload)<=0){st.rl=0;st.am=w.mag;snd('mag')}
  if(st.am<=0)reload(st,A);
- if(fire&&st.sw<0&&(fresh()||dump)&&!(p.kt>0)&&!(p.par>0)&&!(p.dash>0)&&!(p.fx>0)&&!locked()&&!(st.rl>0)){p.gd=0;if(main){p.pf=0;want.shot=0;p.pw=0}st.sw=0;st.hit=0;st.n=(st.n||0)+1;if(w.charge)snd('railup');if(!dump)spend(w.sta*(A.i>1?.3:1))}
+ if(fire&&st.sw<0&&(fresh()||dump)&&!(p.kt>0)&&!(p.par>0)&&!(p.dash>0)&&!(p.fx>0)&&!locked()&&!(st.rl>0)){p.gd=0;if(main){p.pf=0;want.shot=0;p.pw=0}st.sw=0;st.hit=0;st.n=(st.n||0)+1;if(w.charge)snd('railup');if(!dump)exert(w.sta*(A.i>1?.3:1))}
  if(st.bu>0&&(st.bt-=dt)<=0){st.bu--;st.bt=w.gap;if(st.am>0){if(!dump)st.am--;strike(A,st)}else st.bu=0} // the rest of a burst
  if(st.sw<0)return;
  st.sw+=dt*boost/(w.swing/A.rate);if(st.sw>w.hit&&!st.hit){st.hit=1;if(!dump)st.am--;st.bu=(w.burst||1)-1;st.bt=w.gap;strike(A,st)}
  if(st.sw>=1)st.sw=fire&&st.am>0&&!(st.rl>0)?-.001:-1}
 // the other melee arms: wherever the leading swing is, they are at the same point of theirs, so every blade lands together
-function follow(A,st,ld,L){if(ld.sw<0){st.sw=-1;return}if(st.n!==ld.n||st.sw<0){st.n=ld.n;st.hit=ld.hit}const t=whenOf(ld.sw,hitOf(L));st.sw=t<1?t*A.w.hit:A.w.hit+(t-1)*(1-A.w.hit);if(ld.hit&&!st.hit){st.hit=1;strike(A,st)}else if(st.hit)carryOn(A,st,A.w.hit)}
+function follow(A,st,ld,L){if(ld.sw<0||D.set==='fist'){st.sw=-1;return}if(st.n!==ld.n||st.sw<0){st.n=ld.n;st.hit=ld.hit}const t=whenOf(ld.sw,hitOf(L));st.sw=t<1?t*A.w.hit:A.w.hit+(t-1)*(1-A.w.hit);if(ld.hit&&!st.hit){st.hit=1;strike(A,st)}else if(st.hit)carryOn(A,st,A.w.hit)}
 // past the moment of contact the edge is still going: whatever it reaches on the way through is hit as well, once
 function carryOn(A,st,h){const t=whenOf(st.sw,h),B=st.blow;if(!B||t>1.3||!(t>B.t))return;const p=S.p;let n=0;for(const e of S.E)if(mean(e)&&!B.got.has(e)&&cutsThrough(p,A,st,e,B.t,t)&&clearTo(p,e)){B.got.add(e);hurtFoe(e,B.m,B.o);n++}B.t=t;if(n){fx.shake(A.w.shake*.7);snd('hit');snd('flesh')}}
 const clearTo=(p,e)=>{const d=hypot(e.x-p.x,e.y-p.y);return d<16||ray(p.x,p.y,atan2(e.y-p.y,e.x-p.x),max(0,d-FOES[e.k].r-3))===null};
@@ -113,9 +113,12 @@ function sever(e,s,how,from){if(lost(e,s))return;const[x,y]=stump(e,s);e.lost=(e
  if(s==='H'||how==='rip')fx.num(e.x,e.y-34,s==='H'?'Head off':'Ripped off','#e8b45a');S.p.torn=(S.p.torn||0)+1;job('limbs');
  if(s==='H'&&!boss){e.hp=0;if(!e.dead)kill(e,{from})}}
 let rip=null; // {e, s, t} while the hero has hold of a machine
-const canRip=e=>!e.dead&&!(e.ally>0)&&LIMBS(e)&&e.st!=='under'&&e.st!=='idle'&&(FOES[e.k].boss?e.st==='daze'&&nextOff(e).length>0:e.stun>0||e.hp<e.mx*.35);
+// what your hands would take off it right now: the part under the cursor, or else whatever is left. The prompt and the rip both ask here, so it is never offered when there is nothing to take
+const ripPart=e=>{const ok=s=>s&&!lost(e,s)&&(!FOES[e.k].boss||nextOff(e).includes(s));return[aimedPart(e),'R','L','H','l','r'].find(ok)||''};
+const partName=(e,s)=>s==='H'?'head':slotOf(s)==='leg'?man(e)?'leg':'back leg':man(e)?'arm':'front leg';
+const canRip=e=>!e.dead&&!(e.ally>0)&&LIMBS(e)&&e.st!=='under'&&e.st!=='idle'&&(FOES[e.k].boss?e.st==='daze':e.stun>0||e.hp<e.mx*.35)&&!!ripPart(e);
 const ripTarget=()=>{if(rip||cut||S.p.over||locked())return null;let b=null,m=1e9;for(const e of S.E){if(!canRip(e))continue;const d=hypot(e.x-S.p.x,e.y-S.p.y);if(d<FOES[e.k].r+26&&d<m){m=d;b=e}}return b};
-function startRip(e){const ok=s=>s&&!lost(e,s)&&(!FOES[e.k].boss||nextOff(e).includes(s)),s=[aimedPart(e),'R','L','H','l','r'].find(ok);if(!s)return;const a=atan2(S.p.y-e.y,S.p.x-e.x);rip={e,s,t:0,a};if(S.p.camo)uncloak();S.p.sw=-1;S.p.dash=0;snd('servo');snd('growl')}
+function startRip(e){const s=ripPart(e);if(!s)return;const a=atan2(S.p.y-e.y,S.p.x-e.x);rip={e,s,t:0,a};if(S.p.camo)uncloak();S.p.sw=-1;S.p.dash=0;snd('servo');snd('growl')}
 function ripStep(dt){const p=S.p,{e,s}=rip,f=FOES[e.k];rip.t+=dt*D.rip;p.inv_t=max(p.inv_t,.25);p.face=rip.a+PI;const R=f.r+9,tx=e.x+cos(rip.a)*R,ty=e.y+sin(rip.a)*R*.8;move(p,(tx-p.x)*min(1,dt*16),(ty-p.y)*min(1,dt*16),4.5);
  if(!rip.done){if(e.dead){rip=null;return}if(f.boss)e.tm=max(e.tm,.6);else e.stun=max(e.stun,.3);if(random()<dt*30){const[x,y]=stump(e,s);fx.blood(x,e.y,rip.a+rr(-1,1),2,e.y-y)}fx.shake(1.5+rip.t*4)}
  if(rip.t>.42&&!rip.done){rip.done=1;p.hp=min(D.hp,p.hp+D.hp*.04);p.pr=min(D.pr,p.pr+12);sever(e,s,'rip',p);if(f.boss&&s==='H'&&!e.dead){e.hp=0;kill(e,{from:p})}if(!e.dead)hurtFoe(e,e.mx*(f.boss?.07:.25),{from:p,kb:200,env:1});fx.shake(8);fx.kick(p.face+PI,6);p.vx+=cos(rip.a)*150;p.vy+=sin(rip.a)*150}

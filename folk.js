@@ -59,17 +59,24 @@ const ready=id=>!!tale().q[id]&&left(id)>0&&(id==='tapes'?inHand(id)>0:inHand(id
 const offered=id=>!tale().q[id]&&!(id==='spar'&&tale().open);
 const news=k=>!!unread(k)||asksOf(k).some(id=>offered(id)||ready(id));
 // who or what you are standing next to
-function someone(){const p=S.p;let b=null,m=27;for(const k in SPOTS){const s=SPOTS[k],e=folk.find(q=>q.k===k);if(k==='brandt'&&tale().open)continue;if(!e&&k!=='oda')continue;const q=s.at?spot(...s.at):e,d=hypot(q.x-p.x,q.y-p.y);if(d<m){m=d;b={k:'talk',who:k}}}
- if(b)return b;m=22;const L=Object.entries(SIGNAT);if(tale().open)L.push(['empty',[SPOTS.brandt.u,SPOTS.brandt.v+.9]]);for(const[id,at_]of L){const q=spot(...at_),d=hypot(q.x-p.x,(q.y-p.y)*1.4);if(d<m){m=d;b={k:'sign',id}}}if(!b){const e=folk.find(q=>q.pet);if(e&&hypot(e.x-p.x,e.y-p.y)<26&&p.wk===0)b={k:'sign',id:'dog'}}return b||undefined}
+const REACH={talk:38,sign:22};
+function someone(){const p=S.p;let b=null,m=1;for(const k in SPOTS){const s=SPOTS[k],e=folk.find(q=>q.k===k);if(k==='brandt'&&tale().open)continue;if(!e&&k!=='oda')continue;const q=s.at?spot(...s.at):e,d=hypot(q.x-p.x,q.y-p.y)/REACH.talk;if(d<m){m=d;b={k:'talk',who:k}}}
+ const L=Object.entries(SIGNAT);if(tale().open)L.push(['empty',[SPOTS.brandt.u,SPOTS.brandt.v+.9]]);for(const[id,at_]of L){const q=spot(...at_),d=hypot(q.x-p.x,(q.y-p.y)*1.4)/REACH.sign;if(d<m){m=d;b={k:'sign',id}}}if(!b){const e=folk.find(q=>q.pet);if(e&&hypot(e.x-p.x,e.y-p.y)<26&&p.wk===0)b={k:'sign',id:'dog'}}return b||undefined}
+// what they are for right now: the whole of it for the talk box and the map, one line for the button
+const busy=k=>{const id=asksOf(k)[0];return!id||left(id)>0&&!(id==='spar'&&tale().open)};
+const jobOf=k=>{const D_=DEALS[k],id=asksOf(k)[0];if(!id)return D_.job;if(!busy(k))return D_.rest;return`${D_.job} ${D_.deal[tale().q[id]?.step||0]}.${QUESTS[id].find==='dog'||id==='spar'?'':` You have ${inHand(id)}.`}`};
+const dealOf=k=>{const D_=DEALS[k],id=asksOf(k)[0];if(!busy(k))return'';return id&&ready(id)&&D_.hand?D_.hand:D_.deal[id?tale().q[id]?.step||0:0].split(':')[0]};
 const labelOf=o=>o.k==='talk'?(o.who==='oda'?'Listen to the set':'Talk to '+FOLK[o.who].name):o.k==='sign'?(o.id==='dog'?'Scratch the dog':'Look closer'):o.k==='find'?{fuse:'Take the fuses',tin:'Take the tin'}[o.q]||'':o.k==='ride'?S.away?'Ride back to '+ZONES[S.away.zone].name:S.next?.up||S.next&&!S.next.z?'Start a deeper shift':'Ride down to '+ZONES[S.next?.z??0].name:'';
 
 // ---- the talk box. One line at a time, whatever they have to say, then what they want ----
 let chat=null; // {k: who, e: their machine, L: lines, i: which one, n: letters shown so far, end: what happens after, pick: buttons, at: where to look}
 const VOICE={mags:210,tove:330,halden:180,brandt:120,pim:520,esk:270,corrin:98,oda:390};
-function speak(k){const e=folk.find(q=>q.k===k),s=SPOTS[k];letGo();cardT=0;$('card').classList.remove('on');chat={k,e,L:[],i:0,n:0,at:e?[e.x,e.y-16]:Object.values(spot(s.u,s.v))};$('talk').classList.add('on');$('hud').classList.add('talking');$('talk').classList.remove('plain');$('talk').querySelector('h3').innerHTML=`${FOLK[k].name}<small>${FOLK[k].post}</small>`;portrait($('tkf'),k);next(1)}
+function speak(k){const e=folk.find(q=>q.k===k),s=SPOTS[k];letGo();cardT=0;$('card').classList.remove('on');chat={k,e,L:[],i:0,n:0,at:e?[e.x,e.y-16]:Object.values(spot(s.u,s.v))};$('talk').classList.add('on');$('hud').classList.add('talking');$('talk').classList.remove('plain');portrait($('tkf'),k);next(1)}
+// their name, their place, and what they are for. That line stays up the whole time
+const whoIs=()=>{if(chat.k)$('talk').querySelector('h3').innerHTML=`${FOLK[chat.k].name}<small>${FOLK[chat.k].post}</small><span>${jobOf(chat.k)}</span>`};
 function readSign(id){const at_=SIGNAT[id]?Object.values(spot(...SIGNAT[id])):[S.p.x,S.p.y-20];letGo();chat={k:'',L:[],i:0,n:0,at:at_};$('talk').classList.add('on','plain');$('hud').classList.add('talking');$('talk').querySelector('h3').innerHTML='';if(id==='dog')snd('beat');tell_(SIGNS[id](tale()),stopTalk)}
 // L = lines, or [title, page]. end = what to do when the last one has been read
-function tell_(L,end,pick){Object.assign(chat,{L,i:0,n:0,end,pick:pick||null,z:-1});showLine()}
+function tell_(L,end,pick){Object.assign(chat,{L,i:0,n:0,end,pick:pick||null,z:-1});whoIs();showLine()}
 const lineOf=()=>{const q=chat.L[chat.i];return Array.isArray(q)?q[1]:q};
 function showLine(){const q=chat.L[chat.i],T_=$('talk');T_.querySelector('h4').textContent=Array.isArray(q)?q[0]:'';T_.classList.toggle('page',Array.isArray(q));T_.querySelector('.row').innerHTML='';T_.classList.remove('full');chat.n=0;chat.z=-1;typeOut()}
 function typeOut(){const t=lineOf(),n=floor(chat.n);if(n===chat.z)return;chat.z=n;const p=$('talk').querySelector('p');p.innerHTML='<span></span><span class="h"></span>';p.firstChild.textContent=t.slice(0,n);p.lastChild.textContent=t.slice(n)}
@@ -84,7 +91,7 @@ function next(first){const t=tale(),k=chat.k,s=unread(k),more=()=>next();
  for(const id of asksOf(k)){const Q=QUESTS[id],q=t.q[id];
   if(id==='tapes'&&q&&inHand('tapes')>0){const T_=TAPES[t.played++];if(t.played>=TAPES.length)q.step=1;return tell_([T_],()=>{S.p.sp=(S.p.sp||0)+1;toast('+1 stat point','up');snd('level');more()})}
   if(q&&ready(id)&&id!=='tapes'){const n=q.step++,m=Q.need[n];if(id==='tags')t.given+=m;if(id==='cores')t.lights=(t.lights||0)+m;return tell_(Q.done[n],()=>{pay(id,n);more()})}
-  if(offered(id)){t.q[id]={step:0};return tell_(Q.ask,()=>{toast(`${Q.name}. ${Q.goal}`,'up');snd('gear');if(S.zone===TOWN&&Q.now){choose();return}more()})}}
+  if(offered(id)){t.q[id]={step:0};return tell_(Q.ask,()=>{toast(`${FOLK[k].name}: ${DEALS[k].deal[0].split(':')[0]}`,'up');snd('gear');if(S.zone===TOWN&&Q.now){choose();return}more()})}}
  if(!first)return k==='mags'?shopAsk():stopTalk();
  // nothing new. What they are waiting for, or whatever is on their mind
  const w=asksOf(k).find(id=>t.q[id]&&left(id)>0),F=t.said['n_'+k]=(t.said['n_'+k]??-1)+1;
@@ -102,8 +109,10 @@ function portrait(c,k){const N=FACEPX;c.width=c.height=N;const x=c.getContext('2
   const h=R.head||[0,-34],D_=o.getImageData(0,0,140,140),d=D_.data;let sum=0,n_=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200&&d[i]+d[i+1]+d[i+2]>60){sum+=d[i]+d[i+1]+d[i+2];n_++}const up=clamp(330/(sum/(n_||1)),1,2.1);if(up>1.03){for(let i=0;i<d.length;i+=4)for(let c_=0;c_<3;c_++)if(d[i+3]>200)d[i+c_]=min(255,d[i+c_]*up);o.putImageData(D_,0,0)}q.drawImage(off,-round(70+h[0]*(M?.7:.8)-N/2),-round(100+r+h[1]-(M?9:12)))}
  SHOTS[k]=z;x.drawImage(z,0,0)}
 // somebody has something new for you
-function bubble(e){if(chat||!news(e.k))return;const o=mechOf(e),x=round(e.x),y=round(e.y-(o.b?34:o.h+4)+sin(clock*3+e.br)*1.4);balloon(x,y)}
-const balloon=(x,y)=>{box(INK,x-6,y-9,13,9);box(INK,x-1,y,3,2);box('#e8b45a',x-5,y-8,11,7);box('#e8b45a',x,y-1,1,2);for(const i of[-3,0,3])box('#3a2a12',x+i,y-5,2,2)};
+const bubble=e=>{const o=mechOf(e);signOver(e.k,e.x,e.y-(o.b?34:o.h+4),e.br)};
+function signOver(k,x,y,b=0){if(chat||!DEALS[k])return;const n=news(k),c=n?wordTag(DEALS[k].sign):glyphPic(DEALS[k].sign,busy(k)?'#cfc6a8':'#8f8a76');g.drawImage(c,round(x-c.width/2),round(y-c.height+2+(n&&!still?sin(clock*3+b)*1.4:0)))}
+const TAGPIC={};
+function wordTag(s){if(TAGPIC[s])return TAGPIC[s];const w=s.length*6+5,c=mk(w,14),q=c.getContext('2d'),b=(col,x,y,w,h)=>{q.fillStyle=col;q.fillRect(x,y,w,h)},m=w>>1;b(INK,0,0,w,11);b(INK,m-1,11,3,2);b('#e8b45a',1,1,w-2,9);b('#f3cd84',1,1,w-2,1);b('#e8b45a',m,10,1,2);[...s.toUpperCase()].forEach((ch,i)=>(SLIM[ch]||[]).forEach((r,y)=>{for(let k=0;k<5;k++)if(r>>(4-k)&1)b('#3a2a12',3+i*6+k,2+y,1,1)}));return TAGPIC[s]=c}
 
 // ---- what it gets you ----
 Object.assign(UNIQ,{names:{slot:'module',name:'Roll Call',uniq:'names',text:'You do 30% more damage to marked machines.'},soft:{slot:'module',name:'Soft Hands',uniq:'soft',text:'You get half as long again to take a machine apart.'},belt:{slot:'plating',name:"Headsman's Belt",uniq:'belt',text:'A hit no longer stops a swing you have started.'}});
@@ -139,7 +148,7 @@ function dogDown(e){e.hp=1;e.stun=16;e.lie=16;fx.num(e.x,e.y-20,'Down','#d8a08a'
 function dogIn(){S.E=S.E.filter(e=>!e.dog);const t=tale();if(S.zone!==TOWN&&(t.dog||t.got.dog))fetchDog(S.p.x-16,S.p.y+6)}
 // the list on the right. In a stage: what you can still find here. On the Landing: everything somebody waits for
 function questLines(){const t=tale(),out=S.zone!==TOWN,L=[];for(const id in t.q){const Q=QUESTS[id];if(left(id)<1||id==='spar'&&(out||t.open))continue;const r=ready(id),n=inHand(id),m=id==='tapes'?TAPES.length:due_(id);
-  if(r)L.push([out?2:0,id==='tapes'?'Play the tapes at the booth':id==='dog'?'Tell Corrin':`${Q.goal}: take them to ${FOLK[Q.who].name}`,'']);else if(id==='spar')L.push([1,Q.goal,'']);else if(id==='tapes')L.push([3,Q.goal,(t.got.tape||0)+'\u00a0/\u00a0'+m]);else L.push([out&&Q.find&&!S.props.some(o=>o.k==='find'&&FINDS[o.q]===id&&!o.done)?4:1,Q.goal,n+'\u00a0/\u00a0'+m])}
+  const g_=`${FOLK[Q.who].name}: ${Q.goal}`;if(r)L.push([out?2:0,DEALS[Q.who].give,'']);else if(id==='spar')L.push([1,g_,'']);else if(id==='tapes')L.push([3,g_,(t.got.tape||0)+'\u00a0/\u00a0'+m]);else L.push([out&&Q.find&&!S.props.some(o=>o.k==='find'&&FINDS[o.q]===id&&!o.done)?4:1,g_,n+'\u00a0/\u00a0'+m])}
  return L.sort((a,b)=>a[0]-b[0])}
 
 // ---- down to a quarter ----

@@ -141,10 +141,24 @@ const bodyBox=e=>{if(!man(e))return beastBox(e);const f=FOES[e.k],o=mechOf(e),z=
 function cutsThrough(p,A,st,e,a,b){const[w,y0,y1]=bodyBox(e);if(hypot(e.x-p.x,e.y-p.y)>75)return false;for(let t=b;;t=max(a,t-.03)){const[x,y,A_,L,B]=edgeAt(p,A,st,t);const at_=(X,Y)=>abs(X-e.x)<w&&Y-e.y>y0&&Y-e.y<y1;for(let l=5;l<=L;l+=3)if(at_(x+cos(A_)*l,y+sin(A_)*l))return true;if(B)for(let l=3;l<=SCY[A.type].L;l+=3)if(at_(x+cos(A_)*L+B[0]*l,y+sin(A_)*L+B[1]*l))return true;if(t<=a)return false}}
 const second=()=>D.arms.find(A=>A.i===1); // the weapon in your other hand, if it holds one
 const stowed=i=>!(armState(i).act>0)&&!(i===1&&second()); // is that hand free to help the main one?
-function gunPose(w,u,s=1){if(w.built)return armAim(w,u,s);const pre=w.charge&&u>=0&&u<w.hit?u/w.hit:0,v=w.charge?u<w.hit?-1:(u-w.hit)/(1-w.hit):u,k=v<0?0:1-ease(v,.04,w.rec>60?.55:.7),b=min(8,2+w.rec*.045)*k,j=pre?sin(mine*70)*pre*.5:0;return{g:[6-b+pre*1.5,5*s,-8+b*.3+j],d:dirOf(min(17,.13*w.rec)*k,0),tw:.35+.2*k-.12*pre,ln:-min(3,w.rec*.02)*k+2.2*pre,cr:.6+.8*k+2.4*pre,ft:pre?[-6,5,0,0]:[-3,3,0,0]}}
+const risen=(w,u)=>ease((u-w.hit)*w.swing,-.006,.045); // how far the recoil has built up. It starts as the round leaves
+function gunPose(w,u,s=1){if(w.built)return armAim(w,u,s);const pre=w.charge&&u>=0&&u<w.hit?u/w.hit:0,v=u<w.hit?-1:(u-w.hit)/(1-w.hit),k=v<0?0:risen(w,u)*(1-ease(v,.06,w.rec>60?.55:.7)),b=min(8,2+w.rec*.045)*k,j=pre?sin(mine*70)*pre*.5:0;return{g:[6-b+pre*1.5,5*s,-8+b*.3+j],d:dirOf(min(13,.13*w.rec)*k,0),tw:.35+.2*k-.12*pre,ln:-min(3,w.rec*.02)*k+2.2*pre,cr:.6+.8*k+2.4*pre,ft:pre?[-6,5,0,0]:[-3,3,0,0]}}
+// A gun points where it shoots. While its hand is firing, the barrel swings off the quarter it is carried in and onto the spot you aim at, and it drops back when you stop.
+// From the side the arm goes up or down, from the front and behind it goes left or right. on = how far it has come round, a = the angle from the quarter to the spot, kick = the barrel's own jump
+const gunUp=[0,1,2,3].map(()=>({on:0,a:0,kick:0,far:90}));
+// the spot your front guns are on, in pixels of the stage as you see it
+function aimSpot(p){const L=aimLock();if(L&&hypot(L.e.x-p.x,L.e.y-p.y)>5){const m=meetAt(L.e,p.x,p.y,frontGun()?.w.v);return[m[0],m[1]-L.z]}if(aim.on){const x=aim.x+cam.x,y=aim.y+cam.y;return[x,y+(solid(floor(x/T),floor(y/T))?0:AIMZ)-GUNZ]}return[p.x+cos(p.face)*130,p.y-GUNZ+sin(p.face)*130]}
+const towards=(p,o)=>{const s=aimSpot(p),q=heroQ??p.face;return q+clamp(angDiff(atan2(s[1]-p.y-o[1],s[0]-p.x-o[0]),q),-1.25,1.25)};
+function levelGuns(p,q){const spot_=aimSpot(p);for(const u of gunUp)u.use=false;for(const A of D.arms){if(A.w.kind!=='gun')continue;const u=gunUp[A.i],st=armState(A.i),m=muz[A.i]||[0,-GUNZ],on=!onShow&&!cut&&!rip&&(st.sw>=0||st.act>0);u.use=true;let b=st.face??p.face;
+  if(A.i<2){const x=spot_[0]-p.x-m[0],y=spot_[1]-p.y-m[1],d=hypot(x,y);u.far=d;b=p.face+angDiff(atan2(y,x),p.face)*clamp((d-20)/30,0,1)}const Q=A.i<2?q:quad(b,st.q),a=clamp(angDiff(b,Q),-1.25,1.25);if(u.q!==undefined&&u.q!==Q)u.a+=angDiff(u.q,Q);u.q=Q;
+  u.a=u.on<.05?a:u.a+angDiff(a,u.a)*min(1,cutDt*40);u.on+=((on?1:0)-u.on)*min(1,cutDt*(on?32:9));if(onShow)u.on=0}for(const u of gunUp)if(!u.use)u.on=0}
+// the pose of a gun with that worked into it. Machines use it as well. dir = which side of you is seen, m = -1 facing left
+function levelled(o,u,dir,m,built){const a=u.a*u.on,[x,s,z]=o.g,[f,w,h]=o.d;u.kick=atan2(h,hypot(f,w));if(abs(a)<.01)return o;
+ if(dir===2){const b=a*m,S_=sin(b),C_=cos(b);return{...o,g:built?[x*C_+z*S_,s,z*C_-x*S_]:[x+.8*abs(S_),s,z-(S_<0?4.6:1.2)*S_],d:[f*C_+h*S_,w,h*C_-f*S_],ln:(o.ln||0)+1.3*S_}}
+ const n=dir?-1:1,b=n*PI/2+a,v=unit([sin(b)*n/.8,-n*cos(b),0]),l=hypot(f,w);return{...o,g:built?[x*v[0],s+x*v[1],z]:[x*v[0],s+x*.75*v[1],z],d:unit([v[0]*l,v[1]*l,h]),tw:(o.tw||0)+v[1]*.4}}
 let upN=0;const armUp=on=>upN+=((on||S.p.act>0?1:0)-upN)*min(1,cutDt*(on||S.p.act>0?26:8));
 // up = how far the arm has come up to shoot, 0 at your side, 1 straight out
-function armAim(w,u,s=1,up=u>=0?1:0,W=MECH.hero.W/RS){const k=u<0?0:1-ease(u,.05,.6),b=min(5,1.5+w.rec*.045)*k;return{g:mixV([6.4,(W-.5)*s,-7.6],[14.4-b,(W-1.8)*s,-1.6+b*.5],up),d:dirOf(min(16,.2*w.rec)*k,0),tw:.35-.55*up+.25*k,ln:.4*up-min(2.4,w.rec*.03)*k,cr:.6+.7*k,ft:[-3.6,3.6,0,0]}}
+function armAim(w,u,s=1,up=u>=0?1:0,W=MECH.hero.W/RS){const k=u<w.hit?0:risen(w,u)*(1-ease((u-w.hit)/(1-w.hit),.06,.6)),b=min(5,1.5+w.rec*.045)*k;return{g:mixV([6.4,(W-.5)*s,-7.6],[14.4-b,(W-1.8)*s,-1.6+b*.5],up),d:dirOf(min(16,.2*w.rec)*k,0),tw:.35-.55*up+.25*k,ln:.4*up-min(2.4,w.rec*.03)*k,cr:.6+.7*k,ft:[-3.6,3.6,0,0]}}
 // Empty hands hang at its sides and barely sway. sd = 1 for the weapon side, -1 for the other, k = 1 when that arm is all the way forward.
 // Running, they pump against the legs. From the side it is a sprinter's swing: fist up in front, hand down by the thigh behind.
 // From the front and behind that swing would fold away to nothing, so there the arms open up: one fist driven in at the chest, the other arm flung out and back, elbows tucked as they pass.
@@ -158,12 +172,12 @@ function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsO
  if(p.gd>0){const k=max(0,p.gh||0)/GUARD.jolt,q=H_.guard;return['guard',{...q,g:[q.g[0]-4*k,q.g[1],q.g[2]+k],...(F?{l:[q.l[0]-4*k,q.l[1],q.l[2]+k]}:{}),ln:q.ln-3*k,cr:q.cr+k,brace:1},.08]}
  if(p.jump>0){const j=1-p.jump/JUMP;return['drop',down_(j<.55?mix(.3,.8,j/.55):mix(.8,1,((j-.55)/.45)**2)),.08]}
  if(F&&p.sw>=0&&FIST[p.mv])return['f'+p.fn,punchAt(poseOf(p.mv),whenOf(p.sw,hitAt(p))),p.cq===2?.05:.08];
- if(p.sw>=0)return gun?['gun',{...(w.built?armAim(w,p.sw,1,armUp(1)):gunPose(w,p.sw)),l:stowed(1)?null:undefined},.06]:['s'+(p.fn||0),keyAt(swingOf(p,A),whenOf(p.sw,hitAt(p))),p.pw?.16:p.cq===2?.08:.1];
+ if(p.sw>=0)return gun?['gun',{...levelled(w.built?armAim(w,p.sw,1,armUp(1)):gunPose(w,p.sw),gunUp[0],dir,mirrored(heroQ),w.built),l:stowed(1)?null:undefined},.06]:['s'+(p.fn||0),keyAt(swingOf(p,A),whenOf(p.sw,hitAt(p))),p.pw?.16:p.cq===2?.08:.1];
  if(p.fx>0)return['hurt',HOLDS.hurt,.05];
  if(p.ct>0)return castPose(p);
  if(p.kt>0){const v=curveAt(DOSE,DOSES,doseU(p));return['kit',{g:[-2,9,-11],d:unit([-.55,.5,-.66]),l:[v[0],v[1],v[2]],tw:v[3],ln:v[4],cr:v[5],ft:[v[6],v[7],v[8],v[9]]},.07]}
  if(p.lnd>0)return['drop',down_(1+(1-p.lnd/LAND)*.8),0];
- if(gun)return['gun',{...(w.built?armAim(w,-1,1,armUp(0)):gunPose(w,-1)),ft:null,tw:0,ln:0,cr:0},.12];
+ if(gun)return['gun',{...levelled(w.built?armAim(w,-1,1,armUp(0)):gunPose(w,-1),gunUp[0],dir,mirrored(heroQ),w.built),ft:null,tw:0,ln:0,cr:0},.12];
  if(F&&conducts(p))return['conduct',conduct(dir),.2];
  if(F&&(p.cbt>0||p.mv)&&!(p.dash>0))return['stance',{...GUARDUP,g:[5,4,3+sin(mine*5)*.6],l:[9,-4,3+sin(mine*5+.6)*.6]},.13];
  if(p.cbt>0&&!(p.dash>0)&&!(p.run>0))return['s'+(p.fn||0),keyAt(swingOf(p,A),2),.1];

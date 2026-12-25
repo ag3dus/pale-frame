@@ -52,7 +52,7 @@ function job(id){const j=S.jobs.find(j=>j.id===id&&!j.done);if(!j)return;if(++j.
 // ---- damage ----
 const pressed=A=>A.w.kind==='gun'?held2:held;
 let shotId=0;
-const spend=n=>{const p=S.p;p.sta=(p.sta??D.sta)-n;p.sr=PACE.sta.rest},fresh=()=>(S.p.sta??D.sta)>0; // like a heavy fighter: any breath left lets you act, but it can run you dry
+const spend=n=>{const p=S.p;p.sta=(p.sta??D.sta)-n;p.sr=PACE.sta.rest},exert=n=>{if(!inFocus)spend(n)},fresh=()=>(S.p.sta??D.sta)>0; // like a heavy fighter: any breath left lets you act, but it can run you dry
 function shot(x,y,a,v,d,foe,o={}){S.shots.push({x,y,vx:cos(a)*v,vy:sin(a)*v,d,foe,life:o.life||1.4,r:o.r||3,b:o.b??.34,ghost:o.ghost||0,k:o.k||0,kb:o.kb||0,tear:o.tear||0,pc:o.pc||0,he:o.he||0,ty:o.ty,id:++shotId,...(o.wall?{wall:o.wall}:{}),...(o.hook?{hook:1}:{}),...(o.back?{back:o.back}:{}),...(o.quiet?{quiet:1}:{}),...(o.stun?{stun:o.stun}:{}),...(o.hot?{hot:1}:{})})}
 function cloud(x,y,r,t,d,foe){S.clouds.push({x,y,r,t,t0:t,d,foe})}
 function mark(x,y,r,t,d,o={}){S.marks.push({x,y,r,t,t0:t,d,...o})}
@@ -108,7 +108,7 @@ function wake(e,alone){e.st='walk';if(RIVAL[e.k]&&RADIO[e.k]&&S.zone!==TOWN&&onc
 function target(R){let b=R,t=null;for(const e of S.E){if(!mean(e))continue;const d=hypot(e.x-S.p.x,e.y-S.p.y);if(hidden(e)&&d>32)continue;if(d<b&&(d<40||sees(S.p,e))){b=d;t=e}}return t}
 function dropLand(){const p=S.p,r=p.sk.drop||1,a=p.face,R=38+3*r,x=p.x+cos(a)*8,y=p.y+sin(a)*8,d=D.dmg*D.skill*(p.pow||1);fx.crater(x,y,R*.6);fx.ring(x,y,R,'#fff');fx.ring(x,y,R*.6,'#d8d2bb');fx.dust(x,y,26);fx.shake(10);fx.stop(.11);fx.punch(.05);snd('boom');snd('slam');circleTiles(x,y,R,4,1);for(const e of S.E)if(mean(e)&&hypot(e.x-x,e.y-y)<R+FOES[e.k].r)hurtFoe(e,d*(2.3+.6*r),{from:p,sk:1,kb:190,stun:.9,heavy:1})}
 // pointing at a machine aims at the machine, pointing at a block aims at the block, anywhere else aims at chest height
-function aimAngle(p){const L=aimLock();if(L&&hypot(L.e.x-p.x,L.e.y-p.y)>5)return atan2(L.e.y-p.y,L.e.x-p.x);const x=aim.x+cam.x,y=aim.y+cam.y,z=solid(floor(x/T),floor(y/T))?0:AIMZ;return atan2(y+z-p.y,x-p.x)}
+function aimAngle(p){const L=aimLock();if(L&&hypot(L.e.x-p.x,L.e.y-p.y)>5){const m=meetAt(L.e,p.x,p.y,frontGun()?.w.v);return atan2(m[1]-p.y,m[0]-p.x)}const x=aim.x+cam.x,y=aim.y+cam.y,z=solid(floor(x/T),floor(y/T))?0:AIMZ;return atan2(y+z-p.y,x-p.x)}
 function cast(k){const p=S.p,r=p.sk[k]||0,s=SKILLS[k];if(!r||p.over||locked()||rip||cut)return false;if(k==='camo'&&p.camo){uncloak();return true}if(k==='digin'&&p.dig>0){p.dig=0;digOut(p);return true}if((p.cd[k]||0)>0)return false;
  const no=CANT[k]?.();if(no){if(!(p.noT>mine)){p.noT=mine+.6;fx.num(p.x,p.y-46,no,'#d8a08a');snd('empty')}return false}if(p.pr<s.cost){say('low');snd('empty');fx.low();return false}
  p.pr-=s.cost;p.cd[k]=s.cd;p.casts=(p.casts||0)+1;if(p.camo&&!HUSH[k]){uncloak(1);p.amb=.5}if(p.dig>0&&(DO[k]||k==='drop')){p.dig=0;digOut(p)}const a=p.face,d=D.dmg*D.skill*(p.pow||1);
@@ -146,7 +146,7 @@ function foesStep(dt){const p=S.p;fieldStep();tiesStep(dt);
  for(const e of live)if(e.st==='walk'&&e.k!=='tick'&&!FOES[e.k].fly&&!FOES[e.k].boss&&e.k!=='kettle'){const dx=e.x-p.x,dy=e.y-p.y,d=hypot(dx,dy);if(d<18&&d>.01)move(e,dx/d*(18-d)*.15,dy/d*(18-d)*.15,FOES[e.k].r)} // nobody stands on top of you
  S.E=S.E.filter(e=>!e.dead);for(const e of S.E)if(FOES[e.k].boss||hypot(e.x-p.x,e.y-p.y)<330)settle(e,dt);}
 function step(dt,w=due()){ // w = the world moves on this tick as well. In focus it only does now and then
- const p=S.p,r_=rateNow();lag=r_===1?0:lag+r_-(w?1:0);mine+=dt;if(w)S.time+=dt;
+ const p=S.p,r_=rateNow();lag=r_===1?0:lag+r_-(w?1:0);mine+=dt;if(w){S.time+=dt;pacing(dt)}
  if(!p.over&&want.cut){const t=cutTarget();if(t){want.cut=0;focus(false);startCut(t)}else if((want.cut-=dt)<.65)want.cut=0}
  if(!p.over&&!cut){
   if(chat||S.zone===TOWN)hold_();let mx=chat?0:(key.r?1:0)-(key.l?1:0)+stick.x,my=chat?0:(key.d?1:0)-(key.u?1:0)+stick.y;const m=hypot(mx,my);if(m>1){mx/=m;my/=m}
@@ -265,7 +265,7 @@ function foeStep(e,dt){if(FOES[e.k].post){e.fl-=dt;e.ht=(e.ht||0)-dt;e.stun=e.vx
    if(!M&&!f.fly&&e.k!=='tick'){letFly(e,pw);if(e.k==='mule'){const x=e.x+cos(e.dir)*12,y=e.y+sin(e.dir)*12;e.lv=.12;e.tm=.8;e.wait=1.4;fx.crater(x,y,11);fx.dust(x,y,12);fx.shake(4);circleTiles(x,y,12,2);snd('slam')}else snd('dash')}
    else if(e.k==='tick'){e.vx=cos(to)*170;e.vy=sin(to)*170;letFly(e,pw);e.lv=.15;e.wait=1}
    else if(e.k==='kettle'){e.hp=0;kill(e,{env:0});S.booms[S.booms.length-1].t=0}
-   else if(shoots||e.k==='drone'){const m=tipOf.get(e);e.sc=0;shot(e.x+cos(to)*8,e.y+sin(to)*8-2,to+rr(-.06,.06),e.k==='drone'?110:145,pw*(e.k==='drone'?1.2:1.7),1);snd('rivet');if(m&&shoots){fx.muzzle(m[0],m[1],to);fromTip(S.shots[S.shots.length-1],m[0],m[1])}else fx.muzzle(e.x+cos(to)*18,e.y-GUNZ+sin(to)*18,to);e.vx-=cos(to)*30;e.vy-=sin(to)*30;if(--e.n>0){e.st='wind';e.cq=0;e.tm=e.tw=.16}else e.wait=rr(1.8,2.8)}
+   else if(shoots||e.k==='drone'){const m=tipOf.get(e);e.sc=0;shot(e.x+cos(to)*8,e.y+sin(to)*8-2,to+rr(-.06,.06),e.k==='drone'?110:145,pw*(e.k==='drone'?1.2:1.7),1);snd('rivet');if(m){fx.muzzle(m[0],m[1],to);fromTip(S.shots[S.shots.length-1],m[0],m[1],d-14)}else fx.muzzle(e.x+cos(to)*18,e.y-GUNZ+sin(to)*18,to);e.vx-=cos(to)*30;e.vy-=sin(to)*30;if(--e.n>0){e.st='wind';e.cq=0;e.tm=e.tw=.16}else e.wait=rr(1.8,2.8)}
    else if(e.wu.b&&e.wu.k==='mow'){e.st='mow';e.tm=e.tw=RIVAL.mower.whirl;e.wh=0;e.ma=to}
    else{const v=e.wu.b?70:110;letFly(e,pw*(e.k==='bastion'?RIVAL.bastion.hit:e.k==='headsman'&&e.wu.k==='slam'?RIVAL.headsman.hit:1));snd('swing');e.vx+=cos(e.dir)*v;e.vy+=sin(e.dir)*v;if(e.k==='breacher'){e.tm=.6;e.wait=1.3}if(e.k==='bastion'){e.tm=RIVAL.bastion.rest;e.wait=RIVAL.bastion.rest+RIVAL.bastion.shut}if(e.k==='twinblade'&&--e.n>0)windUp(e,.3,to);if(e.k==='headsman'){e.tm=.6;e.wait=1.2;if(--e.n>0)windUp(e,RIVAL.headsman.next,to,'wind','flat')}}}}
  else if(e.st==='cast')castStep(e,to,pw,p);
@@ -278,7 +278,7 @@ function foeStep(e,dt){if(FOES[e.k].post){e.fl-=dt;e.ht=(e.ht||0)-dt;e.stun=e.vx
  else if(e.st==='lob'){e.dir=to;if(e.tm<0){const L=rr(.2,.55),x=p.x+p.ux*L+rr(-7,7),y=p.y+p.uy*L+rr(-7,7),m=tipOf.get(e);mark(x,y,17,1.05,pw,{b:3,arc:1,sx:m?m[0]:e.x,sy:m?m[1]:e.y-26});e.fired=S.time;e.st='rest';e.tm=.6;e.wait=rr(1.7,2.7);snd('cannon');fx.muzzle(m?m[0]:e.x,m?m[1]:e.y-26,-PI/2+cos(to)*.5,1);fx.dust(e.x,e.y+4,6);fx.shake(1.6)}}
  else if(e.st==='crouch'){e.dir=to;if(e.tm<0){e.st='leap';e.tm=.42;const q=max(0,d-16);e.lx=e.x+cos(to)*q;e.ly=e.y+sin(to)*q;snd('dash')}}
  else if(e.st==='leap'){const u=min(1,dt/max(dt,e.tm+dt));move(e,(e.lx-e.x)*u,(e.ly-e.y)*u,f.r);if(e.tm<0){e.st='rest';e.tm=.6;e.wait=rr(1.3,2.2);e.dir=to;letFly(e,pw*1.1);fx.dust(e.x,e.y+3,8);snd('slam')}}
- else if(e.st==='sight'){if(e.tm>.2)e.dir=to;if(!los&&e.tm>.2){e.st='walk';e.wait=.5}else if(e.tm<0){const a=e.dir,m=tipOf.get(e);e.sc=0;shot(e.x+cos(a)*10,e.y+sin(a)*10,a,340,pw,1,{life:.8,b:1});snd('rifle');fx.muzzle(m?m[0]:e.x+cos(a)*20,m?m[1]:e.y-GUNZ+sin(a)*20,a,1);if(m)fromTip(S.shots[S.shots.length-1],m[0],m[1]);e.vx-=cos(a)*90;e.vy-=sin(a)*90;e.st='rest';e.tm=.5;e.wait=rr(1.7,2.7)}}
+ else if(e.st==='sight'){if(e.tm>.2)e.dir=to;if(!los&&e.tm>.2){e.st='walk';e.wait=.5}else if(e.tm<0){const a=e.dir,m=tipOf.get(e);e.sc=0;shot(e.x+cos(a)*10,e.y+sin(a)*10,a,340,pw,1,{life:.8,b:1});snd('rifle');fx.muzzle(m?m[0]:e.x+cos(a)*20,m?m[1]:e.y-GUNZ+sin(a)*20,a,1);if(m)fromTip(S.shots[S.shots.length-1],m[0],m[1],d-14);e.vx-=cos(a)*90;e.vy-=sin(a)*90;e.st='rest';e.tm=.5;e.wait=rr(1.7,2.7)}}
  else if(e.st==='aim'){if(e.tm>.25)e.dir=to;if(e.tm<0){e.st='run';e.tm=1}}
  else if(e.st==='run'){e.wk+=dt*(f.boss?13:18);const b=move(e,cos(e.dir)*190*dt,sin(e.dir)*190*dt,f.r);if(d<17&&meet(p,pw,e)==='p')return;
   for(const o of S.E)if(o!==e&&!o.dead&&o.k!=='breacher'&&o!==p.o&&hypot(o.x-e.x,o.y-e.y)<14)hurtFoe(o,pw*.2,{env:1});

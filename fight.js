@@ -72,11 +72,16 @@ const headAimed=e=>LIMBS(e)&&!lost(e,'H')&&!!aim.on&&!TOUCH&&onHead(e);
 function aimLock(){if(!aim.on||TOUCH)return null;const x=aim.x+cam.x,y=aim.y+cam.y;let b=null;
  for(const e of S.E){if(!mean(e)||abs(e.x-x)>44||y>e.y+30||y<e.y-120||!shown(e))continue;const f=FOES[e.k],o=mechOf(e),up=e.y+f.r+(o?sinkOf(e):0)-y-(f.fly?f.boss?10:15:0),head=headAimed(e);
   if(!head){if(man(e)){if(!(abs(e.x-x)<o.W+5&&up>-4&&up<o.ll+o.th+o.hh+8))continue}else{const[w,t,b_]=beastBox(e);if(abs(e.x-x)>w+3||y<e.y+t-3||y>e.y+b_+3)continue}}if(!b||head>b.head||head===b.head&&e.y>b.e.y)b={e,head,part:head?'H':LIMBS(e)?aimedPart(e):null,z:max(2,e.y-y)}}return b}
+// where a machine will be by the time a round of yours gets there. going = machine -> [x, y, how fast it moves in x, in y]
+const going=new WeakMap;
+function pacing(dt){const k=min(1,dt*8);for(const e of S.E){const q=going.get(e);if(!q){going.set(e,[e.x,e.y,0,0]);continue}q[2]+=((e.x-q[0])/dt-q[2])*k;q[3]+=((e.y-q[1])/dt-q[3])*k;q[0]=e.x;q[1]=e.y}}
+function meetAt(e,x,y,v){const q=going.get(e);if(!q||!v)return[e.x,e.y];const t=min(.5,hypot(e.x-x,e.y-y)/v),k=t*min(1,90/(hypot(q[2],q[3])||1));return[e.x+q[2]*k,e.y+q[3]*k]}
+const frontGun=()=>D.arms.find(A=>A.i<2&&A.w.kind==='gun');
 const locks=new WeakMap; // shot -> what it was aimed at
 function lockShot(s,L,one){locks.set(s,L);s.z1=L.z;s.D=max(20,hypot(L.e.x-s.x,L.e.y-s.y));s.n=0;s.z=GUNZ;s.one=one}
-// a round on its way: it climbs or dips to the height of the spot, and a single round leans after a machine that keeps walking
+// a round on its way: it climbs or dips to the height of the spot, and a single round leans a hair after a machine that changes its mind
 function fly(s,dt){if(!s.D)return;const L=locks.get(s),v=hypot(s.vx,s.vy),up=s.n<s.D;s.n+=v*dt;s.z=mix(GUNZ,s.z1,min(1,s.n/s.D));s.vz=up?(s.z1-GUNZ)/s.D*v:0;
- if(up&&s.one&&L&&!L.e.dead){const w=angDiff(atan2(L.e.y-s.y,L.e.x-s.x),atan2(s.vy,s.vx));if(abs(w)<.5){const q=clamp(w,-1.8*dt,1.8*dt),c=cos(q),n=sin(q);[s.vx,s.vy]=[s.vx*c-s.vy*n,s.vx*n+s.vy*c]}}}
+ if(up&&s.one&&L&&!L.e.dead){const m=meetAt(L.e,s.x,s.y,v),w=angDiff(atan2(m[1]-s.y,m[0]-s.x),atan2(s.vy,s.vx));if(abs(w)<.5){const q=clamp(w,-.5*dt,.5*dt),c=cos(q),n=sin(q);[s.vx,s.vy]=[s.vx*c-s.vy*n,s.vx*n+s.vy*c]}}}
 // what this hit landed on: {m: multiplier, tag}. No cursor to aim with: the heavy third swing goes for the head
 function spotOf(e,o){if(!LIMBS(e)||o.env||o.blast||o.quiet||!o.from)return null;const boss=FOES[e.k].boss;
  const at_=o.part!==undefined; // a round knows what it was aimed at. A blade goes where the cursor is

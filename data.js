@@ -54,15 +54,15 @@ const ELITE={fast:{name:'Overclocked',col:'#c97a35'},plated:{name:'Plated',col:'
 // Every third swing in a row is a finisher: fin = its damage multiplier. tear = how well it takes limbs off (under .8 it ruins them).
 // Guns: mag = rounds, rl = reload seconds, v = speed, life = flight seconds, n = pellets, sp = spread, pc = bodies it passes through, he = blast radius, rec = recoil.
 const WEAPONS={
- hammer:{name:'Ram Hammer',swing:1.0,dmg:3.0,demo:2,reach:27,arc:.6,kb:170,kind:'arc',hit:0.5,slow:0.22,step:120,stop:0.1,shake:4,fin:1.75,tear:.6,sta:18},
- cutter:{name:'Chain Cutter',swing:0.58,dmg:1.65,demo:1,reach:25,arc:.75,kb:55,kind:'arc',hit:0.44,slow:0.35,step:75,stop:0.05,shake:1.6,fin:1.35,tear:1.7,sta:10},
- spear:{name:'Ram Spear',swing:0.74,dmg:2.1,demo:1.5,reach:39,arc:.12,kb:110,kind:'thrust',hit:0.44,slow:0.25,step:130,stop:0.065,shake:2.4,fin:1.6,tear:1,sta:13},
- blade:{name:'Long Sword',swing:0.7,dmg:1.95,demo:1,reach:32,arc:.7,kb:50,kind:'arc',hit:0.45,slow:0.32,step:105,stop:0.055,shake:1.8,fin:1.5,tear:1.5,sta:12},
- knife:{name:'Trench Knife',swing:.44,dmg:1.2,demo:.5,reach:22,arc:.6,kb:20,kind:'arc',hit:.42,slow:.55,step:110,stop:.04,shake:1,fin:1.5,tear:1.3,sta:7,back:1.35},
- scythe:{name:'War Scythe',swing:0.86,dmg:2.3,demo:1,reach:37,arc:.85,kb:45,kind:'arc',hit:0.48,slow:0.27,step:90,stop:0.065,shake:2.4,fin:1.6,tear:1.9,sta:14,scy:1},
+ hammer:{name:'Ram Hammer',swing:1.0,dmg:3.0,demo:2,reach:27,arc:.6,kb:170,kind:'arc',hit:0.5,slow:0.22,step:120,stop:0.1,shake:4,fin:1.75,tear:.6,sta:8},
+ cutter:{name:'Chain Cutter',swing:0.58,dmg:1.65,demo:1,reach:25,arc:.75,kb:55,kind:'arc',hit:0.44,slow:0.35,step:75,stop:0.05,shake:1.6,fin:1.35,tear:1.7,sta:4},
+ spear:{name:'Ram Spear',swing:0.74,dmg:2.1,demo:1.5,reach:39,arc:.12,kb:110,kind:'thrust',hit:0.44,slow:0.25,step:130,stop:0.065,shake:2.4,fin:1.6,tear:1,sta:5},
+ blade:{name:'Long Sword',swing:0.7,dmg:1.95,demo:1,reach:32,arc:.7,kb:50,kind:'arc',hit:0.45,slow:0.32,step:105,stop:0.055,shake:1.8,fin:1.5,tear:1.5,sta:5},
+ knife:{name:'Trench Knife',swing:.44,dmg:1.2,demo:.5,reach:22,arc:.6,kb:20,kind:'arc',hit:.42,slow:.55,step:110,stop:.04,shake:1,fin:1.5,tear:1.3,sta:3,back:1.35},
+ scythe:{name:'War Scythe',swing:0.86,dmg:2.3,demo:1,reach:37,arc:.85,kb:45,kind:'arc',hit:0.48,slow:0.27,step:90,stop:0.065,shake:2.4,fin:1.6,tear:1.9,sta:6,scy:1},
  // scy = a scythe: how it is built is SCY in view.js. ticks = it bites again on the way through
- twinscythe:{name:'Twin Scythe',swing:.98,dmg:1.95,demo:1.2,reach:37,arc:.85,kb:45,kind:'arc',hit:.5,slow:.24,step:85,stop:.07,shake:2.8,fin:1.6,tear:2.3,sta:17,scy:1,ticks:1},
- longscythe:{name:'Reaper',swing:1.08,dmg:2.75,demo:1,reach:43,arc:.8,kb:55,kind:'arc',hit:.5,slow:.22,step:95,stop:.075,shake:3,fin:1.75,tear:2,sta:18,scy:1},
+ twinscythe:{name:'Twin Scythe',swing:.98,dmg:1.95,demo:1.2,reach:37,arc:.85,kb:45,kind:'arc',hit:.5,slow:.24,step:85,stop:.07,shake:2.8,fin:1.6,tear:2.3,sta:7,scy:1,ticks:1},
+ longscythe:{name:'Reaper',swing:1.08,dmg:2.75,demo:1,reach:43,arc:.8,kb:55,kind:'arc',hit:.5,slow:.22,step:95,stop:.075,shake:3,fin:1.75,tear:2,sta:7.5,scy:1},
  rivet:{name:'Rivet Gun',swing:0.62,dmg:1.75,demo:.5,kb:40,kind:'gun',hit:.06,slow:0.5,step:0,stop:0,shake:2,fin:1,tear:.7,mag:6,rl:1.7,v:340,life:.6,sp:.04,rec:60,sta:10},
  chain:{name:'Chain Gun',swing:0.19,dmg:0.56,demo:.22,kb:14,kind:'gun',hit:.06,slow:0.35,step:0,stop:0,shake:1.1,fin:1,tear:.7,mag:24,rl:2.6,v:380,life:.5,sp:.12,rec:9,sta:3.5},
  scatter:{name:'Breach Shotgun',swing:1.15,dmg:0.62,demo:.45,kb:55,kind:'gun',hit:.05,slow:0.4,step:0,stop:0,shake:4.5,fin:1,tear:1.4,mag:3,rl:2.3,v:380,life:.25,n:7,sp:.24,rec:120,sta:22},
@@ -74,12 +74,12 @@ const WEAPONS={
  harpoon:{name:'Harpoon Gun',swing:1.2,dmg:2.3,demo:.6,kb:0,kind:'gun',hit:.05,slow:.4,step:0,stop:0,shake:3,fin:1,tear:1.2,mag:1,rl:1.6,v:430,life:.42,sp:.004,rec:70,sta:16,hook:1},
  rail:{name:'Railgun',swing:2.1,dmg:8.5,demo:9,kb:280,kind:'gun',hit:.3,slow:.25,step:0,stop:0,shake:8,fin:1,tear:1.8,mag:1,rl:1.9,v:1500,life:.34,pc:99,wall:3,sp:0,rec:260,sta:34,charge:1},
  // grown into an arm: the forearm is the weapon. built = no hand on the end of it
- armblade:{name:'Arm Blade',swing:.66,dmg:1.95,demo:1,reach:31,arc:.7,kb:50,kind:'arc',hit:.45,slow:.34,step:105,stop:.055,shake:1.8,fin:1.5,tear:1.7,sta:11,built:1},
- armdrill:{name:'Arm Drill',swing:.6,dmg:1.75,demo:3,reach:24,arc:.7,kb:50,kind:'arc',hit:.44,slow:.33,step:80,stop:.055,shake:2,fin:1.4,tear:1.6,sta:11,built:1},
+ armblade:{name:'Arm Blade',swing:.66,dmg:1.95,demo:1,reach:31,arc:.7,kb:50,kind:'arc',hit:.45,slow:.34,step:105,stop:.055,shake:1.8,fin:1.5,tear:1.7,sta:5,built:1},
+ armdrill:{name:'Arm Drill',swing:.6,dmg:1.75,demo:3,reach:24,arc:.7,kb:50,kind:'arc',hit:.44,slow:.33,step:80,stop:.055,shake:2,fin:1.4,tear:1.6,sta:5,built:1},
  armgun:{name:'Arm Gun',swing:.52,dmg:1.6,demo:.5,kb:38,kind:'gun',hit:.06,slow:.55,step:0,stop:0,shake:2,fin:1,tear:.8,mag:8,rl:1.6,v:400,life:.58,sp:.02,rec:58,sta:8,built:1},
  armchain:{name:'Triple Barrel',swing:.17,dmg:.58,demo:.25,kb:14,kind:'gun',hit:.06,slow:.4,step:0,stop:0,shake:1.1,fin:1,tear:.7,mag:30,rl:2.4,v:400,life:.52,sp:.1,rec:9,sta:3.2,built:1},
- fist:{name:'Bare Hands',swing:.52,dmg:1.1,demo:.7,reach:19,arc:.5,kb:40,kind:'arc',hit:.42,slow:.45,step:60,stop:.04,shake:1.4,fin:1.6,tear:.55,sta:4},
- claw:{name:'Claws',swing:0.58,dmg:1.35,demo:.6,reach:23,arc:.7,kb:40,kind:'arc',hit:.4,slow:0.5,step:0,stop:0,shake:1.2,fin:1.2,tear:1.6,sta:7}};
+ fist:{name:'Bare Hands',swing:.52,dmg:1.1,demo:.7,reach:19,arc:.5,kb:40,kind:'arc',hit:.42,slow:.45,step:60,stop:.04,shake:1.4,fin:1.6,tear:.55,sta:2},
+ claw:{name:'Claws',swing:0.58,dmg:1.35,demo:.6,reach:23,arc:.7,kb:40,kind:'arc',hit:.4,slow:0.5,step:0,stop:0,shake:1.2,fin:1.2,tear:1.6,sta:3}};
 // ===== One combo system for everything you swing, bare hands included =====
 // Click as a hit lands and the string flows on. Which button you click decides where it goes: left cuts wide, right goes up, down and through.
 // A string is three hits. The first click picks the opener (a = left, h = right), the second the middle (b, i), the third one of four finishers. Four arms swing four hits, with a second pair of middles.
@@ -119,19 +119,20 @@ for(const s in SETS)for(const k in SETS[s])[SETS[s][k].l,SETS[s][k].r]=(s==='fou
 SETS.claw=SETS.armblade=SETS.blade;SETS.armdrill=SETS.cutter;SETS.twinscythe=SETS.longscythe=SETS.scythe;
 // Bare hands: a left click throws the left hand, a right click the right one. l, r = what a click in time leads to, w = what a click after a pause does. No links: it ends the string.
 // arm = what it is thrown with (R, L, both, leg). at, end = seconds until it lands and until it is over. dmg is times your bare-hand damage, kb = shove, stun = seconds, sta = stamina.
+// back = which of the second pair throws it too, if you have four arms, and four = what it is called then.
 // big = heavy, fin = finisher, wide = hits everything in the arc, all = everything around you, slam = everything this near the fists, head = goes for the head.
 const FIST={
- jab:{arm:'L',at:.2,end:.46,dmg:.75,kb:24,stun:.16,reach:19,arc:.4,step:60,stop:.035,shake:1,sta:4,l:'hook',r:'cross',w:'gut'},
- cross:{arm:'R',at:.23,end:.52,dmg:1.05,kb:36,stun:.18,reach:21,arc:.4,step:80,stop:.045,shake:1.6,sta:5,l:'hook',r:'upper',w:'gut'},
- hook:{arm:'L',at:.25,end:.56,dmg:1.25,kb:48,stun:.2,reach:18,arc:.9,step:60,stop:.055,shake:2,sta:5,wide:1,l:'kick',r:'hay',w:'upper'},
- gut:{arm:'R',at:.27,end:.6,dmg:1.3,kb:30,stun:.36,reach:18,arc:.45,step:80,stop:.06,shake:2,sta:5,l:'hook',r:'upper',w:'slam'},
- upper:{name:'Uppercut',arm:'R',at:.3,end:.8,dmg:1.6,kb:70,stun:.8,reach:18,arc:.5,step:60,stop:.1,shake:3.5,sta:10,big:1,fin:1,head:1},
- hay:{name:'Haymaker',arm:'R',at:.42,end:1,dmg:2.6,kb:280,stun:.5,reach:22,arc:.9,step:130,stop:.12,shake:5,sta:12,big:1,fin:1,wide:1,demo:2.4},
- kick:{name:'Spin Kick',arm:'leg',at:.42,end:.96,dmg:2.1,kb:240,stun:.5,reach:25,step:40,stop:.1,shake:4,sta:11,big:1,fin:1,all:1,demo:1.8},
- slam:{name:'Ground Slam',arm:'both',at:.47,end:1.08,dmg:2.4,kb:130,stun:.7,reach:20,slam:27,step:60,stop:.11,shake:6,sta:12,big:1,fin:1,demo:3},
- lunge:{arm:'R',at:.2,end:.6,dmg:1.5,kb:95,stun:.32,reach:22,arc:.45,step:230,stop:.07,shake:2.6,sta:7,big:1,l:'hook',r:'upper',w:'slam'},
- counter:{pose:'cross',arm:'R',at:.17,end:.54,dmg:1.9,kb:90,stun:.5,reach:22,arc:.5,step:140,stop:.1,shake:3.4,sta:4,big:1,l:'hook',r:'hay',w:'slam'},
- smash:{name:'Ground Slam',pose:'slam',arm:'both',at:.95,end:1.62,dmg:3.9,kb:190,stun:1,reach:20,slam:32,step:90,stop:.15,shake:8,sta:20,big:1,fin:1,demo:4}};
+ jab:{arm:'L',at:.2,end:.46,dmg:.75,kb:24,stun:.16,reach:19,arc:.4,step:60,stop:.035,shake:1,sta:1.5,l:'hook',r:'cross',w:'gut'},
+ cross:{arm:'R',at:.23,end:.52,dmg:1.05,kb:36,stun:.18,reach:21,arc:.4,step:80,stop:.045,shake:1.6,sta:2,l:'hook',r:'upper',w:'gut'},
+ hook:{arm:'L',at:.25,end:.56,dmg:1.25,kb:48,stun:.2,reach:18,arc:.9,step:60,stop:.055,shake:2,sta:2,wide:1,l:'kick',r:'hay',w:'upper'},
+ gut:{arm:'R',at:.27,end:.6,dmg:1.3,kb:30,stun:.36,reach:18,arc:.45,step:80,stop:.06,shake:2,sta:2,l:'hook',r:'upper',w:'slam'},
+ upper:{name:'Uppercut',arm:'R',at:.3,end:.8,dmg:1.6,kb:70,stun:.8,reach:18,arc:.5,step:60,stop:.1,shake:3.5,sta:4.5,big:1,fin:1,head:1},
+ hay:{name:'Haymaker',four:'Double Haymaker',back:'R',arm:'R',at:.42,end:1,dmg:2.6,kb:280,stun:.5,reach:22,arc:.9,step:130,stop:.12,shake:5,sta:5.5,big:1,fin:1,wide:1,demo:2.4},
+ kick:{name:'Spin Kick',arm:'leg',at:.42,end:.96,dmg:2.1,kb:240,stun:.5,reach:25,step:40,stop:.1,shake:4,sta:5,big:1,fin:1,all:1,demo:1.8},
+ slam:{name:'Ground Slam',four:'Four Fist Slam',back:'both',arm:'both',at:.47,end:1.08,dmg:2.4,kb:130,stun:.7,reach:20,slam:27,step:60,stop:.11,shake:6,sta:5.5,big:1,fin:1,demo:3},
+ lunge:{arm:'R',at:.2,end:.6,dmg:1.5,kb:95,stun:.32,reach:22,arc:.45,step:230,stop:.07,shake:2.6,sta:3.5,big:1,l:'hook',r:'upper',w:'slam'},
+ counter:{pose:'cross',back:'R',arm:'R',at:.17,end:.54,dmg:1.9,kb:90,stun:.5,reach:22,arc:.5,step:140,stop:.1,shake:3.4,sta:1.5,big:1,l:'hook',r:'hay',w:'slam'},
+ smash:{name:'Ground Slam',four:'Four Fist Slam',back:'both',pose:'slam',arm:'both',at:.95,end:1.62,dmg:3.9,kb:190,stun:1,reach:20,slam:32,step:90,stop:.15,shake:8,sta:10,big:1,fin:1,demo:4}};
 SETS.fist=FIST;
 // The beat, for hands and weapons alike: seconds around the moment a hit lands. A click from early before it to clean after it is on the beat. After slow it is a pause, after end the string is over.
 // bonus = extra damage on the beat, gain = more for every hit in a row on it (up to heat of them), thrift = what it costs in stamina. lunge, counter = how long after a dodge or a parry the first hit is a special one.
@@ -311,7 +312,7 @@ const RADIO={
  rip:'They bleed. Nobody signed off on that. If one is hurt or stunned, get your hands on it and pull. Arms still work after.',
  fist:'Bare hands, then. Click as each hit lands and the next one flows out of it. Left hand, right hand, your call.',
  combo:'Click right as a hit lands and the next one flows out of it. The other button takes it somewhere else. The Moves page has the list.',
- focus:'When they crowd you, breathe. Hit focus, that is Z, and everything slows down except you. It lasts as long as your stamina does.',
+ focus:'When they crowd you, breathe. Hit focus, that is Z, and everything slows down except you. Swing all you like while it lasts. It runs on your stamina, nothing else does.',
  cut:'That one is finished. Slow it down and take it apart properly. The lit core is worth having.',
  vault:'Survey has a sealed room with no door on your map. So go and make it one.',
  valve:'Breaker thrown. They heard that.',gate:'All three breakers thrown. The yellow bulkhead is unlocked. Walk up to it.',low:'Battery is low. Find a cable or give it a second.',

@@ -114,6 +114,8 @@ Between stages the lift stops at the Landing, a small settlement of machines tha
 | Brandt | The pen | A duel. First one down to a quarter of their health stops |
 | Oda | The radio booth | Tapes, from sealed vaults |
 
+Everybody has a sign over their head that says what they do, the prompt says what they trade, and the map page lists them all.
+
 Their quests pay in skill points, stat points, gear that drops nowhere else, one more dose to carry and faster energy, and the place changes as you hand things in. The pen has two practice frames, and it is the only spot on the Landing where weapons come out.
 
 ## Machines
@@ -134,7 +136,7 @@ Some rooms are filled with a planned group instead of a random mix.
 
 ## Focus
 
-Press Z and everything slows to a crawl except you. It burns stamina and ends when that runs out.
+Press Z and everything slows to a crawl except you. Swinging and shooting cost nothing extra while it runs. It burns stamina and stops just before you run dry.
 
 ## Colors
 

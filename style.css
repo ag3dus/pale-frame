@@ -98,3 +98,6 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 18px;margin:0}d
 
 /* with a mouse, nothing on the screen catches a click in the middle of a fight */
 @media(pointer:fine){#hud.hot :is(#dock,#right,#tabs) *{pointer-events:none}}
+#talk h3 span{display:block;margin-top:5px;font-size:15px;line-height:1.35;font-weight:500;color:#a9c49a}#use small{display:block;margin-top:1px;line-height:1.2;font-size:13px;font-weight:500;opacity:.82}
+.twn{display:grid;grid-template-columns:minmax(0,616px) minmax(290px,1fr);gap:14px 22px;align-items:start;margin-top:10px}.twn #big{width:100%;margin:0}.who{list-style:none;padding:0;display:grid;gap:8px;font-size:15px;line-height:1.32!important}.who b{display:block;color:#e8b45a;font-size:16px}
+@media(max-width:940px){.twn{grid-template-columns:minmax(0,1fr)}}

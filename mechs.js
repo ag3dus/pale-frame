@@ -72,7 +72,9 @@ const swingY=(k,dir,a=1)=>a*((dir===1?-3.1:3.1)*k-(k>0?2.1:.9)*k*k); // how that
 const RAD=PI/180,stepOf=(P,q)=>(P.ph*WALK+(q>0?WALK/2:0))%WALK;
 const TILT=.55; // the floor is seen from above and the machines from the front: one step towards you is this far down the screen
 function gaitOf(o,z,P,dir,q){
- if(P.ft){const i=(dir===1?q>0:q<0)?0:1,f=P.ft[i],h=P.ft[i+2];return{f,h,ft:h>0?f<3?-30:12:0,pit:h>.5?f<3?-1:1:0,out:P.cr*.35}} // weapon side first
+ if(P.ft){const i=(dir===1?q>0:q<0)?0:1,by_=abs(P.ft[0]-P.ft[1]),h=P.ft[i+2]+(dir===2&&by_<4&&P.ft[i+2]>.5&&P.ft[i+2]+i*.1>P.ft[3-i]?(4-by_)*z:0);let f=P.ft[i],out=P.cr*.35;const ft=h>0?f<3?-30:12:0,pit=h>.5?f<3?-1:1:0; // weapon side first
+  // seen from the front or from behind a long stance is mostly a wide one: a leg that points straight away from you would shrink to a stub
+  if(dir!==2){out=min(4.2*z,out+min(3.4*z,abs(f-P.ft[1-i])*.2))+min(5*z,h*.5);f*=(dir===1?-f:f)<0?.32:.55}return{f,h,ft,pit,out}}
  if(P.ph<0){const lead=dir===2?q:(q>0)===(dir===1)?-1:1;return{f:lead*(dir===2?1.5+P.cr*1.25:P.cr*.9)*(P.cr?1:z),h:0,ft:0,pit:0,out:P.cr*.55}}
  const T=STEP[P.amp>1?'r':'w'],i=stepOf(P,q),L=(o.ll-2*z)/2,th=step12(T.th,i),a=th*RAD,b=(th-step12(T.kn,i))*RAD,ft=step12(T.ft,i);
  const rk=P.amp>1&&dir!==2;return{f:L*(sin(a)+sin(b))*(rk?.62:1),h:step12(T.h,i)*o.ll*(rk?.74:1),ft,pit:ft>8?1:ft<-12?-1:0,out:0}}

@@ -50,33 +50,45 @@ const FOLK={
 
 // what they ask of you. need = how many, a list = one after the other. find = something hidden in the next stages, count = something you do out there
 const QUESTS={
- tags:{who:'tove',name:'Names for the wall',goal:'Tags off marked machines',need:[3,4,5],
+ tags:{who:'tove',name:'Names for the wall',goal:'name tags off marked machines',need:[3,4,5],
   ask:['The marked ones still wear theirs. You know the ones. They shine a bit wrong.','If you have to put one down, bring me the tag. Not the machine. The tag.'],
   wait:'Row six is nearly full. Row seven has one name in it. I don\'t like how that looks.',
   done:[['I had one of these down as a maybe.','Here. This was on the wall when I got here, and it isn\'t a name.'],['You read them first, don\'t you. Good. Somebody ought to say them out loud, once.'],['That is the row full. I thought it would feel like finishing.']]},
- cores:{who:'halden',name:'The lit part',goal:'Lit cores, taken out whole',need:[2,4,6],
+ cores:{who:'halden',name:'The lit part',goal:'lit cores, cut out whole',need:[2,4,6],
   ask:['When one of them is nearly gone there is a light in the middle of it. Slow down. Open it up and take the light out whole.','Bring it here and don\'t shake it. Don\'t ask me yet.'],
-  wait:'Warm ones, mind. If it has gone grey you were too slow, and I would rather not know.',
+  wait:'Warm ones, mind. If it has gone gray you were too slow, and I would rather not know.',
   done:[['Still warm. Good. I will carry it over to the pipe wall myself.','You will see a light on there tonight. Don\'t make a thing of it.'],['Listen to that one. No? Give it a minute. There.'],['The pipe wall is nearly full. They keep the place warmer than the pipe does.']]},
- fuses:{who:'pim',name:'Something to look up at',goal:'Fuse boxes in the dark bits',need:[3],find:'fuse',
-  ask:['If you see a grey box with a yellow stripe, that is fuses! They hid them in the dark bits.','I would go, but I am not allowed past the lift.'],
-  wait:'Grey box. Yellow stripe. Did you look in the dark bits?',
+ fuses:{who:'pim',name:'Something to look up at',goal:'fuse boxes in far rooms',need:[3],find:'fuse',
+  ask:['If you see a gray box with a yellow stripe, that is fuses! They hid them in the dark bits.','I would go, but I am not allowed past the lift.'],
+  wait:'Gray box. Yellow stripe. Did you look in the dark bits?',
   done:[['That is all of them! Look up. No, not at me. UP.']]},
- tins:{who:'esk',name:'Three tins',goal:'Seed tins',need:[3],find:'tin',
+ tins:{who:'esk',name:'Three tins',goal:'seed tins in far rooms',need:[3],find:'tin',
   ask:['There were seed tins. Flat ones, paper labels. We packed them away ourselves, so somebody must have thought we would want them.','Three would do. Then I could stop looking at dirt.'],
   wait:'Flat tin, paper label. If it rattles, be nice to it.',
   done:[['That one is a bean. I had forgotten beans. I had forgotten that I knew beans.','Take this. I pressed it out of the leaves. Put it in with your doses. It won\'t fix you, but it will argue with whatever is wrong.']]},
- dog:{who:'corrin',name:'One ear',goal:'Find the hound',need:[1],find:'dog',
+ dog:{who:'corrin',name:'One ear',goal:'find the hound',need:[1],find:'dog',
   ask:['One ear. Answers to Biscuit, or to anything, if you say it kindly. He won\'t bite. He will think about it, but he won\'t.','If you see him, stand next to him. He will do the rest.'],
   wait:'He goes to corners when he is frightened. Far ones.',
   done:[['There he is. There he is. Look at the state of you.','He had a red collar, before. I don\'t know why I said before.','He wants to go with you. He was never any good at wanting a thing quietly.']]},
- spar:{who:'brandt',name:'Down to a quarter',goal:'Beat Brandt in the pen',need:[1],now:'Step into the pen',
+ spar:{who:'brandt',name:'Down to a quarter',goal:'win once in the pen',need:[1],now:'Step into the pen',
   ask:['You swing as if somebody was chasing you. Come into the pen and do it slowly.','First one down to a quarter stops.'],
   wait:'The pen is behind me. Bring something with an edge.',lose:['No. You looked at the blade. Look at the shoulder.'],
   done:[['Good. You waited for the second one. Nobody waits for the second one.','Here. It is what I do instead of falling over.']]},
- tapes:{who:'oda',name:'Minutes',goal:'Board tapes from rooms with no doors',need:[6],
+ tapes:{who:'oda',name:'Minutes',goal:'Board tapes from sealed rooms',need:[6],
   ask:['There are rooms out there with no doors on them. The Board liked its papers dry.','Bring me whatever you find and play it here. Not out loud in the yard.'],
   wait:'Two sealed rooms to a stage, if they kept to the plan. They always kept to the plan.',done:[]}};
+
+// What each of them is for, in plain words. The stories are riddles, this part never is.
+// sign = over the head, job = what they want and where it is, deal = what it pays, one for each time you hand it in, give = when you have it on you, hand = the same once you stand there, rest = when there is nothing left to do
+const DEALS={
+ mags:{sign:'Gear shop',job:'Sells gear for scrap. At the counter you can also change class and take your points back.',deal:['Gear for scrap']},
+ tove:{sign:'Name tags',job:'Wants the name tags off marked machines, the ones that shine.',deal:['3 name tags for 1 skill point','4 name tags for a module: 30% more damage to marked machines','5 name tags for 3 stat points'],give:'Take the name tags to Tove',hand:'Hand over the name tags',rest:'The wall is full. There is nothing left to bring here.'},
+ halden:{sign:'Lit cores',job:'Wants lit cores. Slice a nearly dead machine apart and cut through the light in it.',deal:['2 lit cores for a prototype part','4 lit cores for a module: half again as long to slice a machine apart','6 lit cores for 3 stat points'],give:'Take the lit cores to Halden',hand:'Hand over the lit cores',rest:'Has every core that was needed. There is nothing left to bring here.'},
+ brandt:{sign:'Sparring',job:'Fights you in the pen. First one down to a quarter loses.',deal:['Win once for plating: a hit no longer stops your swing'],rest:'You won. There is nothing left to fight for here.'},
+ pim:{sign:'Fuses',job:'Wants fuse boxes, gray with a yellow stripe. They are in the far rooms of every stage.',deal:['3 fuse boxes and your energy comes back 15% faster'],give:'Take the fuse boxes to Pim',hand:'Hand over the fuse boxes',rest:'The lights are on, and your energy comes back 15% faster for good.'},
+ esk:{sign:'Seed tins',job:'Wants flat tins with paper labels. They are in the far rooms of every stage.',deal:['3 seed tins and you carry one more dose'],give:'Take the seed tins to Esk',hand:'Hand over the seed tins',rest:'The beans are up, and you carry one more dose for good.'},
+ corrin:{sign:'Lost hound',job:'Lost a hound out there. It hides in a far room. Stand next to it until it trusts you.',deal:['Find the hound and it fights for you'],give:'Tell Corrin the hound is found',hand:'Say that the hound is found',rest:'Has the hound back, and it fights for you.'},
+ oda:{sign:'Tapes',job:'Plays the Board tapes. They are in the sealed rooms, two to a stage.',deal:['1 stat point for each tape'],give:'Play the tapes at the booth',hand:'Play the tapes you found',rest:'You have heard all six tapes.'}};
 
 // off the necks of marked machines: name, post, and whatever somebody stamped underneath
 const TAGS=[['MARIT OLSSON','signals','Hums when it is cold.'],['J. ABARA','welding','Left-handed. Let him.'],['PETRA LINDE','night shift','Do not wake before six.'],['TOMAS REY','cranes','Afraid of heights. Went anyway.'],['IDA AND SOREN KVIST','hauling','Kept together.'],['UNNAMED','bay nine','Answers to whistling.'],

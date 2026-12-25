@@ -22,8 +22,8 @@ function startMove(A,st,k,q){const p=S.p,bare=D.set==='fist',pw=k==='pow',m=pw?P
  Object.assign(p,{mv:k,cq:q,nx:'',nq:0,lg:0,fs:1,tc:-9,pf:0,gd:0,lt:0,prt:0,rs:0,pw:pw?1:0,cue:0,tk:0});p.fn=(p.fn||0)+1;want.hit=0;want.side='';
  const pose=pw?POWER.moves[D.set]||'slam':m.m;for(const B of D.arms)if(isMelee(B)){const s=armState(B.i);s.lm=pw?pose:bare?B.i?m.k||'fall':'':B.i===1&&m.n||B.i>1&&m.k||pose;s.tw=!!m.twin}
  Object.assign(st,{sw:0,hit:0,lg:0});st.n=(st.n||0)+1;
- let n=bare?m.sta:w.sta*(pw?POWER.sta:1);for(const B of D.arms)if(B!==A&&isMelee(B))n+=B.w.sta*(bare||B.i>1?.3:.7);spend(n*(q===2?BEAT.thrift:1));
- snd(bare?m.sta>14?'servo':'whip':pw||A.type==='hammer'?'servo':'swing');if(!S.said.fist&&bare)say('fist');if(!bare&&!S.said.combo&&q!==2&&p.fn>6)say('combo')}
+ let n=bare?m.sta:w.sta*(pw?POWER.sta:1);for(const B of D.arms)if(B!==A&&isMelee(B))n+=B.w.sta*(bare||B.i>1?.1:.2);exert(n*(q===2?BEAT.thrift:1));
+ snd(bare?m.sta>8?'servo':'whip':pw||A.type==='hammer'?'servo':'swing');if(!S.said.fist&&bare)say('fist');if(!bare&&!S.said.combo&&q!==2&&p.fn>6)say('combo')}
 // how long this move takes with this arm, in seconds
 const lenOf=(A,m)=>(D.set==='fist'?m.end/ofHands(m,handRate):D.beat*(m.time||1))/(D.rate*(S.p.ov?1.3:1)*haste());
 function stringStep(A,st,fire,dt){const p=S.p,bare=D.set==='fist';
