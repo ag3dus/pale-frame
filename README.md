@@ -50,7 +50,7 @@ You pick a class when you start a new game, and you can change it for free at an
 
 Every weapon works on the same system. Click as a hit lands and the next one flows out of it. Which button you click decides where the string goes, and the last hit of a string is a finisher with a name of its own. Early clicks wait their turn, and clicks on the beat hit harder and cost less stamina.
 
-There are separate sets of moves for the sword, the chain cutter, the hammer, the spear and the scythes, for a weapon in each hand, for four arms at once, and for bare hands. The Moves page in the game (B) lists every string for whatever you are carrying.
+There are separate sets of moves for the sword, the chain cutter, the hammer, the spear and the scythes, for a weapon in each hand, for four arms at once, and for bare hands. At rest the back pair of arms hangs behind the hips with its weapons fanned out to the sides, and it comes over only to strike. The Moves page in the game (B) lists every string for whatever you are carrying.
 
 | Opening | How |
 | --- | --- |
@@ -136,7 +136,7 @@ Some rooms are filled with a planned group instead of a random mix.
 
 ## Focus
 
-Press Z and everything slows to a crawl except you. Swinging and shooting cost nothing extra while it runs. It burns stamina and stops just before you run dry.
+Press Z and everything slows to a crawl except you. Swinging and shooting cost nothing extra while it runs. It burns stamina and stops just before you run dry. Your eye lights up while it lasts, and you leave a faint trail when you move.
 
 ## Colors
 

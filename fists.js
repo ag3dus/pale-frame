@@ -37,10 +37,10 @@ const fistDps=()=>{let d=0,t=0;for(const m of leftString('fist')){d+=fistDmg(m)*
 // put your weapons away, or take them out again
 function drawFists(){const p=S.p;if(p.over||cut||rip||p.sw>=0||locked()||lent||p.dash>0||p.fx>0)return;if(truce())return toast('Weapons stay down here. The pen is at the bottom left');if(!armed_())return toast('Your hands are already empty');p.fist=p.fist?0:1;endString();stats();snd('gear');toast(p.fist?'Weapons away. Fists up':'Weapons out')}
 
-// ---- four bare arms. The second pair stays folded across your chest and lets the first one box. It only comes out for the big ones, and then it throws the same blow right beside the fist you know ----
+// ---- four bare arms. The second pair hangs behind you and lets the first one box. It only comes out for the big ones, and then it throws the same blow right beside the fist you know ----
 // i = 2 the right one, 3 the left one
 const backArms=()=>D.arms.filter(A=>A.i>1&&isMelee(A)),joins=(m,i)=>!!m&&(m.back==='both'||m.back===(i&1?'L':'R'));
-const FOLDED=(s,dir)=>dir?s>0?[5,-1.8,-2.6]:[5.8,1.6,-4.4]:s>0?[5,-3,2.8]:[5.6,3,.6],beside=(v,s)=>[v[0]-2,v[1]+s*2.4,v[2]+(v[2]<-6?4.5:6)];
+const beside=(v,s)=>[v[0]-2,v[1]+s*2.4,v[2]+(v[2]<-6?4.5:6)];
 // what the second pair adds to a hit: it goes in with the fist that lands, as one blow and one number
 const backing=m=>backArms().reduce((n,A)=>n+A.dmg*A.w.dmg*(m.fin?A.w.fin*D.fin:1),0);
 

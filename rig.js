@@ -158,7 +158,7 @@ function armArt(S_,E,H,{r,jt,u,w,arm,bl,hot,z=1,hand=1,fa,X=S_[0],tr,part=0}){co
  const J=z>1?3:2;box(LINE,x1-J/2-1,y1-J/2-1,J+2,J+2);box(jt[1],x1-J/2,y1-J/2,J,J);box(jt[0],x1-J/2,y1-J/2,1,1);
  if(!hand||hand===2||part===1)return;const seg=(a,b,wa,wb,c,q)=>{const A=at_(a),B=at_(b);plate(...A,...B,wa,wb,c,q)},st=r===WHITE?WHITE:RAMP.steel;
  if(arm==='ram'){for(const q of[0,1])seg(-z,3*z,w+2*z,w+2*z,st,q);seg(0,0,w+2*z,w+2*z,RAMP.joint,1)}
- else if(arm==='blade'){const B=bl||RAMP.bone,s=nx>=0?-1:1;for(let d=-3;d<16;d+=.7){const[X,Y]=at_(d);box(LINE,X-2,Y-2,4,4)}for(let d=-3;d<15;d+=.7){const[X,Y]=at_(d),v=d>12?1:2;box(hot?'#fff6e6':B[1],X-v/2,Y-v/2,v,v)}for(let d=-3;d<15;d+=.7){const[X,Y]=at_(d,s);box(hot?'#fff':B[0],X-.5,Y-.5,1,1)}for(const q of[0,1])seg(-2.5,0,w,w,jt,q)}
+ else if(arm==='blade'){armBlade(...at_(-1),atan2(ny,nx),1,hot,bl||RAMP.bone,17);for(const q of[0,1])seg(-2.5,0,w,w-.6,jt,q)}
  else if(arm==='claw'){for(const n of[-1.6,0,1.6])for(let d=0;d<=5;d++){const[X,Y]=at_(d,n*(1+d*.12));box(LINE,X-1,Y-1,3,3)}for(const n of[-1.6,0,1.6])for(let d=0;d<=4;d++){const[X,Y]=at_(d,n*(1+d*.12));box(d>2?RAMP.bone[0]:jt[1],X,Y,1,1)}}
  else if(arm==='palm'){for(const n of[-2,-.7,.7,2])for(let d=0;d<=3;d++){const[X,Y]=at_(d+1,n*(.8+d*.22));box(LINE,X-1,Y-1,3,3)}for(const q of[0,1])seg(0,1.4*z,w,w,jt,q);for(const n of[-2,-.7,.7,2])for(let d=0;d<=3;d++){const[X,Y]=at_(d+1,n*(.8+d*.22));box(jt[d>2?0:1],X,Y,1,1)}}
  else if(arm==='gun'){for(const n of[-3,0,3])for(const q of[0,1]){const A=at_(-3,n),B=at_(8,n);plate(...A,...B,2,2,q&&n?st:RAMP.dark,q)}for(const q of[0,1])seg(-4,0,w+3,w+2,RAMP.slate,q)}
@@ -167,8 +167,8 @@ function armArt(S_,E,H,{r,jt,u,w,arm,bl,hot,z=1,hand=1,fa,X=S_[0],tr,part=0}){co
 // A forearm that is a weapon: a faceted block from the elbow to where the hand would be, a fin swept back past the elbow, and a collar for whatever comes out of it. X = the middle of the body
 function caseArt(E,H,X,{r,jt,w,kind,z=1}){const[x1,y1]=E,[x2,y2]=H,L=hypot(x2-x1,y2-y1)||1,nx=(x2-x1)/L,ny=(y2-y1)/L,out=x1<X?-1:1,sd=abs(nx)>=.6?Math.sign(nx):-Math.sign(ny||1)*out,at_=(d,n=0)=>[x1+nx*d-ny*n*sd,y1+ny*d+nx*n*sd],gun=kind==='armgun'||kind==='armchain',v=w+(gun?2:1)*z,d_=r===WHITE?r:deep(r);
  for(const q of[0,1])plate(...at_(-(gun?5:3)*z,(gun?2.4:1.6)*z),...at_(L*.7,1.2*z),2*z,v*.8,d_,q);
- for(const q of[0,1])plate(...at_(-1.4*z),...at_(L+.4),v,v-(gun?.6:0),r,q);
- for(const q of[0,1])plate(...at_(L-.6*z),...at_(L+1.4*z),v+(gun?-.4:.8),v+(gun?-.4:.8),gun?d_:jt,q);
+ for(const q of[0,1])plate(...at_(-1.4*z),...at_(L+(gun?.4:-.4*z)),v,v-(gun?.6:1),r,q);
+ for(const q of[0,1])plate(...at_(L-(gun?.6:.4)*z),...at_(L+(gun?1.4:1.2)*z),v-(gun?.4:1),v-(gun?.4:1.4),gun?d_:jt,q);
  if(L>4.5&&r!==WHITE){const[a,b]=at_(L*.42,-.4);box(LINE,a-1,b-.5,2,1);if(gun){const[c,d]=at_(L*.72,-v*.5-.2);box(RAMP.haz[1],c-.5,d-.5,1,1)}}}
 // The Bulwark's shield stands as tall as it does: a carrying loop on top, a wide plate with its corners cut and four slits in it, and a narrower tongue down to the floor.
 // It has a front and an edge like anything else, so it narrows as it turns. n = which way it faces
