@@ -1,0 +1,51 @@
+// ===== FIGHT: parrying, warnings before an attack lands, and weak spots. The numbers are PARRY, CUE and SPOT in data.js =====
+// ---- parry: a short guard in front of you. Catch a blow in it and the attacker is thrown open; catch a round and it goes back ----
+const parryOpen=()=>{const p=S.p;return p.par>PARRY.t-D.par||p.pg>0};
+function parry(){const p=S.p;if(p.over||rip||cut||p.jump>0||p.dash>0||p.par>0||p.fx>0||!fresh())return false;
+ if(p.sw>=0&&D.w.kind!=='gun'&&p.sw>D.w.hit-.2&&p.sw<.78)return false; // committed to a swing
+ p.sw=-1;p.cbt=0;p.kt=0;p.pf=0;p.par=PARRY.t;spend(PARRY.cost);snd('guard');return true}
+const facingIt=(x,y)=>{const p=S.p;return hypot(x-p.x,y-p.y)<12||abs(angDiff(atan2(y-p.y,x-p.x),p.face))<PARRY.arc};
+function caught(x,y,e,kind){const p=S.p,a=atan2(y-p.y,x-p.x),n=impDue(kind)?2:kind==='shot'?0:1,X=p.x+cos(a)*15,Y=p.y-GUNZ-3+sin(a)*12; // n = how much of a show it gets
+ p.sta=min(D.sta,(p.sta??0)+PARRY.cost+PARRY.back);p.inv_t=max(p.inv_t,.35);if(p.par>0){p.pg=.32;p.par=0}if(!(p.pf>PARRY.beat*.55))p.pf=PARRY.beat; // a second round caught mid-swing rides on the same swing
+ p.pa=a;S.parries=(S.parries||0)+1;const v=[20,50,75][n];p.vx-=cos(a)*v;p.vy-=sin(a)*v;clash(X,Y,a,n);fx.dust(p.x+cos(a)*4,p.y+4,[2,5,9][n]);
+ fx.stop([.06,.12,.21][n]);if(n===2){fx.slow(kind==='break'?.6:.4);if(!still)impact={x:X,y:Y,a,e,t:0,im:null}}
+ fx.punch([.02,.045,.1][n]);fx.kick(a+PI,[2,5,8][n]);if(n)fx.shake([0,3,7][n]);snd(n>1?'clash':'parry');return n}
+// a blow met by the guard
+function parryBlow(e){const p=S.p,f=FOES[e.k],a=atan2(e.y-p.y,e.x-p.x);e.rs=sideOn(e);const n=caught(e.x,e.y,e,f.boss&&(e.pos||0)+1>=PARRY.boss?'break':'blow'),v=f.boss?45:170/f.mass;e.vx+=cos(a)*v;e.vy+=sin(a)*v;e.hitT=0;e.cq=0;e.gl=0;e.rk=PARRY.reel;if(!f.boss)move(e,cos(a)*4,sin(a)*4,f.r,f.fly);move(p,-cos(a)*2,-sin(a)*2,4.5);
+ if(!f.boss){e.stun=D.open/(e.el?1.5:1);e.op=e.stun+.3;e.st='walk';e.wait=max(e.wait,.7);fx.num(e.x,min(e.y,p.y)-38,'Parried','#e9e6d8');return}
+ e.lock=0;e.aimed=0;e.n=0;e.pos=(e.pos||0)+1;if(e.pos>=PARRY.boss){e.pos=0;e.st='daze';e.tm=PARRY.daze;e.op=PARRY.daze;fx.shake(8);snd('growl');toast(f.name+' is off balance. Get in there','boss')}
+ else{e.st='rest';e.tm=1.2;e.op=1;fx.num(e.x,e.y-52,`Parry ${e.pos} of ${PARRY.boss}`,'#e9e6d8')}}
+// a round met by the guard flies back at whoever is nearest its line
+function parryShot(s){const p=S.p;if(!parryOpen()||!facingIt(s.x-s.vx*.05,s.y-s.vy*.05))return false;const back=atan2(-s.vy,-s.vx);let a=back,m=.6,boss=0;
+ for(const e of S.E){if(e.dead||e.st==='idle'||e.st==='under')continue;const t=atan2(e.y-p.y,e.x-p.x),q=abs(angDiff(t,back));if(q<m&&hypot(e.x-p.x,e.y-p.y)<280){m=q;a=t;boss=FOES[e.k].boss}}
+ const at_=S.E.find(e=>!e.dead&&!FOES[e.k].boss&&abs(angDiff(atan2(e.y-p.y,e.x-p.x),a))<.01&&hypot(e.x-p.x,e.y-p.y)<150);caught(p.x+cos(back)*20,p.y+sin(back)*20,at_,'shot');Object.assign(s,{x:p.x+cos(a)*11,y:p.y+sin(a)*11,vx:cos(a)*330,vy:sin(a)*330,foe:0,life:1,d:D.dmg*(p.pow||1)*(boss?PARRY.shotBoss:PARRY.shot),kb:90,tear:.9,b:.5,pc:0,ghost:0,ty:'rifle',id:++shotId});return true}
+
+// ---- warnings: every attack gives the same star, the same time before it lands. Pale = you can parry it. Red = get out of the way ----
+const areaOf=e=>(e.k==='breacher'?22:e.k==='bulwark'?17:e.k==='longblade'?18:15)+3; // how wide a blow lands
+function incoming(e,d){const r=PACE.tempo; // seconds until it lands on you, or null
+ switch(e.st){case'wind':case'sight':return e.tm/r;case'draw':return e.tm/r+max(0,d-19)/390;case'dash':return e.hd?null:max(0,d-19)/390;case'leap':return e.tm;case'run':return max(0,d-19)/(FOES[e.k].boss?215:190);default:return null}}
+function foresee(e,d){const t=incoming(e,d);if(t===null){e.cq=0;return}if(e.cq||t>CUE.lead)return;e.cq=1;warn(e,e.k!=='kettle')}
+function warn(e,ok){e.gl=CUE.lead;e.gc=ok?1:0;snd(ok?'cue':'warn')}
+
+// how far a machine leans back into its wind-up, then throws itself forward
+const swayOf=e=>['wind','draw','crouch','shove'].includes(e.st)&&e.tw?-4.5*ease(1-e.tm/e.tw,0,.7):e.hitT>.1&&!FOES[e.k].fly?5*min(1,(e.hitT-.1)*6):0;
+// the floor a blow is about to land on, filling up as it comes
+function drawZone(e,x,y){if(e.st!=='wind')return;const u=clamp(1-e.tm/(e.tw||.5),0,1);
+ if(e.k==='kettle'){g.globalAlpha=.16;disk(x,y,36*u,'#c23a2a');g.globalAlpha=.8;circ(x,y,36,'#d8452e');g.globalAlpha=1;return}
+ if(e.k==='tick'||e.k==='drone'||e.k==='riveter'&&!lost(e,'R'))return;const R=areaOf(e),X=e.x+cos(e.dir)*13,Y=e.y+sin(e.dir)*13;g.globalAlpha=.1+.1*u;disk(X,Y,R*u,'#d9c08a');g.globalAlpha=.28+.3*u;circ(X,Y,R,'#d9c08a');g.globalAlpha=1}
+// the star itself: drawn over the dark so you never miss it
+let glints=[];const tipOf=new WeakMap;
+function drawGlints(){for(const[x,y,t,ok]of glints){const u=1-t/CUE.lead,L=u<.35?3+u*26:12*(1-(u-.35)/.65)+2,c=ok?'#ffeec2':'#ff5a3a';for(const[a,b]of[[1,0],[0,1]])for(let d=-L;d<=L;d++){const w=abs(d)<L*.3?3:1;box(abs(d)<L*.45?'#fff':c,x+a*d-(w>>1),y+b*d-(w>>1),a?1:w,b?1:w)}for(const i of[-1,1])for(const j of[-1,1])for(let d=1;d<L*.35;d++)box(c,x+i*d,y+j*d,1,1)}glints=[]}
+// the guard: a thin arc in front while it is live
+function drawGuard(p,y){if(!(p.par>PARRY.t-D.par))return;const u=.55+.45*clamp((p.par-PARRY.t+D.par)/D.par,0,1),R=18;g.globalAlpha=u;for(let k=-1;k<=1;k+=.055)for(let r=0;r<2*(1-abs(k)*.6);r++)box('#dfe5e6',p.x+cos(p.face+k)*(R-r),y+sin(p.face+k)*(R-r)*.85,1,1);g.globalAlpha=1}
+
+// ---- weak spots ----
+// the head as it is drawn, in world pixels: centre and size
+function headBox(e){const o=MECH[e.k],f=FOES[e.k],q=skel(e.k,0,STAND),d=quad(e.dir,e.qa),side=sideOn(e)&&facing(d)===2?(cos(d)<0?-1:1):0,lift=f.fly?10:-sinkOf(e);return{x:e.x+side*(f.boss?5:2),y:e.y+f.r+2-q.h+q.top-o.hh/2-lift,w:o.hw+1,h:o.hh+(o.ears?4:1)}}
+const onHead=(e,pad=2.5)=>{const b=headBox(e);return abs(aim.x+cam.x-b.x)<b.w/2+pad&&abs(aim.y+cam.y-b.y)<b.h/2+pad};
+const headAimed=e=>LIMBS(e)&&!lost(e,'H')&&!!aim.on&&!TOUCH&&onHead(e);
+// what this hit landed on: {m: multiplier, tag}. No cursor to aim with: the heavy third swing goes for the head
+function spotOf(e,o){if(!LIMBS(e)||o.env||o.blast||o.quiet||!o.from)return null;const boss=FOES[e.k].boss;
+ if(headAimed(e)||o.fin&&(!aim.on||TOUCH)&&!lost(e,'H'))return{m:boss?SPOT.bossHead:SPOT.head,tag:'Head'};
+ if(e.st!=='idle'&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))>2.1)return{m:SPOT.back,tag:'Back'};
+ const s=aimedPart(e);return s==='l'||s==='r'?{m:SPOT.leg,slow:1}:null}

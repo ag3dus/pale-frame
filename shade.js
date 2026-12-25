@@ -1,0 +1,46 @@
+// ===== SHADING: every machine is drawn on its own small layer, then each pixel is lit from the lamps, blasts and sparks around it =====
+// The outline splits a machine into plates. Each plate is treated as a rounded surface, so one side catches the light and the other falls dark.
+const LW=230,LH=190,LX=115,LY=150,lay=mk(LW,LH),lg=lay.getContext('2d',{willReadFrequently:true}),nX=new Float32Array(LW*LH),nY=new Float32Array(LW*LH),INKN=0x151610;
+const GLOWS=new Set;for(const k in MECH)for(const c of[MECH[k].eye,...(MECH[k].bl?RAMP[MECH[k].bl].slice(0,2):[])])if(c)GLOWS.add(parseInt(c.slice(1),16));
+let lampsNow=[];                         // lamps burning this frame, with their strength
+function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5)=>{const dx=lx-x,dy=ly-y,d=hypot(dx,dy);if(d>=r)return;const i=I*(1-d/r)**1.2;if(i<.05)return;const n=hypot(dx,dy*1.1,z*40)||1;L.push({x:dx/n,y:dy*1.1/n,z:z*40/n,i,c})};
+ const lc=LAMPC[S.zone].split(',').map(v=>v/200);
+ for(const[l,a]of lampsNow)if(hypot(l.x-x,l.y-y)<l.r&&(l.path||lampLight(l))&&l.path&&sc.isPointInPath(l.path,x,y))add(l.x,l.y-14,l.r*1.15,1.5*a,lc,.45);
+ for(const b of blasts)add(b.x,b.y-8,b.r*3.6,2.4,[1.35,.95,.55]);
+ for(const c of clashes)add(c.x,c.y,[70,110,170][c.n],2*clashLight(c),[1.3,1.02,.7],.35);
+ for(const q of flashL)add(q.x,q.y,q.r*2.2,1.8,[1.3,1,.65]);
+ for(const j of S.jets)add(j.x,j.y,70,1.5,[.7,1,1.4]);for(const c of S.clouds)add(c.x,c.y,c.r*1.8,.9,[.7,1,1.4]);
+ for(const s of S.shots)add(s.x,s.y-GUNZ,34,.9,[1.3,.85,.5]);
+ for(const o of S.props)if(!o.done)add(o.x,o.y-8,o.k==='depot'?80:46,.7,o.k==='valve'?[1.3,.5,.4]:[.8,1.1,.85]);
+ if(!self){const p=S.p,a=abs(angDiff(atan2(y-p.y,x-p.x),p.face));add(p.x,p.y-12,a<.55?190:90,a<.55?1.25:.55,[1.02,1,.94],.4)}
+ return L.sort((a,b)=>b.i-a.i).slice(0,4)}
+// The shadow on the floor is the machine's own outline laid down away from the light, so it can't be in a different pose.
+// Seen from the front or back, one foot is nearer than the other: each leg's shadow starts at its own foot and joins the body's at the hip.
+const fall=mk(LW,LH),cg=fall.getContext('2d');cg.imageSmoothingEnabled=false;
+const castDir=(x,y,lx,ly,k=.8)=>{const a=atan2(y-ly,x-lx),s=sin(a)*k*1.08;return[cos(a)*k,abs(s)<.28?(s<0?-.28:.28):s]};
+let castW=[];
+function throwCast(G,x,y,c,x0,y0,w,h){const[vx,vy]=c.v,B=LY+c.gy-y,F=c.feet,M=B-(F&&!F.side?F.mid:0),x1=x0+w,y1=y0+h,tall=B-y0,hip=F?round(B-(c.air||0)-F.hip):y1;
+ const held=F&&!F.side?castW.map(([wx,wy,a])=>{const X=LX+round(wx)-x,Y=LY+round(wy)-y,e=X+cos(a)*30;return{l:floor(min(X,e)-6),r:ceil(max(X,e)+6),t:Y+2,h:M-Y}}).filter(q=>q.h>2):[]; // weapons pointing out at you: they float at hand height
+ const bx=max(0,floor(x0+min(0,tall*vx))),bw=min(LW,ceil(x1+max(0,tall*vx)))-bx,by=max(0,floor(min(y0+10,B-8,B+tall*vy-2))),bh=min(LH,ceil(max(B+12,B+tall*vy+4)))-by; // only as much floor as the shadow can reach
+ cg.setTransform(1,0,0,1,0,0);cg.globalCompositeOperation='source-over';cg.clearRect(bx,by,bw,bh);
+ const put=(a,b,p,q,n=0)=>{const W=held[n];if(W&&W.l<p&&W.r>a&&W.t<q){put(a,b,p,min(q,W.t),n+1);put(a,max(b,W.t),min(p,W.l),q,n+1);put(max(a,W.r),max(b,W.t),p,q,n+1);return}raw(a,b,p,q)},raw=(a,b,p,q)=>{const l=max(a,x0),t=max(b,y0),W=min(p,x1)-l,H_=min(q,y1)-t;if(W>0&&H_>0)cg.drawImage(lay,l,t,W,H_,l,t,W,H_)},flat=()=>cg.setTransform(1,0,-vx,-vy,M*vx,M*(1+vy));
+ if(!F||F.side||!F.legs.length){flat();put(0,0,LW,M+2)}
+ else{const W_=ceil(max(...F.legs.map(l=>abs(l.x)))+F.w/2+3);flat();put(0,0,LW,hip+1);put(0,hip,LX-W_,M+2);put(LX+W_,hip,LW,M+2);for(const q of held){cg.setTransform(1,0,0,1,q.h*vx,q.h*(1+vy));raw(q.l,q.t,q.r,LH)}
+  for(const l of F.legs){const g_=B-l.g,h=l.h+(c.air||0),yf=g_-h,Yf=g_+h*vy,Yh=M+(M-hip)*vy,d=(Yh-Yf)/(hip-yf),q=((M-hip)*vx-h*vx)/(hip-yf);cg.setTransform(1,0,q,d,(M-hip)*vx-q*hip,Yh-d*hip);l.x<0?put(LX-W_,hip-1,LX,yf+3):put(LX,hip-1,LX+W_,yf+3)}}
+ cg.setTransform(1,0,0,1,0,0);cg.globalCompositeOperation='source-atop';cg.fillStyle='#080906';cg.fillRect(bx,by,bw,bh);
+ G.globalAlpha=.46;G.drawImage(fall,bx,by,bw,bh,x-LX+bx,y-LY+by,bw,bh);G.globalAlpha=1}
+// a dark patch under each foot. It shrinks as the foot comes up
+function underfoot(x,gy,F,air,w){const a=max(0,1-air/40);g.globalAlpha=(F?.12:.34)*a;disk2(x,gy-(F?.mid||0),w/2);if(F)for(const l of F.legs){const u=max(0,1-(l.h+air)/9);if(u<=0)continue;g.globalAlpha=.42*u;disk2(x+l.x,gy-l.g,(F.w/2+3)*(.55+.45*u))}g.globalAlpha=1}
+const disk2=(x,y,r)=>{g.fillStyle=INK;const h=max(1,round(r*.36));for(let j=-h;j<=h;j++){const w=r*sqrt(max(0,1-(j/(h+.6))**2));g.fillRect(round(x-w),round(y+j),max(1,round(w*2)),1)}};
+// draw = paints the machine at world position. R = how far to the side it can reach. c = where and which way its shadow falls
+function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g,x0=max(0,LX-R),x1=min(LW,LX+R),y0=max(0,LY-H_),y1=min(LH,LY+D_),w=x1-x0,h=y1-y0;
+ lg.setTransform(1,0,0,1,0,0);lg.globalAlpha=1;lg.clearRect(0,0,LW,LH);lg.imageSmoothingEnabled=false;lg.translate(LX-x,LY-y);g=lg;castW=[];try{draw()}finally{g=G}
+ if(bare){G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);return}
+ G.save();if(c)throwCast(G,x,y,c,x0,y0,w,h);const ls=lightsFor(x,y-14,self),im=lg.getImageData(x0,y0,w,h),d=im.data,px=new Uint32Array(d.buffer);
+ const solidAt=i=>{const v=px[i];return v>>>24>200&&!((v&255)===21&&(v>>8&255)===22&&(v>>16&255)===16)};
+ for(let j=0;j<h;j++)for(let i=0,s=-1;i<=w;i++){const on=i<w&&solidAt(j*w+i);if(on&&s<0)s=i;else if(!on&&s>=0){const n=i-s;for(let k=s;k<i;k++)nX[j*w+k]=n<2?0:((k-s)/(n-1)*2-1)*min(1,.45+n*.09);s=-1}}
+ for(let i=0;i<w;i++)for(let j=0,s=-1;j<=h;j++){const on=j<h&&solidAt(j*w+i);if(on&&s<0)s=j;else if(!on&&s>=0){const n=j-s;for(let k=s;k<j;k++)nY[k*w+i]=n<2?0:((k-s)/(n-1)*2-1)*min(.8,.35+n*.05);s=-1}}
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=j*w+i,q=n*4;if(!solidAt(n))continue;const a=d[q],b=d[q+1],c=d[q+2];if(a>222&&b>220&&c>205||GLOWS.has(a<<16|b<<8|c))continue; // hit flashes and lenses make their own light
+  const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8));let R_=.56,G_=.575,B_=.61;for(const l of ls){const k=nx*l.x+ny*l.y+nz*l.z;if(k<=.04)continue;const v=ceil(min(1.7,k*l.i*1.15)*5+((i+j)&1?.18:-.18))/5;R_+=v*l.c[0]*.62;G_+=v*l.c[1]*.62;B_+=v*l.c[2]*.62} // five steps of light, with a dithered edge
+  d[q]=min(255,a*min(1.75,R_));d[q+1]=min(255,b*min(1.75,G_));d[q+2]=min(255,c*min(1.75,B_))}
+ lg.setTransform(1,0,0,1,0,0);lg.putImageData(im,x0,y0);G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore()}

@@ -1,0 +1,122 @@
+// ===== DATA: every number, name and table you would want to tune =====
+const {min,max,abs,floor,round,ceil,sin,cos,atan2,hypot,sqrt,PI,random}=Math;
+const clamp=(v,a,b)=>max(a,min(b,v)),pick=a=>a[floor(random()*a.length)],rr=(a,b)=>a+random()*(b-a),ri=(a,b)=>floor(rr(a,b+1));
+const angDiff=(a,b)=>((a-b+PI*3)%(PI*2)+PI*2)%(PI*2)-PI;
+const T=16;                       // tile size in pixels
+const pow=l=>1.15**(l-1);         // how hard everything scales per level
+
+// Blocks. hp = hits from a basic weapon. Infinity = outer hull, never breaks.
+const ROCK=1,PANEL=2,CONC=3,CRATE=4,TANK=5,VEIN=6,PIPE=7,HULL=8,GATE=9,MACH=10;
+const MAT={[ROCK]:{hp:1.5},[PANEL]:{hp:2},[CONC]:{hp:6},[CRATE]:{hp:1},[TANK]:{hp:1},[VEIN]:{hp:2},[PIPE]:{hp:1},[HULL]:{hp:Infinity},[GATE]:{hp:Infinity},[MACH]:{hp:3}};
+
+const ZONES=[
+ {name:'Relay Yards',job:'The quiet end of the line. Nobody has swept the ash out in years.',amb:'#0b0e0c',dark:.8,
+  floor:['#4f5049','#53544c','#4a4b45'],joint:'#37382f',hi:'#5f6057',ground:['#45443b','#4c4a40','#3c3b33'],
+  rock:['#6a675a','#817d6d','#434137'],panel:['#8f8d80','#a8a595','#55544a','#77756a'],accent:'#8f6d33',
+  foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2},boss:'foreman'},
+ {name:'Generator Halls',job:'Where the power is made. Half the roof is down and it is still spinning.',amb:'#0f0a07',dark:.81,
+  floor:['#50473d','#554b40','#4a4239'],joint:'#352e26',hi:'#61574a',ground:['#463c32','#4e4338','#3b332a'],
+  rock:['#6e5c4a','#85705a','#42372c'],panel:['#87796a','#a0917f','#4d443a','#6f6457'],accent:'#96622f',
+  foes:{tick:3,welder:3,riveter:2,kettle:2,breacher:2,bulwark:3,drone:3,longblade:2,twinblade:3,hare:2,whitehare:2},boss:'governor'},
+ {name:'The Shaft',job:'Nine kilometres down, where the rock itself glows.',amb:'#060605',dark:.84,
+  floor:['#3f3f3c','#444440','#3a3a37'],joint:'#292925',hi:'#50504b',ground:['#33322f','#3a3935','#2b2a27'],
+  rock:['#4e4c47','#66635c','#2e2c29'],panel:['#6d6b63','#84817a','#3d3c37','#595750'],accent:'#8a4a28',lava:1,
+  foes:{tick:3,welder:2,riveter:2,kettle:3,breacher:2,bulwark:3,drone:3,longblade:3,twinblade:4,hare:3,whitehare:3},boss:'deepwell'}];
+
+// r = body radius in px (under 8 fits a one-tile gap). mass resists knockback.
+const FOES={
+ tick:{name:'Tick',hp:13,dmg:6,spd:74,r:4,mass:.6,xp:5,sight:130},
+ welder:{name:'Welder',hp:32,dmg:11,spd:46,r:5,mass:1,xp:10,sight:130},
+ riveter:{name:'Riveter',hp:24,dmg:8,spd:38,r:5,mass:1,xp:12,sight:160},
+ breacher:{name:'Breacher',hp:85,dmg:19,spd:33,r:7,mass:3,xp:26,sight:170},
+ kettle:{name:'Burster',hp:18,dmg:21,spd:62,r:5,mass:.8,xp:11,sight:150},
+ bulwark:{name:'Bulwark',hp:58,dmg:14,spd:31,r:6,mass:2.4,xp:20,sight:130},
+ drone:{name:'Lineman',hp:19,dmg:7,spd:56,r:5,mass:.7,xp:12,sight:170,fly:1},
+ longblade:{name:'Longblade',hp:38,dmg:14,spd:44,r:5,mass:1.1,xp:16,sight:150},
+ twinblade:{name:'Twinblade',hp:36,dmg:8,spd:60,r:5,mass:.9,xp:17,sight:140},
+ hare:{name:'Hare',hp:26,dmg:11,spd:66,r:5,mass:.8,xp:15,sight:150},
+ whitehare:{name:'White Hare',hp:24,dmg:17,spd:40,r:5,mass:.8,xp:17,sight:185},
+ foreman:{name:'Foreman 09',hp:620,dmg:19,spd:42,r:12,mass:30,xp:170,boss:1,line:'It was built to clear old walls. Nobody told it which ones were old.'},
+ governor:{name:'The Governor',hp:760,dmg:11,spd:26,r:13,mass:30,xp:240,boss:1,fly:1,line:'It keeps the generators in step. You are a load it did not schedule.'},
+ deepwell:{name:'Deepwell',hp:1080,dmg:11,spd:36,r:13,mass:40,xp:340,boss:1,line:'The drill that dug this place. It never got the order to stop.'}};
+const ELITE={fast:{name:'Overclocked',col:'#c97a35'},plated:{name:'Plated',col:'#8fa9ad'},volatile:{name:'Volatile',col:'#b5432f'}};
+
+// swing = seconds per hit, dmg = damage multiplier, demo = damage to blocks
+// hit = how far into the swing the blow lands. slow = move speed while swinging. step = lunge. stop = freeze on impact.
+// Every third swing in a row is a finisher: fin = its damage multiplier. tear = how well it takes limbs off (under .8 it ruins them).
+// Guns: mag = rounds, rl = reload seconds, v = speed, life = flight seconds, n = pellets, sp = spread, pc = bodies it passes through, he = blast radius, rec = recoil.
+const WEAPONS={
+ hammer:{name:'Ram Hammer',swing:1.0,dmg:3.0,demo:2,reach:27,arc:.6,kb:170,kind:'arc',hit:0.5,slow:0.22,step:120,stop:0.1,shake:4,fin:1.75,tear:.6,sta:30},
+ cutter:{name:'Chain Cutter',swing:0.58,dmg:1.65,demo:1,reach:25,arc:.75,kb:55,kind:'arc',hit:0.44,slow:0.35,step:75,stop:0.05,shake:1.6,fin:1.35,tear:1.7,sta:17},
+ spear:{name:'Ram Spear',swing:0.74,dmg:2.1,demo:1.5,reach:39,arc:.12,kb:110,kind:'thrust',hit:0.44,slow:0.25,step:130,stop:0.065,shake:2.4,fin:1.6,tear:1,sta:22},
+ blade:{name:'Long Sword',swing:0.7,dmg:1.95,demo:1,reach:32,arc:.7,kb:50,kind:'arc',hit:0.45,slow:0.32,step:105,stop:0.055,shake:1.8,fin:1.5,tear:1.5,sta:20},
+ rivet:{name:'Rivet Gun',swing:0.62,dmg:1.75,demo:.5,kb:40,kind:'gun',hit:.06,slow:0.5,step:0,stop:0,shake:2,fin:1,tear:.7,mag:6,rl:1.7,v:340,life:.6,sp:.04,rec:60,sta:10},
+ chain:{name:'Chain Gun',swing:0.19,dmg:0.56,demo:.22,kb:14,kind:'gun',hit:.06,slow:0.35,step:0,stop:0,shake:1.1,fin:1,tear:.7,mag:24,rl:2.6,v:380,life:.5,sp:.12,rec:9,sta:3.5},
+ scatter:{name:'Breach Shotgun',swing:1.15,dmg:0.62,demo:.45,kb:55,kind:'gun',hit:.05,slow:0.4,step:0,stop:0,shake:4.5,fin:1,tear:1.4,mag:3,rl:2.3,v:380,life:.25,n:7,sp:.24,rec:120,sta:22},
+ rifle:{name:'Long Rifle',swing:1.5,dmg:4.4,demo:3,kb:150,kind:'gun',hit:.05,slow:0.3,step:0,stop:0,shake:4,fin:1,tear:1.5,mag:3,rl:2.4,v:680,life:.48,pc:3,sp:.008,rec:130,sta:24},
+ shell:{name:'Shell Gun',swing:1.7,dmg:4.1,demo:2,kb:120,kind:'gun',hit:.05,slow:0.3,step:0,stop:0,shake:4.5,fin:1,tear:.5,mag:2,rl:2.8,v:240,life:.8,he:27,sp:.02,rec:140,sta:26},
+ claw:{name:'Claws',swing:0.58,dmg:1.35,demo:.6,reach:23,arc:.7,kb:40,kind:'arc',hit:.4,slow:0.5,step:0,stop:0,shake:1.2,fin:1.2,tear:1.6,sta:12}};
+const MELEE=['hammer','cutter','spear','blade'],GUNS=['rivet','chain','scatter','rifle','shell'];
+const SLOTS={weapon:'Weapon',arm:'Arm',head:'Head',leg:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
+const BASES={plating:['Hull Plate','Field Shell','Layered Plate'],boiler:['Cell Pack','Twin Cell','Deep Cell'],module:['Servo Bus','Relay Pack','Survey Lens']};
+const RAR=[{n:'Salvage',c:'#45473f',g:'#b0ae9e',m:1,a:0},{n:'Machined',c:'#2c5069',g:'#84a5b5',m:1.1,a:1},{n:'Prototype',c:'#5c3f6b',g:'#a68bb3',m:1.22,a:2},{n:'One-off',c:'#86390f',g:'#d98a45',m:1.38,a:3}];
+const AFFIX={dmg:['damage',6,14],crit:['critical chance',3,7],hp:['health',6,14],regen:['energy recovery',12,30],spd:['move speed',3,7],demo:['block damage',20,50],leech:['of damage returned as health',1,3],skill:['skill damage',8,18],rate:['attack speed',5,11],scrap:['scrap found',15,40],gun:['gun damage',6,14],tear:['limb damage',10,25],guard:['of each hit soaked',2,5],reload:['reload speed',8,20]};
+const UNIQ={
+ foreman:{slot:'weapon',type:'hammer',name:"Foreman's Maul",uniq:'shrapnel',text:'Blocks you break throw shrapnel into nearby machines.'},
+ governor:{slot:'boiler',name:'Governor Core',uniq:'refund',text:'Every kill returns 12 energy.'},
+ deepwell:{slot:'module',name:'Arc Trail',uniq:'whiteout',text:'Dashing leaves live arcs behind you.'}};
+
+const SKILLS={
+ lance:{name:'Spike Driver',lvl:1,cost:22,cd:1.1,text:r=>`Fire a steel spike through every machine in line and up to ${2+r} blocks. ${round((2+.5*r)*100)}% damage. Tears limbs.`},
+ drop:{name:'Drop Hammer',lvl:2,cost:28,cd:3,text:r=>`Slam the ground: ${round((2.3+.6*r)*100)}% damage, stuns, and flattens blocks close by.`},
+ vent:{name:'Discharge',lvl:3,cost:20,cd:4.5,text:r=>`Throw a live field around you. Shoves machines away and shocks for ${round((.9+.3*r)*100)}% a second.`},
+ mortar:{name:'Shell Mortar',lvl:5,cost:32,cd:3.5,text:r=>`Lob a heavy shell that bursts for ${round((2.8+.7*r)*100)}% damage and opens walls.`},
+ over:{name:'Berserk',lvl:7,cost:40,cd:16,text:r=>`For ${5+r} seconds: ${25+5*r}% more damage, faster attacks, faster legs, and kills heal you.`}};
+// ---- levels. Every level gives you a bit of the first six stats by itself (own), points to put into stats where you like, and one point for a skill or an upgrade ----
+// pt = what one stat point adds. The first `soft` points in a stat count in full, the ones after that count half
+const LEVEL={points:2,soft:15};
+const STATS={
+ hp:{name:'Health',own:14,pt:.04,text:'How much you can take'},
+ en:{name:'Energy',own:3,pt:5,text:'Runs your skills. Refills faster too'},
+ sta:{name:'Stamina',own:2,pt:5,text:'Swings, dodges and parries. Refills faster too'},
+ dmg:{name:'Damage',own:.03,pt:.03,text:'Everything you hit with'},
+ spd:{name:'Speed',own:.005,pt:.012,text:'Walking, swinging and shooting'},
+ def:{name:'Defense',own:.01,pt:.025,text:'Damage that never gets through'},
+ crit:{name:'Precision',own:0,pt:.015,text:'Chance to hit twice as hard. Weak spots hurt more'},
+ luck:{name:'Luck',own:0,pt:.06,text:'More scrap, better finds'}};
+// upgrades change how you fight. One point a rank
+const UPRANK=3,UPGRADES={
+ roll:{name:'Loose Joints',lvl:1,text:r=>`Dodging costs ${15*r}% less stamina and carries you ${8*r}% further`},
+ pump:{name:'Blood Pump',lvl:1,text:r=>`Every machine you scrap gives you back ${2+2*r}% of your health`},
+ fin:{name:'Full Swing',lvl:2,text:r=>`Finishers hit ${15*r}% harder and reach ${8*r}% further`},
+ mag:{name:'Deep Magazines',lvl:2,text:r=>`${20*r}% more rounds in every gun, and reloads are ${10*r}% faster`},
+ ctr:{name:'Counterweight',lvl:3,text:r=>`You have ${round(3*r/PARRY.win)}% longer to catch a blow, and a parried machine lies open ${(.3*r).toFixed(1)}s longer`},
+ rip:{name:'Butcher',lvl:3,text:r=>`Rip parts off ${25*r}% faster, and do ${20*r}% more damage to limbs`},
+ demo:{name:'Demolition Ticket',lvl:4,text:r=>`${50*r}% more block damage. Tanks and cut cables hit machines ${30*r}% harder`},
+ kit:{name:'Spare Kits',lvl:5,text:r=>`Carry ${r} more repair kit${r>1?'s':''}`},
+ last:{name:"Dead Man's Switch",lvl:8,text:r=>`A blow that would scrap you leaves you standing with ${15+5*r}% of your health. Takes ${120-30*r} seconds to reset`}};
+// The pace of a fight. tempo = speed of enemy wind-ups and recoveries, crowd = share of machines per room, roll = one dodge, sta = your stamina.
+const PACE={tempo:.68,foe:.85,hero:70,crowd:.7,attackers:2,roll:{t:.3,v:195,safe:.24,cost:26,wait:.62},sta:{max:100,regen:42,rest:.55},punish:1.35,kit:.95};
+// Parry: win = seconds the guard is live, t = the whole move, arc = how far to each side it covers. stun = how long a parried machine lies open, punish = extra damage while it does.
+// boss = parries it takes to knock a boss off balance, daze = for how long. shot = damage of a returned round, as a share of yours.
+const PARRY={win:.24,t:.5,cost:15,back:12,arc:1.75,stun:1.5,punish:1.5,boss:3,daze:2.4,shot:2,shotBoss:.7,
+ beat:.5,reel:.55,           // seconds: your follow-through, and how long they are thrown open
+ odds:.28,most:4,gap:2.6};   // impact frames: the chance on any one parry, never more than this many without, and the shortest wait between two
+const CUE={lead:.3};                      // every attack flashes a star this long before it lands
+const SPOT={head:1.75,bossHead:1.4,back:1.35,leg:.9,slow:.55}; // damage by where it lands. A leg hit also slows it down
+const VALVES=3,HARD={hp:2.5,dmg:2.75,boss:5.5,ramp:[.75,.9,1]};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
+const MAXRANK=5,INV=30,KITS=3;
+
+const JOBS=[
+ {id:'smash',text:'Clear blocks',need:160},{id:'scald',text:'Scrap machines with shocks or blasts',need:8},
+ {id:'elite',text:'Scrap marked machines',need:3},{id:'limbs',text:'Take machines apart',need:10},{id:'vault',text:'Dig into a sealed vault',need:1}];
+const RADIO={
+ 0:'Oda here. The Yards went quiet nine days ago and the machines kept working. Throw the three breakers and the bulkhead will open.',
+ 1:'Generator Halls. Governor is still up, and it is still governing. Mind the shields: get behind them, or bring the wall down on them.',
+ 2:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',
+ pipe:'Live cables run in the walls. Cut one and stand by it: your battery fills, and they fry.',
+ rip:'They bleed. Nobody signed off on that. If one is hurt or stunned, get your hands on it and pull. Arms still work after.',
+ cut:'That one is finished. Slow it down and take it apart properly. The lit core is worth having.',
+ vault:'Survey has a sealed room with no door on your map. So go and make it one.',
+ valve:'Breaker thrown. They heard that.',gate:'All three breakers thrown. Bulkhead is open.',low:'Battery is low. Find a cable or give it a second.',
+ win:'It stopped. Listen to that. Come home, or go round again: the deeper shift pays better.'};
