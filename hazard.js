@@ -10,12 +10,12 @@ function hazardStep(dt){const p=S.p;if(S.live&&(S.live.t-=dt)<=0)S.live=null;tra
 function groundStep(o,dt,me){const n=tileOf(o),f=S.fl[n],r=me?4.5:FOES[o.k].r;
  if(f>=FL.BELT&&f<FL.BELT+4){const[a,b]=[[1,0],[-1,0],[0,1],[0,-1]][f-FL.BELT];move(o,a*BELTV*dt,b*BELTV*dt,r)}
  else if(f===FL.LAVA){if(me&&o.dash>0)return;if(me){hurtHero(D.hp*LAVA.you*dt,o.x,o.y,1);o.vx-=o.ux*dt*24;o.vy-=o.uy*dt*24;say('lava')}else{hurtFoe(o,o.mx*LAVA.foe*dt,{quiet:1,steam:1,env:1});o.slw=max(o.slw||0,.2)}if(random()<dt*30){fx.smoke(o.x+rr(-7,7),o.y-2,0,-10);if(random()<.4)fx.sparks(o.x+rr(-5,5),o.y,-PI/2,1)}if(!o.over&&(o.sz_||0)<S.time){o.sz_=S.time+.3;snd('sizzle')}}
- else if(f===FL.WATER&&S.live&&(o.zap||0)<S.time&&S.live.n.includes(n)){o.zap=S.time+LIVE.every;for(let k=0;k<3;k++)fx.arc(o.x+rr(-9,9),o.y+rr(-3,4),o.x+rr(-6,6),o.y-rr(10,34));snd('buzz');
+ else if(f===FL.WATER&&S.live&&(o.zap||0)<S.time&&S.live.n.includes(n)){o.zap=S.time+LIVE.every;for(let k=0;k<3;k++)fx.arc(o.x+rr(-9,9),o.y+rr(-3,4),o.x+rr(-6,6),o.y-rr(10,34),S.live.own);snd('buzz');
   if(me){hurtHero(D.hp*LIVE.you,o.x,o.y,1);if(!dbg.god)o.fx=max(o.fx||0,.16)}else hurtFoe(o,o.mx*LIVE.foe,{env:1,steam:1,quiet:1,stun:.6})}}
 // Something live fell in the water: every tile joined to it carries the current
-function electrify(x,y,t=LIVE.t){const on=new Set;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(flAt(x+i,y+j)===FL.WATER&&!solid(x+i,y+j))on.add((y+j)*W+x+i);if(!on.size)return false;const q=[...on];
+function electrify(x,y,t=LIVE.t,own=0){const on=new Set;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(flAt(x+i,y+j)===FL.WATER&&!solid(x+i,y+j))on.add((y+j)*W+x+i);if(!on.size)return false;const q=[...on];
  for(let a=0;a<q.length&&q.length<460;a++){const X=q[a]%W,Y=(q[a]-X)/W;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const n=(Y+j)*W+X+i;if(!on.has(n)&&flAt(X+i,Y+j)===FL.WATER){on.add(n);q.push(n)}}}
- S.live={t,n:q};say('water');snd('buzz');return true}
+ S.live={t,n:q,own};say('water');snd('buzz');return true}
 
 // ---- the train ----
 const CARS=['boxcar','tankcar','gondola','boxcar','boxcar'];
@@ -68,7 +68,7 @@ function drawWires(vis){const P=(S.st||[]).filter(s=>s.k==='pylon');for(let i=0;
 // ---- things that move on the floor: glints on water, slats on the belts, the crust of the lava, the warning on the rails ----
 function drawGround(ox,oy){const x0=max(0,floor(ox/T)),x1=min(W-1,floor((ox+VW)/T)),y0=max(0,floor(oy/T)),y1=min(H-1,floor((oy+VH)/T)),c=still?0:clock,on=S.live&&new Set(S.live.n);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const n=y*W+x,f=S.fl[n];if(S.t[n]||f<FL.WATER||f===FL.GRID||f===FL.CAVE)continue;const X=x*T,Y=y*T;
-  if(f===FL.WATER){const k=floor(c*1.4+rnd(x,y,3)*9),a=rnd(x,y,k),b=rnd(y,x,k);if(a<.4)box(a<.12?'#7d9696':'#48605f',X+1+b*10,Y+4+a*26,3+b*3,1);if(on?.has(n)){const j=floor(c*22+x*3+y*7);if(rnd(x,y,j)<.3)box(rnd(y,x,j)<.4?'#f2fbff':'#8fd0ec',X+rnd(x,j,y)*13,Y+rnd(j,y,x)*14,2+rnd(x,y,j+1)*4,1);if(random()<.012&&!still)fx.arc(X+8,Y+8,X+8+rr(-26,26),Y+8+rr(-20,20))}}
+  if(f===FL.WATER){const k=floor(c*1.4+rnd(x,y,3)*9),a=rnd(x,y,k),b=rnd(y,x,k);if(a<.4)box(a<.12?'#7d9696':'#48605f',X+1+b*10,Y+4+a*26,3+b*3,1);if(on?.has(n)){const j=floor(c*22+x*3+y*7);if(rnd(x,y,j)<.3)box(S.live?.own?rnd(y,x,j)<.4?volt().core:volt().mid:rnd(y,x,j)<.4?'#f2fbff':'#8fd0ec',X+rnd(x,j,y)*13,Y+rnd(j,y,x)*14,2+rnd(x,y,j+1)*4,1);if(random()<.012&&!still)fx.arc(X+8,Y+8,X+8+rr(-26,26),Y+8+rr(-20,20),S.live?.own)}}
   else if(f===FL.LAVA){const k=floor(c*.9+rnd(x,y,3)*9),a=rnd(x,y,k),u=sin((c*.9+rnd(x,y,3)*9-k)*PI);if(a<.34){g.globalAlpha=u;box('#ffcf7a',X+3+rnd(y,x,k)*9,Y+4+a*24,2,1);box('#f08a34',X+2+rnd(y,x,k)*9,Y+5+a*24,4,1);g.globalAlpha=1}if(random()<.0025&&!still)fx.sparks(X+8,Y+6,-PI/2,1)}
   else if(f>=FL.BELT&&f<FL.BELT+4){const d=f-FL.BELT,s=d%2?-1:1,o=((c*BELTV*s)%8+8)%8,v=d>1,e=(i,j)=>{const g_=flAt(x+i,y+j);return g_!==f};for(let k=0;k<2;k++){const q=(o+k*8)%16;if(!v){const t=e(0,-1)?4:0,b=e(0,1)?4:0;box('#3b3b35',X+q,Y+t,1,16-t-b);box('#141410',X+(q+1)%16,Y+t,1,16-t-b)}else{const l=e(-1,0)?3:0,r=e(1,0)?3:0;box('#3b3b35',X+l,Y+q,16-l-r,1);box('#141410',X+l,Y+(q+1)%16,16-l-r,1)}}if((v?y:x)%3===0&&!e(v?1:0,v?0:1)){const q=(o+4)%16;for(let k=0;k<4;k++)v?(box('#8c7a45',X+12+k,Y+q-k*s,1,2),box('#8c7a45',X+19-k,Y+q-k*s,1,2)):(box('#8c7a45',X+q-k*s,Y+12+k,2,1),box('#8c7a45',X+q-k*s,Y+19-k,2,1))}}}
  const R=S.train;if(R&&(R.on||R.t<TRAIN.warn)){const u=R.on?1:1-R.t/TRAIN.warn;g.globalAlpha=(.1+.16*u)*(still?1:.62+.38*sin(c*(9+u*9)));g.fillStyle='#d8442a';g.fillRect(max(0,ox),R.y-24,min(60*T,ox+VW)-max(0,ox),48);g.globalAlpha=1;if(!R.on)for(let x=floor(max(0,ox)/48);x<=(min(57*T,ox+VW))/48;x++){const q=((x*48+c*170*R.d)%(48)+48)%48;for(let k=0;k<6;k++)for(const s of[-1,1])box('#f0b23c',x*48+q-k*R.d,R.y+s*k,3,1)}}

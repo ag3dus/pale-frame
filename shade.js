@@ -1,7 +1,7 @@
 // ===== SHADING: every machine is drawn on its own small layer, then each pixel is lit from the lamps, blasts and sparks around it =====
 // The outline splits a machine into plates. Each plate is treated as a rounded surface, so one side catches the light and the other falls dark.
 const LW=230,LH=190,LX=115,LY=150,lay=desk(LW,LH),lg=lay.getContext('2d'),nX=new Float32Array(LW*LH),nY=new Float32Array(LW*LH),mask=new Uint8Array(LW*LH),INKN_=0x101615; // the outline colour, as the canvas stores it
-const GLOWS=new Set;for(const k in MECH)for(const c of[MECH[k].eye,...(MECH[k].bl?RAMP[MECH[k].bl].slice(0,2):[])])if(c)GLOWS.add(parseInt(c.slice(1),16));
+const GLOWS=new Set;for(const k in MECH)for(const c of[MECH[k].eye,coreOf(MECH[k].eye),...(MECH[k].bl?RAMP[MECH[k].bl].slice(0,2):[])])if(c)GLOWS.add(parseInt(c.slice(1),16));
 // your eye makes its own light and your joints can glow, whatever colour you gave them
 const GLOW0=[...GLOWS];function ownLight(eye,jnt){const n=c=>parseInt(c.slice(1),16);GLOWS.clear();for(const v of GLOW0)GLOWS.add(v);if(eye)for(const c of eye.slice(0,2))GLOWS.add(n(c));JOINTED.clear();for(const v of JOINT0)JOINTED.add(v);if(jnt)for(const c of jnt.slice(0,3))JOINTED.add(n(c))}
 const JOINTED=new Set;for(const r of['joint','flesh',...Object.values(MECH).map(m=>m.jt)])for(const c of(RAMP[r]||[]).slice(0,3))JOINTED.add(parseInt(c.slice(1),16));const JOINT0=[...JOINTED];
@@ -11,9 +11,9 @@ function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{const dx=lx
  for(const b of blasts)add(b.x,b.y-8,b.r*3.6,2.4,[1.35,.95,.55]);
  for(const c of clashes)add(c.x,c.y,[70,110,170][c.n],2*clashLight(c),[1.3,1.02,.7],.35);
  for(const q of flashL)add(q.x,q.y,q.r*2.2,1.8,[1.3,1,.65]);
- for(const b of bolts)for(const q of b.P){const o=q||S.p;add(o.x+(q?0:cos(S.p.face)*14),o.y+4,84,1.5*min(1,b.t*7),[.7,1.05,1.5],.3)}
- for(const o of S.dev||[])if(o.k==='well')add(o.x,o.y,110,1.5,[.7,1,1.45]);else if(o.k==='gun'&&o.hot>0)add(o.x,o.y,70,1.4,[1.3,1,.65]);else if(o.k==='burn'&&o.P.length){const q=o.P[o.P.length-1];add(q[0],q[1],50,1,[.7,1.05,1.5])}
- for(const j of S.jets)add(j.x,j.y,70,1.5,[.7,1,1.4]);for(const c of S.clouds)add(c.x,c.y,c.r*1.8,.9,[.7,1,1.4]);
+ for(const b of bolts)for(const q of b.P){const o=q||S.p;add(o.x+(q?0:cos(S.p.face)*14),o.y+4,84,1.5*min(1,b.t*7),b.c?[1.5,1.05,.65]:volt().light,.3)}
+ for(const o of S.dev||[])if(o.k==='well')add(o.x,o.y,110,1.5,volt().light);else if(o.k==='gun'&&o.hot>0)add(o.x,o.y,70,1.4,[1.3,1,.65]);else if(o.k==='burn'&&o.P.length){const q=o.P[o.P.length-1];add(q[0],q[1],50,1,volt().light)}
+ for(const j of S.jets)add(j.x,j.y,70,1.5,[.7,1,1.4]);for(const c of S.clouds)add(c.x,c.y,c.r*1.8,.9,c.foe?[.7,1,1.4]:volt().light);
  for(const s of S.shots)add(s.x,s.y-GUNZ,34,.9,[1.3,.85,.5]);
  for(const o of S.props)if(!o.done)add(o.x,o.y-8,o.k==='depot'?80:46,.7,o.k==='valve'?[1.3,.5,.4]:[.8,1.1,.85]);
  if(!self){const p=S.p,a=abs(angDiff(atan2(y-p.y,x-p.x),p.face));add(p.x,p.y-12,a<.55?190:90,a<.55?1.25:.55,[1.02,1,.94],.4)}

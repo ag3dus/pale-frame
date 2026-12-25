@@ -22,7 +22,7 @@ function beastArt(k,code,white,off,lost=''){
   dotAt=(v,col,w=1,h=1)=>{const a=at(v);for(let j=0;j<h;j++)for(let i=0;i<w;i++)dot(a[0]-w/2+.5+i,a[1]-h/2+.5+j,col)};
  const out={H:null,L:null,R:null,l:null,r:null,tip:null},
   face=(v,name,turn=0)=>{const n=sin(A_+turn),c=cos(A_+turn),view=n>.8?0:n<-.8?1:2,a=faceOf(name,o.gr),p=at([v[0],v[1],v[2]+max(0,n)*2.4]), // coming at you, its head stands clear of its shoulders
-   E=RAMP[o.bl||'bone'],C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':o.eye,E:off?'#2c2620':E[0],k:RAMP.joint[3],t:A[0],j:J[1],o:LINE,b:BN[0],m:M[1]},x=round(p[0]-a.w/2),y=round(p[1]-a.h/2),fl=view===2&&c<0;a.v[view].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(fl?x+a.w-1-i:x+i,y+j,C[r[i]])});out.H=p};
+   C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':o.eye,E:off?'#2c2620':coreOf(o.eye),k:RAMP.joint[3],t:A[0],j:J[1],o:LINE,b:BN[0],m:M[1]},x=round(p[0]-a.w/2),y=round(p[1]-a.h/2),fl=view===2&&c<0;a.v[view].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(fl?x+a.w-1-i:x+i,y+j,C[r[i]])});out.H=p};
  // where foot i is: 0 left hind, 1 right hind, 2 left fore, 3 right fore. Forward of its hip, and up
  const step_=(i,z)=>{const u=(ph+lerp3(GAITS.off[i],ga))%1,d=lerp3(GAITS.duty,ga),s=u<d?.5-u/d:-.5+ease((u-d)/(1-d),0,1),h=u<d?0:sin((u-d)/(1-d)*PI);return[am*lerp3(GAITS.reach,ga)*z*s,am*lerp3(GAITS.lift,ga)*z*h]};
  const gone=i=>lost.includes('lrLR'[i]),NAME='lrLR';

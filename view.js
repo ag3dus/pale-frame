@@ -101,13 +101,14 @@ function padPic(n,r,w,h,s,tr){const id=[n,r[1],w,h,s,tr?.[1]].join();let q=padPi
 const backPad=(x,y,r,s,tr,n,w,h)=>{const[im,a,b]=padPic(n,r,w,h,s,tr);g.drawImage(im,round(x-a),round(y-b)-1)};
 // where the eye is in a picture of you, from its top left corner: the middle of everything in the eye's colour above line t. null when you are seen from behind
 const eyeSpots=new WeakMap;
-function eyeSpot(im,t,col){let v=eyeSpots.get(im);if(v!==undefined)return v;const n=parseInt(col.slice(1),16),h=clamp(round(t),1,im.height),d=pixels(im,0,0,im.width,h).data;let x=0,y=0,k=0;for(let i=0;i<d.length;i+=4)if(d[i+3]&&(d[i]<<16|d[i+1]<<8|d[i+2])===n){x+=i/4%im.width;y+=floor(i/4/im.width);k++}v=k?[x/k,y/k]:null;eyeSpots.set(im,v);return v}
+function eyeSpot(im,t,col){let v=eyeSpots.get(im);if(v!==undefined)return v;const n=parseInt(col.slice(1),16),n2=parseInt(coreOf(col).slice(1),16),h=clamp(round(t),1,im.height),d=pixels(im,0,0,im.width,h).data;let x=0,y=0,k=0;for(let i=0;i<d.length;i+=4){const q=d[i+3]?d[i]<<16|d[i+1]<<8|d[i+2]:-1;if(q===n||q===n2){x+=i/4%im.width;y+=floor(i/4/im.width);k++}}v=k?[x/k,y/k]:null;eyeSpots.set(im,v);return v}
 // the hero's body with every arm it carries, each one in the colours of the machine it came from
 function drawRig(x,y,V,fr,H,white){const dir=V.dir,q=skel('hero',dir,fr),o=q.o,look_=V.flip&&heroLook==='r'?'l':V.flip&&heroLook==='l'?'r':heroLook,im=mech('hero',dir,fr,white,0,'',look_),m=dir===2?V.m:1,top=y+3-q.h+q.top,sy=top+4,X=x+q.U*m,sd=(dir===1?-1:1)*V.M,E=S.p.eq,L=[],put=(z,f)=>L.push([z,f]);
  const blOf=i=>RAMP[S.p.eyec?'eyec':MECH[E['arm'+(i+1)]?.from]?.bl||'bone'],jn=S.p.jnt?RAMP.jnt:null,tr=S.p.trim?RAMP.trim:null;
  // the paint of an arm, how thick it is, its joints, the band round it, and what shape its forearm has
  const look=i=>{const f=E['arm'+(i+1)]?.from,M_=MECH[f];return[S.p.paint?RAMP.paint:RAMP[M_?M_.main:o.main],M_?M_.big?5+(M_.fw>8?1:0):clamp(M_.fw,3,5):4,jn||(M_&&!M_.big?RAMP[M_.jt]:RAMP.joint),tr||(M_?.big?deep(RAMP[M_.jt]):null),M_?.fa]};
  const sh=anchorsAt(V,q.P.tw||0,o.W),at_=i=>[X+sh[i][0],sy+sh[i][1]];
+ if(E.back)drawYoke(put,V,X,sy,H.tw||0,o.W/RS,RAMP[o.cr||o.main],RAMP[o.bl||'bone']);
  put(0,()=>blit(im,x-im.width/2,y-base(im)+3,V.flip));if(!white){const e=eyeSpot(im,base(im)-q.h+q.top+2,o.eye);eyeAt=e&&[round(x-im.width/2)+(V.flip?im.width-1-e[0]:e[0]),round(y-base(im)+3)+e[1]]}
  H.forEach((h,i)=>{if(!h)return;const[r,w,jt,bd,fa]=look(i),back=i>1,far=dir===2&&i===(V.hs>0?1:0),c=far?deep(r):r,hold=()=>{gunGlow=h.glow||0;gunSpin=h.spin||0;gunOut=h.out||0;weaponArt(h.x,h.y,h.a,h.type,h.hot,h.built?blOf(i):0,h.k,h.e);gunGlow=gunSpin=gunOut=0},own=builtIn(i),bone=(a,b,c_,j_,bd_,n)=>{const q={r:c_,jt:j_,u:max(2,w-1),w,fa,X,tr:bd_};if(!own){armArt(a,b,[h.x,h.y],{...q,hand:2,part:n});return}if(n!==2)armArt(a,b,[h.x,h.y],{...q,hand:0,part:1});if(n!==1){caseArt(b,[h.x,h.y],X,{r:c_,jt:j_,w,kind:own});if(!h.built&&h.type!=='fist')knuckles(h.x,h.y,j_,w)}};
   // the back pair is built like the front one and layered like it: shoulder and upper arm behind you, the forearm wherever the hand has gone
@@ -126,9 +127,9 @@ const spread=()=>MECH.hero.W-6;       // how far the frame has grown past the is
 // four shades from one colour, spaced like the ones the machines are painted in
 const shadesOf=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),hex=f=>'#'+v.map(n=>clamp(round(f(n)),0,255).toString(16).padStart(2,'0')).join('');return[hex(n=>n+(255-n)*.16+n*.12),c,hex(n=>n*.69),hex(n=>n*.45)]};
 const hue=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
-function rigFit(q){const p_=S.p;for(const k in DYES)p_[k]=hue(p_[k]);const paint=p_.paint,arms=[1,2,3,4].map(i=>q['arm'+i]?.from),id=[q.head?.from,q.body?.from,q.legs?.from,...arms,...Object.keys(DYES).map(k=>p_[k])].join('|');if(id===headOn)return;for(const k in DYES)if(p_[k])RAMP[k]=shadesOf(p_[k]);headOn=id;
+function rigFit(q){const p_=S.p;for(const k in DYES)p_[k]=hue(p_[k]);const paint=p_.paint,arms=[1,2,3,4].map(i=>q['arm'+i]?.from),id=[q.head?.from,q.body?.from,q.legs?.from,!!q.back,...arms,...Object.keys(DYES).map(k=>p_[k])].join('|');if(id===headOn)return;BACK=q.back?MOUNTS.yoke:MOUNTS.bare;for(const k in DYES)if(p_[k])RAMP[k]=shadesOf(p_[k]);headOn=id;
  const h=MECH.hero,s=MECH[q.head?.from],b=MECH[q.body?.from],l=MECH[q.legs?.from],k=FRAME=frameOf(q),up=max(0,k);HEAD0=HEAD0||{...h};for(const n in h)delete h[n];Object.assign(h,HEAD0,{hr:0,cr:0,lr:0,lj:0,tr:0});
- if(s)Object.assign(h,{eye:s.eye,hd:s.hd,bl:s.bl,hr:s.main});h.gr=clamp((s?.gr||0)+(k>2.4?1:k<-1.4?-1:0),-1,2);if(b)Object.assign(h,{ch:b.ch,wst:b.wst,pack:b.pack,cr:b.main});if(l)Object.assign(h,{lg:l.lg,hp:l.hp,lr:l.main,lj:l.big?'joint':l.jt});
+ if(s)Object.assign(h,{eye:s.eye,hd:s.hd,bl:s.bl,hr:s.main});h.gr=clamp((s?.gr||0)+(k>2.4?1:k<-1.4?-1:0),-1,2);if(b)Object.assign(h,{ch:b.ch,wst:b.wst,pack:b.pack,cr:b.main});if(q.back)h.pack='none';if(l)Object.assign(h,{lg:l.lg,hp:l.hp,lr:l.main,lj:l.big?'joint':l.jt});
  const own=(v,n,a,c)=>v?clamp(round(v-n),a,c):0; // a piece keeps some of its own build
  Object.assign(h,{W:6+round(k*1.05)+own(b&&!b.big&&b.W,6+(b?.sz||0),-1,1),tw:9+round(k*(k>0?2.2:1))+own(b&&!b.big&&b.tw,9+(b?.sz||0)*2,-1,1),th:7+round(k*(k>0?.75:.5))+own(b&&!b.big&&b.th,7+max(0,b?.sz||0),0,1),sw:5+round(k*(k>0?.7:.4)),sh:3+(k>1.5?1:0),
   lw:max(l?min(5,l.lw):3,3+(k>1.2?1:0)+(k>3?1:0)),ll:(l&&!l.big?l.ll:HEAD0.ll)+round(k>0?k*.9:k*.6)});RS=1+k*.05;
@@ -162,7 +163,7 @@ function handPoses(p,V,P,X,sy,ws,fL){const H=[],dir=V.dir,W_=MECH.hero.W/RS,act=
   if(gun){const q0=A.w.built?armAim(A.w,st.sw,-1,1):gunPose(A.w,st.sw,-1),q=i===1?levelled(q0,gunUp[1],dir,mirrored(heroQ),A.w.built):q0,g_=i&1?q.g:[q.g[0],q.g[1]*s,q.g[2]],d=[q.d[0],q.d[1]*s,q.d[2]];
    if(i===1){const r_=on?reach(1,'g',g_,d,.08):reach(1,'c',P.l,P.ld,.14),[h_,d_,e3]=grown(A,r_[0],r_[1]),a=aimOf(V,d_);H[1]=arm(1,h_,{a:a[0],k:a[1],zw:see3(V,[h_[0]+d_[0]*14,h_[1]+d_[1]*14,0])[2],type:A.type,A,st},e3);continue}
    // a gun on a back arm comes up over the shoulder and turns to its own target
-   st.q=quad(st.face,st.q);const t=st.q-V.y,c_=cos(t),n_=sin(t)*(V.mu<0?-1:1),f=g_[0]+2.5,[h1,d1,,o_]=reach(i,'g',[BACK[0]+f*c_,s*(W_+2)+f*n_,2.6-g_[2]*.1],[d[0]*c_,d[0]*n_,d[2]],.12),[h_,d_,e3]=grown(A,h1,d1),a=aimOf(V,d_);H[i]=behind(i,h_,{a:a[0],k:a[1]*max(onShow||.3,o_),type:A.type,A,st},e3);continue}
+   st.q=quad(st.face,st.q);const t=st.q-V.y,c_=cos(t),n_=sin(t)*(V.mu<0?-1:1),f=g_[0]+2.5,[h1,d1,,o_]=reach(i,'g',[BACK.at[dir][0]+f*c_,s*(W_+BACK.at[dir][1]+.2)+f*n_,2.6-g_[2]*.1],[d[0]*c_,d[0]*n_,d[2]],.12),[h_,d_,e3]=grown(A,h1,d1),a=aimOf(V,d_);H[i]=behind(i,h_,{a:a[0],k:a[1]*max(onShow||.3,o_),type:A.type,A,st},e3);continue}
   const t_=on?whenOf(st.sw,A.w.hit):9,w_=i>1&&on?ease(t_,.2,.8)*(1-ease(t_,1.34,1.85)):0,q=i<2?on?otherAt(st,i,t_):null:w_>0?over(restOf(dir,s,tw,fL,W_,A),otherAt(st,i,t_),w_):null,hot=hotAt(st.sw,A.w.hit),key=on?'s'+(st.n||0):'c';
   if(i===1){const[h1,d1,e_]=q?reach(1,key,q.g,q.d,.08,q.e):reach(1,'c',P.l,P.ld,.14),[h_,d_,e3]=grown(A,h1,d1),a=aimOf(V,d_);H[1]=arm(1,h_,{a:a[0],k:a[1],e:flat(e_),zw:see3(V,[h_[0]+d_[0]*14,h_[1]+d_[1]*14,0])[2],type:A.type,hot,A,st},e3);continue}
   // the back pair comes over from behind you for the cut itself and swings back out of the way after it
@@ -173,7 +174,7 @@ function handPoses(p,V,P,X,sy,ws,fL){const H=[],dir=V.dir,W_=MECH.hero.W/RS,act=
  for(const h of H)if(h?.A&&h.A.w.kind==='gun'){Object.assign(h,gunState(h.A,h.st));const u=gunUp[h.A.i];if(u.on>.02){const q=h.A.i<2?heroQ:h.st.q,b=q+u.a-(abs(cos(q))>.5?u.kick*(cos(q)<0?-1:1):0);h.a+=angDiff(b,h.a)*u.on;if(h.A.i>1)h.k=mix(h.k,max(h.k,hypot(cos(b),.45*sin(b))),u.on)}if(dir!==2&&h.k<.42&&h.A.i<2&&!h.built){h.k=.42;if((sin(h.a)>0)!==(dir===0))h.a=dir?-PI/2:PI/2}} // seen end on, a gun keeps enough length to be seen at all
  if(!rip&&!cut)for(const h of H)if(h?.type==='claw'){h.a=atan2(h.y-h.E[1],h.x-h.E[0]);h.zw=h.z;if(onShow||!(p.sw>=0||p.cbt>0||p.par>0||p.pf>0||p.gd>0))h.type=''} // an empty hand is just a hand until the fight starts
  for(const h of H)if(h?.built&&h.type==='armblade')h.k*=slid(h.A.i,h.st.act>0||p.par>0||p.pf>0||p.gd>0||p.cbt>0&&!h.A.i||!!cut);
- return H}
+ H.tw=tw;return H}
 const slides=[];
 function slid(i,on){const k=slides[i]??.84;return slides[i]=k+((on?1:.84)-k)*min(1,cutDt*(on?24:7))}
 const spins=[];
@@ -275,11 +276,14 @@ function drawProp(o){const x=o.x,y=o.y,b=sin(clock*3)*1.2;
   const c=o.done?'#8fb08a':'#d0492f',ly=o.done?y-3:y-15;shadow(x,y+8,24);box(INK,x-11,y-20,22,29);box('#8d8c7e',x-10,y-19,20,2);box('#6f7065',x-10,y-17,20,24);box('#4c4e45',x-10,y+3,20,4);box('#b8924a',x-10,y+1,20,2);for(let k=0;k<20;k+=4)box(INK,x-10+k,y+1,2,2);box(INK,x-3,y-15,6,15);box('#2e302a',x-2,y-14,4,13);box(INK,x-6,ly-1,12,5);box(c,x-5,ly,10,3);box(o.done||sin(clock*6)>0?c:'#4a2a20',x+5,y-16,3,3)}
  else if(o.k==='lift'){disk(x,y,20,INK);disk(x,y,18,'#8d8c7e');disk(x,y,14,'#2e302a');circ(x,y,16,'#b8662f',2);for(let k=0;k<3;k++){const q=(clock*.8+k/3)%1;circ(x,y,14*(1-q),'#8fb08a')}}}
 // ---- effects ----
+// Your lightning takes the color of your eye, whichever head you wear and whatever color you gave it: from the dark edge to the white-hot middle, and the light it throws.
+// What the others cast, and what comes out of the walls, keeps its own
+const volt=(()=>{let c='',V;return()=>{const e=MECH.hero.eye;if(e!==c){c=e;const v=[1,3,5].map(i=>parseInt(e.slice(i,i+2),16)),m=max(70,...v),hex=f=>'#'+v.map(n=>clamp(round(f(n*255/m)),0,255).toString(16).padStart(2,'0')).join(''),white=k=>hex(n=>n+(255-n)*k);V={deep:hex(n=>n*.5),edge:hex(n=>n*.78),mid:white(.3),pale:white(.55),core:white(.88),light:v.map(n=>.5+n/m)}}return V}})();
 let arcs=[],pools=[],gibs=[],flashL=[],parts=[],puffs=[],rings=[],ghosts=[],beams=[],blasts=[],flashT=[],shakeN=0,freeze=0,sparksL=[],flares=[],kx=0,ky=0,zoom=0,slowT=0,hurtT=0,lowT=0;
 const numOf=new WeakMap;
 const fx={shake(n){if(!still)shakeN=max(shakeN,n)},stop(t){freeze=max(freeze,t)},hurt(){hurtT=.25;S.p.hf=.1},low(){lowT=.4},
  bits(x,y,cols,n){for(let k=0;k<n&&parts.length<800;k++){const a=random()*6.3,v=15+random()*90;parts.push({x,y,z:4+random()*8,vx:cos(a)*v,vy:sin(a)*v*.8,vz:40+random()*110,c:pick(cols),s:random()<.3?3:random()<.6?2:1})}},
- arc(x0,y0,x1,y1){if(arcs.length>=60)return;const n=max(2,ceil(hypot(x1-x0,y1-y0)/6)),P=[];for(let k=0;k<=n;k++){const e=k===0||k===n?0:4;P.push(x0+(x1-x0)*k/n+rr(-e,e),y0+(y1-y0)*k/n+rr(-e,e))}arcs.push({P,t:rr(.05,.12)});if(random()<.3)fx.sparks(x1,y1,random()*6.3,2)},
+ arc(x0,y0,x1,y1,own){if(arcs.length>=90)return;const n=max(2,ceil(hypot(x1-x0,y1-y0)/6)),P=[];for(let k=0;k<=n;k++){const e=k===0||k===n?0:4;P.push(x0+(x1-x0)*k/n+rr(-e,e),y0+(y1-y0)*k/n+rr(-e,e))}arcs.push({P,t:rr(.05,.12),own});if(random()<.3)fx.sparks(x1,y1,random()*6.3,2)},
  smoke(x,y,vx=0,vy=0){if(puffs.length<260)puffs.push({x,y,vx:vx+rr(-8,8),vy:vy-rr(8,24),t:0,l:rr(.5,1.1),r:rr(3,7),c:'#6b6960'})},
  puff(x,y,n){for(let k=0;k<n;k++){const a=random()*6.3,v=rr(10,60);fx.smoke(x,y,cos(a)*v,sin(a)*v)}},
  tile(x,y,m,dead){if(dead)breaks(x,y);else chips(x,y,6);if(!dead&&flashT.length<40)flashT.push({x,y,t:.06});snd(dead?'break':'thud',m)},
@@ -291,7 +295,7 @@ const fx={shake(n){if(!still)shakeN=max(shakeN,n)},stop(t){freeze=max(freeze,t)}
  gunfire(i,a,type,m=1){const p=S.p,back=i>1,o=muz[i]||[0,-GUNZ],w=WEAPONS[type],b=!back&&gunUp[i].on<.95?towards(p,o):o[2]??a,up=abs(cos(b))<.5,[L_,n]=GUNART[type]?muzzleOf(type,up):[19,0],f=up?0:cos(b)<0?-1:1,L=L_*(o[3]||1),x=p.x+o[0]+cos(b)*L-sin(b)*n*f,y=p.y+o[1]+sin(b)*L+cos(b)*n*f,big=w.rec>60,hush=w.quiet;
   for(const s of S.shots.slice(-m))fromTip(s,x,y,back?110:gunUp[i].far-L);
   flares.push({x,y,t:back||hush?.05:.08,s:hush?2:back?4:type==='rail'?17:big?12:6,a:b});if(!back&&!hush&&(big||random()<.25))for(let k=0;k<(type==='rail'?9:big?4:1)&&puffs.length<220;k++)puffs.push({x,y,vx:cos(b)*rr(20,90)+rr(-10,10),vy:sin(b)*rr(20,90)-8,t:0,l:rr(.2,.5),r:rr(1.5,3.5),c:'#a9a596'});
-  if(type==='rail'){for(let k=0;k<4;k++)fx.arc(x-cos(b)*rr(4,26),y-sin(b)*rr(4,26)-3,x+rr(-9,9),y+rr(-9,9));fx.ring(x,y,15,'#cfd9de')}
+  if(type==='rail'){for(let k=0;k<4;k++)fx.arc(x-cos(b)*rr(4,26),y-sin(b)*rr(4,26)-3,x+rr(-9,9),y+rr(-9,9),1);fx.ring(x,y,15,volt().core)}
   if(!['harpoon','rail'].includes(type))parts.push({x:p.x+o[0],y:p.y,z:-o[1],vx:-sin(b)*45+rr(-14,14),vy:cos(b)*30+rr(-10,10),vz:rr(60,100),c:hush?'#8b8d84':'#a9853f',s:big?2:1});if(!still&&!hush&&flashL.length<8)flashL.push({x,y,t:type==='rail'?.09:.05,r:type==='rail'?120:big?70:34})},
  kick(a,n){if(!still){kx+=cos(a)*n;ky+=sin(a)*n}},punch(n){if(!still)zoom=max(zoom,n)},slow(t){slowT=t},
  sparks(x,y,a,n){for(let k=0;k<n&&sparksL.length<160;k++){const b=a+rr(-.75,.75),v=rr(90,280);sparksL.push({x,y,vx:cos(b)*v,vy:sin(b)*v-20,t:rr(.1,.28)})}if(flares.length<20)flares.push({x,y,t:.08,s:n>8?9:5})},
@@ -372,7 +376,7 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
  blasts=blasts.filter(r=>{r.t+=dt*4;const u=min(1,r.t);g.globalAlpha=1-u;disk(r.x,r.y,r.r*(1-(1-u)**3),u<.3?'#fff':u<.6?'#e3bb78':'#c9632f');g.globalAlpha=1;return r.t<1});
  if(!cut&&!dbg.see)drawLight(ox,oy);if(foc||inFocus){drawFocus(rt,ox,oy);if(foc)drawShots()}if(!cut){drawFoil(vis);drawTies();drawBolts(rt)}drawWakes(rt);drawGlints();doorLights();townTop(vis);if(!cut)drawClashes(cutDt);if(!cut&&!S.p.over)drawGuard(p,p.y-GUNZ+3);flashL=flashL.filter(q=>(q.t-=dt)>0);
  puffs=puffs.filter(haze(false));
- arcs=arcs.filter(q=>{const P=q.P;for(const[w,col,al]of[[3,'#5f97c4',.45],[1,'#e4f3ff',1]]){g.globalAlpha=al;for(let k=2;k<P.length;k+=2){const dx=P[k]-P[k-2],dy=P[k+1]-P[k-1],n=max(1,ceil(max(abs(dx),abs(dy))));for(let u=0;u<n;u++)box(col,P[k-2]+dx*u/n-(w-1)/2,P[k-1]+dy*u/n-(w-1)/2,w,w)}}g.globalAlpha=1;return(q.t-=dt)>0});
+ arcs=arcs.filter(q=>{const P=q.P;for(const[w,col,al]of q.own?[[3,volt().edge,.5],[1,volt().core,1]]:[[3,'#5f97c4',.45],[1,'#e4f3ff',1]]){g.globalAlpha=al;for(let k=2;k<P.length;k+=2){const dx=P[k]-P[k-2],dy=P[k+1]-P[k-1],n=max(1,ceil(max(abs(dx),abs(dy))));for(let u=0;u<n;u++)box(col,P[k-2]+dx*u/n-(w-1)/2,P[k-1]+dy*u/n-(w-1)/2,w,w)}}g.globalAlpha=1;return(q.t-=dt)>0});
  if(!cut&&!dbg.see&&S.zone!==TOWN)drawFog(ox,oy);if(S.boss===1&&!cut&&!paused)pointAt(ox,oy);
  if(!still){for(let i=0;i<46;i++){const x=((i*97.3+clock*(9+i%7*3)-ox*(.6+i%3*.2))%(VW+20)+VW+20)%(VW+20)-10,y=((i*53.9+clock*(6+i%5*4)-oy*(.6+i%3*.2))%(VH+20)+VH+20)%(VH+20)-10;g.setTransform(1,0,0,1,0,0);g.globalAlpha=.2+i%4*.09;box(i%3?'#b5b09c':'#6f6a5a',x+sin(clock+i)*3,y,1+(i%5===0),1);g.globalAlpha=1}}
  g.setTransform(1,0,0,1,0,0);

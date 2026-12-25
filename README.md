@@ -140,7 +140,7 @@ Press Z and everything slows to a crawl except you. Swinging and shooting cost n
 
 ## Colors
 
-The gear screen sets the colors of the armor, the trim, the joints and the eye, from a preset or a color you pick. Weapons keep their own.
+The gear screen sets the colors of the armor, the trim, the joints and the eye, from a preset or a color you pick. Weapons keep their own. Your lightning takes the color of your eye.
 
 ## Code
 

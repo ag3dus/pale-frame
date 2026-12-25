@@ -35,6 +35,7 @@ const MECH={
  deepwell:{sz:4,w:106,h:80,tw:30,th:19,ll:24,lw:9,W:20,sw:18,sh:9,al:29,aw:7,fw:11,hw:13,hh:13,main:'rust',jt:'pale',eye:'#e8862e',low:1,pack:'plug',arm:'drill',slit:2,big:1,hd:'deepwell',ch:'panel',wst:'full',hp:'box',pd:'dome',fa:'tube',lg:'knee'}};
 PADS.none=()=>{};
 // how big a picture a body needs, and how big its head is
+const coreOf=(C=>c=>C[c]||(C[c]=shadesOf(c)[0]))({}); // the bright spot in an eye: the eye's own color, a little lighter
 const roomFor=o=>{if(!o.big){const f=faceOf(o.hd,o.gr);o.hw=f.w;o.hh=f.h;o.h=o.ll+o.th+o.hh+8;o.w=2*(o.W+o.sw+7)}return o};
 for(const k in MECH)roomFor(MECH[k]);
 // Every kind comes off the line in three builds: ~s is a light one, ~b a heavy one. The parts you take off it are as light or as heavy as it was
@@ -146,14 +147,14 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   R(x+w/2-z,y+h-1,2*z,2*z+1,M,{clean:1});dot(x+w/2-z,y+h,J[0]);
   if(lost.includes('H')){dot(x+w/2-z,y+h-2,RAMP.bone[0]);dot(x+w/2,y+h-2,BLOOD[2]);dot(x+w/2-1,y+h-1,BLOOD[0]);return}
   const view=look?look==='b'?1:look==='f'?0:2:dir;
-  if(!big){const a=faceOf(o.hd,o.gr),C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':e,E:off?'#2c2620':hot?'#fff':RAMP[o.bl||'bone'][0],k:K0[3],t:(TR||A)[0],j:J[1],o:LINE,b:RAMP.bone[0],m:M[1]};a.v[view].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(x+i,y+j,C[r[i]])});return}
+  if(!big){const a=faceOf(o.hd,o.gr),C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':e,E:off?'#2c2620':hot?'#fff':coreOf(e),k:K0[3],t:(TR||A)[0],j:J[1],o:LINE,b:RAMP.bone[0],m:M[1]};a.v[view].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(x+i,y+j,C[r[i]])});return}
   const E=off?['#3a322a','#2c2620','#2c2620','#2c2620']:hot?['#ffe2b8',e,e,e]:[e,e,e,e],K=[K0[3],K0[3],K0[3],K0[3]];
   R(x,y,w,h,A,{c:sd?[w*.4,z*.6,w*.45,w*.25]:[w*.3,w*.3,w*.36,w*.36]});if(view===1){R(x+w/2-z/2,y+z,z,h-2*z,TR||deep(A),{clean:1});return}
   const n=o.slit||1,sl=2,L=round(h*.58),cx_=sd?x+w*.62:x+w/2;for(let i=0;i<n;i++){const q=n===1?0:(i-(n-1)/2)*(sd?2.6:3.2),l=n===3&&i!==1?round(L*.6):L,X=cx_+q-sl/2,Y=y+max(1,round(h*.18))+(L-l)/2;R(X-1,Y-1,sl+2,l+2,K,{clean:1});R(X,Y,sl,l,E,{clean:1})}};
  const skirt=()=>{if(o.lw)return;for(let i=-3;i<=3;i++){const L=6+round(rnd(i+9,1,5)*11);for(let j=0;j<L;j++)for(let u=0;u<(i&1?2:1);u++)dot(cx+u+i*2.6+sin(j*.5+i+P.ph*12+cr)*1.3,hip+1+j,j%5===4?RAMP.bone[1]:M[(i&1?1:2)-(u?0:1)+(j>L*.7?1:0)])}R(cx-6,hip-1,12,3,M)};
  { // dir 2 is a three-quarter turn: same build, head and hatch swung right, far side foreshortened, legs striding
   const q0=dir===1?-1:1,TW=P.tw,K=TW===undefined?0:TW+(tq?CHEST:0),SH=TW===undefined?null:shoulders(dir,TW,o.W),shut=!!SH&&tq&&(K<.2||K>2.9),sg=SH?tq?clamp((1.571-K)/.72,-1.6,2.4)*o.tw*.14:-sin(TW)*o.tw*.34:tq?o.tw*.14:-round(s*.8*z)*(dir===1?-1:1),cw=SH?o.tw-round((tq?1-sin(clamp(K,0,PI)):1-cos(TW))*o.tw*.3):o.tw; // SH = shoulders set by a pose, shut = the chest faces away, cw = how wide it looks
-  if(show('body')){if(tq){if(o.pack==='box')R(tx-o.tw/2-3*z,top+1,4*z,o.th*.8,A);else if(o.pack==='sac')R(tx-o.tw/2-6,top-3,9,11,M,{c:[3,2,3,2]});else if(o.pack==='fins')for(const i of[0,1])S(tx-o.tw/2+.5,top+1+i*2.4*z,tx-o.tw/2-5*z+i*z,top-2.6*z+i*3.4*z,2*z,z,A);else for(let i=0;i<6*z;i++)R(tx-o.tw/2-i*.5,top+1-i*.8,2*z,1,i<2*z?J:F,{clean:1})}
+  if(show('body')&&o.pack!=='none'){if(tq){if(o.pack==='box')R(tx-o.tw/2-3*z,top+1,4*z,o.th*.8,A);else if(o.pack==='sac')R(tx-o.tw/2-6,top-3,9,11,M,{c:[3,2,3,2]});else if(o.pack==='fins')for(const i of[0,1])S(tx-o.tw/2+.5,top+1+i*2.4*z,tx-o.tw/2-5*z+i*z,top-2.6*z+i*3.4*z,2*z,z,A);else for(let i=0;i<6*z;i++)R(tx-o.tw/2-i*.5,top+1-i*.8,2*z,1,i<2*z?J:F,{clean:1})}
    else if(dir===0&&o.pack==='sac')R(cx-6,top-5,12,12,M,{c:[3,3,3,3]});else if(dir===0&&o.pack==='fins')for(const i of[-1,1])S(cx+i*o.tw*.3,top,cx+i*(o.tw*.5+z),top-4.4*z,2*z,z,deep(A))}
   if(show('legs')||only==='leg')for(const q of only==='leg'?[-1]:tq?[1,-1]:[1,-1].sort((a,b)=>(gait(a).f-gait(b).f)*(dir?-1:1))){if(lost.includes(q*q0<0?'l':'r')){const X=cx+q*(o.tw*.25+o.lw*.35)-o.lw/2;R(X,hip-1,o.lw,4*z,M,{clean:1});dot(X+1,hip+4*z-1,RAMP.bone[0]);dot(X,hip+4*z-1,BLOOD[0]);dot(X+1,hip+4*z,BLOOD[2])}else over(()=>leg(q,LA))}
   if(show('body'))skirt();
@@ -165,7 +166,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   if(show('body')){const n=CHESTS[o.ch||'crop'],D=deep(A),turned=SH?clamp(sg,-1.8*z,1.8*z):sg;
    B.F(tx,top,cw,o.th,n.f,n.r?RAMP[n.r]:A);
    if(shut)R(tx-cw*.3,top+z,cw*.45,o.th*.6,D,{clean:1});else if(dir!==1)n.d(B,{x:tx+turned,y:top,w:cw,h:o.th,z,A,D,J,TR,eye,hot});
-   else{const bx=SH?cx+sg:cx;if(o.pack==='box')R(cx-o.tw*.36,top,o.tw*.72,o.th*.75,D);else if(o.pack==='sac')R(cx-6,top-4,12,12,M,{c:[3,3,3,3]});else if(o.pack==='fins')for(const i of[-1,1])S(bx+i*z,top+o.th*.6,bx+i*(o.tw*.5+z),top-4.4*z,2.4*z,z,A);else R(bx-1.5*z,top-z,3*z,o.th*.7+z,F,{c:[z,z,0,0]});
+   else{const bx=SH?cx+sg:cx;if(o.pack==='none');else if(o.pack==='box')R(cx-o.tw*.36,top,o.tw*.72,o.th*.75,D);else if(o.pack==='sac')R(cx-6,top-4,12,12,M,{c:[3,3,3,3]});else if(o.pack==='fins')for(const i of[-1,1])S(bx+i*z,top+o.th*.6,bx+i*(o.tw*.5+z),top-4.4*z,2.4*z,z,A);else R(bx-1.5*z,top-z,3*z,o.th*.7+z,F,{c:[z,z,0,0]});
     for(let j=top+(o.pack==='sac'?9:o.th*.75);j<hip-z;j+=2*z)R(cx-z,j,2*z,z,RAMP.bone,{clean:1})}}
   if(lost.includes('A'))for(const q of[1,-1]){const x=tx+q*(o.W+.5)*(tq&&q>0?.8:1),y=top+o.sh-1,e=y+o.al*.42,h=y+o.al,C=q>0&&tq?deep(RAMP[o.pr?.[1]||o.main]):RAMP[o.pr?.[0]||o.main];S(x,y,x+q*z,e,o.aw,o.aw,C);R(x+q*z-o.aw/2+.5,e-z,max(2,o.aw-1),2*z,J,{clean:1});S(x+q*z,e+z,x+q*1.6*z,h,o.fw,max(2,o.fw-z),C);R(x+q*1.6*z-o.fw/2+.5,h,max(2,o.fw-1),2*z,J)}
   // the plate over each shoulder goes with the arm it covers: arm 0 is the weapon side. An arm that is gone took its plate along
