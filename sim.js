@@ -147,7 +147,7 @@ function foesStep(dt){const p=S.p;fieldStep();tiesStep(dt);
  S.E=S.E.filter(e=>!e.dead);for(const e of S.E)if(FOES[e.k].boss||hypot(e.x-p.x,e.y-p.y)<330)settle(e,dt);}
 function step(dt,w=due()){ // w = the world moves on this tick as well. In focus it only does now and then
  const p=S.p,r_=rateNow();lag=r_===1?0:lag+r_-(w?1:0);mine+=dt;if(w){S.time+=dt;pacing(dt)}
- if(!p.over&&want.cut){const t=cutTarget();if(t){want.cut=0;focus(false);startCut(t)}else if((want.cut-=dt)<.65)want.cut=0}
+ if(!p.over&&want.cut){const t=cutTarget();if(t){want.cut=0;focusing(false);startCut(t)}else if((want.cut-=dt)<.65)want.cut=0}
  if(!p.over&&!cut){
   if(chat||S.zone===TOWN)hold_();let mx=chat?0:(key.r?1:0)-(key.l?1:0)+stick.x,my=chat?0:(key.d?1:0)-(key.u?1:0)+stick.y;const m=hypot(mx,my);if(m>1){mx/=m;my/=m}
   const busy=held||held2||p.sw>=0||rip,aimR=max(60,...D.arms.filter(A=>A.i<2&&(pressed(A)||armState(A.i).sw>=0)).map(A=>A.w.kind==='gun'?150:60));if(rip)mx=my=0;p.mA=m>.2?atan2(my,mx):null;

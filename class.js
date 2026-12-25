@@ -101,7 +101,7 @@ const CAST={
  skip(p,r,a,d){take({k:'skip',T:.09,a:p.mA??a,v:78/.09,got:[],d:d*(1+.25*r)});p.inv_t=max(p.inv_t,.17);if(isA('runner'))p.mom=min(1,(p.mom||0)+RULES.mom.dash);snd('dash')},
  pinball(p,r,a,d){take({k:'pinball',T:9,left:3+r,leg:null,last:null,d:d*(1.5+.25*r),rest:.02});snd('draw_')},
  trail(p,r){p.burn=4+.5*r;devs().push({k:'burn',x:p.x,y:p.y,P:[],t:p.burn+4,d:D.dmg*D.skill*(.9+.25*r)});hold(p,'plant',.2);snd('buzz')},
- slip(p,r){p.slip=3.5+.5*r;if(!inFocus)focus(true);hold(p,'roar',.3);fx.ring(p.x,p.y,24,'#ff8a6a');snd('full')}};
+ slip(p,r){p.slip=3.5+.5*r;if(!inFocus)focusing(true);hold(p,'roar',.3);fx.ring(p.x,p.y,24,'#ff8a6a');snd('full')}};
 // shared by the skills that were here before there were classes
 const camoCost=()=>(9-.8*(S.p.sk.camo||1))*(1-.15*rank('soft'));
 function uncloak(hit){const p=S.p;if(!p.camo)return;p.camo=0;p.cd.camo=SKILLS.camo.cd;if(hit){p.amb=.25;p.ambK=2.5+.25*(p.sk.camo||1)}snd('uncloak')}
