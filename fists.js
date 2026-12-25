@@ -73,7 +73,7 @@ function landIt(m,q){const p=S.p,a=p.face,w=WEAPONS.fist,big=!!m.big,reach=m.rea
 
 // ---- drawing ----
 // a fist: a dark block with steel over the knuckles, in the colours of the arm it is on
-function fistArt(x,y,a,r,big,hot){const c=cos(a),s=sin(a),z=big?1:0,px=(col,d,n,w=2)=>box(col,x+c*d-s*n-w/2,y+s*d+c*n-w/2,w,w),kn=rank('knuck');
+function fistArt(x,y,a,r,big,hot,calm){if(calm&&abs(angDiff(a,PI/2))<.3)a=PI/2;const c=cos(a),s=sin(a),z=(big?1:0)-(calm?1:0),px=(col,d,n,w=2)=>box(col,x+c*d-s*n-w/2,y+s*d+c*n-w/2,w,w),kn=rank('knuck');
  const e=1.5+z*.5;for(let d=-1;d<=3+z;d++)for(let n=-e;n<=e;n++)px(LINE,d,n,4);for(let d=-1;d<=2+z;d++)for(let n=-e;n<=e;n++)px(n<-1?r[0]:n>1?r[2]:r[1],d,n);
  for(let n=-e;n<=e;n++)px(hot?'#fff6e6':n<0?RAMP.pearl[0]:kn?RAMP.pearl[1]:RAMP.steel[1],3+z,n);if(kn)for(let n=-e;n<=e;n+=1.5)px(hot?'#fff':RAMP.steel[0],4+z,n)}
 // where the hitting limb is, for the streak behind it

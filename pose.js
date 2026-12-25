@@ -73,7 +73,10 @@ const comboOf=A=>COMBO[A.type]||COMBO.blade;
 const swingOf=(p,A)=>p.pw?POWER.moves[A.type]||'slam':comboOf(A)[p.cb||0].m;
 const stowed=i=>!(armState(i).act>0); // a weapon in the other hand is out of the way until you use it
 function gunPose(w,u,s=1){const k=u<0?0:1-ease(u,.05,.7),b=min(8,2+w.rec*.045)*k;return{g:[6-b,5*s,-8+b*.3],d:dirOf(.13*w.rec*k,0),tw:.35+.2*k,ln:-min(3,w.rec*.02)*k,cr:.6+.8*k,ft:[-3,3,0,0]}}
-function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsOnly(),H_=F?BAREHOLDS:HOLDS,down_=t=>F?punchAt('slam',t):keyAt('slam',t),low={g:LOW[dir][0].slice(),d:LOW[dir][1],tw:0,ln:0,cr:0,ft:null,l:[(dir===2?4:1)+fwd*5,-8+max(0,fwd)*2,(dir===2?-14:-11.3)+fwd*fwd*1.5]};low.g[0]-=fwd*2;if(F)Object.assign(low,{g:[(dir===2?-3:1)-fwd*5,8+min(0,fwd)*2,low.l[2]],d:[1,0,0]});
+// Empty hands hang at its sides and barely sway. At a run they stream out behind the hips, clear of the body. sd = 1 for the weapon side, -1 for the other
+const hang=(dir,sd,k)=>[(dir===2?sd*-4.8:.2)+k*1.7,sd*(dir===2?5.8:MECH.hero.W+1),-14.6];
+const swept=(dir,sd,k)=>dir===2?[(sd>0?-13.5:-10.5)+k*1.2,sd*7,(sd>0?-9.6:-6.4)+k*.9]:[-1.6+k*1.1,sd*(MECH.hero.W+4.8+k*.4),(dir?-12.4:-13.2)+k*.6];
+function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsOnly(),H_=F?BAREHOLDS:HOLDS,down_=t=>F?punchAt('slam',t):keyAt('slam',t),low={g:LOW[dir][0].slice(),d:LOW[dir][1],tw:0,ln:0,cr:0,ft:null,l:[(dir===2?4:1)+fwd*5,-8+max(0,fwd)*2,(dir===2?-14:-11.3)+fwd*fwd*1.5]};low.g[0]-=fwd*2;if(F)Object.assign(low,{g:hang(dir,1,-fwd),l:hang(dir,-1,fwd),d:[1,0,0]});
  if(cut){const a=cut.last>0?cut.last-cut.t:9;if(F)return a<.4?['cut'+cut.n,punchAt(cut.n%2?'hay':'hook',min(1.4,.94+a*3.4)),.03]:['poise',GUARDUP,.2];return a<.4?['cut'+cut.n,keyAt(cut.n%2?'fall':'sweep',min(1.4,.94+a*3.4)),.03]:['poise',keyAt(cut.n%2?'sweep':'fall',.62),.2]}
  if(p.pf>0){const u=1-max(0,p.pf-between())/PARRY.beat,k=1-(1-clamp(u/.2,0,1))**3,a=H_.meet,b=H_.wide;return['beat',{...b,g:mixV(a.g,b.g,k),d:turnV(a.d,b.d,k),tw:mix(a.tw,b.tw,k),ln:mix(a.ln,b.ln,k),cr:mix(a.cr,b.cr,k),l:k<.15?null:b.l,hot:u<.3},0]}
  if(p.par>0&&PARRY.t-p.par<D.par)return['raise',{...H_.raise,hot:1},.05];
@@ -88,8 +91,8 @@ function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsO
  if(gun)return['gun',{...gunPose(w,-1),ft:null,tw:0,ln:0,cr:0},.12];
  if(F&&(p.cbt>0||p.mv)&&!(p.dash>0))return['stance',{...GUARDUP,g:[5,4,3+sin(clock*5)*.6],l:[9,-4,3+sin(clock*5+.6)*.6]},.13];
  if(p.cbt>0&&!(p.dash>0))return['swing'+(p.pw?'P':p.cb||0),keyAt(swingOf(p,A),2),.1];
- // running the way people run: elbows bent, the front fist comes up and in across the chest, the back one drops out past the hip
- if(p.dash>0||p.run>0){const u=clamp(fwd,-1,1),pump=(u,sd)=>[(dir===2?sd*-1.5:0)+1+u*5.5,sd*(6.2-u*2.6),-7+u*2.7],r={...low,l:pump(u,-1),tw:u*-.22,ln:2,cr:.5};return['run',F?{...r,g:pump(-u,1)}:{...r,g:[-5-fwd*2,8,-7],d:unit([-.92,.2,-.3])},.1]}
+ // running: head down, chest out over the front foot, the free arms swept back
+ if(p.dash>0||p.run>0){const u=clamp(fwd,-1,1),r={...low,l:swept(dir,-1,u),tw:u*-.08,ln:4.4,cr:1.6};return['run',F?{...r,g:swept(dir,1,-u)}:{...r,g:[-5-fwd*1.5,8,-7],d:unit([-.92,.2,-.3])},.14]}
  return['low',low,.28]}
 const LAND=.36; // seconds the rig stays down after Drop Hammer lands
 // The pose on screen. Whatever it was doing, it moves from there into the next thing: nothing ever jumps.

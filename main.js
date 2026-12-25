@@ -67,7 +67,7 @@ let last=0,acc=0,tick=0,saveT=0;
 function frame(now){const t0=performance.now();requestAnimationFrame(frame); // booked first, so one bad frame can never stop the game
  const dt=min(.05,(now-last)/1000||0);last=now;clock+=paused?0:dt;tick++;
  if($('title').classList.contains('on')){if(tick%4===0)titleArt(now/1000)}
- else if(S){cutDt=dt;grip();if(freeze>0)freeze-=dt;else if(cut&&!paused){step(dt*.05);if(cut)cutStep(dt)}else if(!paused){if(slowT>0)slowT-=dt;acc+=dt*(slowT>0?.3:1)*dbg.speed;while(acc>=1/60){step(1/60);acc-=1/60;if(paused||freeze>0){acc=0;break}}if((saveT+=dt)>10){saveT=0;if(!S.p.over)save()}}
+ else if(S){cutDt=dt;grip();if(freeze>0)freeze-=dt;else if(cut&&!paused){step(dt*.05);if(cut)cutStep(dt)}else if(!paused){if(slowT>0)slowT-=dt;acc+=dt*(slowT>0?.3:1)*dbg.speed;while(acc>=1/60){note();step(1/60);acc-=1/60;if(paused||freeze>0){acc=0;break}}if((saveT+=dt)>10){saveT=0;if(!S.p.over)save()}}
   if(!paused||tick%6===0)draw(paused||freeze>0?0:cut?dt*.12:slowT>0?dt*.3:dt);if(!paused){hud(dt);if(tick%10===0){see();miniMap()}}music(paused);dbgTick(dt,performance.now()-t0)}}
 function start(d){size();addEventListener('resize',size);const live=d&&d.S&&load(d.S);toTitle();if(live&&d.on){begin();openPanel('menu')}requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot(()=>({S:S&&JSON.parse(JSON.stringify(S)),on:!!S&&!$('title').classList.contains('on')}));

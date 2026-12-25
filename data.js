@@ -132,6 +132,7 @@ const PARRY={win:.24,t:.5,cost:15,back:12,arc:1.75,stun:1.5,punish:1.5,boss:3,da
 // Power attack: both mouse buttons with one melee weapon and nothing else. Everything multiplies the weapon's own numbers. hit = how far into the swing it lands, poise = from when a hit no longer stops it.
 const POWER={time:2.1,hit:.6,dmg:3.4,reach:1.28,arc:.75,step:2,sta:2,demo:2.6,kb:2.2,stun:.9,stop:1.9,poise:.24,moves:{blade:'slam',cutter:'slam',hammer:'slam',spear:'lunge'}};
 // The Bulwark's shield: soak = share of a blow it stops, arc = how far round it reaches, hits = plain blows before it is knocked aside (a heavy one does it at once), mend = seconds of peace before it forgets them, open = how long it hangs aside, turn = how fast it can follow you round.
+const GAIT={hold:.13,turn:.1,swap:.6}; // seconds: how long a machine is still seen walking after a step, how long it has to face another way before its body turns, and the least time between two changes of whose turn it is to attack
 const SHIELD={soak:.7,arc:.9,hits:3,mend:3.5,open:1.7,turn:.028};
 // Guard: keep holding parry. soak = share of a blow it stops, blast = the same for explosions, sta = stamina each point of damage costs you, slow = walking speed, jolt = how long a blow shoves you, broke = seconds you reel when stamina runs out.
 const GUARD={soak:.88,blast:.5,sta:.9,slow:.42,regen:.3,jolt:.2,broke:.9};

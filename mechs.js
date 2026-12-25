@@ -165,6 +165,8 @@ const facing=a=>abs(cos(a))>.55?2:sin(a)<0?1:0;
 // Bodies and weapons only ever point four ways: right, left, up, down. o = the way it points now, so it doesn't flicker on the diagonals.
 const quad=(a,o)=>o!=null&&abs(angDiff(a,o))<(abs(cos(o))>.5?.988:.583)+.14?o:[PI/2,-PI/2,cos(a)<0?PI:0][facing(a)];
 
+const faced=e=>e.qa??(e.qa=quad(e.dir)); // the side of a machine you are looking at. settle() in sim.js turns it
+
 // loose limbs: the same parts the bodies are made of, drawn on their own
 const picCache={};
 function partPic(slot,from){const id=slot+from;if(picCache[id])return picCache[id];const o=MECH[from];

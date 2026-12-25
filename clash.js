@@ -1,8 +1,8 @@
 // ===== CLASH: what a parry looks like. The rules are in fight.js, the numbers are PARRY in data.js =====
 // Your side of it is posed in pose.js (raise, meet, wide). This is the clash and what it does to them.
 const outQ=u=>1-(1-clamp(u,0,1))**3;
-// the rules tick 60 times a second, so in slow motion the drawing fills in the time between two ticks
-const between=()=>slowT>0&&freeze<=0?acc:0;
+// seconds since the last tick, so a pose keeps moving between two of them
+const between=()=>acc;
 // how far a parried machine is thrown open: up in a tenth of a second, then it sags
 const reelT=e=>PARRY.reel-e.rk+(e.rk<PARRY.reel?between():0),reelOf=e=>e.rk>0?outQ(reelT(e)/.1)*min(1,e.rk/.16):0;
 const hopOf=e=>e.rk>0&&!FOES[e.k].boss&&!FOES[e.k].fly?sin(clamp(reelT(e)/.3,0,1)*PI)*6:0;

@@ -56,7 +56,7 @@ function drawGuard(p,y){if(!(p.par>PARRY.t-D.par))return;const u=.55+.45*clamp((
 
 // ---- weak spots ----
 // the head as it is drawn, in world pixels: centre and size
-function headBox(e){const o=MECH[e.k],f=FOES[e.k],q=skel(e.k,0,STAND),d=quad(e.dir,e.qa),side=sideOn(e)&&facing(d)===2?(cos(d)<0?-1:1):0,lift=f.fly?10:-sinkOf(e);return{x:e.x+side*(f.boss?5:2),y:e.y+f.r+2-q.h+q.top-o.hh/2-lift,w:o.hw+1,h:o.hh+(o.ears?4:1)}}
+function headBox(e){const o=MECH[e.k],f=FOES[e.k],q=skel(e.k,0,STAND),d=faced(e),side=sideOn(e)&&facing(d)===2?(cos(d)<0?-1:1):0,lift=f.fly?10:-sinkOf(e);return{x:e.x+side*(f.boss?5:2),y:e.y+f.r+2-q.h+q.top-o.hh/2-lift,w:o.hw+1,h:o.hh+(o.ears?4:1)}}
 const onHead=(e,pad=2.5)=>{const b=headBox(e);return abs(aim.x+cam.x-b.x)<b.w/2+pad&&abs(aim.y+cam.y-b.y)<b.h/2+pad};
 const headAimed=e=>LIMBS(e)&&!lost(e,'H')&&!!aim.on&&!TOUCH&&onHead(e);
 // what the cursor is on: the machine, the part of it, and how high off the floor that spot is. You turn to that machine and your shots climb to exactly there

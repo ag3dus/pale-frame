@@ -165,10 +165,10 @@ function step(dt){
  if((pathT-=dt)<0||pathOld&&pathT<.22){field=findPaths(clamp(floor(p.x/T),0,W-1),clamp(floor(p.y/T),0,H-1));pathOld=false;pathT=.3}
  for(const e of S.E)if(!e.dead&&(FOES[e.k].boss||hypot(e.x-p.x,e.y-p.y)<330))foeStep(e,dt);
  // keep machines from stacking. The nearest three fight, the rest wait their turn at arm's length
- const live=S.E.filter(e=>!e.dead&&e.st!=='idle'&&e.st!=='under'&&hypot(e.x-p.x,e.y-p.y)<330);let turn_=0;for(const e of live.map(e=>[hypot(e.x-p.x,e.y-p.y),e]).sort((a,b)=>a[0]-b[0]).map(q=>q[1])){const f=FOES[e.k];e.hold=!f.boss&&!f.fly&&e.k!=='tick'&&e.k!=='kettle'&&e.k!=='riveter'&&e.k!=='whitehare'&&e.stun<=0&&++turn_>PACE.attackers}
+ const live=S.E.filter(e=>!e.dead&&e.st!=='idle'&&e.st!=='under'&&hypot(e.x-p.x,e.y-p.y)<330);let turn_=0;for(const e of live.map(e=>[hypot(e.x-p.x,e.y-p.y)+(e.hold?9:0),e]).sort((a,b)=>a[0]-b[0]).map(q=>q[1])){const f=FOES[e.k];const h=!f.boss&&!f.fly&&e.k!=='tick'&&e.k!=='kettle'&&e.k!=='riveter'&&e.k!=='whitehare'&&e.stun<=0&&++turn_>PACE.attackers;if(h!==!!e.hold&&S.time>(e.hoT||0)){e.hold=h;e.hoT=S.time+GAIT.swap}}
  for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j],R=FOES[a.k].r+FOES[b.k].r+(MECH[a.k]&&MECH[b.k]?10:0),dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy);if(d<R&&d>.01){const q=(R-d)*.2,x=dx/d*q,y=dy/d*q,ma=FOES[a.k],mb=FOES[b.k];if(!ma.boss)move(a,-x,-y,ma.r,ma.fly);if(!mb.boss)move(b,x,y,mb.r,mb.fly)}}
  for(const e of live)if(e.st==='walk'&&MECH[e.k]&&!FOES[e.k].boss&&e.k!=='kettle'){const dx=e.x-p.x,dy=e.y-p.y,d=hypot(dx,dy);if(d<18&&d>.01)move(e,dx/d*(18-d)*.15,dy/d*(18-d)*.15,FOES[e.k].r)} // nobody stands on top of you
- S.E=S.E.filter(e=>!e.dead);
+ S.E=S.E.filter(e=>!e.dead);for(const e of S.E)if(FOES[e.k].boss||hypot(e.x-p.x,e.y-p.y)<330)settle(e,dt);
  const blow=s=>S.booms.push({x:s.x,y:s.y,t:0,r:s.he,d:s.d,b:s.b,mine:1,hot:0});
  // shots
  S.shots=S.shots.filter(s=>{s.life-=dt;s.ghost-=dt;fly(s,dt);const n=ceil(hypot(s.vx,s.vy)*dt/5);for(let k=0;k<n;k++){s.x+=s.vx*dt/n;s.y+=s.vy*dt/n;const i=floor(s.x/T),j=floor(s.y/T);
@@ -192,6 +192,10 @@ function advance(e,s,f){ // follow the field one tile lane at a time; hit what i
  if(solid(...n)&&hypot(gx-e.x,gy-e.y)<18)return n;
  const ac=n[0]!==x?'y':'x',c=(ac==='y'?gy:gx)-e[ac];
  if(abs(c)>7.6-f.r+.5)ac==='y'?move(e,0,clamp(c,-s,s),f.r):move(e,clamp(c,-s,s),0,f.r);else move(e,clamp(gx-e.x,-s,s),clamp(gy-e.y,-s,s),f.r);return null}
+// What a machine is seen doing is settled here, once per tick. Asking while drawing made it flash its standing pose whenever the screen drew twice between two ticks.
+// It keeps walking for a moment after its last step, and only turns its body once it has meant it for a moment, unless it is about to strike.
+function settle(e,dt){if(e.wk!==e.owk){if(e.owk!==undefined)e.mt=GAIT.hold;e.owk=e.wk}else e.mt=(e.mt||0)-dt;e.mv=e.mt>0;
+ const q=quad(e.dir,e.qa);if(q===e.qa)e.qt=0;else if(e.qa==null||e.st!=='walk'||e.stun>0||(e.qt=(e.qt||0)+dt)>GAIT.turn){e.qa=q;e.qt=0}}
 const turn=(e,a)=>e.k==='bulwark'?e.dir+clamp(angDiff(a,e.dir),-SHIELD.turn,SHIELD.turn):a;
 // a Bulwark hides behind its shield only while it walks and waits. Swinging, and getting over a swing, it hangs open
 const shieldUp=e=>e.k==='bulwark'&&!lost(e,'L')&&!(e.stun>0)&&e.st!=='wind'&&(e.st!=='rest'||e.hitT>.1);
@@ -206,20 +210,22 @@ function foeStep(e,dt){
  if(p.over){e.st='walk';return}
  const s=f.spd*PACE.foe*q*dt*[1,.5,.24][nl]*(e.slw>0?SPOT.slow:1),los=d<220&&sees(e,p);e.tm-=dt*(['wind','draw','crouch','sight','aim','rest'].includes(e.st)?PACE.tempo:1);
  const chase=()=>{if(f.fly||los&&d<70&&!blocked(e.x+cos(to)*8,e.y+sin(to)*8,f.r)){e.dir=turn(e,to);move(e,cos(to)*s,sin(to)*s,f.r,f.fly)}else{const b=advance(e,s,f);if(b&&e.wait<0){hurtTile(...b,e.k==='breacher'?4:1.2);e.wait=.7;e.wk+=1}}e.wk+=s*gaitRate(e)};
+ const lean=(a,b)=>{const n=d<a||!!e.bk&&d<b;if(n!==!!e.bk&&S.time>(e.bT||0)){e.bk=n;e.bT=S.time+GAIT.swap*.6}return e.bk}; // too close: step back until there is room, and do not change your mind every tick
+ const back=()=>{e.dir=turn(e,to);const x=e.x,y=e.y;move(e,-cos(to)*s,-sin(to)*s,f.r,f.fly);e.wk-=hypot(e.x-x,e.y-y)*gaitRate(e);if(e.wk<1)e.wk+=STRIDE*50}; // facing you, stepping away
  if(e.st==='walk'){
-  if(e.hold&&los&&d<62){e.dir=turn(e,to);const a=to+(e.x*7%2<1?1:-1)*1.5,v=d<48?PI:0;move(e,(cos(a)*.45+(v?-cos(to)*.8:0))*s,(sin(a)*.45+(v?-sin(to)*.8:0))*s,f.r);e.wk+=s*.67*gaitRate(e)*(v?-1:1);if(e.wk<1)e.wk+=STRIDE*50}
+  if(e.hold&&los&&d<62){e.dir=turn(e,to);e.hs=e.hs||(random()<.5?1:-1);const a=to+e.hs*1.5,v=lean(46,54)?PI:0;move(e,(cos(a)*.45+(v?-cos(to)*.8:0))*s,(sin(a)*.45+(v?-sin(to)*.8:0))*s,f.r);e.wk+=s*.67*gaitRate(e)*(v?-1:1);if(e.wk<1)e.wk+=STRIDE*50}
   else if(e.k==='riveter'&&!shoots){if(d<21&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.4;e.dir=to}else if(d>15)chase()}
   else if(e.k==='tick'){if(d<15&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.3}else chase()}
   else if(e.k==='welder'){if(d<26&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.5;e.dir=to}else if(d>20)chase()}
   else if(e.k==='bulwark'){if(d<25&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.68;e.dir=turn(e,to)}else if(d>17)chase();else e.dir=turn(e,to)}
   else if(e.k==='kettle'){if(d<24){e.st='wind';e.cq=0;e.tm=e.tw=.6;e.dir=to}else chase()}
-  else if(shoots){if(los&&d<150&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.6;e.dir=to;e.n=1}else if(!los||d>120)chase();else if(d<60){e.dir=to;move(e,-cos(to)*s,-sin(to)*s,f.r)}else e.dir=to}
+  else if(shoots){if(los&&d<150&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.6;e.dir=to;e.n=1}else if(!los||d>120)chase();else if(lean(60,72))back();else e.dir=to}
   else if(e.k==='drone'){e.dir=to;const a=to+(e.x*7%2<1?1:-1)*1.35;if(d>95)move(e,cos(to)*s,sin(to)*s,0,1);else if(d<60)move(e,-cos(to)*s,-sin(to)*s,0,1);else move(e,cos(a)*s*.8,sin(a)*s*.8,0,1);if(d<140&&e.wait<0&&los){e.st='wind';e.cq=0;e.tm=e.tw=.4;e.n=1}}
   else if(e.k==='longblade'){if(d<29&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.5;e.dir=to}else if(!nl&&los&&d>42&&d<105&&e.wait<0){e.st='draw';e.cq=0;e.tm=e.tw=.62;e.dir=to;snd('servo')}else if(d>24)chase();else e.dir=to}
   else if(e.k==='twinblade'){if(d<27&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.44;e.dir=to;e.n=lost(e,'L')||lost(e,'R')?1:3}else if(d>22)chase();else e.dir=to}
   else if(e.k==='hare'){e.dg=(e.dg||0)-dt;const at_=atan2(e.y-p.y,e.x-p.x);if(!nl&&e.dg<0&&d>22&&d<130&&(held||held2||p.sw>=0)&&abs(angDiff(at_,p.face))<.3&&random()<dt*4){const a=to+(random()<.5?1:-1)*1.4;e.dg=1.7;e.vx+=cos(a)*250;e.vy+=sin(a)*250;fx.dust(e.x,e.y+4,4)} // sidesteps when you line it up
    if(d<26&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.44;e.dir=to}else if(!nl&&los&&d>34&&d<95&&e.wait<0){e.st='crouch';e.cq=0;e.tm=e.tw=.44;e.dir=to}else if(d>21)chase();else e.dir=to}
-  else if(e.k==='whitehare'){if(lost(e,'R')){if(d<21&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.4;e.dir=to}else if(d>15)chase()}else if(los&&d<180&&d>26&&e.wait<0){e.st='sight';e.cq=0;e.tm=e.tw=.95;e.dir=to}else if(!los||d>140)chase();else{e.dir=to;if(d<75)move(e,-cos(to)*s,-sin(to)*s,f.r)}}
+  else if(e.k==='whitehare'){if(lost(e,'R')){if(d<21&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.4;e.dir=to}else if(d>15)chase()}else if(los&&d<180&&d>26&&e.wait<0){e.st='sight';e.cq=0;e.tm=e.tw=.95;e.dir=to}else if(!los||d>140)chase();else if(lean(75,88))back();else e.dir=to}
   else if(e.k==='breacher'){if(d<26&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.62;e.dir=to}else if(!nl&&d>50&&d<170&&e.wait<0){e.st='aim';e.tm=.75;e.dir=to;snd('growl')}else if(d>20)chase()}
  }
  else if(e.st==='wind'){if(shoots)e.dir=to;
