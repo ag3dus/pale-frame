@@ -1,6 +1,7 @@
 // ===== MAIN: input, saving, title screen, loop =====
 const SAVE='drysteam-1';
-function save(){if(!S)return;try{localStorage.setItem(SAVE,JSON.stringify(S))}catch{}}
+// 'blow' is the swing under way and points back at you, so it stays out of the save
+function save(){if(!S)return;try{localStorage.setItem(SAVE,JSON.stringify(S,(k,v)=>k==='blow'?undefined:v))}catch(e){console.warn('could not save',e)}}
 function load(d){if(!d||d.v!==1||!d.t||d.t.length!==W*H)return false;S=d;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);if(S.p.over){S.p.over=0;stats();respawn()}rip=cut=null;unsteam();if(!S.p.up)newLevels();stats();if(!S.bio)refit();if(!S.sword)handSword();return true}
 // saves from before stat points: skills stay as they are, every other point comes back to spend again
 function newLevels(){const p=S.p,n=LEVEL.points*(p.lvl-1);p.st={};p.up={};p.pa=null;p.sp=n;p.pts=max(0,p.lvl-Object.values(p.sk).reduce((a,b)=>a+b,0));if(n)S.gift2=`Levels give stat points now. You have ${n} saved up${TOUCH?'':'. Press K'}`}
