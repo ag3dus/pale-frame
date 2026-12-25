@@ -22,7 +22,7 @@ fx.bisect=(e,a,n=1)=>{const o=bodyPic(e),lines=[];for(let k=0;k<n;k++){const b=n
 
 function startCut(e){const p=S.p,f=FOES[e.k],a=atan2(p.y-e.y,p.x-e.x),o=bodyPic(e);move(p,(e.x+cos(a)*(f.r+17)-p.x),(e.y+sin(a)*(f.r+14)-p.y),4.5);
  cut={e,t:CUTT,n:0,o,ink:inkOf(o.im),lines:[],pieces:[],age:[],flash:[],core:[o.core[0]+rr(-2,2),o.core[1]+rr(-2,2)],got:0,down:null,last:-1,z:0};cut.pieces=carve(cut.ink,[]);
- p.face=a+PI;p.sw=-1;p.pw=p.gd=p.run=p.lnd=p.par=p.pf=0;p.dash=0;hum(1,CUTT);p.vx=p.vy=0;held=held2=false;down.l=down.r=0;for(const k in want)want[k]=0;snd('slowin');rings=[];nums=[];puffs=[];$('hud').classList.add('cutting');$('cutui').classList.add('on');$('cutui').querySelector('span').textContent=TOUCH?'Swipe to cut. Hit the lit core.':'Drag or click to cut. Hit the lit core. F to finish.'}
+ p.face=a+PI;p.sw=-1;p.pw=p.gd=p.run=p.lnd=p.par=p.pf=0;p.dash=0;hum(1,CUTT);p.vx=p.vy=0;letGo();for(const k in want)want[k]=0;snd('slowin');rings=[];nums=[];puffs=[];$('hud').classList.add('cutting');$('cutui').classList.add('on');$('cutui').querySelector('span').textContent=TOUCH?'Swipe to cut. Hit the lit core.':'Drag or click to cut. Hit the lit core. F to finish.'}
 const cutPoint=e=>{const x=e.clientX/innerWidth*VW,y=e.clientY/innerHeight*VH,z=1+zoom+cut.z;return[cam.x+VW/2+(x-VW/2)/z,cam.y+VH/2+(y-VH/2)/z]};
 function slash(x1,y1,x2,y2){const c=cut,o=c.o;if(c.lines.length>=CUTS)return;const L=hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L,l={x:nx,y:ny,c:nx*(x1-o.x)+ny*(y1-o.y)},a=atan2(y2-y1,x2-x1),mx=o.x+o.core[0],my=o.y+o.core[1],u=(mx-x1)*cos(a)+(my-y1)*sin(a),px=x1+cos(a)*u,py=y1+sin(a)*u;
  c.flash.push({x:px,y:py,a,t:.22});c.last=c.t;S.p.cb=c.n%2;c.n++;snd('slice',c.n);

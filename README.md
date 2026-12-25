@@ -64,5 +64,5 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `mechs.js`, `pose.js`, `view.js` | Bodies, key poses for every swing, animation, and drawing |
 | `light.js`, `shade.js` | Lamps, fog of war, per-pixel lighting, shadows |
 | `cut.js` | Slow-motion slicing |
-| `sound.js`, `music.js` | Synthesized sound effects and the chiptune soundtrack |
+| `sound.js`, `modem.js`, `music.js` | Synthesized sound effects, the machines' modem screams, and the chiptune soundtrack |
 | `ui.js`, `main.js`, `debug.js` | Menus, input, the main loop, debug tools |

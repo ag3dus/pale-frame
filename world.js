@@ -56,7 +56,7 @@ function buildZone(){
  const lv=S.tier*12+z*4+1,bag=Object.entries(ZONES[z].foes).flatMap(([k,n])=>Array(n).fill(k));
  rooms.forEach(r=>{if(r.k!=='room'&&r.k!=='valve')return;const l=lv+min(3,floor(r.x/(W-30)*4));let budget=(r.w*r.h/26+z)*PACE.crowd;
   while(budget>0){const k=pick(bag);for(let n=k==='tick'?3:1;n--;){let X,Y,g=0;do{X=ri(r.x+1,r.x+r.w-2);Y=ri(r.y+1,r.y+r.h-2)}while(get(X,Y)!==0&&g++<40);if(get(X,Y)===0)E.push(foe(k,X*T+8,Y*T+8,l))}budget-=k==='breacher'||k==='bulwark'?2:1.2}
-  if(r.k==='valve'||random()<.3){const q=mid(r);E.push(foe(r.k==='valve'?(z?'bulwark':'breacher'):pick(bag.filter(k=>k!=='tick'&&k!=='kettle')),q.x+22,q.y+4,l+1,pick(Object.keys(ELITE))))}});
+  if(r.k==='valve'||random()<.3){const q=mid(r);E.push(foe(r.k==='valve'?(z?'bulwark':'breacher'):pick(bag.filter(k=>k!=='tick'&&k!=='kettle')),q.x+22,q.y+4,l+1,pick(Object.keys(ELITE).filter(k=>k!=='plated'||!z||r.k!=='valve'))))}});
  Object.assign(S,{t,fl,hp:t.map(m=>m?MAT[m].hp:0),seen:Array(W*H).fill(0),rooms,E,props,items:[],gate:0,valves:0,boss:0,tries:0,cleared:0,arena:null,shop:null,said:{},
   jobs:JOBS.filter(j=>j.id!=='vault'||v).sort(()=>random()-.5).slice(0,2).map(j=>({id:j.id,n:0,need:j.need,done:0}))});
  S.arena=arenaCopy();

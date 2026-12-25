@@ -88,8 +88,8 @@ function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsO
  if(gun)return['gun',{...gunPose(w,-1),ft:null,tw:0,ln:0,cr:0},.12];
  if(F&&(p.cbt>0||p.mv)&&!(p.dash>0))return['stance',{...GUARDUP,g:[5,4,3+sin(clock*5)*.6],l:[9,-4,3+sin(clock*5+.6)*.6]},.13];
  if(p.cbt>0&&!(p.dash>0))return['swing'+(p.pw?'P':p.cb||0),keyAt(swingOf(p,A),2),.1];
- if(F&&(p.dash>0||p.run>0))return['run',{...low,g:[(dir===2?-2:2)-fwd*8,7,-6],l:[2+fwd*8,-7,-6]},.1];
- if(p.dash>0||p.run>0)return['run',{...low,g:[-5-fwd*2,8,-7],d:unit([-.92,.2,-.3])},.1];
+ // running the way people run: elbows bent, the front fist comes up and in across the chest, the back one drops out past the hip
+ if(p.dash>0||p.run>0){const u=clamp(fwd,-1,1),pump=(u,sd)=>[(dir===2?sd*-1.5:0)+1+u*5.5,sd*(6.2-u*2.6),-7+u*2.7],r={...low,l:pump(u,-1),tw:u*-.22,ln:2,cr:.5};return['run',F?{...r,g:pump(-u,1)}:{...r,g:[-5-fwd*2,8,-7],d:unit([-.92,.2,-.3])},.1]}
  return['low',low,.28]}
 const LAND=.36; // seconds the rig stays down after Drop Hammer lands
 // The pose on screen. Whatever it was doing, it moves from there into the next thing: nothing ever jumps.

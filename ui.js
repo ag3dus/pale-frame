@@ -63,7 +63,7 @@ function miniMap(){const c=$('mm').getContext('2d'),s=3,w=168/s,h=112/s;drawMap(
 // ---- panels ----
 const TABS={gear:'Gear',skills:'Level up',shop:'Depot',map:'Map',menu:'Menu'};
 const atDepot=()=>S.props.some(o=>o.k==='depot'&&hypot(o.x-S.p.x,o.y-S.p.y)<90);
-function openPanel(k){if(S.p.over)return;panel=k;paused=true;held=held2=false;if(cut)endCut();for(const q in key)key[q]=0;sel=null;shopMsg='';$('panel').classList.add('on');render()}
+function openPanel(k){if(S.p.over)return;panel=k;paused=true;letGo();if(cut)endCut();for(const q in key)key[q]=0;sel=null;shopMsg='';$('panel').classList.add('on');render()}
 function closePanel(){panel='';paused=false;$('panel').classList.remove('on');document.activeElement?.blur?.();buildBar();save()}
 const mainStat=it=>it.slot==='weapon'?`${it.val} damage`:it.slot==='arm'?`${it.str}x strength`:it.slot==='head'||it.slot==='leg'?it.aff[0][1]+'% '+AFFIX[it.aff[0][0]][0]:it.slot==='plating'?`+${it.val} health`:it.slot==='boiler'?`+${it.val} energy`:RAR[it.rar].n+' module';
 const itBtn=(it,a,price,where)=>`<button class="it ${sel===it?'sel':''}" data-${a}="${it.id}"><canvas data-i="${itIcon(it)}" data-c="${RAR[it.rar].c}"></canvas><span style="color:${RAR[it.rar].c}">${it.name}</span><small>${where?where+', ':''}${price?price+' scrap, ':''}level ${it.lvl}, ${mainStat(it)}</small></button>`;

@@ -17,7 +17,7 @@ function stats(){const p=S.p,s={},u={};for(const k in p.eq){const it=p.eq[k];if(
   guard:(1-min(.4,g('guard')))*(1-STATS.def.own)**L*(1-STATS.def.pt)**statN('def'),crit:.05+g('crit')+q('crit'),spot:1+.03*statN('crit'),luck:.01*statN('luck'),scrap:1+g('scrap')+q('luck'),
   leech:g('leech'),skill:1+g('skill'),reload:1+g('reload')+.1*rank('mag'),tear:g('tear')+.2*rank('rip'),rip:(1+.25*rank('rip'))*(p.fist||!HANDS.some(k=>p.eq[k])?1.35:1),demo:1+g('demo')+.5*rank('demo'),env:1+.3*rank('demo'),
   fin:1+.15*rank('fin'),reach:1+.08*rank('fin'),roll:1-.15*rank('roll'),far:1+.08*rank('roll'),par:PARRY.win+.03*rank('ctr'),open:PARRY.stun+.3*rank('ctr'),kits:KITS+rank('kit')};
- D.dmg=(w?w.val:10*pow(p.lvl))*D.might;armStats(g);D.w=D.arms[0].w;p.hp=min(p.hp,D.hp);p.pr=min(p.pr,D.pr)}
+ D.dmg=(w?w.val:10*pow(p.lvl))*D.might;armStats(g);D.w=D.arms[0].w;for(const i in p.ar)if(!D.arms.some(A=>A.i==i))Object.assign(p.ar[i],{sw:-1,act:0});p.hp=min(p.hp,D.hp);p.pr=min(p.pr,D.pr)}
 const needXp=l=>round(95*(1+.55*(l-1)));
 // what a level gave you, in words
 const gains=(a,b)=>{const pc=n=>'+'+ +(n*100).toFixed(1)+'%';return[`+${b.hp-a.hp} health`,`+${b.pr-a.pr} energy`,`+${b.sta-a.sta} stamina`,pc(b.might-a.might)+' damage',pc(b.rate-a.rate)+' speed',pc(1-b.guard/a.guard)+' defense']};
@@ -62,7 +62,9 @@ function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&pa
  if(!soft){p.inv_t=firm?.35:.6;p.kt=0;p.par=0;p.sr=PACE.sta.rest;if(!firm){p.fx=.32;p.gd=0;if(p.sw>=0&&p.sw<hitAt(p)&&D.w.kind!=='gun')p.sw=-1}fx.stop(.04);const a=atan2(p.y-fy,p.x-fx_);p.vx+=cos(a)*130;p.vy+=sin(a)*130;fx.shake(5);snd('ouch');fx.num(p.x,p.y-12,round(d),'#ff5a4a');fx.blood(p.x,p.y,a,9,16)}
  fx.hurt();if(p.hp<=0){p.hp=0;p.over=1;fx.bits(p.x,p.y,['#7b7e75','#565950'],24);fx.blood(p.x,p.y,random()*6,70,14);fx.pool(p.x,p.y+4,13);fx.shake(9);snd('boom');if(random()<.5)scream();const lost=floor(p.scrap*.1);p.scrap-=lost;setTimeout(()=>S&&S.p===p&&onDeath(lost),1100)}}
 function hurtFoe(e,d,o={}){if(e.dead||e.st==='under')return 0;const f=FOES[e.k];
- if(e.k==='bulwark'&&!lost(e,'L')&&o.from&&!o.env&&e.stun<=0&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))<1.1){d*=.15;fx.bits(e.x+cos(e.dir)*8,e.y+sin(e.dir)*8,['#a3a59b','#fff'],3);snd('clank');o={...o,tear:.1}}
+ if(o.from&&!o.env&&shieldUp(e)&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))<SHIELD.arc){const x=e.x+cos(e.dir)*10,y=e.y+sin(e.dir)*10;e.sh=(S.time<e.shT?e.sh:0)+(o.heavy||o.fin?9:o.from===S.p?1:.5);e.shT=S.time+SHIELD.mend;
+  if(e.sh>=SHIELD.hits){e.sh=0;e.stun=max(e.stun,SHIELD.open*(e.el?.75:1));e.vx+=cos(e.dir+PI)*90;e.vy+=sin(e.dir+PI)*90;fx.bits(x,y-8,['#a3a59b','#fff','#6d7069'],14);fx.sparks(x,y-14,e.dir,10);fx.stop(.05);fx.shake(3.5);fx.num(e.x,e.y-34,'Shield down','#ffd9a0');snd('smash')} // knocked aside: this blow goes all the way in
+  else{d*=1-SHIELD.soak;fx.bits(x,y,['#a3a59b','#fff'],3+e.sh*2|0);snd('clank');o={...o,tear:.1}}}
  if(e.el==='plated')d*=.65;
  if(!o.env&&o.from===S.p&&!f.boss&&e.st==='rest')d*=PACE.punish; // caught recovering from its own attack
  if(e.op>0&&!o.env)d*=PARRY.punish; // thrown open by a parry
@@ -78,7 +80,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.st==='under')return 0;const f=FOES[e.k];
  if(e.hp<=0)kill(e,o);return d}
 function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!split){const a=o.from?atan2(e.y-o.from.y,e.x-o.from.x):random()*6.3,u=random();if((o.tear||0)>.8){if(u<.3){e.dead=1;const s=['H','H','L','R','l','r'].filter(s=>!lost(e,s));if(s.length)sever(e,pick(s),'cut',o.from)}else if(u<.6){fx.bisect(e,a);split=1}}else if((o.blast||o.env)&&u<.45){fx.bisect(e,a,3);split=1}}
  if(FOES[e.k].boss)dropPart(e,'head',2,random()*6.3);
- e.dead=1;const f=FOES[e.k],p=S.p;p.kills++;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],f.boss?70:9);fx.blood(e.x,e.y,o.from?atan2(e.y-o.from.y,e.x-o.from.x):random()*6,f.boss?160:26,12);fx.pool(e.x,e.y+f.r,f.boss?34:e.k==='tick'?6:12);if((e.k==='tick'||e.k==='drone')&&random()<.1)S.items.push({k:'item',it:mkPart('arm',e.k,e.lvl,e.el?1:0),x:e.x,y:e.y,t:.5});snd('flesh');{const q=(p.ov?.04:0)+(rank('pump')?.02+.02*rank('pump'):0);if(q&&!p.over)p.hp=min(D.hp,p.hp+D.hp*q)}if(!split)fx.wreck(e,o.from);fx.puff(e.x,e.y,f.boss?20:2);snd(f.boss?'boom':'wreck');if(MECH[e.k]&&(f.boss||random()<.28))scream(clamp(1.32-.033*MECH[e.k].tw,.5,1.1),lost(e,'H')?0:1,f.boss?2:1);if(!f.boss)fx.shake(2);
+ e.dead=1;const f=FOES[e.k],p=S.p;p.kills++;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],f.boss?70:9);fx.blood(e.x,e.y,o.from?atan2(e.y-o.from.y,e.x-o.from.x):random()*6,f.boss?160:26,12);fx.pool(e.x,e.y+f.r,f.boss?34:e.k==='tick'?6:12);if((e.k==='tick'||e.k==='drone')&&random()<.1)S.items.push({k:'item',it:mkPart('arm',e.k,e.lvl,e.el?1:0),x:e.x,y:e.y,t:.5});snd('flesh');{const q=(p.ov?.04:0)+(rank('pump')?.02+.02*rank('pump'):0);if(q&&!p.over)p.hp=min(D.hp,p.hp+D.hp*q)}if(!split)fx.wreck(e,o.from);fx.puff(e.x,e.y,f.boss?20:2);snd(f.boss?'boom':'wreck');if(MECH[e.k]&&(f.boss||cries()))scream(clamp(1.32-.033*MECH[e.k].tw,.5,1.1),lost(e,'H')?0:1,f.boss?2:1,!!o.sliced);if(!f.boss)fx.shake(2);
  gainXp(f.xp*(1+.25*(e.lvl-1))*(e.el?3:1));if(o.env||o.steam)job('scald');if(e.el)job('elite');
  if(D.uniq.refund)p.pr=min(D.pr,p.pr+12);
  scrap(e.x,e.y,ri(2,5)*(e.el?4:1)*(1+e.lvl*.12));if(random()<.07)S.items.push({k:'heal',x:e.x,y:e.y});
@@ -190,7 +192,9 @@ function advance(e,s,f){ // follow the field one tile lane at a time; hit what i
  if(solid(...n)&&hypot(gx-e.x,gy-e.y)<18)return n;
  const ac=n[0]!==x?'y':'x',c=(ac==='y'?gy:gx)-e[ac];
  if(abs(c)>7.6-f.r+.5)ac==='y'?move(e,0,clamp(c,-s,s),f.r):move(e,clamp(c,-s,s),0,f.r);else move(e,clamp(gx-e.x,-s,s),clamp(gy-e.y,-s,s),f.r);return null}
-const turn=(e,a)=>e.k==='bulwark'?e.dir+clamp(angDiff(a,e.dir),-.045,.045):a;
+const turn=(e,a)=>e.k==='bulwark'?e.dir+clamp(angDiff(a,e.dir),-SHIELD.turn,SHIELD.turn):a;
+// a Bulwark hides behind its shield only while it walks and waits. Swinging, and getting over a swing, it hangs open
+const shieldUp=e=>e.k==='bulwark'&&!lost(e,'L')&&!(e.stun>0)&&e.st!=='wind'&&(e.st!=='rest'||e.hitT>.1);
 function foeStep(e,dt){
  const p=S.p,f=FOES[e.k],d=hypot(p.x-e.x,p.y-e.y),to=atan2(p.y-e.y,p.x-e.x),pw=f.dmg*HARD.dmg*(S.tier?1:HARD.ramp[S.zone])*pow(e.lvl)*(e.el?1.25:1)*(1-.15*((e.lost||'').length)),q=e.el==='fast'?1.45:1,shoots=e.k==='riveter'&&!lost(e,'R'),nl=LIMBS(e)&&!f.boss?legsLost(e):0;
  if(e.bl>0){e.bl-=dt;e.hp-=e.mx*(f.boss?.004:.045)*dt;const[sx,sy]=stump(e,e.bs);if(random()<dt*(20+30*abs(sin(e.bl*9))))fx.blood(sx,e.y,(e.bs==='L'?PI:0)+rr(-.7,.7),2,e.y-sy);if(e.hp<=0){kill(e,{});return}}else if((e.lost||e.hp<e.mx*.4)&&e.st!=='under'&&random()<dt*3)fx.blood(e.x+rr(-4,4),e.y,0,1,10);
@@ -219,7 +223,7 @@ function foeStep(e,dt){
   else if(e.k==='breacher'){if(d<26&&e.wait<0){e.st='wind';e.cq=0;e.tm=e.tw=.62;e.dir=to}else if(!nl&&d>50&&d<170&&e.wait<0){e.st='aim';e.tm=.75;e.dir=to;snd('growl')}else if(d>20)chase()}
  }
  else if(e.st==='wind'){if(shoots)e.dir=to;
-  if(e.tm<0){const x=e.x+cos(e.dir)*13,y=e.y+sin(e.dir)*13;e.st='rest';e.tm=.42;e.wait=.85;e.hitT=.34;
+  if(e.tm<0){const x=e.x+cos(e.dir)*13,y=e.y+sin(e.dir)*13;e.st='rest';e.tm=e.k==='bulwark'?.75:.42;e.wait=.85;e.hitT=.34;
    if(e.k==='tick'){e.vx=cos(to)*170;e.vy=sin(to)*170;if(d<19)hurtHero(pw,e.x,e.y,0,e);e.wait=1}
    else if(e.k==='kettle'){e.hp=0;kill(e,{env:0});S.booms[S.booms.length-1].t=0}
    else if(shoots||e.k==='drone'){shot(e.x+cos(to)*8,e.y+sin(to)*8-2,to+rr(-.06,.06),e.k==='drone'?110:145,pw*(e.k==='drone'?1.2:1.7),1);snd('rivet');fx.muzzle(e.x+cos(to)*18,e.y-GUNZ+sin(to)*18,to);e.vx-=cos(to)*30;e.vy-=sin(to)*30;if(--e.n>0){e.st='wind';e.cq=0;e.tm=e.tw=.16}else e.wait=rr(1.8,2.8)}

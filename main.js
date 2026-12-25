@@ -27,26 +27,28 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||$('title').cla
  if(PK[c]){e.preventDefault();openPanel(PK[c]);return}
  if(KEYS[c]){key[KEYS[c]]=1;if(aim.on&&performance.now()-aim.t>5000)aim.on=0}
  else if(e.repeat){if(c==='Space')e.preventDefault();return}
- else if(c==='KeyJ'){aim.on=0;if(!e.repeat)press('l',1)}else if(c==='Space'){want.dash=1;key.run=1}else if(c==='KeyQ')want.kit=1;else if(c==='KeyE')want.use=1;else if(c==='KeyC'||c==='KeyV'){want.par=1;key.par=1}else if(c==='ShiftLeft'||c==='ShiftRight')key.run=1;else if(c==='KeyF')want.cut=1;else if(c==='KeyR')want.load=1;else if(c==='KeyX')drawFists();else if(c==='KeyL'){aim.on=0;if(!e.repeat)press('r',1)}
+ else if(c==='KeyJ'){aim.on=0;if(!e.repeat)press('l',1,'key')}else if(c==='Space'){want.dash=1;key.run=1}else if(c==='KeyQ')want.kit=1;else if(c==='KeyE')want.use=1;else if(c==='KeyC'||c==='KeyV'){want.par=1;key.par=1}else if(c==='ShiftLeft'||c==='ShiftRight')key.run=1;else if(c==='KeyF')want.cut=1;else if(c==='KeyR')want.load=1;else if(c==='KeyX')drawFists();else if(c==='KeyL'){aim.on=0;if(!e.repeat)press('r',1,'key')}
  else if(/^Digit[1-5]$/.test(c)){const k=Object.keys(SKILLS)[c[5]-1];S.p.sk[k]?want.cast=k:toast(`${SKILLS[k].name} is not learned yet`)}else return;e.preventDefault()});
-addEventListener('keyup',e=>{if(KEYS[e.code])key[KEYS[e.code]]=0;if(e.code==='KeyJ')held=false;if(e.code==='KeyL')held2=false;if(e.code==='KeyC'||e.code==='KeyV')key.par=0;if(e.code==='Space'||e.code.startsWith('Shift'))key.run=0});
+addEventListener('keyup',e=>{if(KEYS[e.code])key[KEYS[e.code]]=0;if(e.code==='KeyJ')press('l',0,'key');if(e.code==='KeyL')press('r',0,'key');if(e.code==='KeyC'||e.code==='KeyV')key.par=0;if(e.code==='Space'||e.code.startsWith('Shift'))key.run=0});
 const point=e=>{aim.x=e.clientX/innerWidth*VW;aim.y=e.clientY/innerHeight*VH;aim.on=1;aim.t=performance.now()};
 // Left button swings every melee weapon, right button fires every gun, whichever hand holds them. Carry only one kind and both buttons use it.
-const down={l:0,r:0};
-function press(k,on){down[k]=on?1:0;const has=g=>!!D.arms&&D.arms.some(A=>(A.w.kind==='gun')===g),m=has(false),g=has(true);held=!!(down.l&&m||down.r&&!g);held2=!!(down.r&&g||down.l&&!m);
- if(on&&D.w&&(k==='l'?!m:g)===(D.w.kind==='gun')){want.hit=.25;want.tap=1}}
-// A browser only says "pointer down" for the first mouse button. Press or let go of another one while it is held and all you get is a move, so read the whole set every time.
+// Every way of pressing (the mouse, a key, a thumb, a controller) signs in and out under its own name. What that means is worked out again every frame, so a button that is up can never keep swinging.
+const down={l:0,r:0},holds={l:new Set,r:new Set};
+function grip(){down.l=holds.l.size;down.r=holds.r.size;const has=g=>!!D.arms&&D.arms.some(A=>(A.w.kind==='gun')===g),m=has(false),g=has(true);held=!!(down.l&&m||down.r&&!g);held2=!!(down.r&&g||down.l&&!m);return{m,g}}
+function press(k,on,by='mouse'){on?holds[k].add(by):holds[k].delete(by);const{m,g}=grip();if(on&&D.w&&(k==='l'?!m:g)===(D.w.kind==='gun')){want.hit=.25;want.tap=1}}
+function letGo(){holds.l.clear();holds.r.clear();grip()}
+// A browser only says "pointer down" for the first mouse button. Press or let go of another one while it is held and all you get is a move, and not every browser sends that, so read the whole set from every mouse event there is.
 let btns=0;
-function buttons(e){if(e.pointerType!=='mouse'||e.buttons===btns)return;const on=e.buttons&~btns,off=btns&~e.buttons;btns=e.buttons;if(off&1)press('l',0);if(off&2)press('r',0);if(e.target!==cv||paused||cut)return;if(on&1)press('l',1);if(on&2)press('r',1);if(on&4)want.par=1}
-for(const t of['pointerdown','pointermove','pointerup','pointercancel','pointerover'])addEventListener(t,buttons);
+function buttons(e){if(e.pointerType!==undefined&&e.pointerType!=='mouse'||e.sourceCapabilities?.firesTouchEvents||e.buttons===btns)return;const on=e.buttons&~btns,off=btns&~e.buttons;btns=e.buttons;if(off&1)press('l',0);if(off&2)press('r',0);if(e.target!==cv||paused||cut)return;if(on&1)press('l',1);if(on&2)press('r',1);if(on&4)want.par=1}
+for(const t of['pointerdown','pointermove','pointerup','pointercancel','pointerover','mousedown','mousemove','mouseup','mouseover'])addEventListener(t,buttons,true);
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||cut)point(e);if(cut)cutMove(e)});
-cv.addEventListener('pointerdown',e=>{if(paused)return;e.preventDefault();document.activeElement?.blur?.();if(cut){point(e);if(!e.button)cutDown(e);return}if(e.pointerType!=='mouse'){aim.on=0;return}point(e)});cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
+cv.addEventListener('pointerdown',e=>{if(paused)return;if(e.pointerType!=='mouse')e.preventDefault();document.activeElement?.blur?.();window.focus();if(cut){point(e);if(!e.button)cutDown(e);return}if(e.pointerType!=='mouse'){aim.on=0;return}point(e)});cv.addEventListener('mousedown',e=>e.preventDefault());
 addEventListener('pointerup',e=>{if(cut&&cut.down){cutUp(e);if(e.pointerType!=='mouse')aim.on=0}});addEventListener('contextmenu',e=>e.preventDefault());
 const st=$('stick'),nub=st.firstElementChild,mv=e=>{const r=st.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const m=max(1,hypot(x,y));stick.x=x/m;stick.y=y/m;nub.style.transform=`translate(${stick.x*34}px,${stick.y*34}px)`};
 st.onpointerdown=e=>{aim.on=0;st.setPointerCapture(e.pointerId);mv(e)};st.onpointermove=e=>{if(st.hasPointerCapture(e.pointerId))mv(e)};st.onlostpointercapture=()=>{stick.x=stick.y=0;nub.style.transform=''};
-$('thit').onpointerdown=e=>{aim.on=0;$('thit').setPointerCapture(e.pointerId);press('l',1)};$('thit').onlostpointercapture=()=>press('l',0);for(const[id,w,k]of[['tdash','dash','run'],['tpar','par','par']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);want[w]=1;key[k]=1};b.onlostpointercapture=()=>key[k]=0}$('thit2').onpointerdown=e=>{aim.on=0;$('thit2').setPointerCapture(e.pointerId);press('r',1)};$('thit2').onlostpointercapture=()=>press('r',0);
+$('thit').onpointerdown=e=>{aim.on=0;$('thit').setPointerCapture(e.pointerId);press('l',1,'thumb')};$('thit').onlostpointercapture=()=>press('l',0,'thumb');for(const[id,w,k]of[['tdash','dash','run'],['tpar','par','par']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);want[w]=1;key[k]=1};b.onlostpointercapture=()=>key[k]=0}$('thit2').onpointerdown=e=>{aim.on=0;$('thit2').setPointerCapture(e.pointerId);press('r',1,'thumb')};$('thit2').onlostpointercapture=()=>press('r',0,'thumb');
 $('use').onpointerdown=e=>{e.stopPropagation();want.use=1};$('cutb').onpointerdown=e=>{e.stopPropagation();want.cut=1};$('mini').onclick=()=>openPanel('map');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));
-addEventListener('blur',()=>{for(const k in key)key[k]=0;held=held2=false;down.l=down.r=0;if(!paused&&!S.p.over)openPanel('menu')});
+addEventListener('blur',()=>{for(const k in key)key[k]=0;letGo();btns=0;if(!paused&&!S.p.over)openPanel('menu')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!$('title').classList.contains('on'))save()});
 
 // title picture, built from the game's own machines standing in a dead city
@@ -65,7 +67,7 @@ let last=0,acc=0,tick=0,saveT=0;
 function frame(now){const t0=performance.now();requestAnimationFrame(frame); // booked first, so one bad frame can never stop the game
  const dt=min(.05,(now-last)/1000||0);last=now;clock+=paused?0:dt;tick++;
  if($('title').classList.contains('on')){if(tick%4===0)titleArt(now/1000)}
- else if(S){cutDt=dt;if(freeze>0)freeze-=dt;else if(cut&&!paused){step(dt*.05);if(cut)cutStep(dt)}else if(!paused){if(slowT>0)slowT-=dt;acc+=dt*(slowT>0?.3:1)*dbg.speed;while(acc>=1/60){step(1/60);acc-=1/60;if(paused||freeze>0){acc=0;break}}if((saveT+=dt)>10){saveT=0;if(!S.p.over)save()}}
+ else if(S){cutDt=dt;grip();if(freeze>0)freeze-=dt;else if(cut&&!paused){step(dt*.05);if(cut)cutStep(dt)}else if(!paused){if(slowT>0)slowT-=dt;acc+=dt*(slowT>0?.3:1)*dbg.speed;while(acc>=1/60){step(1/60);acc-=1/60;if(paused||freeze>0){acc=0;break}}if((saveT+=dt)>10){saveT=0;if(!S.p.over)save()}}
   if(!paused||tick%6===0)draw(paused||freeze>0?0:cut?dt*.12:slowT>0?dt*.3:dt);if(!paused){hud(dt);if(tick%10===0){see();miniMap()}}music(paused);dbgTick(dt,performance.now()-t0)}}
 function start(d){size();addEventListener('resize',size);const live=d&&d.S&&load(d.S);toTitle();if(live&&d.on){begin();openPanel('menu')}requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot(()=>({S:S&&JSON.parse(JSON.stringify(S)),on:!!S&&!$('title').classList.contains('on')}));
