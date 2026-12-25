@@ -5,7 +5,7 @@ const OPEN={fist:{l:'jab',r:'cross',dash:'lunge',ctr:'counter',both:'smash'},any
 const setNow=()=>SETS[D.set]||SETS.blade,opens=()=>OPEN[D.set]||OPEN.any;
 const moveNow=(p=S.p)=>p.pw&&p.mv==='pow'?POWER:setNow()[p.mv]; // the move under way, or the last one while the string is still open
 const endString=()=>{const p=S.p;p.mv='';p.nx='';p.tc=9;p.heat=0};
-const shooter=()=>D.arms.some(A=>A.w.kind==='gun'),bothDown=()=>!!(down.l&&down.r)&&!shooter()&&!!D.lead&&!D.lead.i;
+const shooter=()=>D.arms.some(A=>A.w.kind==='gun'),bothDown=()=>!!(down.l&&down.r)&&!shooter()&&!isA('mage')&&!!D.lead&&!D.lead.i;
 // the button behind the next hit: the one you clicked last, or the one you are holding
 const side=()=>want.hit>0&&want.side?want.side:down.l||!down.r?'l':'r';
 const opener=(p,k)=>opens()[p.prt>0?'ctr':p.lt>0||p.run>0?'dash':k];

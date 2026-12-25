@@ -152,6 +152,7 @@ const UNIQ={
  deepwell:{slot:'module',name:'Arc Trail',uniq:'whiteout',text:'Dashing leaves live arcs behind you.'}};
 
 // cls = the class it belongs to. Anyone can carry one skill of another class in slot 5
+const pc_=k=>round(k*100)+'%';
 const SKILLS={
  lance:{cls:'gunner',name:'Spike Driver',lvl:1,cost:22,cd:1.1,text:r=>`Fire a steel spike through every machine in line and up to ${2+r} blocks. ${round((2+.5*r)*100)}% damage. Tears limbs.`},
  dump:{cls:'gunner',name:'Empty the Mag',lvl:2,cost:26,cd:9,text:r=>`For ${(1.1+.15*r).toFixed(1)} seconds every gun you carry fires three times as fast and uses no rounds. They are full when it stops.`},
@@ -165,10 +166,12 @@ const SKILLS={
  rush:{cls:'tank',name:'Bull Rush',lvl:2,cost:24,cd:6,text:r=>`Put your shoulder down and run. You break blocks, carry machines with you and drive them into the first thing that holds, for ${round((1.6+.45*r)*100)}% damage and a stun.`},
  haul:{cls:'tank',name:'Haul',lvl:3,cost:20,cd:5,text:r=>`Pick up the nearest machine with one hand and throw it at the rest. ${round((2+.5*r)*100)}% damage to everyone involved. Nobody close? You tear a slab out of the floor instead.`},
  digin:{cls:'tank',name:'Dig In',lvl:5,cost:30,cd:18,text:r=>`For ${5+r} seconds you take 60% less damage, nothing moves you, and every machine around comes for you. Then all of what you soaked goes back out.`},
- arc:{cls:'mage',name:'Arc',lvl:1,cost:14,cd:.7,text:r=>(isA('mage')?`Hold the right button and it leaves your hands by itself, for nothing: two bolts of ${round((RULES.bolt.dmg[0]+RULES.bolt.up[0]*r)*100)}%, then a heavy one of ${round((RULES.bolt.dmg[2]+RULES.bolt.up[2]*r)*100)}%. The key throws a big one on top: `:'Lightning off your palm. ')+`${round((1.7+.35*r)*100)}% damage, and it jumps to ${2+r} more. Water carries it.`},
- vent:{cls:'mage',name:'Discharge',lvl:2,cost:20,cd:4.5,text:r=>`Throw a live field around you. Shoves machines away and shocks for ${round((.9+.3*r)*100)}% a second.`},
- well:{cls:'mage',name:'Magnet',lvl:3,cost:26,cd:7,text:r=>`Throw a core that drags every machine in ${90+6*r} paces into one heap and swallows their rounds, then snaps shut for ${round((1.6+.4*r)*100)}% damage and a stun.`},
- wire:{cls:'mage',name:'Rewire',lvl:5,cost:36,cd:16,text:r=>`Turn a machine. It fights for you for ${8+2*r} seconds, then burns out. Bosses can't be turned.`},
+ // arc is a Conductor's right button. Anyone else who borrows it gets it as a skill
+ arc:{cls:'mage',name:'Arc',lvl:1,cost:14,cd:.7,text:r=>isA('mage')?`Lightning leaves your hands for as long as you hold the button: two bolts of ${pc_(RULES.bolt.dmg[0]+RULES.bolt.up[0]*r)}, then a heavy one of ${pc_(RULES.bolt.dmg[2]+RULES.bolt.up[2]*r)} that jumps to ${2+floor(r/2)} more. Water carries it. Hold both buttons for Flashover: one strike out of the sky, ${pc_(RULES.flash.dmg+RULES.flash.up*r)}.`:`Lightning off your palm. ${pc_(1.7+.35*r)} damage, and it jumps to ${2+r} more. Water carries it.`},
+ storm:{cls:'mage',name:'Thunderhead',lvl:1,cost:32,cd:7,text:r=>`Call a storm down where you aim. ${RULES.storm.n+r} strikes of ${pc_(RULES.storm.dmg+RULES.storm.up*r)} damage in ${RULES.storm.t} seconds, and it drifts after your aim. Every strike leaves a charge, and no shield stops one.`},
+ vent:{cls:'mage',name:'Discharge',lvl:2,cost:22,cd:8,text:r=>`Let the field out and carry it with you for ${(RULES.field.t+RULES.field.tup*r).toFixed(1)} seconds. It throws machines back, then lashes the three nearest for ${pc_(RULES.field.dmg+RULES.field.up*r)} a second, charges them, and burns rounds out of the air.`},
+ well:{cls:'mage',name:'Magnet',lvl:3,cost:26,cd:7,text:r=>`Throw a core that drags every machine in ${90+6*r} paces into one heap and swallows their rounds, then snaps shut for ${pc_(2.4+.6*r)} damage and a stun. A bolt into the heap reaches all of them.`},
+ wire:{cls:'mage',name:'Rewire',lvl:5,cost:34,cd:14,text:r=>`Turn ${['a machine','two machines','three machines'][RULES.wire.n[r-1]-1]}. They fight for you for ${RULES.wire.t+RULES.wire.tup*r} seconds, then burn out and hit what stands next to them for ${pc_(RULES.wire.blast+RULES.wire.up*r)}. Bosses can't be turned.`},
  camo:{cls:'ghost',name:'Active Camo',lvl:1,cost:10,cd:1.4,text:r=>`Bend the light around you. Machines lose you and search the last place they saw you. It drains ${(9-.8*r).toFixed(1)} energy a second, more at a sprint. Your first hit out of it does ${round((2.5+.25*r)*100)}% damage. Press again to drop it.`},
  decoy:{cls:'ghost',name:'Stand-in',lvl:2,cost:22,cd:10,text:r=>`Leave a copy of yourself standing there. Machines go for it for 6 seconds or ${3+r} hits. When it goes, it takes their eyes with it.`},
  behind:{cls:'ghost',name:'Behind You',lvl:3,cost:24,cd:6,text:r=>`Be behind it. Then ${round((2.4+.5*r)*100)}% damage in its back.`},
@@ -193,9 +196,9 @@ const CLASSES={
   play:'Take it, then give it back.',up:'35% more health, 15% less damage, and no hit stops your swing',down:'10% slower',
   rule:['Payback','What you block is kept, and so is half of what gets through. Your next melee hit lets all of it out at once.'],
   start:[['weapon','weapon','hammer'],['head','head','bastion'],['body','body','bastion'],['legs','leg','bastion']]},
- mage:{name:'Conductor',role:'Tech mage',c:'#7fb2d6',skills:['arc','vent','well','wire'],perks:['cells','longarc','overload'],m:{pr:1.6,regen:1.6,skill:1.25,melee:.8,gun:.8},
+ mage:{name:'Conductor',role:'Tech mage',c:'#7fb2d6',base:'arc',skills:['storm','vent','well','wire'],perks:['cells','longarc','overload'],m:{pr:1.6,regen:1.6,skill:1.25,melee:.8,gun:.8},
   play:'Charge them up, then set them off.',up:'60% more energy, faster energy, 25% more skill damage',down:'20% less weapon damage',
-  rule:['Charge','Your skills leave a charge in what they hit. The next hit with your hands or a weapon sets it off, and it jumps to the two nearest. Those hits give you energy back.'],
+  rule:['Charge','Lightning is free, just hold the right button. It leaves a charge in what it hits. The third one blows them all and jumps to the two nearest. Your hands or a weapon set them off early and give you energy back.'],
   start:[['arm1','arm','conductor'],['arm2','arm','conductor'],['head','head','conductor'],['body','body','conductor'],['legs','leg','conductor']]},
  ghost:{name:'Ghost',role:'Stealth',c:'#8fa893',skills:['camo','decoy','behind','chaff'],perks:['soft','cold','clean'],m:{hp:.88},
   play:'Pick who dies first. They never see it.',up:'Machines notice you from half as far, unless you sprint',down:'12% less health',
@@ -207,7 +210,14 @@ const CLASSES={
   start:[['weapon','weapon','blade'],['weapon2','weapon','smg'],['head','head','hare'],['body','body','hare'],['legs','leg','hare']]}};
 // How the class rules work out. hot: where the bright mark sits on the reload bar, how wide it is, what it is worth. fury: what a point gives, how long it holds. pay: share of a hit you keep, what it is worth going back, the most you can hold (of your health)
 // bolt: a Conductor's right button. Three to a string: one from each hand, then a fat one from both. every = seconds to the next, wind = the hand going back first, dmg + up for each point in Arc, jump = how many more it reaches, fall = what is left after a jump, gain = energy back, slow = how you walk meanwhile
-const RULES={bolt:{every:[.42,.42,.68],wind:[.07,.07,.24],dmg:[.5,.5,1.1],up:[.1,.1,.2],range:150,cone:.6,jump:[1,1,2],reach:72,fall:.8,gain:[1.5,1.5,3],slow:.6},hot:{at:.5,w:.17,dmg:1.35},fury:{max:10,rate:.03,dmg:.02,hold:2.6,heal:.04},pay:{take:.5,give:1.7,cap:.5,r:44},charge:{t:5,dmg:.6,r:78,to:2,gain:4,gap:.3},
+const RULES={bolt:{every:[.42,.42,.68],wind:[.07,.07,.24],dmg:[.5,.5,1.1],up:[.1,.1,.2],range:150,cone:.6,jump:[1,1,2],reach:72,fall:.8,gain:[1.5,1.5,3],slow:.6},hot:{at:.5,w:.17,dmg:1.35},fury:{max:10,rate:.03,dmg:.02,hold:2.6,heal:.04},pay:{take:.5,give:1.7,cap:.5,r:44},
+ // charge: what a Conductor leaves in a machine. t = how long it stays, dmg = for each one in there, max = this many go off by themselves, fuse seconds later. r, to = how far it jumps and to how many. gain = energy back for a hit by hand, gap = at most this often
+ charge:{t:6,dmg:.6,r:78,to:2,gain:4,gap:.3,max:3,fuse:.13},
+ // flash: both buttons, a Conductor's power attack. wait = how long both have to be down (a quick left click while you hold the right one is still a punch), hit = when it comes down, t = the whole move, r = how wide
+ flash:{wait:.16,hit:.62,t:1.04,dmg:2.6,up:.35,r:32,range:170,stun:.9,kb:210,sta:16,slow:.35,demo:6},
+ // storm: strikes over so many seconds, r = round what spot, v = how fast it drifts after your aim. field: every so often it lashes the n nearest, shot = at most one round out of the air every so many seconds
+ storm:{t:2.6,n:6,r:26,v:58,hit:13,dmg:.8,up:.12,range:160},field:{t:4,tup:.4,r:44,rup:3,every:.45,n:3,dmg:.9,up:.3,shot:.1},
+ wire:{n:[1,1,2,2,3],near:90,t:8,tup:2,blast:2,up:.5,r:48},
  blind:1.6,mom:{up:2.6,down:1.1,dash:.15,spd:.35,dmg:.4},dig:{soak:.6,give:1.8,r:66},turned:1.9};
 // ---- levels. Every level gives you a bit of the first six stats by itself (own), points to put into stats where you like, and one point for a skill or an upgrade ----
 // pt = what one stat point adds. The first `soft` points in a stat count in full, the ones after that count half
@@ -312,7 +322,7 @@ const RADIO={
  pipe:'Live cables run in the walls. Cut one and stand by it: your battery fills, and they fry.',
  rip:'They bleed. Nobody signed off on that. If one is hurt or stunned, get your hands on it and pull. Arms still work after.',
  fist:'Bare hands, then. Click as each hit lands and the next one flows out of it. Left hand, right hand, your call.',
- bolt:'Power runs through those arms. Hold the right button and it comes out by itself. It costs you nothing.',
+ bolt:'Power runs through those arms. Hold the right button and it comes out by itself. Hold both and it comes down from above.',
  combo:'Click right as a hit lands and the next one flows out of it. The other button takes it somewhere else. The Moves page has the list.',
  focus:'When they crowd you, breathe. Hit focus, that is Z, and everything slows down except you. Swing all you like while it lasts. It runs on your stamina, nothing else does.',
  cut:'That one is finished. Slow it down and take it apart properly. The lit core is worth having.',

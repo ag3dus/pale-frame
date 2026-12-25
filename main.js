@@ -3,7 +3,7 @@ const SAVE='drysteam-1';
 // 'blow' is the swing under way and points back at you, 'dev' is what your skills have left standing around. Neither belongs in the save
 const frozen=()=>JSON.stringify(S,(k,v)=>k==='blow'||k==='dev'?undefined:v);
 function save(){if(!S)return;try{localStorage.setItem(SAVE,frozen())}catch(e){console.warn('could not save',e)}}
-function load(d){if(!d||d.v!==1||!d.t||d.t.length!==W*H)return false;S=d;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);if(S.zone===TOWN){const{x,y}=S.p;buildTown();S.p.x=x;S.p.y=y;penIn=false}if(S.p.over){S.p.over=0;stats();respawn()}rip=cut=null;classOff();unsteam();emptyBuilt();if(!S.p.up)newLevels();stats();if(!S.bio)refit();if(!S.sword)handSword();if(!S.story)S.gift3='New: people live down here. Any depot takes you to the Landing';return true}
+function load(d){if(!d||d.v!==1||!d.t||d.t.length!==W*H)return false;S=d;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);if(S.zone===TOWN){const{x,y}=S.p;buildTown();S.p.x=x;S.p.y=y;penIn=false}if(S.p.over){S.p.over=0;stats();respawn()}rip=cut=null;classOff();if(S.p.cls==='mage'&&!S.p.sk.storm){S.p.sk.storm=1;S.gift4='New: your lightning is on the right button now. Key 1 calls a storm'}unsteam();emptyBuilt();if(!S.p.up)newLevels();stats();if(!S.bio)refit();if(!S.sword)handSword();if(!S.story)S.gift3='New: people live down here. Any depot takes you to the Landing';return true}
 // saves from before stat points: skills stay as they are, every other point comes back to spend again
 function newLevels(){const p=S.p,n=LEVEL.points*(p.lvl-1);p.st={};p.up={};p.pa=null;p.sp=n;p.pts=max(0,p.lvl-Object.values(p.sk).reduce((a,b)=>a+b,0));if(n)S.gift2=`Levels give stat points now. You have ${n} saved up${TOUCH?'':'. Press K'}`}
 // the steam theme is gone: rename gear in older saves
@@ -17,7 +17,7 @@ const stored=()=>{try{return JSON.parse(localStorage.getItem(SAVE))}catch{return
 function onDeath(lost){card('Rig down',`A recovery line drags you back to the depot.${lost?` You lost ${lost} scrap.`:''}`,3.2);respawn();cam={x:S.p.x-VW/2,y:S.p.y-VH/2}}
 function setMute(m){mute=m;if(bus)bus.gain.value=m?0:.8}
 function toTitle(){if(dbg.on)dbgToggle(false);paused=true;panel='';$('panel').classList.remove('on');$('hud').classList.remove('on');$('card').classList.remove('on');$('title').classList.add('on');$('cont').style.display=S||stored()?'':'none';$('new').textContent='New game';$('new').classList.toggle('go',!(S||stored()))}
-function begin(){audio();$('title').classList.remove('on');$('hud').classList.add('on');paused=false;keysNow();for(const k in memo)delete memo[k];enterZone();for(const k of['gift','gift2','gift3'])if(S[k]){toast(S[k],'up');S[k]=''}}
+function begin(){audio();$('title').classList.remove('on');$('hud').classList.add('on');paused=false;keysNow();for(const k in memo)delete memo[k];enterZone();const g=['gift','gift2','gift3','gift4'].filter(k=>S[k]).map(k=>{const t=S[k];S[k]='';return t});if(g.length)setTimeout(()=>{for(const t of g)toast(t,'up',5600)},3200)} // once the name of the stage is off the screen
 // a new rig picks its class first. An older one without a class is asked once
 const askClass=()=>{if(S.p.cls||S.clsAsk)return;S.clsAsk=1;picking=true;openPanel('skills')};
 $('cont').onclick=()=>{if(S||load(stored()))begin();else{newGame();begin()}askClass()};

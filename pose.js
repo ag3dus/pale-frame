@@ -198,7 +198,7 @@ function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsO
 const LAND=.36; // seconds the rig stays down after Drop Hammer lands
 // The pose on screen. Whatever it was doing, it moves from there into the next thing: nothing ever jumps.
 let rigNow=null;
-const planted=p=>p.sw>=0&&D.w.kind!=='gun'&&(q=>q>.2&&q<1.72)(whenOf(p.sw,hitAt(p)))||p.par>0||p.pf>0||p.lnd>0||p.jump>0||p.fx>0||!!cut||!!doing&&doing.k!=='rush'&&doing.k!=='whirl'; // the attack is placing the feet, not the walk
+const planted=p=>p.sw>=0&&D.w.kind!=='gun'&&(q=>q>.2&&q<1.72)(whenOf(p.sw,hitAt(p)))||p.par>0||p.pf>0||p.lnd>0||p.jump>0||p.fx>0||!!cut||!!doing&&doing.k!=='rush'&&doing.k!=='whirl'&&!(doing.k==='flash'&&doing.t<RULES.flash.hit); // the attack is placing the feet, not the walk
 // Where the other hand and its weapon go while they wait their turn: down by the leg, out in front at a run (behind, when the main hand holds a gun), crossed with the first to parry and block
 const trailed=(dir,fwd)=>dir?[[-5-fwd*1.5,8,-7],unit([-.92,.2,-.3])]:[[-2-fwd*1.2,MECH.hero.W/RS+2,-9.5],unit([-.5,.46,-.74])]; // a weapon held behind you at a run
 // Arms that are blades, at a run and seen from the front or from behind: both swept back and out, clear of the legs. sd = 1 for the weapon side, -1 for the other, k = how far forward that arm is
