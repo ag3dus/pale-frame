@@ -16,6 +16,7 @@ Progress is saved in the browser, on the device you play on.
 | Melee, with every melee weapon you carry at once | Left click, or J |
 | Shoot, with every gun you carry | Right click, or L |
 | The other half of your combos, when you carry no gun | Right click, or L |
+| Lightning, as a Conductor | Hold right click, or L |
 | Power attack, when you carry no gun | Hold left and right click together |
 | Dodge | Space |
 | Sprint | Hold Shift, or keep holding Space after a dodge |
@@ -42,7 +43,7 @@ You pick a class when you start a new game, and you can change it for free at an
 | Gunner | Ranged | Hot Reload: hit the bright mark on the reload bar for a stronger magazine | Spike Driver, Empty the Mag, Sentry, Shell Mortar |
 | Duelist | Melee | Fury: landing blows makes you faster and stronger until you stop | Through Cut, Let Go, Meat Grinder, Berserk |
 | Juggernaut | Tank | Payback: what you block goes into your next hit | Drop Hammer, Bull Rush, Haul, Dig In |
-| Conductor | Tech mage | Charge: skills leave a charge that your next hit sets off | Arc, Discharge, Magnet, Rewire |
+| Conductor | Tech mage | Hold right click for free lightning that jumps between machines. Charge: lightning and skills leave a charge that your next hit sets off | Arc, Discharge, Magnet, Rewire |
 | Ghost | Stealth | Blindside: more damage from behind or unseen | Active Camo, Stand-in, Behind You, Chaff |
 | Runner | Speedster | Momentum: the longer you keep moving, the faster and harder you hit | Skip, Pinball, Burn Line, Overclock |
 

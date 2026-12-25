@@ -165,7 +165,7 @@ const SKILLS={
  rush:{cls:'tank',name:'Bull Rush',lvl:2,cost:24,cd:6,text:r=>`Put your shoulder down and run. You break blocks, carry machines with you and drive them into the first thing that holds, for ${round((1.6+.45*r)*100)}% damage and a stun.`},
  haul:{cls:'tank',name:'Haul',lvl:3,cost:20,cd:5,text:r=>`Pick up the nearest machine with one hand and throw it at the rest. ${round((2+.5*r)*100)}% damage to everyone involved. Nobody close? You tear a slab out of the floor instead.`},
  digin:{cls:'tank',name:'Dig In',lvl:5,cost:30,cd:18,text:r=>`For ${5+r} seconds you take 60% less damage, nothing moves you, and every machine around comes for you. Then all of what you soaked goes back out.`},
- arc:{cls:'mage',name:'Arc',lvl:1,cost:14,cd:.7,text:r=>`Lightning off your palm. ${round((1.7+.35*r)*100)}% damage, and it jumps to ${2+r} more. Water carries it.`},
+ arc:{cls:'mage',name:'Arc',lvl:1,cost:14,cd:.7,text:r=>(isA('mage')?`Hold the right button and it leaves your hands by itself, for nothing: two bolts of ${round((RULES.bolt.dmg[0]+RULES.bolt.up[0]*r)*100)}%, then a heavy one of ${round((RULES.bolt.dmg[2]+RULES.bolt.up[2]*r)*100)}%. The key throws a big one on top: `:'Lightning off your palm. ')+`${round((1.7+.35*r)*100)}% damage, and it jumps to ${2+r} more. Water carries it.`},
  vent:{cls:'mage',name:'Discharge',lvl:2,cost:20,cd:4.5,text:r=>`Throw a live field around you. Shoves machines away and shocks for ${round((.9+.3*r)*100)}% a second.`},
  well:{cls:'mage',name:'Magnet',lvl:3,cost:26,cd:7,text:r=>`Throw a core that drags every machine in ${90+6*r} paces into one heap and swallows their rounds, then snaps shut for ${round((1.6+.4*r)*100)}% damage and a stun.`},
  wire:{cls:'mage',name:'Rewire',lvl:5,cost:36,cd:16,text:r=>`Turn a machine. It fights for you for ${8+2*r} seconds, then burns out. Bosses can't be turned.`},
@@ -206,7 +206,8 @@ const CLASSES={
   rule:['Momentum','Keep moving and it builds, faster at a sprint. Full, you are 35% faster and hit 40% harder. Stand still and it drains.'],
   start:[['weapon','weapon','blade'],['weapon2','weapon','smg'],['head','head','hare'],['body','body','hare'],['legs','leg','hare']]}};
 // How the class rules work out. hot: where the bright mark sits on the reload bar, how wide it is, what it is worth. fury: what a point gives, how long it holds. pay: share of a hit you keep, what it is worth going back, the most you can hold (of your health)
-const RULES={hot:{at:.5,w:.17,dmg:1.35},fury:{max:10,rate:.03,dmg:.02,hold:2.6,heal:.04},pay:{take:.5,give:1.7,cap:.5,r:44},charge:{t:5,dmg:.6,r:78,to:2,gain:4,gap:.3},
+// bolt: a Conductor's right button. Three to a string: one from each hand, then a fat one from both. every = seconds to the next, wind = the hand going back first, dmg + up for each point in Arc, jump = how many more it reaches, fall = what is left after a jump, gain = energy back, slow = how you walk meanwhile
+const RULES={bolt:{every:[.42,.42,.68],wind:[.07,.07,.24],dmg:[.5,.5,1.1],up:[.1,.1,.2],range:150,cone:.6,jump:[1,1,2],reach:72,fall:.8,gain:[1.5,1.5,3],slow:.6},hot:{at:.5,w:.17,dmg:1.35},fury:{max:10,rate:.03,dmg:.02,hold:2.6,heal:.04},pay:{take:.5,give:1.7,cap:.5,r:44},charge:{t:5,dmg:.6,r:78,to:2,gain:4,gap:.3},
  blind:1.6,mom:{up:2.6,down:1.1,dash:.15,spd:.35,dmg:.4},dig:{soak:.6,give:1.8,r:66},turned:1.9};
 // ---- levels. Every level gives you a bit of the first six stats by itself (own), points to put into stats where you like, and one point for a skill or an upgrade ----
 // pt = what one stat point adds. The first `soft` points in a stat count in full, the ones after that count half
@@ -311,6 +312,7 @@ const RADIO={
  pipe:'Live cables run in the walls. Cut one and stand by it: your battery fills, and they fry.',
  rip:'They bleed. Nobody signed off on that. If one is hurt or stunned, get your hands on it and pull. Arms still work after.',
  fist:'Bare hands, then. Click as each hit lands and the next one flows out of it. Left hand, right hand, your call.',
+ bolt:'Power runs through those arms. Hold the right button and it comes out by itself. It costs you nothing.',
  combo:'Click right as a hit lands and the next one flows out of it. The other button takes it somewhere else. The Moves page has the list.',
  focus:'When they crowd you, breathe. Hit focus, that is Z, and everything slows down except you. Swing all you like while it lasts. It runs on your stamina, nothing else does.',
  cut:'That one is finished. Slow it down and take it apart properly. The lit core is worth having.',

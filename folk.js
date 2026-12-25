@@ -161,7 +161,7 @@ function backHome(){const b=folk.find(q=>q.k==='brandt'),s=SPOTS.brandt;if(b){Ob
 
 // nothing swings and nothing fires while somebody talks to you, or anywhere on the Landing outside the pen
 let shushT=0;
-function hold_(){if(!chat&&!truce())return;if(!chat&&(held||held2||want.hit||want.shot||want.cast)&&mine>shushT){shushT=mine+1.6;fx.num(S.p.x,S.p.y-46,'Not in here','#d8a08a')}want.hit=want.shot=want.cast=want.cut=want.load=want.hot=want.par=0;held=held2=false;key.par=0;if(chat)want.dash=want.kit=want.use=0}
+function hold_(){if(!chat&&!truce())return;if(!chat&&(held||held2||want.hit||want.shot||want.cast||sparking())&&mine>shushT){shushT=mine+1.6;fx.num(S.p.x,S.p.y-46,'Not in here','#d8a08a')}want.bolt=want.hit=want.shot=want.cast=want.cut=want.load=want.hot=want.par=0;held=held2=false;key.par=0;if(chat)want.dash=want.kit=want.use=0}
 function talkKey(e){const c=e.code,B=[...$('talk').querySelectorAll('.row button')],i=B.indexOf(document.activeElement);if(KEYS[c]&&!B.length){e.preventDefault();return}e.preventDefault();if(e.repeat)return;
  if(c==='Escape')stopTalk();else if(B.length&&(KEYS[c]||c==='Tab'))B[(i+(['u','l'].includes(KEYS[c])||e.shiftKey?-1:1)+B.length)%B.length].focus();else if(['KeyE','Space','Enter','NumpadEnter'].includes(c))B.length?(B[i]||B[0]).click():onward();else if(/^Digit[1-4]$/.test(c)&&B[c[5]-1])B[c[5]-1].click()}
 $('talk').onclick=onward;

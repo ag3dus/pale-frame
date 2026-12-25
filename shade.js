@@ -11,7 +11,7 @@ function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{const dx=lx
  for(const b of blasts)add(b.x,b.y-8,b.r*3.6,2.4,[1.35,.95,.55]);
  for(const c of clashes)add(c.x,c.y,[70,110,170][c.n],2*clashLight(c),[1.3,1.02,.7],.35);
  for(const q of flashL)add(q.x,q.y,q.r*2.2,1.8,[1.3,1,.65]);
- for(const b of bolts)for(const q of b.P){const o=q||S.p;add(o.x+(q?0:cos(S.p.face)*14),o.y+4,84,1.5*min(1,b.t*7),b.c?[1.5,1.05,.65]:volt().light,.3)}
+ for(const b of bolts)for(const q of b.P){const own=typeof q==='number',o=own?S.p:q;add(o.x+(own?cos(S.p.face)*14:0),o.y+4,84,1.5*min(1,b.t*7),b.c?[1.5,1.05,.65]:volt().light,.3)}
  for(const o of S.dev||[])if(o.k==='well')add(o.x,o.y,110,1.5,volt().light);else if(o.k==='gun'&&o.hot>0)add(o.x,o.y,70,1.4,[1.3,1,.65]);else if(o.k==='burn'&&o.P.length){const q=o.P[o.P.length-1];add(q[0],q[1],50,1,volt().light)}
  for(const j of S.jets)add(j.x,j.y,70,1.5,[.7,1,1.4]);for(const c of S.clouds)add(c.x,c.y,c.r*1.8,.9,c.foe?[.7,1,1.4]:volt().light);
  for(const s of S.shots)add(s.x,s.y-GUNZ,34,.9,[1.3,.85,.5]);

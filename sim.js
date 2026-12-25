@@ -150,7 +150,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
  if(!p.over&&want.cut){const t=cutTarget();if(t){want.cut=0;focusing(false);startCut(t)}else if((want.cut-=dt)<.65)want.cut=0}
  if(!p.over&&!cut){
   if(chat||S.zone===TOWN)hold_();let mx=chat?0:(key.r?1:0)-(key.l?1:0)+stick.x,my=chat?0:(key.d?1:0)-(key.u?1:0)+stick.y;const m=hypot(mx,my);if(m>1){mx/=m;my/=m}
-  const busy=held||held2||p.sw>=0||rip,aimR=max(60,...D.arms.filter(A=>A.i<2&&(pressed(A)||armState(A.i).sw>=0)).map(A=>A.w.kind==='gun'?150:60));if(rip)mx=my=0;p.mA=m>.2?atan2(my,mx):null;
+  const busy=held||held2||p.sw>=0||rip||sparking(),aimR=max(60,sparking()?RULES.bolt.range:0,...D.arms.filter(A=>A.i<2&&(pressed(A)||armState(A.i).sw>=0)).map(A=>A.w.kind==='gun'?150:60));if(rip)mx=my=0;p.mA=m>.2?atan2(my,mx):null;
   if(p.sw>hitAt(p)-.26&&p.sw<.8&&D.w.kind!=='gun'||p.dash>0||doing&&!doing.free);else if(aim.on)p.face=aimAngle(p);else{const t=busy||want.cast?target(want.cast?150:aimR):null;if(t)p.face=atan2(t.y-p.y,t.x-p.x);else if(m>.2)p.face=atan2(my,mx)}
   p.dw-=dt;p.inv_t-=dt;p.fx=(p.fx||0)-dt;p.ov=max(0,(p.ov||0)-dt);for(const k in p.cd)p.cd[k]-=dt;
   p.pow=(p.ov?1.25+.05*(p.sk.over||0):1)*zest();
@@ -170,6 +170,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
   if(want.use){use();want.use=0;if(S.p!==p||S.p.over)return}
   if(want.kit){if(want.kit===1)want.kit=1.9;if((p.sw>=0||p.dash>0||p.kt>0||rip||locked())&&(want.kit-=dt)>1);else{want.kit=0;kit()}}
   if(want.load||want.hot){for(const A of D.arms){const st=armState(A.i);if(st.rl>0)hotReload(st,A);else if(want.load)reload(st,A)}want.load=want.hot=0}
+  if(isA('mage'))boltStep(p,dt);
   if(rip)ripStep(dt);
   else if(!doing)for(const A of D.arms)armStep(A,pressed(A)||(A===D.lead?want.hit>0:A.i===0&&want.shot>0),dt);
   if(S.p!==p)return;want.hit=max(0,(want.hit||0)-dt);want.shot=max(0,(want.shot||0)-dt); // a click mid-swing is remembered briefly
