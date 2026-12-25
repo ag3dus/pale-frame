@@ -37,12 +37,30 @@ Touch controls appear on phones and tablets.
 
 Every weapon works on the same system. Click as a hit lands and the next one flows out of it. Which button you click decides where the string goes, and the last hit of a string is a finisher with a name of its own. Early clicks wait their turn, and clicks on the beat hit harder and cost less stamina.
 
-There are separate sets of moves for the sword, the chain cutter, the hammer, the spear and the scythe, for a weapon in each hand, for four arms at once, and for bare hands. The Moves page in the game (B) lists every string for whatever you are carrying.
+There are separate sets of moves for the sword, the chain cutter, the hammer, the spear and the scythes, for a weapon in each hand, for four arms at once, and for bare hands. The Moves page in the game (B) lists every string for whatever you are carrying.
 
 | Opening | How |
 | --- | --- |
 | Lunge | Click out of a dodge or a sprint |
 | Counter | Click right after a parry |
+
+## Guns
+
+Ten guns, all of them ballistic. Some do more than shoot straight:
+
+| Gun | What it does |
+| --- | --- |
+| Railgun | Charges, then puts a slug through every machine in line and three blocks of wall |
+| Harpoon Gun | Drags what it hits to your feet |
+| Needle Gun | Silent, and hits far harder from behind |
+| Hand Cannon | Staggers whatever it hits |
+| Burst Carbine | Three rounds a pull |
+| Long Rifle | Goes through three machines |
+| Shell Gun | Bursts where it lands |
+
+## Arms
+
+Arms come off the machines you fight. Most end in a hand that can hold any weapon. Four of them end in a weapon instead: the Butcher Arm (a blade), the Gunner Arm (a gun), the Deepwell's Arm (a drill) and the Governor's Arm (a triple barrel). The first pair of arms replaces your own, and there is room for two more on your back.
 
 ## Focus
 
@@ -65,6 +83,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
 | `focus.js` | Focus mode and the two clocks it needs |
 | `fight.js`, `clash.js` | Parrying, attack warnings, weak spots, impact frames |
+| `guns.js`, `pics.js` | What every gun looks like, and the pictures of the gear in the menus |
 | `mechs.js`, `pose.js`, `view.js` | Bodies, key poses for every swing, animation, and drawing |
 | `rig.js` | The machines' joints, blows, and the floor warning that shows where a blow will pass |
 | `light.js`, `shade.js` | Lamps, fog of war, per-pixel lighting, shadows |

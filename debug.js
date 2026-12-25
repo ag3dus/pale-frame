@@ -7,7 +7,7 @@ addEventListener('error',e=>e.message&&dbgErr(e.message,e.error?.stack));addEven
 const DTOG={god:"Can't be hurt",free:'Endless stamina, energy and ammo',kill:'One hit kills',freeze:'Freeze the machines',boxes:'Show hitboxes and states',see:'No darkness or fog',imp:'Impact frames on every parry'};
 function dbgToggle(on=!dbg.on){if(on&&!S)return;dbg.on=on?1:0;if(on){if(!S.cheat)try{localStorage.setItem(DSAVE,JSON.stringify(S))}catch{}dbgBuild()}else Object.assign(dbg,{god:0,free:0,kill:0,freeze:0,boxes:0,see:0,imp:0,speed:1});$('dbg').classList.toggle('on',!!on);document.body.classList.toggle('dbg',!!on)}
 const dbgOpts=(l,f)=>l.map(k=>`<option value="${k}">${f(k)}</option>`).join('');
-function dbgBuild(){const foes=Object.keys(FOES),gear=[...Object.keys(WEAPONS).filter(k=>k!=='claw'&&k!=='fist').map(k=>'weapon:'+k),...Object.keys(PARTS).flatMap(s=>Object.keys(PARTS[s]).map(k=>s+':'+k))];
+function dbgBuild(){const foes=Object.keys(FOES),gear=[...Object.keys(WEAPONS).filter(k=>k!=='claw'&&k!=='fist'&&!WEAPONS[k].built).map(k=>'weapon:'+k),...Object.keys(PARTS).flatMap(s=>Object.keys(PARTS[s]).map(k=>s+':'+k))];
  $('dbg').innerHTML=`<header><b>Debug</b><span id="dst"></span><button data-d="fold" aria-label="Fold the debug panel">Fold</button><button data-d="off" aria-label="Turn debug mode off">Off</button></header>
  <pre id="dinf"></pre>
  <div class="dt">${Object.entries(DTOG).map(([k,v])=>`<label><input type="checkbox" data-t="${k}" ${dbg[k]?'checked':''}>${v}</label>`).join('')}</div>
@@ -50,6 +50,6 @@ function drawDebug(ox,oy,zz){if(!dbg.on||!dbg.boxes)return;const p=S.p,X=x=>((x-
  ring_(p.x,p.y,4.5,'#7dffb0');if(parryOpen()){c.strokeStyle='#fff';c.beginPath();c.moveTo(X(p.x),Y(p.y));c.arc(X(p.x),Y(p.y),22*K,p.face-PARRY.arc,p.face+PARRY.arc);c.closePath();c.stroke()}
  for(const A of D.arms)if(A.w.reach&&!A.i)ring_(p.x,p.y,A.w.reach,'#7dffb055');
  for(const s of S.shots)ring_(s.x,s.y,s.r,s.foe?'#ff6a4a':'#fff');
- for(const e of S.E){if(e.dead||hypot(e.x-p.x,e.y-p.y)>260)continue;const f=FOES[e.k];ring_(e.x,e.y,f.r,'#ffd23a');if(e.st==='wind'&&MECH[e.k]&&e.k!=='kettle')ring_(e.x,e.y,blowOf(e).r+5,'#ff6a4a');if(LIMBS(e)&&!lost(e,'H')){const b=headBox(e),w=b.w+5,h=b.h+5;c.strokeStyle='#f0a868';c.strokeRect(X(b.x-w/2),Y(b.y-h/2),w*K*(1+zz),h*K*(1+zz))}
+ for(const e of S.E){if(e.dead||hypot(e.x-p.x,e.y-p.y)>260)continue;const f=FOES[e.k];ring_(e.x,e.y,f.r,'#ffd23a');if(e.st==='wind'&&e.wu){const q=pathOf(e),s=2*PATHR*K*(1+zz);c.imageSmoothingEnabled=false;c.drawImage(q.by[0]||(q.by[0]=q.pic(0)),X(e.x-PATHR),Y(e.y-PATHR),s,s)}if(LIMBS(e)&&!lost(e,'H')){const b=headBox(e),w=b.w+5,h=b.h+5;c.strokeStyle='#f0a868';c.strokeRect(X(b.x-w/2),Y(b.y-h/2),w*K*(1+zz),h*K*(1+zz))}
   c.fillStyle='#fff';c.strokeStyle='#000';const t=`${e.stun>0?'stunned '+e.stun.toFixed(1):e.st+(e.tm>0?' '+e.tm.toFixed(1):'')}  ${round(e.hp)}`;c.strokeText(t,X(e.x),Y(e.y+f.r+10));c.fillText(t,X(e.x),Y(e.y+f.r+10))}
  c.restore()}

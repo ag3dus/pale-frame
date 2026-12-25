@@ -2,7 +2,7 @@
 const SAVE='drysteam-1';
 // 'blow' is the swing under way and points back at you, so it stays out of the save
 function save(){if(!S)return;try{localStorage.setItem(SAVE,JSON.stringify(S,(k,v)=>k==='blow'?undefined:v))}catch(e){console.warn('could not save',e)}}
-function load(d){if(!d||d.v!==1||!d.t||d.t.length!==W*H)return false;S=d;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);if(S.p.over){S.p.over=0;stats();respawn()}rip=cut=null;unsteam();if(!S.p.up)newLevels();stats();if(!S.bio)refit();if(!S.sword)handSword();return true}
+function load(d){if(!d||d.v!==1||!d.t||d.t.length!==W*H)return false;S=d;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);if(S.p.over){S.p.over=0;stats();respawn()}rip=cut=null;unsteam();emptyBuilt();if(!S.p.up)newLevels();stats();if(!S.bio)refit();if(!S.sword)handSword();return true}
 // saves from before stat points: skills stay as they are, every other point comes back to spend again
 function newLevels(){const p=S.p,n=LEVEL.points*(p.lvl-1);p.st={};p.up={};p.pa=null;p.sp=n;p.pts=max(0,p.lvl-Object.values(p.sk).reduce((a,b)=>a+b,0));if(n)S.gift2=`Levels give stat points now. You have ${n} saved up${TOUCH?'':'. Press K'}`}
 // the steam theme is gone: rename gear in older saves
@@ -21,11 +21,12 @@ $('cont').onclick=()=>{if(S||load(stored()))begin();else{newGame();begin()}};
 $('new').onclick=()=>{if((S||stored())&&$('new').textContent==='New game'){$('new').textContent='Erase save and start over?';return}newGame();save();begin()};
 
 const KEYS={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'},PK={KeyI:'gear',Tab:'gear',KeyB:'moves',KeyK:'skills',KeyM:'map',Escape:'menu'};
+let tabbed=false; // was this page opened with Tab?
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||$('title').classList.contains('on'))return;const c=e.code;
  if(cut&&!panel){if(c==='KeyJ'&&!e.repeat)chop();else if(!e.repeat&&['KeyF','KeyE','Escape','Enter'].includes(c))cut.t=0;if(KEYS[c])key[KEYS[c]]=1;e.preventDefault();return}
- if(panel){if(c==='Escape'||PK[c]===panel&&c!=='Tab'||c==='KeyE'&&panel==='shop'){e.preventDefault();closePanel()}else if(PK[c]&&c!=='Tab'){panel=PK[c];sel=null;render()}return}
+ if(panel){if(c==='Escape'||PK[c]===panel&&(c!=='Tab'||tabbed&&!$('panel').querySelector(':focus-visible'))||c==='KeyE'&&panel==='shop'){e.preventDefault();closePanel()}else if(PK[c]&&c!=='Tab'){panel=PK[c];sel=null;slotOn='';render()}return}
  if(c==='Backquote'){e.preventDefault();if(!e.repeat)dbgToggle();return}
- if(PK[c]){e.preventDefault();openPanel(PK[c]);return}
+ if(PK[c]){e.preventDefault();openPanel(PK[c]);tabbed=c==='Tab';return}
  if(KEYS[c]){key[KEYS[c]]=1;if(aim.on&&performance.now()-aim.t>5000)aim.on=0}
  else if(e.repeat){if(c==='Space')e.preventDefault();return}
  else if(c==='KeyJ'){aim.on=0;if(!e.repeat)press('l',1,'key')}else if(c==='Space'){want.dash=1;key.run=1}else if(c==='KeyQ')want.kit=1;else if(c==='KeyE')want.use=1;else if(c==='KeyC'||c==='KeyV'){want.par=1;key.par=1}else if(c==='ShiftLeft'||c==='ShiftRight')key.run=1;else if(c==='KeyF')want.cut=1;else if(c==='KeyR')want.load=1;else if(c==='KeyX')drawFists();else if(c==='KeyZ')want.foc=1;else if(c==='KeyL'){aim.on=0;if(!e.repeat)press('r',1,'key')}

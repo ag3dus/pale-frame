@@ -78,16 +78,17 @@ const STANCE={
  burst:{g:[-4,12,8],l:[-4,-12,8],tw:0,ln:-5.4,cr:-.6,ft:[-4,4,0,0]},
  aim1:{g:[14,3,-1],l:[-2,-8.5,-10],d:[1,0,0],tw:-.55,ln:.6,cr:1.2,ft:[4,-4,0,0]}};
 const FISTSUP={g:[5,4.6,2],l:[9,-4.4,2],tw:.4,ln:.6,cr:1.8,ft:[-4,4,0,0]};
-const gunIn=e=>{const w=e.k==='riveter'?'rivet':MECH[e.k]?.wp==='pistol'?'pistol':'';return w&&!lost(e,'R')?w:''};
+const gunLen=g_=>muzzleOf(g_,0)[0];
+const gunIn=e=>{const w=e.k==='riveter'?'armgun':MECH[e.k]?.wp==='pistol'?'pistol':'';return w&&!lost(e,'R')?w:''};
 function foeWants(e,R,dir,fwd,s,d,runs){const o=MECH[e.k],st=e.st,gun=gunIn(e),blade=o.wp==='blade'&&!lost(e,'R'),side=(sd,k)=>[(dir===2?sd*-4.8:.2)+k*1.7,sd*(dir===2?5.8:7),-14.6],left=e.chg>0?e.chg:(e.tm-since())/(FOES[e.k].boss?1:PACE.tempo),all=(e.tw||.5)/(FOES[e.k].boss?1:PACE.tempo),S_=STANCE,boss=FOES[e.k].boss;
  if(st==='dead')return['dead',S_.sag,.3];
  if(st==='idle')return['off',S_.off,.3];
  if(e.rk>0)return reelT(e)<.27?['flung',S_.flung,.07]:['sag',S_.sag,.28];
  if(e.stun>0||st==='daze')return['sag',{...S_.sag,ln:4+sin(clock*2.2)*.7,tw:.2+sin(clock*1.7)*.12},.2];
- if(gun){const q=gun==='rivet'?gunPose(WEAPONS.rivet,s<.5?s*2:-1):{...S_.aim1};
-  if(gun==='pistol'&&s<.5){const k=1-ease(s,.03,.5);q.g=[14-5*k,3,-1+5*k];q.d=dirOf(48*k,0);q.ln=.6-3*k}else if(gun==='rivet')q.hold=7;
-  if(st==='wind'||st==='sight'||s<.5)return['aim',q,.2];if(gun==='rivet'&&R.near)return['up',{...q,g:[5,5,-9.4],d:dirOf(-20,0),tw:.3},.24];
-  return gun==='rivet'?['low',{g:[4.4-fwd,5,-10.4],d:dirOf(-44,0),hold:7,tw:.2,ln:.6},.26]:['low',{g:side(1,-fwd),l:side(-1,fwd),d:unit([.3,.1,-.95])},.26]}
+ if(gun){const own=gun==='armgun',q=own?{...armAim(WEAPONS.armgun,s<.5?s*2:-1,1,1,6),l:[1,-7.4,-13]}:{...S_.aim1};
+  if(!own&&s<.5){const k=1-ease(s,.03,.5);q.g=[14-5*k,3,-1+5*k];q.d=dirOf(48*k,0);q.ln=.6-3*k}
+  if(st==='wind'||st==='sight'||s<.5)return['aim',q,.2];if(own&&R.near)return['up',{g:[4.6,7.4,1.6],d:dirOf(82,0),l:[2,-7,-13],tw:.3,ln:-.4,cr:1.2,ft:[-3.5,3.5,0,0]},.24]; // barrel up beside its head, waiting for a line
+  return ['low',{g:side(1,-fwd),l:side(-1,fwd),d:unit([.3,.1,-.95])},.26]}
  // a blow on its way through: it has the body until it has gone past, and longer if nothing else is waiting
  const w=e.sw,busy=['wind','draw','crouch','slam','shove','slabs'].includes(st)&&!(st==='slam'&&!e.n);
  if(w&&s<STROKE+FOLLOW*(busy?.26:.92))return['a'+w.n,blowPose(e,w,strokeT(s)),.05];
@@ -136,17 +137,23 @@ function armArt(S_,E,H,{r,jt,u,w,arm,bl,hot,z=1,hand=1}){const[x0,y0]=S_,[x1,y1]
  else if(arm==='gun'){for(const n of[-3,0,3])for(const q of[0,1]){const A=at_(-3,n),B=at_(8,n);plate(...A,...B,2,2,q&&n?st:RAMP.dark,q)}for(const q of[0,1])seg(-4,0,w+3,w+2,RAMP.slate,q)}
  else if(arm==='drill'){for(let d=0;d<16;d++){const v=max(1,(w+3)*(1-d/16)),[X,Y]=at_(d);box(LINE,X-v/2-1,Y-v/2-1,v+2,v+2)}for(let d=0;d<16;d++){const v=max(1,(w+3)*(1-d/16)),[X,Y]=at_(d);box((d+floor(clock*(hot?40:6)))%4<2?RAMP.steel[0]:RAMP.steel[2],X-v/2,Y-v/2,v,v)}}
  else{const v=max(2,w-1);for(const q of[0,1])seg(0,2.4*z,v,v-(z>1?1:0),jt,q);if(hot)seg(2.4*z,2.4*z,v,v,WHITE,1)}}
+// A forearm that is a weapon: a faceted block from the elbow to where the hand would be, a fin swept back past the elbow, and a collar for whatever comes out of it. X = the middle of the body
+function caseArt(E,H,X,{r,jt,w,kind,z=1}){const[x1,y1]=E,[x2,y2]=H,L=hypot(x2-x1,y2-y1)||1,nx=(x2-x1)/L,ny=(y2-y1)/L,out=x1<X?-1:1,sd=abs(nx)>=.6?Math.sign(nx):-Math.sign(ny||1)*out,at_=(d,n=0)=>[x1+nx*d-ny*n*sd,y1+ny*d+nx*n*sd],gun=kind==='armgun'||kind==='armchain',v=w+(gun?2:1)*z,d_=r===WHITE?r:deep(r);
+ for(const q of[0,1])plate(...at_(-(gun?5:3)*z,(gun?2.4:1.6)*z),...at_(L*.7,1.2*z),2*z,v*.8,d_,q);
+ for(const q of[0,1])plate(...at_(-1.4*z),...at_(L+.4),v,v-(gun?.6:0),r,q);
+ for(const q of[0,1])plate(...at_(L-.6*z),...at_(L+1.4*z),v+(gun?-.4:.8),v+(gun?-.4:.8),gun?d_:jt,q);
+ if(L>4.5&&r!==WHITE){const[a,b]=at_(L*.42,-.4);box(LINE,a-1,b-.5,2,1);if(gun){const[c,d]=at_(L*.72,-v*.5-.2);box(RAMP.haz[1],c-.5,d-.5,1,1)}}}
 // The Bulwark's shield is a slab on its forearm. It has a front and an edge like anything else, so it narrows as it turns
 function shieldArt(X,Y,n,V,q){const a=see3(V,[-n[1]*9,n[0]*9,0]),W_=max(2,abs(a[0])),k=a[1]/max(1,abs(a[0]))*Math.sign(a[0]||1);for(let i=-round(W_)-1;i<=round(W_)+1;i++)box(LINE,X+i,Y-11+i*k,1,23);
  for(let i=-round(W_);i<=round(W_);i++){const x=X+i,y=Y-10+i*k,e=i===-round(W_),b=i>=round(W_)-1;box(b?q[2]:e?q[0]:q[1],x,y,1,21);box(q[0],x,y,1,1);if(!e&&!b){if(i%3&&W_>4)box(LINE,x,y+4,1,2);box(RAMP.haz[1],x,y+16,1,2);if(rnd(i,3,5)<.3)box(RUST[(i+9)%3],x,y+7+rnd(i,4,1)*7,1,2)}}}
 // the body and both arms, each at its own depth. x, y = where it stands, y on the sole line
 function foeBody(e,x,y,R,white,off){const k=skin(e),o=MECH[k],{V,P,fr}=R,dir=V.dir,q=skel(k,dir,fr),z=boneOf(o),big=o.big?2:1,m=dir===2?V.m:1,X=x+q.U*m,sy=y+3-q.h+q.top+(q.z>1?o.sh:4),im=mech(k,dir,fr,white,off,e.lost||''),sh=anchorsAt(V,q.P.tw||0,o.W),sd=(dir===1?-1:1)*V.M,L=[],put=(d,f)=>L.push([d,f]),r=white?WHITE:RAMP[o.main],jt=white?WHITE:RAMP[o.jt],bl=o.bl?RAMP[o.bl]:null,hot=!off&&sliceT(e)<.3,gun=gunIn(e),H=[];let tip=null;
  put(0,()=>blit(im,x-im.width/2,y-base(im)+3,V.flip));
- const hand=i=>{const v=i?P.l:P.g,c=see3(V,v),E=see3(V,elbow(V,P.b[0],o.W,v,i,P.tk,z)),d=i?P.ld:P.d,a=see3(V,d),e_=see3(V,P.e),t=i?o.wp2:gun||o.wp;return{x:X+c[0],y:sy+c[1],z:(c[2]+E[2])/2,E:[X+E[0],sy+E[1]],a:atan2(a[1],a[0]),k:clamp(hypot(a[0],a[1]),.22,1),zw:see3(V,[v[0]+d[0]*14,v[1]+d[1]*14,0])[2],type:t&&!(i===0&&!gun&&t==='pistol')?t:'',e:[e_[0],e_[1]],zh:c[2]}};
+ const hand=i=>{const own=!i&&gun==='armgun',v0=i?P.l:P.g,d0=i?P.ld:P.d,[v,d,e3]=own?stiffArm(V,P.b[0],o.W,i,v0,d0,P.tk,z):[v0,d0],c=see3(V,v),E=see3(V,e3||elbow(V,P.b[0],o.W,v,i,P.tk,z)),a=see3(V,d),e_=see3(V,P.e),t=i?o.wp2:gun||o.wp;return{x:X+c[0],y:sy+c[1],z:(c[2]+E[2])/2,E:[X+E[0],sy+E[1]],a:atan2(a[1],a[0]),k:clamp(hypot(a[0],a[1]),.22,1),zw:see3(V,[v[0]+d[0]*14,v[1]+d[1]*14,0])[2],type:t&&!(i===0&&!gun&&t==='pistol')?t:'',built:own,e:[e_[0],e_[1]],zh:c[2]}};
  for(const i of[0,1])H[i]=lost(e,i?'L':'R')?null:hand(i);
  for(const i of[0,1]){const h=H[i];if(!h)continue;const far=dir===2&&i===(V.hs>0?1:0),dim=far||dir!==2&&P.legs&&R.fwd*(i?1:-1)*V.M*(dir===1?-1:1)<-.35,c=dim&&!white?deep(r):r,j=dim&&!white?deep(jt):jt,S_=[X+sh[i][0],sy+sh[i][1]],
-   arm=()=>armArt(S_,h.E,[h.x,h.y],{r:c,jt:j,u:max(2,o.aw-(o.aw>4?1:0)),w:o.fw,arm:h.type?'':o.arm,bl,hot,z:big,hand:!h.type}),hold=()=>weaponArt(h.x,h.y,h.a,h.type,hot&&e.sw&&e.sw.b,h.type==='blade'?bl:0,h.k,h.e);
-  frontArm(put,H,i,{dir,far,arm,hold,jt:j,w:o.fw});if(h.type)h.tip=[h.x+cos(h.a)*h.k*(gun?18:27),h.y+sin(h.a)*h.k*(gun?18:27)];else{const n=hypot(h.x-h.E[0],h.y-h.E[1])||1,L_=(TOOL[o.arm]||4)*big*.8;h.tip=[h.x+(h.x-h.E[0])/n*L_,h.y+(h.y-h.E[1])/n*L_]}}
+   arm=()=>{armArt(S_,h.E,[h.x,h.y],{r:c,jt:j,u:max(2,o.aw-(o.aw>4?1:0)),w:o.fw,arm:h.type?'':o.arm,bl,hot,z:big,hand:!h.type});if(h.built)caseArt(h.E,[h.x,h.y],X,{r:c,jt:j,w:o.fw,kind:'armgun',z:big})},hold=()=>weaponArt(h.x,h.y,h.a,h.type,hot&&e.sw&&e.sw.b,h.type==='blade'?bl:0,h.k,h.e);
+  frontArm(put,H,i,{dir,far,arm,hold,jt:j,w:o.fw});if(h.type)h.tip=[h.x+cos(h.a)*h.k*(gun?gunLen(gun):27),h.y+sin(h.a)*h.k*(gun?gunLen(gun):27)];else{const n=hypot(h.x-h.E[0],h.y-h.E[1])||1,L_=(TOOL[o.arm]||4)*big*.8;h.tip=[h.x+(h.x-h.E[0])/n*L_,h.y+(h.y-h.E[1])/n*L_]}}
  {const w=e.wu,lim=w&&STRIKES[w.k],i=!w?H[0]?0:1:w.b?w.m?1:0:lim==='leg'?-1:(lim==='L')!==!!w.m?1:0,a=H[0]?.tip,b=H[1]?.tip;tip=lim==='both'&&!w.b&&a&&b?[(a[0]+b[0])/2,(a[1]+b[1])/2]:i<0?null:gun?a:(i?b:a)||a||b||null}
  // its shield rides on the left forearm, square to you, and swings out of the way when it hits
  if(e.k==='bulwark'&&H[1]){const open=R.op=R.op+((shieldUp(e)?0:1)-R.op)*.22,n=unit([1-open*.75,-open,0]),D_=see3(V,[n[0]*3,n[1]*3,0]),h=H[1];put(dir===1?-4.6:dir===2?far2(V)?3.6:5.2:4.6,()=>shieldArt(round(h.x+D_[0]),round(h.y+D_[1]+2),n,V,e.stun>0?RAMP.dark:RAMP.steel))}

@@ -38,11 +38,13 @@ function finish(it,n){const m=RAR[it.rar].m*pow(it.lvl)*rr(.94,1.08);it.val=roun
 const worth=it=>round((8+it.lvl*4)*(1+it.rar*1.1));
 function scrap(x,y,n){n=round(n*D.scrap);for(let k=0;k<min(n,8);k++)S.items.push({k:'scrap',n:ceil(n/min(n,8)),x:x+rr(-7,7),y:y+rr(-7,7)})}
 function dropItem(it,x,y){S.items.push({k:'item',it,x:x+rr(-10,10),y:y+rr(-10,10),t:.5})}
-function equip(it,k=bestSock(it)){const p=S.p,i=p.inv.indexOf(it);if(i<0||!hasArm(k))return;const o=p.eq[k];p.eq[k]=it;if(o)p.inv[i]=o;else p.inv.splice(i,1);if(it.slot==='weapon')p.fist=0;rightHand();stats();snd('gear')}
+// an arm that is a weapon has no hand: whatever that hand held goes back in the pack, even a full one
+function emptyBuilt(){const p=S.p;HANDS.forEach((k,i)=>{if(builtIn(i)&&p.eq[k]){p.inv.push(p.eq[k]);p.eq[k]=null}})}
+function equip(it,k=bestSock(it)){const p=S.p,i=p.inv.indexOf(it);if(i<0||!k||!hasArm(k))return;const o=p.eq[k];p.eq[k]=it;if(o)p.inv[i]=o;else p.inv.splice(i,1);if(it.slot==='weapon'||it.slot==='arm'&&ARMS[baseOf(it.from)]?.w)p.fist=0;emptyBuilt();rightHand();stats();snd('gear')}
 // taking a back arm off also empties its hand
 function unfit(k){const p=S.p,ks=[k,...(k==='arm3'?['weapon3']:k==='arm4'?['weapon4']:[])].filter(q=>p.eq[q]);if(p.inv.length+ks.length>INV)return false;for(const q of ks){p.inv.push(p.eq[q]);p.eq[q]=null}rightHand();stats();snd('gear');return true}
 // a blade on its own always goes in the right hand
-function rightHand(){const q=S.p.eq;if(!q.weapon&&q.weapon2&&WEAPONS[q.weapon2.type].kind!=='gun'){q.weapon=q.weapon2;q.weapon2=null}}
+function rightHand(){const q=S.p.eq;if(!q.weapon&&!builtIn(0)&&q.weapon2&&WEAPONS[q.weapon2.type].kind!=='gun'){q.weapon=q.weapon2;q.weapon2=null}}
 // every weapon off at once, and you fight with your hands
 function stripAll(){const p=S.p,ks=HANDS.filter(k=>p.eq[k]);if(!ks.length||p.inv.length+ks.length>INV)return false;for(const k of ks){p.inv.push(p.eq[k]);p.eq[k]=null}p.fist=0;stats();snd('gear');return true}
 function job(id){const j=S.jobs.find(j=>j.id===id&&!j.done);if(!j)return;if(++j.n>=j.need){j.done=1;const l=S.p.lvl;gainXp(45*(1+.25*l));S.p.scrap+=40+l*12;dropItem(mkItem(l+1,.25),S.p.x,S.p.y);toast('Contract done: '+JOBS.find(q=>q.id===id).text.toLowerCase(),'up');snd('level')}}
@@ -51,7 +53,7 @@ function job(id){const j=S.jobs.find(j=>j.id===id&&!j.done);if(!j)return;if(++j.
 const pressed=A=>A.w.kind==='gun'?held2:held;
 let shotId=0;
 const spend=n=>{const p=S.p;p.sta=(p.sta??D.sta)-n;p.sr=PACE.sta.rest},fresh=()=>(S.p.sta??D.sta)>0; // like a heavy fighter: any breath left lets you act, but it can run you dry
-function shot(x,y,a,v,d,foe,o={}){S.shots.push({x,y,vx:cos(a)*v,vy:sin(a)*v,d,foe,life:o.life||1.4,r:o.r||3,b:o.b??.34,ghost:o.ghost||0,k:o.k||0,kb:o.kb||0,tear:o.tear||0,pc:o.pc||0,he:o.he||0,ty:o.ty,id:++shotId})}
+function shot(x,y,a,v,d,foe,o={}){S.shots.push({x,y,vx:cos(a)*v,vy:sin(a)*v,d,foe,life:o.life||1.4,r:o.r||3,b:o.b??.34,ghost:o.ghost||0,k:o.k||0,kb:o.kb||0,tear:o.tear||0,pc:o.pc||0,he:o.he||0,ty:o.ty,id:++shotId,...(o.wall?{wall:o.wall}:{}),...(o.hook?{hook:1}:{}),...(o.back?{back:o.back}:{}),...(o.quiet?{quiet:1}:{}),...(o.stun?{stun:o.stun}:{})})}
 function cloud(x,y,r,t,d,foe){S.clouds.push({x,y,r,t,t0:t,d,foe})}
 function mark(x,y,r,t,d,o={}){S.marks.push({x,y,r,t,t0:t,d,...o})}
 // by = the machine whose blow this is, if it can be parried
@@ -75,7 +77,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.st==='under')return 0;const f=FOES[e.k];
  if(o.from&&o.kb){const a=atan2(e.y-o.from.y,e.x-o.from.x);e.vx+=cos(a)*o.kb/f.mass;e.vy+=sin(a)*o.kb/f.mass}
  if(!f.boss&&!e.brink&&LIMBS(e)&&e.hp>0&&e.hp<e.mx*.35){e.brink=1;e.stun=max(e.stun,.6)} // nearly dead: it staggers and lies open
  if(o.stun&&!f.boss)e.stun=max(e.stun,o.stun/(e.el?2:1));
- if(e.st==='idle')wake(e);
+ if(e.st==='idle')wake(e,o.quietly);
  if(!o.quiet){fx.hit(e,d,c,sp?.tag);if(sp?.tag==='Head')snd('crack');e.hc=S.time;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],c?4:2);wound(e,d,o);if(e.dead)return d}
  else if((e.acc=(e.acc||0)+d)>e.mx*.08||e.hp<=0){fx.num(e.x,e.y-14,round(e.acc),'#d8f4ff');e.acc=0}
  if(!o.env&&D.leech)S.p.hp=min(D.hp,S.p.hp+d*D.leech);
@@ -95,7 +97,10 @@ function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!sp
 function boom(b){fx.blast(b.x,b.y,b.r);snd('boom');circleTiles(b.x,b.y,b.r,b.b,b.mine);
  for(const e of S.E)if(!e.dead&&hypot(e.x-b.x,e.y-b.y)<b.r+FOES[e.k].r)hurtFoe(e,b.env?b.d*D.env:b.d,{from:b,kb:190,heavy:1,env:b.env,blast:1,steam:1,stun:.4,tear:.7});
  if(!b.mine&&hypot(S.p.x-b.x,S.p.y-b.y)<b.r)hurtHero(b.env?b.d*.55:b.d,b.x,b.y,0,0,1)}
-function wake(e){e.st='walk';if(!FOES[e.k].boss){fx.num(e.x,e.y-16,'!','#ff7a2e',1);for(const q of S.E)if(q.st==='idle'&&hypot(q.x-e.x,q.y-e.y)<60)q.st='walk'}}
+// a harpoon in it: it comes to you, unless it is too heavy to move
+function reel(e){const p=S.p,f=FOES[e.k],d=hypot(p.x-e.x,p.y-e.y);if(e.dead)return;e.stun=max(e.stun,f.boss?0:.7);line={e,t:f.boss?.35:.55};if(!f.boss)e.hk=.55;else{const a=atan2(e.y-p.y,e.x-p.x);p.vx+=cos(a)*min(420,d*5);p.vy+=sin(a)*min(420,d*5)}snd('reel')}
+let line=null; // the harpoon's cable, while it is pulling
+function wake(e,alone){e.st='walk';if(!FOES[e.k].boss){fx.num(e.x,e.y-16,'!','#ff7a2e',1);if(!alone)for(const q of S.E)if(q.st==='idle'&&hypot(q.x-e.x,q.y-e.y)<60)q.st='walk'}}
 
 // ---- hero actions ----
 function target(R){let b=R,t=null;for(const e of S.E){if(e.dead||e.st==='under')continue;const d=hypot(e.x-S.p.x,e.y-S.p.y);if(d<b&&(d<40||sees(S.p,e))){b=d;t=e}}return t}
@@ -178,9 +183,9 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
  const blow=s=>S.booms.push({x:s.x,y:s.y,t:0,r:s.he,d:s.d,b:s.b,mine:1,hot:0});
  // shots
  S.shots=S.shots.filter(s=>{if(s.foe&&!w)return true;s.life-=dt;s.ghost-=dt;fly(s,dt);const n=ceil(hypot(s.vx,s.vy)*dt/5);for(let k=0;k<n;k++){s.x+=s.vx*dt/n;s.y+=s.vy*dt/n;const i=floor(s.x/T),j=floor(s.y/T);
-   if(solid(i,j)&&s.ghost<=0){if(s.he){blow(s);return false}if(at(i,j)>0)hurtTile(i,j,s.b,!s.foe);fx.bits(s.x,s.y,['#fff','#ffd98a'],2);return false}
+   if(solid(i,j)&&s.ghost<=0){if(s.he){blow(s);return false}if(at(i,j)>0)hurtTile(i,j,s.b,!s.foe);fx.bits(s.x,s.y,['#fff','#ffd98a'],2);if(s.wall>0&&!solid(i,j)){s.wall--;s.d*=.85;continue}return false}
    if(s.foe){if(!p.over&&grazes(s)){if(p.dash>0||parryShot(s))continue;hurtHero(s.d,s.x-s.vx,s.y-s.vy);return false}}
-   else for(const e of S.E)if(!e.dead&&e.st!=='under'&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1){if(e.lh===s.id)continue;if(s.he){blow(s);return false}e.lh=s.id;const L=locks.get(s);hurtFoe(e,s.d,{from:{x:s.x-s.vx*.1,y:s.y-s.vy*.1},kb:s.kb,tear:s.tear,part:L&&L.e===e?L.part:null,z:s.z});snd('flesh');if(!(--s.pc>0))return false;s.d*=.75}}if(s.life<=0&&s.he)blow(s);return s.life>0});
+   else for(const e of S.E)if(!e.dead&&e.st!=='under'&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1){if(e.lh===s.id)continue;if(s.he){blow(s);return false}e.lh=s.id;const L=locks.get(s),blind=s.back&&(e.st==='idle'||e.stun>0||cos(atan2(s.vy,s.vx)-e.dir)>.4);hurtFoe(e,s.d*(blind?s.back:1),{from:{x:s.x-s.vx*.1,y:s.y-s.vy*.1},kb:s.kb,tear:s.tear,part:L&&L.e===e?L.part:null,z:s.z,quietly:s.quiet,stun:s.stun});if(blind)fx.num(e.x,e.y-46,'Blindside','#e8b45a');if(s.hook)reel(e);snd('flesh');if(!(--s.pc>0))return false;s.d*=.75}}if(s.life<=0&&s.he)blow(s);return s.life>0});
  // live fields and cut cables
  const scald=(x,y,r,d,foe,env)=>{for(const e of S.E)if(!foe&&!e.dead&&hypot(e.x-x,e.y-y)<r+4)hurtFoe(e,d*dt,{quiet:1,steam:1,env});if(foe&&hypot(p.x-x,p.y-y)<r&&p.dash<=0)hurtHero(d*dt,x,y,1)};
  if(w){S.clouds=S.clouds.filter(c=>{scald(c.x,c.y,c.r,c.d,c.foe);if(random()<dt*80){const a=random()*6.3,b=a+rr(.5,1.6);fx.arc(c.x+cos(a)*c.r,c.y+sin(a)*c.r*.8,c.x+cos(b)*c.r*rr(.3,1),c.y+sin(b)*c.r*rr(.3,.8))}return(c.t-=dt)>0});
@@ -210,6 +215,7 @@ function foeStep(e,dt){
  if(e.bl>0){e.bl-=dt;e.hp-=e.mx*(f.boss?.004:.045)*dt;const[sx,sy]=stump(e,e.bs);if(random()<dt*(20+30*abs(sin(e.bl*9))))fx.blood(sx,e.y,(e.bs==='L'?PI:0)+rr(-.7,.7),2,e.y-sy);if(e.hp<=0){if(e.st==='under')e.hp=1;else{kill(e,{});return}}}else if((e.lost||e.hp<e.mx*.4)&&e.st!=='under'&&random()<dt*3)fx.blood(e.x+rr(-4,4),e.y,0,1,10);
  e.gl=(e.gl||0)-dt;e.op=(e.op||0)-dt;e.slw=(e.slw||0)-dt;e.fl-=dt;e.ht=(e.ht||0)-dt;if(e.rk>0)reelStep(e,dt);e.hitT=(e.hitT||0)-dt;e.sc=(e.sc??9)+dt;e.wait-=dt*q*PACE.tempo;if(e.vx||e.vy){move(e,e.vx*dt,e.vy*dt,f.r);e.vx*=.84;e.vy*=.84;if(abs(e.vx)+abs(e.vy)<2)e.vx=e.vy=0}
  if(e.el==='volatile'&&e.st!=='idle'&&random()<dt*4)fx.arc(e.x-6,e.y-rr(4,24),e.x+6,e.y-rr(4,24));
+ if(e.hk>0){e.hk-=dt;const n=min(330*dt,d-f.r-15);if(n>0)move(e,cos(to)*n,sin(to)*n,f.r);else e.hk=0}
  if(e.stun>0){e.lv=0;e.stun-=dt;if(e.stun<=0&&e.st!=='idle'){e.st='walk';e.wait=max(e.wait,.2)}return}
  if(dbg.freeze)return;foresee(e,d);if(f.boss)return bossStep(e,dt,d,to,pw);
  blowStep(e,dt,d);if(e.stun>0||e.dead)return;
@@ -240,13 +246,13 @@ function foeStep(e,dt){
   if(e.tm<0){e.st='rest';e.tm=e.k==='bulwark'?.75:.42;e.wait=.85;
    if(e.k==='tick'){e.vx=cos(to)*170;e.vy=sin(to)*170;letFly(e,pw);e.lv=.15;e.wait=1}
    else if(e.k==='kettle'){e.hp=0;kill(e,{env:0});S.booms[S.booms.length-1].t=0}
-   else if(shoots||e.k==='drone'){const m=tipOf.get(e);e.sc=0;shot(e.x+cos(to)*8,e.y+sin(to)*8-2,to+rr(-.06,.06),e.k==='drone'?110:145,pw*(e.k==='drone'?1.2:1.7),1);snd('rivet');if(m&&shoots)fx.muzzle(m[0],m[1],to);else fx.muzzle(e.x+cos(to)*18,e.y-GUNZ+sin(to)*18,to);e.vx-=cos(to)*30;e.vy-=sin(to)*30;if(--e.n>0){e.st='wind';e.cq=0;e.tm=e.tw=.16}else e.wait=rr(1.8,2.8)}
+   else if(shoots||e.k==='drone'){const m=tipOf.get(e);e.sc=0;shot(e.x+cos(to)*8,e.y+sin(to)*8-2,to+rr(-.06,.06),e.k==='drone'?110:145,pw*(e.k==='drone'?1.2:1.7),1);snd('rivet');if(m&&shoots){fx.muzzle(m[0],m[1],to);fromTip(S.shots[S.shots.length-1],m[0],m[1])}else fx.muzzle(e.x+cos(to)*18,e.y-GUNZ+sin(to)*18,to);e.vx-=cos(to)*30;e.vy-=sin(to)*30;if(--e.n>0){e.st='wind';e.cq=0;e.tm=e.tw=.16}else e.wait=rr(1.8,2.8)}
    else{const v=e.wu.b?70:110;letFly(e,pw);snd('swing');e.vx+=cos(e.dir)*v;e.vy+=sin(e.dir)*v;if(e.k==='breacher'){e.tm=.6;e.wait=1.3}if(e.k==='twinblade'&&--e.n>0)windUp(e,.3,to)}}}
  else if(e.st==='draw'){if(e.tm>.16)e.dir=to;if(e.tm<0){e.st='dash';e.tm=.22;e.hd=0;snd('dash')}} // one long lunge down the line it showed you
  else if(e.st==='dash'){const b=move(e,cos(e.dir)*390*dt,sin(e.dir)*390*dt,f.r);if(b||e.tm<0||d<26){e.st='rest';e.tm=.75;e.wait=rr(1.6,2.6);letFly(e,pw*1.15);snd('swing')}} // it stops where the blade can reach you and cuts
  else if(e.st==='crouch'){e.dir=to;if(e.tm<0){e.st='leap';e.tm=.42;const q=max(0,d-16);e.lx=e.x+cos(to)*q;e.ly=e.y+sin(to)*q;snd('dash')}}
  else if(e.st==='leap'){const u=min(1,dt/max(dt,e.tm+dt));move(e,(e.lx-e.x)*u,(e.ly-e.y)*u,f.r);if(e.tm<0){e.st='rest';e.tm=.6;e.wait=rr(1.3,2.2);e.dir=to;letFly(e,pw*1.1);fx.dust(e.x,e.y+3,8);snd('slam')}}
- else if(e.st==='sight'){if(e.tm>.2)e.dir=to;if(!los&&e.tm>.2){e.st='walk';e.wait=.5}else if(e.tm<0){const a=e.dir,m=tipOf.get(e);e.sc=0;shot(e.x+cos(a)*10,e.y+sin(a)*10,a,340,pw,1,{life:.8,b:1});snd('rifle');fx.muzzle(m?m[0]:e.x+cos(a)*20,m?m[1]:e.y-GUNZ+sin(a)*20,a,1);e.vx-=cos(a)*90;e.vy-=sin(a)*90;e.st='rest';e.tm=.5;e.wait=rr(1.7,2.7)}}
+ else if(e.st==='sight'){if(e.tm>.2)e.dir=to;if(!los&&e.tm>.2){e.st='walk';e.wait=.5}else if(e.tm<0){const a=e.dir,m=tipOf.get(e);e.sc=0;shot(e.x+cos(a)*10,e.y+sin(a)*10,a,340,pw,1,{life:.8,b:1});snd('rifle');fx.muzzle(m?m[0]:e.x+cos(a)*20,m?m[1]:e.y-GUNZ+sin(a)*20,a,1);if(m)fromTip(S.shots[S.shots.length-1],m[0],m[1]);e.vx-=cos(a)*90;e.vy-=sin(a)*90;e.st='rest';e.tm=.5;e.wait=rr(1.7,2.7)}}
  else if(e.st==='aim'){if(e.tm>.25)e.dir=to;if(e.tm<0){e.st='run';e.tm=1}}
  else if(e.st==='run'){e.wk+=dt*(f.boss?13:18);const b=move(e,cos(e.dir)*190*dt,sin(e.dir)*190*dt,f.r);if(d<17&&hurtHero(pw,e.x,e.y,0,e)==='p')return;
   for(const o of S.E)if(o!==e&&!o.dead&&o.k!=='breacher'&&hypot(o.x-e.x,o.y-e.y)<14)hurtFoe(o,pw*.2,{env:1});

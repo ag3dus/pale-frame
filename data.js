@@ -50,12 +50,25 @@ const WEAPONS={
  cutter:{name:'Chain Cutter',swing:0.58,dmg:1.65,demo:1,reach:25,arc:.75,kb:55,kind:'arc',hit:0.44,slow:0.35,step:75,stop:0.05,shake:1.6,fin:1.35,tear:1.7,sta:10},
  spear:{name:'Ram Spear',swing:0.74,dmg:2.1,demo:1.5,reach:39,arc:.12,kb:110,kind:'thrust',hit:0.44,slow:0.25,step:130,stop:0.065,shake:2.4,fin:1.6,tear:1,sta:13},
  blade:{name:'Long Sword',swing:0.7,dmg:1.95,demo:1,reach:32,arc:.7,kb:50,kind:'arc',hit:0.45,slow:0.32,step:105,stop:0.055,shake:1.8,fin:1.5,tear:1.5,sta:12},
- scythe:{name:'War Scythe',swing:0.86,dmg:2.3,demo:1,reach:37,arc:.85,kb:45,kind:'arc',hit:0.48,slow:0.27,step:90,stop:0.065,shake:2.4,fin:1.6,tear:1.9,sta:14},
+ scythe:{name:'War Scythe',swing:0.86,dmg:2.3,demo:1,reach:37,arc:.85,kb:45,kind:'arc',hit:0.48,slow:0.27,step:90,stop:0.065,shake:2.4,fin:1.6,tear:1.9,sta:14,scy:1},
+ // scy = a scythe: how it is built is SCY in view.js. ticks = it bites again on the way through
+ twinscythe:{name:'Twin Scythe',swing:.98,dmg:1.95,demo:1.2,reach:37,arc:.85,kb:45,kind:'arc',hit:.5,slow:.24,step:85,stop:.07,shake:2.8,fin:1.6,tear:2.3,sta:17,scy:1,ticks:1},
+ longscythe:{name:'Reaper',swing:1.08,dmg:2.75,demo:1,reach:43,arc:.8,kb:55,kind:'arc',hit:.5,slow:.22,step:95,stop:.075,shake:3,fin:1.75,tear:2,sta:18,scy:1},
  rivet:{name:'Rivet Gun',swing:0.62,dmg:1.75,demo:.5,kb:40,kind:'gun',hit:.06,slow:0.5,step:0,stop:0,shake:2,fin:1,tear:.7,mag:6,rl:1.7,v:340,life:.6,sp:.04,rec:60,sta:10},
  chain:{name:'Chain Gun',swing:0.19,dmg:0.56,demo:.22,kb:14,kind:'gun',hit:.06,slow:0.35,step:0,stop:0,shake:1.1,fin:1,tear:.7,mag:24,rl:2.6,v:380,life:.5,sp:.12,rec:9,sta:3.5},
  scatter:{name:'Breach Shotgun',swing:1.15,dmg:0.62,demo:.45,kb:55,kind:'gun',hit:.05,slow:0.4,step:0,stop:0,shake:4.5,fin:1,tear:1.4,mag:3,rl:2.3,v:380,life:.25,n:7,sp:.24,rec:120,sta:22},
  rifle:{name:'Long Rifle',swing:1.5,dmg:4.4,demo:3,kb:150,kind:'gun',hit:.05,slow:0.3,step:0,stop:0,shake:4,fin:1,tear:1.5,mag:3,rl:2.4,v:680,life:.48,pc:3,sp:.008,rec:130,sta:24},
  shell:{name:'Shell Gun',swing:1.7,dmg:4.1,demo:2,kb:120,kind:'gun',hit:.05,slow:0.3,step:0,stop:0,shake:4.5,fin:1,tear:.5,mag:2,rl:2.8,v:240,life:.8,he:27,sp:.02,rec:140,sta:26},
+ smg:{name:'Burst Carbine',swing:.95,dmg:.95,demo:.3,kb:22,kind:'gun',hit:.06,slow:.5,step:0,stop:0,shake:1.4,fin:1,tear:.7,mag:18,rl:1.9,v:430,life:.5,sp:.03,rec:26,sta:9,burst:3,gap:.07},
+ cannon:{name:'Hand Cannon',swing:.95,dmg:3.1,demo:1.4,kb:150,kind:'gun',hit:.05,slow:.45,step:0,stop:0,shake:4,fin:1,tear:1.2,mag:5,rl:2.1,v:460,life:.5,pc:2,sp:.012,rec:140,sta:16,stun:.25},
+ needle:{name:'Needle Gun',swing:.36,dmg:.95,demo:.2,kb:10,kind:'gun',hit:.06,slow:.6,step:0,stop:0,shake:.6,fin:1,tear:.5,mag:12,rl:1.5,v:560,life:.5,sp:.012,rec:12,sta:5,quiet:1,back:1.8},
+ harpoon:{name:'Harpoon Gun',swing:1.2,dmg:2.3,demo:.6,kb:0,kind:'gun',hit:.05,slow:.4,step:0,stop:0,shake:3,fin:1,tear:1.2,mag:1,rl:1.6,v:430,life:.42,sp:.004,rec:70,sta:16,hook:1},
+ rail:{name:'Railgun',swing:2.1,dmg:8.5,demo:9,kb:280,kind:'gun',hit:.3,slow:.25,step:0,stop:0,shake:8,fin:1,tear:1.8,mag:1,rl:1.9,v:1500,life:.34,pc:99,wall:3,sp:0,rec:260,sta:34,charge:1},
+ // grown into an arm: the forearm is the weapon. built = no hand on the end of it
+ armblade:{name:'Arm Blade',swing:.66,dmg:1.95,demo:1,reach:31,arc:.7,kb:50,kind:'arc',hit:.45,slow:.34,step:105,stop:.055,shake:1.8,fin:1.5,tear:1.7,sta:11,built:1},
+ armdrill:{name:'Arm Drill',swing:.6,dmg:1.75,demo:3,reach:24,arc:.7,kb:50,kind:'arc',hit:.44,slow:.33,step:80,stop:.055,shake:2,fin:1.4,tear:1.6,sta:11,built:1},
+ armgun:{name:'Arm Gun',swing:.52,dmg:1.6,demo:.5,kb:38,kind:'gun',hit:.06,slow:.55,step:0,stop:0,shake:2,fin:1,tear:.8,mag:8,rl:1.6,v:400,life:.58,sp:.02,rec:58,sta:8,built:1},
+ armchain:{name:'Triple Barrel',swing:.17,dmg:.58,demo:.25,kb:14,kind:'gun',hit:.06,slow:.4,step:0,stop:0,shake:1.1,fin:1,tear:.7,mag:30,rl:2.4,v:400,life:.52,sp:.1,rec:9,sta:3.2,built:1},
  fist:{name:'Bare Hands',swing:.52,dmg:1.1,demo:.7,reach:19,arc:.5,kb:40,kind:'arc',hit:.42,slow:.45,step:60,stop:.04,shake:1.4,fin:1.6,tear:.55,sta:4},
  claw:{name:'Claws',swing:0.58,dmg:1.35,demo:.6,reach:23,arc:.7,kb:40,kind:'arc',hit:.4,slow:0.5,step:0,stop:0,shake:1.2,fin:1.2,tear:1.6,sta:7}};
 // ===== One combo system for everything you swing, bare hands included =====
@@ -91,7 +104,7 @@ const SETS={
   f1:{m:'spin',name:'Turbine',reach:1.25,step:1.6,dmg:1.15,time:1.3},f2:{m:'lunge',name:'Impale',reach:1.35,step:2.4,dmg:1.3,time:1.2,kb:1.6},f3:{m:'flat',name:'Dismantle',reach:1.15,arc:1.7,step:1.4,dmg:1.3,time:1.3,head:1},f4:{m:'slam',name:'Collapse',reach:1.2,step:1.7,dmg:1.4,time:1.4,stun:.7},
   dash:{m:'lunge',reach:1.25,step:2.6,dmg:1.15,stun:.3},ctr:{m:'shear',arc:1.5,step:1.4,dmg:1.6,time:.75,stun:.5}}};
 for(const s in SETS)for(const k in SETS[s])[SETS[s][k].l,SETS[s][k].r]=(s==='four'?LINKS4:LINKS)[k]||[];
-SETS.claw=SETS.blade;
+SETS.claw=SETS.armblade=SETS.blade;SETS.armdrill=SETS.cutter;SETS.twinscythe=SETS.longscythe=SETS.scythe;
 // Bare hands: a left click throws the left hand, a right click the right one. l, r = what a click in time leads to, w = what a click after a pause does. No links: it ends the string.
 // arm = what it is thrown with (R, L, both, leg). at, end = seconds until it lands and until it is over. dmg is times your bare-hand damage, kb = shove, stun = seconds, sta = stamina.
 // big = heavy, fin = finisher, wide = hits everything in the arc, all = everything around you, slam = everything this near the fists, head = goes for the head.
@@ -111,7 +124,9 @@ SETS.fist=FIST;
 // The beat, for hands and weapons alike: seconds around the moment a hit lands. A click from early before it to clean after it is on the beat. After slow it is a pause, after end the string is over.
 // bonus = extra damage on the beat, gain = more for every hit in a row on it (up to heat of them), thrift = what it costs in stamina. lunge, counter = how long after a dodge or a parry the first hit is a special one.
 const BEAT={early:.06,clean:.15,slow:.3,end:.85,bonus:1.15,gain:.06,heat:5,thrift:.7,lunge:.2,counter:.9};
-const MELEE=['hammer','cutter','spear','blade','scythe'],GUNS=['rivet','chain','scatter','rifle','shell'];
+const MELEE=['hammer','cutter','spear','blade','scythe','twinscythe','longscythe'],GUNS=['rivet','chain','scatter','rifle','shell','smg','cannon','needle','harpoon','rail'];
+// what a gun does besides shooting straight
+const GUNSAY={twinscythe:'Two blades, so every cut bites twice.',longscythe:'The longest reach of anything you can swing, and the slowest.',chain:'Holds the trigger down for you.',scatter:'Seven pellets. Get close.',rifle:'Goes through three machines.',shell:'Bursts where it lands.',smg:'Three rounds a pull.',cannon:'Staggers whatever it hits.',needle:'Quiet. Hits far harder from behind, or on something that has not seen you.',harpoon:'Drags what it hits to your feet.',rail:'Charges, then puts a slug through every machine in line and three blocks. It will push you back.'};
 const SLOTS={weapon:'Weapon',arm:'Arm',head:'Head',leg:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
 const BASES={plating:['Hull Plate','Field Shell','Layered Plate'],boiler:['Cell Pack','Twin Cell','Deep Cell'],module:['Servo Bus','Relay Pack','Survey Lens']};
 const RAR=[{n:'Salvage',c:'#45473f',g:'#b0ae9e',m:1,a:0},{n:'Machined',c:'#2c5069',g:'#84a5b5',m:1.1,a:1},{n:'Prototype',c:'#5c3f6b',g:'#a68bb3',m:1.22,a:2},{n:'One-off',c:'#86390f',g:'#d98a45',m:1.38,a:3}];

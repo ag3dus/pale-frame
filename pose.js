@@ -49,9 +49,10 @@ MOVES.hook=[[0,-3,8,-4,110,60,.5,-.5,1.2,-4,4],[.4,-5,9,4,78,60,1,-2,1.8,-6,5],[
 const THRUST={stab:1,pierce:1,lunge:1,hook:1},ROUND={spin:1,mow:1}; // straight through, all the way round. Everything else is a cut
 const UPWARD={sweep:1,rise:1}; // these go the other way, so the edge faces the other way too
 // where the other hand takes hold, along the weapon from the main hand. And where it braces when you block
-const HOLD={blade:-5,hammer:-4,spear:9,cutter:4.5,scythe:-9},BRACE={blade:17,hammer:10,spear:15,cutter:13,scythe:14};
+const HOLD={blade:-5,hammer:-4,spear:9,cutter:4.5,scythe:-9,twinscythe:-9,longscythe:-9},BRACE={blade:17,hammer:10,spear:15,cutter:13,scythe:14,twinscythe:13,longscythe:14};
 // at rest a weapon hangs low from one hand, its head trailing by the heels. One entry for each view: front, back, side
 const LOW=[[[.4,7.4,-12.6],[0,.9,-.44]],[[.4,7.4,-13],[-.1,.87,-.5]],[[-4,8,-9],[-.88,.1,-.46]]];
+const LOWARM=[[[.8,7.8,-13.6],[.06,.36,-.93]],[[.8,7.8,-13.6],[-.06,.36,-.93]],[[-1.6,7.6,-13],[-.42,.06,-.9]]]; // the same for an arm that is the weapon: it just hangs, blade and all
 const unit=v=>{const n=hypot(...v)||1;return v.map(c=>c/n)};
 // single poses: hand, weapon, shoulders, lean, crouch, feet, other hand (left out = on the weapon)
 const HOLDS={
@@ -107,6 +108,12 @@ const BACK=[-3.4,1.8,1.6],EASE=[-6,1.5,-7.6],FAN={spin:34,mow:34},backHand=(v,s)
 function backArm(V,tw,W,v,s){const K=tw+(V.dir===2?CHEST*V.hs:0),c=cos(K),n=sin(K),w=s*(W+BACK[1]),S0=[BACK[0]*c-w*n,BACK[0]*n+w*c,BACK[2]],r=clamp((-3-v[0])/2.5,0,1)*clamp(-v[2]/5,0,1),x=clamp(.3-v[1]*s/6,0,1);
  return[S0,bend(S0,v,[mix(mix(-.45,.5,x),V.dir===2?-1:-.4,r),s*mix(mix(.75,.35,x),V.dir===2?.5:1,r),mix(-.62,.1,r)],1+(W-6)*.07)]}
 
+// An arm that ends in a weapon has no wrist to bend: the forearm and what grows out of it are one straight piece.
+// Given where a hand would be and where its weapon would point, this is the closest such an arm can come: [where the forearm ends, which way it points, the elbow]
+function stiff(s0,e,g,d,z){const A=BONE[0]*z*1.08,B=BONE[1]*z,n=turnV(unit(d),unit(g.map((c,j)=>c-e[j])),.3),w=g.map((c,j)=>c-n[j]*B-s0[j]),k=min(1,A/(hypot(...w)||1)),E=s0.map((c,j)=>c+w[j]*k);return[E.map((c,j)=>c+n[j]*B),n,E]}
+function stiffArm(V,tw,W,i,g,d,tk=0,z=1+(W-6)*.07){if(i>1){const[s0,e]=backArm(V,tw,W,g,i&1?-1:1);return stiff(s0,e,g,d,z)}
+ const K=tw+(V.dir===2?CHEST*V.hs:0),sd=i?-1:1;return stiff([-sd*W*sin(K),sd*W*cos(K),0],elbow(V,tw,W,g,i,tk,z),g,d,z)}
+
 // Turning: how far the drawn body still has to go. Half turns go round by the front, so you see its face, and a quarter takes about a tenth of a second.
 const TURNS=32;let turn_={q:null,left:0,lv:0,mu:1,mv:0,now:0};
 function turning(q,now,t=turn_){const M=mirrored(q),dt=t.q===null?-1:now-t.now;t.now=now;if(dt<0||dt>.3){Object.assign(t,{q,left:0,lv:0,mu:M,mv:0});return t}
@@ -124,33 +131,35 @@ function otherAt(st,i,t){const twin=st.tw&&i===1,k=st.lm||'fall',back=i>1,q=keyA
 const square=(d,w)=>{const k=d[0]*w[0]+d[1]*w[1]+d[2]*w[2],v=w.map((c,i)=>c-k*d[i]);return hypot(...v)<.05?[0,1,0]:unit(v)};
 // The edge of a melee weapon on the screen at one moment of its swing: grip x, y, angle, length. It is worked out from the same pose the picture uses, so whatever you see it pass through is hit.
 // A scythe has two edges to follow, the shaft and the blade across its end: b = where that one points
-function edgeAt(p,A,st,t){const o=MECH.hero,Q=keyAt(D.arms[0].w.kind==='gun'?swingOf(p,A):swingOf(p,D.arms[0]),t),q=A.i?otherAt(st,A.i,t):Q,V=viewOf(quad(p.face,heroQ),Q.spin),z=skel('hero',V.dir,bodyCode({b:[Q.tw,Q.ln,Q.cr],ft:Q.ft},V,false)),d=see3(V,q.d),h=see3(V,q.g),e=see3(V,q.e);
- return[p.x+z.U*(V.dir===2?V.m:1)+h[0],p.y+10-z.h+z.top+h[1],atan2(d[1],d[0]),(TIP[A.type]||26)*clamp(hypot(d[0],d[1]),.22,1),A.type==='scythe'?e:null]}
+function edgeAt(p,A,st,t){const o=MECH.hero,Q=keyAt(D.arms[0].w.kind==='gun'?swingOf(p,A):swingOf(p,D.arms[0]),t),q=A.i?otherAt(st,A.i,t):Q,V=viewOf(quad(p.face,heroQ),Q.spin),z=skel('hero',V.dir,bodyCode({b:[Q.tw,Q.ln,Q.cr],ft:Q.ft},V,false)),[G_,N_]=A.w.built?stiffArm(V,Q.tw,o.W,A.i,q.g,q.d):[q.g,q.d],d=see3(V,N_),h=see3(V,G_),e=see3(V,q.e);
+ return[p.x+z.U*(V.dir===2?V.m:1)+h[0],p.y+10-z.h+z.top+h[1],atan2(d[1],d[0]),(TIP[A.type]||26)*clamp(hypot(d[0],d[1]),.22,1),A.w.scy?e:null]}
 // the body of a machine as it stands on the screen: half its width, its top and its feet
 const bodyBox=e=>{const f=FOES[e.k],o=MECH[e.k],z=f.fly?f.boss?10:15:0;return o?[max(5.5,o.W*.8),f.r-6-o.ll-o.th-o.hh+sinkOf(e)-z,f.r-1-z]:[7,-9-z,4-z]};
-function cutsThrough(p,A,st,e,a,b){const[w,y0,y1]=bodyBox(e);if(hypot(e.x-p.x,e.y-p.y)>75)return false;for(let t=b;;t=max(a,t-.03)){const[x,y,A_,L,B]=edgeAt(p,A,st,t);const at_=(X,Y)=>abs(X-e.x)<w&&Y-e.y>y0&&Y-e.y<y1;for(let l=5;l<=L;l+=3)if(at_(x+cos(A_)*l,y+sin(A_)*l))return true;if(B)for(let l=3;l<=SICKLE;l+=3)if(at_(x+cos(A_)*L+B[0]*l,y+sin(A_)*L+B[1]*l))return true;if(t<=a)return false}}
-const SICKLE=20; // how long a scythe's blade is
+function cutsThrough(p,A,st,e,a,b){const[w,y0,y1]=bodyBox(e);if(hypot(e.x-p.x,e.y-p.y)>75)return false;for(let t=b;;t=max(a,t-.03)){const[x,y,A_,L,B]=edgeAt(p,A,st,t);const at_=(X,Y)=>abs(X-e.x)<w&&Y-e.y>y0&&Y-e.y<y1;for(let l=5;l<=L;l+=3)if(at_(x+cos(A_)*l,y+sin(A_)*l))return true;if(B)for(let l=3;l<=SCY[A.type].L;l+=3)if(at_(x+cos(A_)*L+B[0]*l,y+sin(A_)*L+B[1]*l))return true;if(t<=a)return false}}
 const second=()=>D.arms.find(A=>A.i===1); // the weapon in your other hand, if it holds one
 const stowed=i=>!(armState(i).act>0)&&!(i===1&&second()); // is that hand free to help the main one?
-function gunPose(w,u,s=1){const k=u<0?0:1-ease(u,.05,.7),b=min(8,2+w.rec*.045)*k;return{g:[6-b,5*s,-8+b*.3],d:dirOf(.13*w.rec*k,0),tw:.35+.2*k,ln:-min(3,w.rec*.02)*k,cr:.6+.8*k,ft:[-3,3,0,0]}}
+function gunPose(w,u,s=1){if(w.built)return armAim(w,u,s);const pre=w.charge&&u>=0&&u<w.hit?u/w.hit:0,v=w.charge?u<w.hit?-1:(u-w.hit)/(1-w.hit):u,k=v<0?0:1-ease(v,.04,w.rec>60?.55:.7),b=min(8,2+w.rec*.045)*k,j=pre?sin(mine*70)*pre*.5:0;return{g:[6-b+pre*1.5,5*s,-8+b*.3+j],d:dirOf(min(17,.13*w.rec)*k,0),tw:.35+.2*k-.12*pre,ln:-min(3,w.rec*.02)*k+2.2*pre,cr:.6+.8*k+2.4*pre,ft:pre?[-6,5,0,0]:[-3,3,0,0]}}
+let upN=0;const armUp=on=>upN+=((on||S.p.act>0?1:0)-upN)*min(1,cutDt*(on||S.p.act>0?26:8));
+// up = how far the arm has come up to shoot, 0 at your side, 1 straight out
+function armAim(w,u,s=1,up=u>=0?1:0,W=MECH.hero.W){const k=u<0?0:1-ease(u,.05,.6),b=min(5,1.5+w.rec*.045)*k;return{g:mixV([6.4,(W-.5)*s,-7.6],[14.4-b,(W-1.8)*s,-1.6+b*.5],up),d:dirOf(min(16,.2*w.rec)*k,0),tw:.35-.55*up+.25*k,ln:.4*up-min(2.4,w.rec*.03)*k,cr:.6+.7*k,ft:[-3.6,3.6,0,0]}}
 // Empty hands hang at its sides and barely sway. sd = 1 for the weapon side, -1 for the other, k = 1 when that arm is all the way forward.
 // Running, they pump against the legs. From the side it is a sprinter's swing: fist up in front, hand down by the thigh behind.
 // From the front and behind that swing would fold away to nothing, so there the arms open up: one fist driven in at the chest, the other arm flung out and back, elbows tucked as they pass.
 const hang=(dir,sd,k)=>[(dir===2?sd*-4.8:.2)+k*1.7,sd*(dir===2?5.8:MECH.hero.W+1),-14.6];
 const pump=(dir,sd,k)=>{if(dir===2)return[(sd>0?-1:4.6)+k*(sd>0?5.6:4.2),sd*6,-6.4+k*4.4];const q=abs(k)*(2-abs(k)),W=MECH.hero.W;return mixV([.6,sd*(W+1.4),-9.6],k<0?[-3,sd*(W+3.4),-11]:[4.6,sd*(W-1.6),-3.4],q)};
-function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsOnly(),B2=second(),pair=!!B2&&!gun&&B2.w.kind!=='gun',H_=F?BAREHOLDS:pair?PAIRHOLDS:HOLDS,down_=t=>F?punchAt('slam',t):keyAt('slam',t),low={g:LOW[dir][0].slice(),d:LOW[dir][1],tw:0,ln:0,cr:0,ft:null,l:dir===2?[4+fwd*5,-8+max(0,fwd)*2,-14+fwd*fwd*1.5]:hang(dir,-1,fwd*1.6),tk:dir===2?0:.8};low.g[0]-=fwd*2;if(dir!==2)low.g[1]+=MECH.hero.W-6;if(pair&&dir!==2)Object.assign(low,{g:[.6-fwd*2,MECH.hero.W+1.8,-12.2],d:unit([.1,.36,-.93])});if(F)Object.assign(low,{g:hang(dir,1,-fwd),l:hang(dir,-1,fwd),d:[1,0,0],tk:.7});
+function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsOnly(),B2=second(),pair=!!B2&&!gun&&B2.w.kind!=='gun',H_=F?BAREHOLDS:pair?PAIRHOLDS:HOLDS,down_=t=>F?punchAt('slam',t):keyAt('slam',t),lo=w.built?LOWARM[dir]:LOW[dir],low={g:lo[0].slice(),d:lo[1],tw:0,ln:0,cr:0,ft:null,l:dir===2?[4+fwd*5,-8+max(0,fwd)*2,-14+fwd*fwd*1.5]:hang(dir,-1,fwd*1.6),tk:dir===2?0:.8};low.g[0]-=fwd*2;if(dir!==2)low.g[1]+=MECH.hero.W-6;if(pair&&dir!==2)Object.assign(low,{g:[.6-fwd*2,MECH.hero.W+1.8,-12.2],d:unit([.1,.36,-.93])});if(F)Object.assign(low,{g:hang(dir,1,-fwd),l:hang(dir,-1,fwd),d:[1,0,0],tk:.7});
  if(cut){const a=cut.last>0?cut.last-cut.t:9;if(F)return a<.4?['cut'+cut.n,punchAt(cut.n%2?'hay':'hook',min(1.4,.94+a*3.4)),.03]:['poise',GUARDUP,.2];return a<.4?['cut'+cut.n,keyAt(cut.n%2?'fall':'sweep',min(1.4,.94+a*3.4)),.03]:['poise',keyAt(cut.n%2?'sweep':'fall',.62),.2]}
  if(p.pf>0){const u=1-max(0,p.pf-between())/PARRY.beat,k=1-(1-clamp(u/.2,0,1))**3,a=H_.meet,b=H_.wide;return['beat',{...b,g:mixV(a.g,b.g,k),d:turnV(a.d,b.d,k),tw:mix(a.tw,b.tw,k),ln:mix(a.ln,b.ln,k),cr:mix(a.cr,b.cr,k),l:k<.15?null:b.l,hot:u<.3},0]}
  if(p.par>0&&PARRY.t-p.par<D.par)return['raise',{...H_.raise,hot:1},.07];
  if(p.gd>0){const k=max(0,p.gh||0)/GUARD.jolt,q=H_.guard;return['guard',{...q,g:[q.g[0]-4*k,q.g[1],q.g[2]+k],...(F?{l:[q.l[0]-4*k,q.l[1],q.l[2]+k]}:{}),ln:q.ln-3*k,cr:q.cr+k,brace:1},.08]}
  if(p.jump>0){const j=1-p.jump/JUMP;return['drop',down_(j<.55?mix(.3,.8,j/.55):mix(.8,1,((j-.55)/.45)**2)),.08]}
  if(F&&p.sw>=0&&FIST[p.mv])return['f'+p.fn,punchAt(poseOf(p.mv),whenOf(p.sw,hitAt(p))),p.cq===2?.05:.08];
- if(p.sw>=0)return gun?['gun',{...gunPose(w,p.sw),l:stowed(1)?null:undefined},.06]:['s'+(p.fn||0),keyAt(swingOf(p,A),whenOf(p.sw,hitAt(p))),p.pw?.16:p.cq===2?.08:.1];
+ if(p.sw>=0)return gun?['gun',{...(w.built?armAim(w,p.sw,1,armUp(1)):gunPose(w,p.sw)),l:stowed(1)?null:undefined},.06]:['s'+(p.fn||0),keyAt(swingOf(p,A),whenOf(p.sw,hitAt(p))),p.pw?.16:p.cq===2?.08:.1];
  if(p.fx>0)return['hurt',HOLDS.hurt,.05];
  if(p.ct>0){const q=HOLDS.cast;return['cast',{...q,ln:q.ln-9*p.ct},.05]}
  if(p.kt>0){const v=curveAt(DOSE,DOSES,doseU(p));return['kit',{g:[-2,9,-11],d:unit([-.55,.5,-.66]),l:[v[0],v[1],v[2]],tw:v[3],ln:v[4],cr:v[5],ft:[v[6],v[7],v[8],v[9]]},.07]}
  if(p.lnd>0)return['drop',down_(1+(1-p.lnd/LAND)*.8),0];
- if(gun)return['gun',{...gunPose(w,-1),ft:null,tw:0,ln:0,cr:0},.12];
+ if(gun)return['gun',{...(w.built?armAim(w,-1,1,armUp(0)):gunPose(w,-1)),ft:null,tw:0,ln:0,cr:0},.12];
  if(F&&(p.cbt>0||p.mv)&&!(p.dash>0))return['stance',{...GUARDUP,g:[5,4,3+sin(mine*5)*.6],l:[9,-4,3+sin(mine*5+.6)*.6]},.13];
  if(p.cbt>0&&!(p.dash>0)&&!(p.run>0))return['s'+(p.fn||0),keyAt(swingOf(p,A),2),.1];
  if(p.dash>0||p.run>0){const u=clamp(fwd*1.15,-1,1),r={...low,l:pump(dir,-1,u),tw:u*(dir===2?-.18:-.36),ln:dir===2?2.4:4.2,cr:dir===2?.6:1,tk:1};return['run',F?{...r,g:pump(dir,1,-u)}:{...r,...(dir?{g:[-5-fwd*1.5,8,-7],d:unit([-.92,.2,-.3])}:{g:[-2-fwd*1.2,MECH.hero.W+2,-9.5],d:unit([-.5,.46,-.74])}),ln:dir===2?3:2},.12]}
@@ -164,7 +173,7 @@ function carried(k,to,B,dir,fwd){const g1=D.w.kind==='gun',g2=B.w.kind==='gun';
  if(k==='raise'||k==='guard'||k==='beat'&&!to.l)return g1||g2?[to.l||[6,-7,-7],unit([.6,-.3,.7])]:[flip3(to.g),flip3(to.d)];
  if(k==='beat')return[to.l,unit([-.3,-.6,.74])];if(k==='cast')return[to.l,unit([.3,-.35,.9])];if(k==='drop')return[flip3(to.g),flip3(to.d)];
  if(k==='run'||k==='gun'&&(S.p.run>0||S.p.dash>0)){const[h,d]=g1&&!g2?CARRY.back:CARRY.front;return[[h[0]+fwd*1.6,h[1],h[2]],d]}
- if(k==='low'||k==='gun'){const[h,d]=g2?[[5,-6,-9],[.72,-.12,-.68]]:dir===2?CARRY.lowSide:CARRY.low;return[[h[0]+fwd*1.8,h[1],h[2]],d]}
+ if(k==='low'||k==='gun'){const own=B.w.built,[h,d]=own?g2?[[1.5,-7.8,-13.4],[.22,-.12,-.97]]:[flip3(LOWARM[dir][0]),flip3(LOWARM[dir][1])]:g2?[[5,-6,-9],[.72,-.12,-.68]]:dir===2?CARRY.lowSide:CARRY.low;return[[h[0]+fwd*1.8,h[1],h[2]],d]}
  return CARRY.idle}
 // an extra arm glides into whatever it does next, like the main one
 const rigs=[];

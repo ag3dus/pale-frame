@@ -27,7 +27,7 @@ const poseOf=k=>FIST[k].pose||k;
 
 // ---- which hands, and how hard they hit. A bare hand is as strong as the arm it is on, so grafting a better arm on is how you upgrade it ----
 const handsOnly=()=>D.arms?.[0]?.type==='fist'; // both hands empty, or your weapons are put away
-const armed_=()=>HANDS.some(k=>S.p.eq[k]);
+const armed_=()=>HANDS.some((k,i)=>S.p.eq[k]||builtIn(i));
 const handVal=i=>{const a=S.p.eq['arm'+(i+1)];return max((a?.val||0)*.8,10*pow(S.p.lvl))*(a?.str||1)},handRate=i=>S.p.eq['arm'+(i+1)]?.rt||1;
 const ofHands=(m,f)=>m.arm==='L'?f(1):m.arm==='R'?f(0):(f(0)+f(1))/2;
 const fistDmg=m=>ofHands(m,handVal)*D.might*(1+.2*rank('knuck'))*WEAPONS.fist.dmg*m.dmg;

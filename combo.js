@@ -37,12 +37,12 @@ function stringStep(A,st,fire,dt){const p=S.p,bare=D.set==='fist';
  const m=moveNow(p),h=hitOf(A,p),len=lenOf(A,m);st.sw+=dt/len;p.tc=(st.sw-h)*len;
  if(st.sw>h*(bare?.72:.76)&&!st.lg){st.lg=1;stepIn(bare?m.step:A.w.step*(m.step||1))}
  if((p.pw||p.mv==='smash')&&!p.cue&&st.sw>h*.7){p.cue=1;snd('peak')}
- if(st.sw>h&&!st.hit){st.hit=1;bare?landIt(m,p.cq):strike(A,st)}else if(!bare&&st.hit){carryOn(A,st,h);chew(m,st,h)}
+ if(st.sw>h&&!st.hit){st.hit=1;bare?landIt(m,p.cq):strike(A,st)}else if(!bare&&st.hit){carryOn(A,st,h);chew(m,st,h,A)}
  // On the beat, or late: the next one cuts this one short, but never the follow-through. A finisher always plays out
  if(p.nx&&st.hit&&p.nq&&m.l&&(bare?p.tc>.05:whenOf(st.sw,h)>1.46)&&ok){startMove(A,st,p.nx,p.nq);return}
  if(st.sw>=1){st.sw=-1;p.fs=0;p.cbt=bare?1.1:.5;if(ok&&p.nx)startMove(A,st,p.nx,p.nq)}}
-// the saw stays in and bites again
-function chew(m,st,h){const p=S.p,B=st.blow;if(!m.ticks||!B||p.tk>=m.ticks||whenOf(st.sw,h)<1+.13*(p.tk+1))return;p.tk++;let n=0;for(const e of B.got)if(!e.dead){hurtFoe(e,B.m*.45,{...B.o,kb:0,stun:.2});n++}if(n){fx.shake(1.6);snd('hit');snd('flesh')}}
+// the saw stays in and bites again, and a second blade follows the first
+function chew(m,st,h,A){const p=S.p,B=st.blow,most=(m.ticks||0)+(A.w.ticks||0);if(!most||!B||p.tk>=most||whenOf(st.sw,h)<1+.13*(p.tk+1))return;p.tk++;let n=0;for(const e of B.got)if(!e.dead){hurtFoe(e,B.m*.45,{...B.o,kb:0,stun:.2});n++}if(n){fx.shake(1.6);snd('hit');snd('flesh')}}
 // the bonus for clicking in time
 const inTime=p=>(p.cq===2?BEAT.bonus:1)*(1+BEAT.gain*(p.heat||0));
 // The beat, under your feet while a string is open. The mark runs along it: hit the bright part to flow straight on. The rust-coloured part is the pause.

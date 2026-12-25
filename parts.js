@@ -1,10 +1,10 @@
 // ===== PARTS: tearing limbs off machines, grafting them on, and running every arm the rig carries =====
-// str = how hard the arm hits, rt = how fast it works. aff = bonus the whole rig gets. Boss parts are listed last.
+// str = how hard the arm hits, rt = how fast it works. w = the arm ends in this instead of a hand. aff = bonus the whole rig gets. Boss parts are listed last.
 const ARMS={
- tick:{name:'Scout Foreleg',str:.85,rt:1.3,aff:['spd',4]},welder:{name:'Butcher Arm',str:1,rt:1.08,aff:['tear',15]},riveter:{name:'Gunner Arm',str:.95,rt:1.05,aff:['gun',10]},
+ tick:{name:'Scout Foreleg',str:.85,rt:1.3,aff:['spd',4]},welder:{name:'Butcher Arm',str:1,rt:1.08,aff:['tear',15],w:'armblade'},riveter:{name:'Gunner Arm',str:.95,rt:1.05,aff:['gun',10],w:'armgun'},
  breacher:{name:'Ram Arm',str:1.25,rt:.82,aff:['demo',25]},bulwark:{name:'Guard Arm',str:1.08,rt:.95,aff:['guard',5]},drone:{name:'Lineman Pod Arm',str:.9,rt:1.12,aff:['reload',12]},
  longblade:{name:'Long Arm',str:1.12,rt:1,aff:['crit',5]},twinblade:{name:'Twin Arm',str:.92,rt:1.22,aff:['rate',7]},hare:{name:'Shield Forearm',str:1,rt:1.1,aff:['tear',18]},whitehare:{name:'Steady Arm',str:1.02,rt:1,aff:['gun',14]},
- foreman:{name:"Foreman's Arm",str:1.35,rt:.85,aff:['demo',50]},governor:{name:"Governor's Arm",str:1.15,rt:1.12,aff:['gun',22]},deepwell:{name:"Deepwell's Arm",str:1.45,rt:.82,aff:['hp',12]}};
+ foreman:{name:"Foreman's Arm",str:1.35,rt:.85,aff:['demo',50]},governor:{name:"Governor's Arm",str:1.15,rt:1.12,aff:['gun',22],w:'armchain'},deepwell:{name:"Deepwell's Arm",str:1.45,rt:.82,aff:['hp',12],w:'armdrill'}};
 const HEADS={
  welder:{name:'Butcher Head',aff:['tear',18]},riveter:{name:'Gunner Eye',aff:['gun',12]},breacher:{name:'Ram Skull',aff:['hp',10]},bulwark:{name:'Guard Mask',aff:['guard',7]},
  longblade:{name:'Round Lens',aff:['crit',7]},twinblade:{name:'Narrow Lens',aff:['rate',9]},hare:{name:'Hare Ears',aff:['spd',8]},whitehare:{name:'White Hare Ears',aff:['gun',15]},
@@ -17,7 +17,9 @@ const PARTS={arm:ARMS,head:HEADS,leg:LEGS},baseOf=k=>k.split('+')[0]; // 'welder
 const SOCK={weapon:'Right hand',weapon2:'Left hand',weapon3:'Right back hand',weapon4:'Left back hand',arm1:'Right arm',arm2:'Left arm',arm3:'Right back arm',arm4:'Left back arm',head:'Head',legs:'Legs',plating:'Plating',boiler:'Battery',module:'Module'};
 const FITS={weapon:['weapon','weapon2','weapon3','weapon4'],arm:['arm3','arm4','arm2','arm1'],head:['head'],leg:['legs'],plating:['plating'],boiler:['boiler'],module:['module']};
 const HANDS=['weapon','weapon2','weapon3','weapon4'],OFF=[1,.35,.28,.28];  // damage share of each hand
-const hasArm=k=>k==='weapon3'?!!S.p.eq.arm3:k==='weapon4'?!!S.p.eq.arm4:true;
+// what an arm ends in instead of a hand. Such an arm can't hold anything else
+const builtIn=i=>{const f=S.p.eq['arm'+(i+1)]?.from;return f?ARMS[baseOf(f)]?.w||'':''};
+const hasArm=k=>{const i=HANDS.indexOf(k);return i<0||!builtIn(i)&&(i<2||!!S.p.eq['arm'+(i+1)])};
 const sockets=it=>FITS[it.slot].filter(hasArm),bestSock=it=>{const l=sockets(it);return l.find(k=>!S.p.eq[k])||l[0]};
 function mkPart(slot,from,lvl,rar){const P=PARTS[slot][baseOf(from)],it={id:++S.id,slot,from,rar,lvl,aff:[]};finish(it,rar);it.name=P.name;const q=1+.07*rar;
  if(slot==='arm'){it.str=+(P.str*q).toFixed(2);it.rt=P.rt;it.val=round(10*RAR[rar].m*pow(lvl))}else it.val=0;
@@ -25,9 +27,9 @@ function mkPart(slot,from,lvl,rar){const P=PARTS[slot][baseOf(from)],it={id:++S.
 const bigMag=w=>w.mag&&rank('mag')?{...w,mag:ceil(w.mag*(1+.2*rank('mag')))}:w; // Deep Magazines
 // everything about each hand, worked out once per gear change
 let setWas='';
-function armStats(g){const p=S.p,away=!!p.fist,held_=k=>away?null:p.eq[k],two=!held_('weapon2');D.two=two;D.arms=[];
- HANDS.forEach((k,i)=>{const it=held_(k),arm=p.eq['arm'+(i+1)];if(i===1&&two||i>1&&!arm)return;const type=it?it.type:i?'claw':'fist',w=bigMag(WEAPONS[type]),gun=w.kind==='gun';
-  D.arms.push({i,type,w,from:arm?.from,rate:arm?.rt||1,dmg:(it?it.val:i?arm.val:10*pow(p.lvl))*D.might*(gun?1+g('gun'):1)*(arm?.str||1)*OFF[i]*(i===0&&two&&it?1.2:1)})});
+function armStats(g){const p=S.p,away=!!p.fist,own=i=>away?'':builtIn(i),held_=k=>away||builtIn(HANDS.indexOf(k))?null:p.eq[k],two=!held_('weapon2')&&!own(1);D.two=two;D.arms=[];
+ HANDS.forEach((k,i)=>{const it=held_(k),arm=p.eq['arm'+(i+1)];if(i===1&&two||i>1&&!arm)return;const w_=own(i),type=w_||(it?it.type:i||own(1)&&WEAPONS[own(1)].kind!=='gun'?'claw':'fist'),w=bigMag(WEAPONS[type]),gun=w.kind==='gun'; // a sword arm on the left and nothing on the right: that hand goes for them with its fingers
+  D.arms.push({i,type,w,from:arm?.from,rate:arm?.rt||1,dmg:(w_?arm.val:it?it.val:i&&arm?arm.val:10*pow(p.lvl))*D.might*(gun?1+g('gun'):1)*(arm?.str||1)*OFF[i]*(i===0&&two&&(it||w_)?1.2:1)})});
  // every melee arm swings on the same beat: the first one leads, the rest follow it. The beat is the average of their weapons
  const M=D.arms.filter(isMelee);D.lead=M[0]||null;D.beat=M.length?M.reduce((n,A)=>n+A.w.swing/A.rate,0)/M.length:1;
  // which moves you fight with: bare hands, one weapon, one in each hand, or three and four at once
@@ -35,23 +37,24 @@ function armStats(g){const p=S.p,away=!!p.fist,held_=k=>away?null:p.eq[k],two=!h
  if(setWas!==D.set){setWas=D.set;p.sw=-1;p.pw=0;p.fs=0;for(const i in p.ar)p.ar[i].sw=-1;endString()} // a new set of moves: whatever swing was under way is over
  rigFit(p.eq.head?.from,p.eq.legs?.from,[1,2,3,4].map(i=>p.eq['arm'+i]?.from))}
 const isMelee=A=>A.w.kind!=='gun';
-const armDps=A=>{if(A.type==='fist')return fistDps();if(!isMelee(A))return A.dmg*A.w.dmg*(A.w.n||1)*D.rate*A.rate/(A.w.swing+(A.w.mag?A.w.rl/A.w.mag/D.reload:0))*(1+D.crit);
+const armDps=A=>{if(A.type==='fist')return fistDps();if(!isMelee(A)){const w=A.w,u=w.burst||1,s=w.swing/D.rate/A.rate,q=w.mag/u;return A.dmg*w.dmg*(w.n||1)*u*q/(s*(q-1)+max(s,s*w.hit+w.rl/D.reload))*(1+D.crit)}
  const C=leftString(D.set==='fist'?'blade':D.set),t=C.reduce((n,m)=>n+(m.time||1),0);return A.dmg*A.w.dmg*C.reduce((n,m)=>n+(m.dmg||1)*(m.name?A.w.fin*D.fin:1),0)*D.rate/(D.beat*t)*(1+D.crit)},dps=()=>D.arms.reduce((n,A)=>n+armDps(A),0);
 
 // ---- the arms at work. Hand 0 keeps its swing on the hero itself, the others in p.ar ----
 const armState=i=>i?((S.p.ar||(S.p.ar={}))[i]||(S.p.ar[i]={sw:-1,hit:0,cb:0,cbt:0,ct:0,face:0})):S.p;
 function reload(st,A){if(A.w.mag&&!(st.rl>0)&&st.am<A.w.mag){st.rl=A.w.rl;snd('mag')}}
 function armStep(A,fire,dt){const p=S.p,st=armState(A.i),w=A.w,gun=w.kind==='gun',boost=D.rate*(p.ov?1.3:1),main=!A.i;
- if(st.ty!==A.type){st.ty=A.type;st.am=w.mag||0;st.rl=0;st.sw=-1}
+ if(st.ty!==A.type){st.ty=A.type;st.am=w.mag||0;st.rl=0;st.sw=-1;st.bu=0}
  if(!main){st.ct=max(0,st.ct-dt);
   if(A.i>1&&gun){const t=target(w.v*w.life*.9),wish=t?atan2(t.y-p.y,t.x-p.x):p.face;st.face+=angDiff(wish,st.face)*min(1,dt*14);st.t=!!t}else st.face=p.face}
  st.act=st.sw>=0||fire&&!(st.rl>0)?.5:max(0,(st.act||0)-dt); // how long the weapon stays up after use
  if(!gun){A===D.lead?stringStep(A,st,fire,dt):follow(A,st,armState(D.lead.i),D.lead);return}
  if(st.rl>0&&(st.rl-=dt*D.reload)<=0){st.rl=0;st.am=w.mag;snd('mag')}
  if(st.am<=0)reload(st,A);
- if(fire&&st.sw<0&&fresh()&&!(p.kt>0)&&!(p.par>0)&&!(p.dash>0)&&!(p.fx>0)&&!(p.jump>0)&&!(st.rl>0)){p.gd=0;if(main){p.pf=0;want.shot=0;p.pw=0}st.sw=0;st.hit=0;st.n=(st.n||0)+1;spend(w.sta*(A.i>1?.3:1))}
+ if(fire&&st.sw<0&&fresh()&&!(p.kt>0)&&!(p.par>0)&&!(p.dash>0)&&!(p.fx>0)&&!(p.jump>0)&&!(st.rl>0)){p.gd=0;if(main){p.pf=0;want.shot=0;p.pw=0}st.sw=0;st.hit=0;st.n=(st.n||0)+1;if(w.charge)snd('railup');spend(w.sta*(A.i>1?.3:1))}
+ if(st.bu>0&&(st.bt-=dt)<=0){st.bu--;st.bt=w.gap;if(st.am>0){st.am--;strike(A,st)}else st.bu=0} // the rest of a burst
  if(st.sw<0)return;
- st.sw+=dt*boost/(w.swing/A.rate);if(st.sw>w.hit&&!st.hit){st.hit=1;st.am--;strike(A,st)}
+ st.sw+=dt*boost/(w.swing/A.rate);if(st.sw>w.hit&&!st.hit){st.hit=1;st.am--;st.bu=(w.burst||1)-1;st.bt=w.gap;strike(A,st)}
  if(st.sw>=1)st.sw=fire&&st.am>0&&!(st.rl>0)?-.001:-1}
 // the other melee arms: wherever the leading swing is, they are at the same point of theirs, so every blade lands together
 function follow(A,st,ld,L){if(ld.sw<0){st.sw=-1;return}if(st.n!==ld.n||st.sw<0){st.n=ld.n;st.hit=ld.hit}const t=whenOf(ld.sw,hitOf(L));st.sw=t<1?t*A.w.hit:A.w.hit+(t-1)*(1-A.w.hit);if(ld.hit&&!st.hit){st.hit=1;strike(A,st)}else if(st.hit)carryOn(A,st,A.w.hit)}
@@ -62,8 +65,8 @@ const clearTo=(p,e)=>{const d=hypot(e.x-p.x,e.y-p.y);return d<16||ray(p.x,p.y,at
 function stepIn(L){const p=S.p,a=p.face;let room=1e9;for(const e of S.E){if(e.dead||e.st==='under')continue;const d=hypot(e.x-p.x,e.y-p.y);if(abs(angDiff(atan2(e.y-p.y,e.x-p.x),a))<.7)room=min(room,d-FOES[e.k].r-13)}
  L*=p.mA==null?1:1+.35*cos(p.mA-a);L=min(L,max(12,room*9.6));p.vx+=cos(a)*L;p.vy+=sin(a)*L}
 function strike(A,st){const p=S.p,w=A.w,a=st.face,main=A.i===0||A===D.lead,gun=w.kind==='gun',pw=!gun&&p.pw,bare=D.set==='fist',C=gun?null:pw?POWER:moveNow(p)||{},mv=st.lm,fin=!gun&&!pw&&!!(C.name||C.fin),m=A.dmg*w.dmg*p.pow*(gun?1:inTime(p)*(fin?w.fin*D.fin:1)*(bare?1:C.dmg||1)),bd=w.demo*D.demo*(fin?1.6:pw?POWER.demo:1)*(main?1:.6),heavy=A.type==='hammer'||fin||pw,k=main?1:.45,tear=w.tear;
- if(gun){const n=w.n||1,L=A.i<2?aimLock():null;for(let q=0;q<n;q++)shot(p.x+cos(a)*8,p.y+sin(a)*8,a+(n>1?(q/(n-1)-.5)*w.sp*2+rr(-.05,.05):rr(-w.sp,w.sp)),w.v*(n>1?rr(.85,1.1):1),m,0,{life:w.life,b:bd,r:3,kb:w.kb,tear,pc:w.pc,he:w.he,ty:A.type}),L&&lockShot(S.shots[S.shots.length-1],L,n===1);
-  p.vx-=cos(a)*w.rec*k;p.vy-=sin(a)*w.rec*k;fx.kick(a+PI,w.shake*k);if(w.shake>3)fx.shake(w.shake*k);fx.gunfire(A.i,a,A.type);snd(A.type);return}
+ if(gun){const n=w.n||1,L=A.i<2?aimLock():null;for(let q=0;q<n;q++)shot(p.x+cos(a)*8,p.y+sin(a)*8,a+(n>1?(q/(n-1)-.5)*w.sp*2+rr(-.05,.05):rr(-w.sp,w.sp)),w.v*(n>1?rr(.85,1.1):1),m,0,{life:w.life,b:bd,r:3,kb:w.kb,tear,pc:w.pc,he:w.he,ty:A.type,wall:w.wall,hook:w.hook&&A.i<2?1:0,back:w.back,quiet:w.quiet,stun:w.stun}),L&&lockShot(S.shots[S.shots.length-1],L,n===1);
+  p.vx-=cos(a)*w.rec*k;p.vy-=sin(a)*w.rec*k;fx.kick(a+PI,w.shake*k);if(w.shake>3)fx.shake(w.shake*k);fx.gunfire(A.i,a,A.type,n);snd(A.type);return}
  const seen=new Set,spin=!!ROUND[mv],slam=mv==='slam',thrust=!!THRUST[mv]||w.kind==='thrust'&&!C.wide,reach=w.reach*(bare?1:C.reach||1)*(fin?D.reach:1),arc=C.wide||w.arc*(bare?1:C.arc||1);let any=0,hits=0;
  const o={from:p,kb:w.kb*(pw?POWER.kb:(bare?1:C.kb||1)*(fin?1.5:1))*k,heavy:heavy&&main,stun:pw?POWER.stun:max(bare?0:C.stun||0,fin?.35:0),tear,fin:fin||pw,hd:C.head};
  const got=new Set,land=e=>{got.add(e);hurtFoe(e,m,aimFor(e,o));hits++};st.blow={m,o,got,t:1};
