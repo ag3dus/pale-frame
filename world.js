@@ -45,12 +45,12 @@ function arenaReset(){S.arena.forEach((m,i)=>{const n=(AR.y+floor(i/AR.w))*W+AR.
 function setGate(shut){for(let j=-1;j<2;j++)for(let i=0;i<2;i++){const x=AR.x+i,y=AR.y+AR.h/2+j;S.t[y*W+x]=shut?GATE:0;S.hp[y*W+x]=shut?Infinity:0;redraw(x,y)}pathOld=true}
 
 // sz: '' standard, 's' light, 'b' heavy
-function foe(k,x,y,lvl,elite,sz=dbg.size??(d=>d.boss||!MECH[k]||k==='kettle'?'':random()<(elite?.12:.22)?'s':random()<(elite?.45:.28)?'b':'')(FOES[k])){const d=FOES[k],m=(elite?3.2:1)*(BUILD[sz]?.hp||1)*(d.boss?1+.12*S.tier:1);const hp=round(d.hp*pow(lvl)*m*(d.boss?HARD.boss:HARD.hp*(S.tier?1:HARD.ramp[S.zone])));
+function foe(k,x,y,lvl,elite,sz=dbg.size??(d=>d.boss||!MECH[k]||k==='kettle'?'':random()<(elite?.12:.22)?'s':random()<(elite?.45:.28)?'b':'')(FOES[k])){const d=FOES[k],m=(elite?3.2:1)*(BUILD[sz]?.hp||1)*(d.boss?1+.12*S.tier:1);const hp=round(d.hp*pow(lvl)*m*(d.boss?HARD.boss:HARD.hp*(S.tier?1:HARD.ramp[S.zone]??1)));
  return{k,x,y,lvl,el:elite||'',sz,hp,mx:hp,st:'idle',tm:0,wait:rr(.4,1.6),dir:random()*6,vx:0,vy:0,fl:0,wk:0,stun:0}}
 
 // ---- blocks ----
 let pathOld=true,field=null;
-function hurtTile(x,y,d,mine){
+function hurtTile(x,y,d,mine){if(S.zone===TOWN)return at(x,y);
  const m=at(x,y);if(m<=0)return 0;const i=y*W+x;
  if(m===HULL||m===GATE){fx.bits(x*T+8,y*T+8,['#ffffff','#ffd98a'],2);return m}
  S.hp[i]-=d;const dead=S.hp[i]<=0;fx.tile(x,y,m,dead);if(dead)lightMoved(x,y);

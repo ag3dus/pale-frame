@@ -166,7 +166,7 @@ function quarry(e){const p=S.p,as=(o,fake)=>({x:o.x,y:o.y,over:0,face:0,sw:-1,ux
  if(e.ally>0){let b=null,m=230;for(const o of S.E)if(o!==e&&mean(o)&&(o.st!=='idle'||gapTo(o,e)<70)){const d=gapTo(o,e);if(d<m&&sees(e,o)){m=d;b=o}}return b?as(b,'foe'):as(p,'friend')}
  const hid=unseen()||e.lost_>0||foils.length&&inFoil(e);if(!hid){const l=e.ls||(e.ls={x:0,y:0});l.x=p.x;l.y=p.y;e.lk=0;if(p.dig>0)return p}
  let b=null,m=hid?200:gapTo(p,e)*1.6+30;for(const o of lures){const d=gapTo(o,e);if(d<m&&d<200){m=d;b=as(o,'decoy')}}
- if(turnedN)for(const o of S.E)if(o.ally>0&&!o.dead){const d=gapTo(o,e)*1.3;if(d<min(m,120)){m=d;b=as(o,'foe')}}
+ if(turnedN)for(const o of S.E)if(o.ally>0&&!o.dead&&!(o.lie>0)){const d=gapTo(o,e)*1.3;if(d<min(m,120)){m=d;b=as(o,'foe')}}
  return b||(hid?as(e.ls||spotted,'spot'):p)}
 // a blow on whatever it is that isn't you
 function dent(o,d,e){if(o.k==='decoy'){o.hp--;o.hit=.12;fx.bits(o.x,o.y-14,['#dfeae6','#9fb8b4'],5);snd('clank')}else if(!o.dead)hurtFoe(o,d*RULES.turned,{from:e,kb:70,tear:.8})}
@@ -180,7 +180,7 @@ function sideBlow(e){if(!lures.length&&!turnedN||e.hitO===e.sc0||e.sw&&e.sc<STRO
 // the things a class puts on a machine: a charge, a running wound, a turned head
 function marksOn(e,dt){if(e.lost_>0)e.lost_-=dt;if(e.vol>0){e.vol-=dt;if(random()<dt*5)fx.arc(e.x-6,e.y-rr(4,24),e.x+6,e.y-rr(4,24))}if(e.wd>0){e.wd-=dt;hurtFoe(e,e.wdD*dt,{quiet:1});if(e.wd<=0)e.wdD=0;if(random()<dt*14)fx.blood(e.x,e.y,random()*6,1,14);if(e.dead)return true}
  if(e.ally>0&&(e.ally-=dt)<=0){e.ally=0;for(let k=0;k<8;k++)fx.arc(e.x+rr(-9,9),e.y-rr(0,30),e.x+rr(-9,9),e.y-rr(0,30));fx.puff(e.x,e.y-10,6);snd('snap');e.hp=0;kill(e,{blast:1});return true}
- if(e.ally>0&&random()<dt*4)fx.arc(e.x-4,e.y-rr(16,30),e.x+4,e.y-rr(16,30));return false}
+ if(e.ally>0&&!e.dog&&random()<dt*4)fx.arc(e.x-4,e.y-rr(16,30),e.x+4,e.y-rr(16,30));return false}
 // it lost you: it goes to where you were, looks around, and after a while it switches off again
 function search(e,p,d,s,dt,go){if(d>15&&(e.lk||0)<.4){go();return}e.lk=(e.lk||0)+dt;e.dir+=sin(e.lk*3.2+(e.x%6))*dt*2.6;if(e.lk>2.6){e.lk=0;e.st='idle';e.hold=false;fx.num(e.x,e.y-16,'?','#9fb8b4',1)}}
 
@@ -236,7 +236,7 @@ function drawBolts(rt){bolts=bolts.filter(b=>{const p=S.p,P=b.P.map(q=>!q?[p.x+(
 function drawDevFloor(){for(const o of S.dev||[]){if(o.k==='burn'){const P=o.P;for(let i=0;i<P.length;i++){const[x,y,t]=P[i],a=P[i-1],u=min(1,t/1.2);if(a&&hypot(a[0]-x,a[1]-y)<16)for(const[w,c,al]of[[5,'#2f6ea6',.3],[3,'#8fc4ea',.6],[1,'#f2faff',1]]){g.globalAlpha=al*u;const n=ceil(hypot(a[0]-x,a[1]-y));for(let k=0;k<n;k++)box(c,mix(a[0],x,k/n)+(still?0:rr(-1.2,1.2))-w/2,mix(a[1],y,k/n)+(still?0:rr(-1.2,1.2))-w/2,w,w)}}g.globalAlpha=1}
   if(o.k==='well'&&o.u>=1){const R=o.R,t=clock*2.2;g.globalAlpha=.5;for(let k=0;k<3;k++){const q=R*(1-((t*.35+k/3)%1));circ(o.x,o.y,q,'#7fb2d6',1)}g.globalAlpha=.24;disk(o.x,o.y,18,'#0d141a');g.globalAlpha=1}}
  const p=S.p;if(p.dig>0){const u=.5+.5*sin(clock*6);g.globalAlpha=.35+.3*u;circ(p.x,p.y+3,17+u*2,'#ffb35c',1);g.globalAlpha=1;for(let k=0;k<4;k++){const a=k*PI/2+PI/4,x=round(p.x+cos(a)*13),y=round(p.y+4+sin(a)*8);box(INK,x-3,y-9,6,11);box(RAMP.steel[1],x-2,y-8,4,8);box(RAMP.steel[0],x-2,y-8,1,8);box(RAMP.haz[1],x-2,y-6,4,2)}}
- for(const e of S.E)if(!e.dead&&e.ally>0&&shown(e)){g.globalAlpha=.75;circ(e.x,e.y+3,FOES[e.k].r+7,'#7fd0ec',1);g.globalAlpha=1}}
+ for(const e of S.E)if(!e.dead&&e.ally>0&&shown(e)){g.globalAlpha=.75;circ(e.x,e.y+3,FOES[e.k].r+7,e.dog?'#c9954a':'#7fd0ec',1);g.globalAlpha=1}}
 const slabPic=(()=>{let im;return()=>{if(im)return im;im=mk(24,18);const c=im.getContext('2d'),b=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};b(INK,2,2,20,14);b(INK,0,5,24,8);b('#807f75',3,3,18,12);b('#807f75',1,6,22,6);b('#9b998c',3,3,18,2);b('#9b998c',1,6,3,2);b('#5f5e55',3,12,18,3);b('#504f47',9,5,1,7);b('#504f47',10,9,5,1);b(RUST[0],4,8,3,1);b(RUST[1],16,5,3,1);return im}})();
 // what stands or flies: sorted in with the machines
 function devLayer(L,vis){for(const o of S.dev||[]){if(o.k==='burn'||!vis(o.x,o.y,70))continue;

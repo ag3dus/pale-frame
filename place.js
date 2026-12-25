@@ -134,8 +134,8 @@ function floorTile(c,n,x,y,X,Y,f){const Z=ZONES[S.zone],K_=LOOKS[S.zone],put=(k,
 // what lies about on a floor: grit, cracks, weeds, stains
 function litterTile(c,n,x,y,X,Y,f){const Z=ZONES[S.zone],q=(col,a,b,w,h)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h)},wet=f===FL.WATER||f===FL.LAVA||f===FL.GRID||f>=13&&f<=16,rail=f>=5&&f<=7;if(wet)return;
  const s=rnd(x>>1,y>>1,21);if(f===1||f===3||f===8){c.globalAlpha=.24;if(s<.2)q(LINE_,0,0,16,16);else if(s<.34)q('#5b4630',rnd(x,y,22)*6,2,10,12);c.globalAlpha=1}
- if(rnd(x,y,23)<(rail?.05:f===4||f===11?.09:.12))for(let k=0;k<7;k++){const a=floor(rnd(x,y,k+30)*13),b=floor(rnd(x,y,k+40)*13),w=1+floor(rnd(x,y,k+50)*3);q(LINE_,a,b+1,w+1,w);q(Z.rock[k%3],a,b,w,w);n.fillStyle=NRM(-.4,-.4);n.fillRect(X+a,Y+b,1,1);n.fillStyle=NRM(.5,.5);n.fillRect(X+a+w-1,Y+b+w-1,1,1)}
- if((f===1||f===3||f===8)&&rnd(x,y,24)<.06){c.fillStyle=LINE_;let a=2,b=3;for(let k=0;k<13;k++){c.fillRect(X+a,Y+round(b),1,1);if(k%4===0)c.fillRect(X+a,Y+round(b)+1,1,2);a++;b=clamp(b+rnd(x,k,y)*3-1.2,0,14)}}
+ if(rnd(x,y,23)<(S.zone===TOWN?rail?.05:.012:rail?.05:f===4||f===11?.09:.12))for(let k=0;k<7;k++){const a=floor(rnd(x,y,k+30)*13),b=floor(rnd(x,y,k+40)*13),w=1+floor(rnd(x,y,k+50)*3);q(LINE_,a,b+1,w+1,w);q(Z.rock[k%3],a,b,w,w);n.fillStyle=NRM(-.4,-.4);n.fillRect(X+a,Y+b,1,1);n.fillStyle=NRM(.5,.5);n.fillRect(X+a+w-1,Y+b+w-1,1,1)}
+ if((f===1||f===3||f===8)&&rnd(x,y,24)<(S.zone===TOWN?.03:.06)){c.fillStyle=LINE_;let a=2,b=3;for(let k=0;k<13;k++){c.fillRect(X+a,Y+round(b),1,1);if(k%4===0)c.fillRect(X+a,Y+round(b)+1,1,2);a++;b=clamp(b+rnd(x,k,y)*3-1.2,0,14)}}
  if(rnd(x,y,25)<(f===4?.05:f===1?.02:0))for(let k=0;k<5;k++)q(S.zone===0?'#6d6547':'#5c5a44',4+k*2,9-(k%2)*3,1,4+(k%2)*3)}
 // Solid rock. Out in the open its corners are knocked off and stones have rolled down in front of it
 function rockTile(c,n,x,y,X,Y,m,L,U,B,R){const Z=ZONES[S.zone],K_=LOOKS[S.zone],t=tex(K_.rock),u=x*T%TX,w=y*T%TX,q=(col,a,b,w,h,p,r)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h);if(p!==undefined){n.fillStyle=NRM(p,r);n.fillRect(X+a,Y+b,w,h)}};

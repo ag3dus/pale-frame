@@ -60,7 +60,7 @@ const NEXT={lead:['build',4,4],build:['drop',8],drop:['tune',8],tune:['build',8]
 let song=null,hotT=-9,hotN=0;
 const newSong=()=>({part:'groove',len:4,bar:0,step:0,heat:0,L:PART.groove});
 // 0 nobody about, 1 a fight, 2 a bad one, 3 a boss
-function heatNow(){const p=S.p;if(S.boss===1)return 3;let n=0;for(const e of S.E)if(!e.dead&&e.st!=='idle'&&hypot(e.x-p.x,e.y-p.y)<190)n+=e.el?2:e.k==='tick'||e.k==='drone'?.6:1;if(n){hotT=clock;hotN=n}return clock-hotT<1.6?hotN>=3?2:1:0}
+function heatNow(){const p=S.p;if(S.boss===1)return 3;let n=0;for(const e of S.E)if(!e.dead&&e.st!=='idle'&&!e.ally&&!FOES[e.k].post&&hypot(e.x-p.x,e.y-p.y)<190)n+=e.el?2:e.k==='tick'||e.k==='drone'?.6:1;if(n){hotT=clock;hotN=n}return clock-hotT<1.6?hotN>=3?2:1:0}
 function go(m,part,len,bar=0){m.part=part;m.bar=bar;m.len=bar+len;m.L={...PART[part]};if(m.heat>1&&part!=='build')m.L.clap=1;if(m.heat)m.L.big=1}
 function turnBar(m,h){const was=m.heat;m.bar++;m.heat=h;
  if(!h){if(was||m.bar>=m.len)go(m,'groove',4)}                                             // it's over: everything but the kick and bass stops

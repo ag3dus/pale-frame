@@ -33,7 +33,7 @@ const ofHands=(m,f)=>m.arm==='L'?f(1):m.arm==='R'?f(0):(f(0)+f(1))/2;
 const fistDmg=m=>ofHands(m,handVal)*D.might*D.melK*(1+.2*rank('knuck'))*WEAPONS.fist.dmg*m.dmg;
 const fistDps=()=>{let d=0,t=0;for(const m of leftString('fist')){d+=fistDmg(m)*(m.fin?D.fin:1);t+=m.end/ofHands(m,handRate)}return d/t*D.rate*(1+D.crit)};
 // put your weapons away, or take them out again
-function drawFists(){const p=S.p;if(p.over||cut||rip||p.sw>=0||locked()||lent||p.dash>0||p.fx>0)return;if(!armed_())return toast('Your hands are already empty');p.fist=p.fist?0:1;endString();stats();snd('gear');toast(p.fist?'Weapons away. Fists up':'Weapons out')}
+function drawFists(){const p=S.p;if(p.over||cut||rip||p.sw>=0||locked()||lent||p.dash>0||p.fx>0)return;if(truce())return toast('Weapons stay down here. The pen is at the bottom left');if(!armed_())return toast('Your hands are already empty');p.fist=p.fist?0:1;endString();stats();snd('gear');toast(p.fist?'Weapons away. Fists up':'Weapons out')}
 
 // does the fist (or the foot) on the screen touch this machine as it lands?
 function fistMeets(p,m,e){const k=poseOf(p.mv),H=quad(p.face,heroQ),[w,y0,y1]=bodyBox(e);if(hypot(e.x-p.x,e.y-p.y)>60)return false;

@@ -22,7 +22,7 @@ Progress is saved in the browser, on the device you play on.
 | Parry | Middle click, C, or V |
 | Guard | Keep holding the parry button |
 | Focus: the world slows down, you do not | Z |
-| Rip a part off, use | E |
+| Rip a part off, talk, read, use | E |
 | Slow-motion slicing on a nearly dead machine | F |
 | Dose, which heals you | Q |
 | Reload | R |
@@ -97,6 +97,23 @@ Some of what breaks can be used:
 - Broken transformers and cut cables electrify any water they touch.
 - Lamp posts and pylons fall away from the blow that broke them, and crush whatever they land on.
 
+## The Landing
+
+Between stages the lift stops at the Landing, a small settlement of machines that nobody gives orders to. Any depot also takes you there in the middle of a stage, and brings you back to the same spot with everything as you left it.
+
+| Who | Where | What they want |
+| --- | --- | --- |
+| Mags | The depot | Your scrap. This is a full shop |
+| Halden | The workshop | Lit cores, sliced out of nearly dead machines |
+| Tove | The wall of tags | Name tags, dropped by marked machines |
+| Pim | The square | Fuse boxes, hidden in the stages |
+| Esk | The garden | Seed tins, hidden in the stages |
+| Corrin | By the rail car | A lost hound, who fights beside you once you have found him |
+| Brandt | The pen | A duel. First one down to a quarter of their health stops |
+| Oda | The radio booth | Tapes, from sealed vaults |
+
+Their quests pay in skill points, stat points, gear that drops nowhere else, one more dose to carry and faster energy, and the place changes as you hand things in. The pen has two practice frames, and it is the only spot on the Landing where weapons come out.
+
 ## Machines
 
 Most of what walks down there stands on two legs. Hounds do not: they circle in packs and pounce from a crouch. Mules carry a mortar that lobs shells over walls, and stamp on whatever gets close.
@@ -134,6 +151,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `sim.js` | Rules: hero, machines, bosses, loot, progress |
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
+| `town.js`, `folk.js`, `lore.js` | The Landing, the people on it with their quests, and every word they say |
 | `class.js` | The six classes: their rules, their skills, and the class page |
 | `rivals.js` | The five machines that match the classes |
 | `focus.js` | Focus mode and the two clocks it needs |

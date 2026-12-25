@@ -82,7 +82,7 @@ const STANCE={
 const FISTSUP={g:[5,4.6,2],l:[9,-4.4,2],tw:.4,ln:.6,cr:1.8,ft:[-4,4,0,0]};
 const gunLen=g_=>muzzleOf(g_,0)[0];
 const gunIn=e=>{const w=e.k==='riveter'?'armgun':MECH[e.k]?.wp==='pistol'?'pistol':'';return w&&!lost(e,'R')?w:''};
-function foeWants(e,R,dir,fwd,s,d,runs){const o=mechOf(e),st=e.st,gun=gunIn(e),blade=!!EDGES[o.wp]&&!lost(e,'R'),side=(sd,k)=>[(dir===2?sd*-4.8:.2)+k*1.7,sd*(dir===2?5.8:7),-14.6],left=e.chg>0?e.chg:(e.tm-since())/(FOES[e.k].boss?1:PACE.tempo),all=(e.tw||.5)/(FOES[e.k].boss?1:PACE.tempo),S_=STANCE,boss=FOES[e.k].boss;
+function foeWants(e,R,dir,fwd,s,d,runs){if(e.folk&&e.st!=='idle')return folkWants(e,R,dir,fwd);const o=mechOf(e),st=e.st,gun=gunIn(e),blade=!!EDGES[o.wp]&&!lost(e,'R'),side=(sd,k)=>[(dir===2?sd*-4.8:.2)+k*1.7,sd*(dir===2?5.8:7),-14.6],left=e.chg>0?e.chg:(e.tm-since())/(FOES[e.k].boss?1:PACE.tempo),all=(e.tw||.5)/(FOES[e.k].boss?1:PACE.tempo),S_=STANCE,boss=FOES[e.k].boss;
  if(st==='dead')return['dead',S_.sag,.3];
  if(st==='idle')return['off',S_.off,.3];
  if(e.rk>0)return reelT(e)<.27?['flung',S_.flung,.07]:['sag',S_.sag,.28];

@@ -21,8 +21,8 @@ fx.bisect=(e,a,n=1)=>{const o=bodyPic(e),lines=[];for(let k=0;k<n;k++){const b=n
  scatterPieces(e,o,carve(inkOf(o.im),lines),lines,n>1?120:55,a);for(let k=0;k<3;k++)fx.blood(e.x,e.y,a+rr(-1,1),14,14);fx.pool(e.x,e.y+3,14);snd('tear')};
 
 function startCut(e){const p=S.p,f=FOES[e.k],a=atan2(p.y-e.y,p.x-e.x),o=bodyPic(e);move(p,(e.x+cos(a)*(f.r+17)-p.x),(e.y+sin(a)*(f.r+14)-p.y),4.5);
- cut={e,t:CUTT,n:0,o,ink:inkOf(o.im),lines:[],pieces:[],age:[],flash:[],core:[o.core[0]+rr(-2,2),o.core[1]+rr(-2,2)],got:0,down:null,last:-1,z:0};cut.pieces=carve(cut.ink,[]);
- p.face=a+PI;p.sw=-1;p.pw=p.gd=p.run=p.lnd=p.par=p.pf=0;p.dash=0;hum(1,CUTT);p.vx=p.vy=0;letGo();if(p.camo)uncloak();for(const k in want)want[k]=0;snd('slowin');rings=[];nums=[];puffs=[];$('hud').classList.add('cutting');$('cutui').classList.add('on');$('cutui').querySelector('span').textContent=TOUCH?'Swipe to cut. Hit the lit core.':'Drag or click to cut. Hit the lit core. F to finish.'}
+ const T0=CUTT*(D.uniq.soft?1.5:1);cut={e,t:T0,T:T0,n:0,o,ink:inkOf(o.im),lines:[],pieces:[],age:[],flash:[],core:[o.core[0]+rr(-2,2),o.core[1]+rr(-2,2)],got:0,down:null,last:-1,z:0};cut.pieces=carve(cut.ink,[]);
+ p.face=a+PI;p.sw=-1;p.pw=p.gd=p.run=p.lnd=p.par=p.pf=0;p.dash=0;hum(1,T0);p.vx=p.vy=0;letGo();if(p.camo)uncloak();for(const k in want)want[k]=0;snd('slowin');rings=[];nums=[];puffs=[];$('hud').classList.add('cutting');$('cutui').classList.add('on');$('cutui').querySelector('span').textContent=TOUCH?'Swipe to cut. Hit the lit core.':'Drag or click to cut. Hit the lit core. F to finish.'}
 const cutPoint=e=>{const x=e.clientX/innerWidth*VW,y=e.clientY/innerHeight*VH,z=1+zoom+cut.z;return[cam.x+VW/2+(x-VW/2)/z,cam.y+VH/2+(y-VH/2)/z]};
 function slash(x1,y1,x2,y2){const c=cut,o=c.o;if(c.lines.length>=CUTS)return;const L=hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L,l={x:nx,y:ny,c:nx*(x1-o.x)+ny*(y1-o.y)},a=atan2(y2-y1,x2-x1),mx=o.x+o.core[0],my=o.y+o.core[1],u=(mx-x1)*cos(a)+(my-y1)*sin(a),px=x1+cos(a)*u,py=y1+sin(a)*u;
  c.flash.push({x:px,y:py,a,t:.22});c.last=c.t;c.n++;snd('slice',c.n);
@@ -37,12 +37,12 @@ function cutDown(e){cut.down=[...cutPoint(e),0]}
 function cutMove(e){const d=cut.down;if(!d)return;const[x,y]=cutPoint(e);if(hypot(x-d[0],y-d[1])>(mechOf(cut.e).big?60:30)){slash(d[0],d[1],x,y);cut.down=[x,y,1]}}
 function cutUp(e){const d=cut.down;if(!d)return;const[x,y]=cutPoint(e);cut.down=null;hypot(x-d[0],y-d[1])>7?slash(d[0],d[1],x,y):d[2]||chop(x,y)}
 function cutStep(dt){const c=cut,p=S.p;c.t-=dt;c.z+=(((mechOf(c.e).big?.35:1.1)*(still?.5:1))-c.z)*min(1,dt*9);p.inv_t=.6;for(let i=0;i<c.age.length;i++)c.age[i]+=dt;c.flash=c.flash.filter(q=>(q.t-=dt)>0);p.sw=c.last-c.t<.13&&c.last>0?D.w.hit:-1;
- $('cutui').querySelector('i').style.width=max(0,c.t/CUTT*100)+'%';$('cutui').querySelector('b').textContent=c.lines.length;if(c.t<=0||c.e.dead)endCut()}
+ $('cutui').querySelector('i').style.width=max(0,c.t/c.T*100)+'%';$('cutui').querySelector('b').textContent=c.lines.length;if(c.t<=0||c.e.dead)endCut()}
 function endCut(){const c=cut,e=c.e,p=S.p,n=c.lines.length,a=atan2(e.y-p.y,e.x-p.x);cut=null;hum(0);zoom=max(zoom,c.z);p.sw=-1;p.inv_t=.7;$('cutui').classList.remove('on');$('hud').classList.remove('cutting');if(!n||e.dead){if(!e.dead)e.stun=max(e.stun,.6);return}
  // thinner wet edges for the pieces on the floor, so you can still see what they were
  scatterPieces(e,c.o,carve(c.ink,c.lines,.3),c.lines,56+n*4,a);for(let k=0;k<min(5,n+1);k++)fx.blood(e.x,e.y,random()*6.3,9,16);fx.pool(e.x,e.y+4,16);fx.shake(9);fx.stop(.07);slowT=max(slowT,.35);snd('apart',n);
  p.torn=(p.torn||0)+1;job('limbs');fx.num(e.x,e.y-44,n+(n===1?' cut':' cuts'),'#e8b45a',1);
- if(c.got){p.hp=min(D.hp,p.hp+D.hp*.12);p.pr=min(D.pr,p.pr+25);fx.num(p.x,p.y-26,'Core taken','#ffb35c');fx.ring(p.x,p.y,22,'#ffb35c')}
+ if(c.got){coreUp();p.hp=min(D.hp,p.hp+D.hp*.12);p.pr=min(D.pr,p.pr+25);fx.num(p.x,p.y-26,'Core taken','#ffb35c');fx.ring(p.x,p.y,22,'#ffb35c')}
  if(n>=3&&!FOES[e.k].boss)dropPart(e,pick(['arm','head','leg','body']),min(3,(e.el?1:0)+(n>=9?1:0)+(random()<.2?1:0)),a);
  e.hp=0;kill(e,{from:p,sliced:n})}
 

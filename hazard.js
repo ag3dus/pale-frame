@@ -49,7 +49,8 @@ function fallStep(f,dt){const K=TALL[f.k],p=S.p;if((f.t+=dt)<K.t)return true;con
  if(f.k==='pylon'){S.jets.push({x:f.x+c*K.h*.85,y:f.y+s*K.h*.85,t:7});electrify(floor((f.x+c*K.h*.85)/T),floor((f.y+s*K.h*.85)/T))}return false}
 const tallC={};
 function tallPic(k,on){const id=k+(on?1:0);if(tallC[id])return tallC[id];const K=TALL[k],c=K.w/2;
- const im=mk(K.w,K.h),q=im.getContext('2d'),b=(col,x,y,w,h)=>{q.fillStyle=col;q.fillRect(x,y,w,h)},S_=CK.steel,I_=CK.iron,line=(x0,y0,x1,y1,w,col)=>{const n=ceil(max(abs(x1-x0),abs(y1-y0)));for(let i=0;i<=n;i++)b(col,round(x0+(x1-x0)*i/n),round(y0+(y1-y0)*i/n),w,1)};
+ const im=mk(K.w,K.h),q=im.getContext('2d'),b=(col,x,y,w,h)=>{q.fillStyle=col;q.fillRect(x,y,w,h)};if(K.d){K.d(b);return tallC[id]=im}
+ const S_=CK.steel,I_=CK.iron,line=(x0,y0,x1,y1,w,col)=>{const n=ceil(max(abs(x1-x0),abs(y1-y0)));for(let i=0;i<=n;i++)b(col,round(x0+(x1-x0)*i/n),round(y0+(y1-y0)*i/n),w,1)};
  if(k==='mast'){b(INK,c-2,8,5,40);b(S_[0],c-1,8,3,39);b(S_[1],c-1,8,1,39);b(S_[3],c+1,20,1,27);for(let y=14;y<46;y+=6)b(I_[2],c-1,y,3,1);b('#8c4a2b',c,30,1,9);b(INK,1,4,24,6);b(I_[0],2,5,22,3);b(I_[1],2,5,22,1);for(const x of[2,16]){b(INK,x-1,7,10,9);b(I_[2],x,8,8,6);b(I_[1],x,8,8,1);b(on?'#fbf3df':'#5b564a',x+1,11,6,3);b(on?'#fff8e6':'#48453c',x+1,14,6,1)}b(INK,c-3,1,7,4);b(S_[1],c-2,2,5,1);b(S_[2],c-2,3,5,2)}
  else{const y1=K.h-1,leg=(a,w,col)=>{for(const s of[-1,1])line(c+s*4-(w>1),14,c+s*a-(w>1),y1,w,col)};leg(18,4,INK);for(let i=0;i<7;i++){const y=22+i*12,A=4+(y-14)/(y1-14)*14,B=4+(y+12-14)/(y1-14)*14;line(c-A,y,c+B,min(y+12,y1-2),2,INK);line(c+A,y,c-B,min(y+12,y1-2),2,INK);b(INK,c-A,y-1,A*2,3)}
   for(let i=0;i<7;i++){const y=22+i*12,A=4+(y-14)/(y1-14)*14,B=4+(y+12-14)/(y1-14)*14;line(c-A,y,c+B,min(y+12,y1-2),1,I_[1]);line(c+A,y,c-B,min(y+12,y1-2),1,I_[0]);b(S_[0],c-A,y,A*2,1)}

@@ -210,7 +210,55 @@ const GEARART={
 .33333..C..C..33333.
 .67..............67.
 5667............5667
-.77..............77.`};
+.77..............77.`,
+ 'Roll Call':`
+.....66666666666......
+....6...........6.....
+...6.............6....
+...67............67...
+.111111111..111111111.
+122aa88aab3122aa88aab3
+12a88888ab312a88888ab3
+12aaaaaaab312aaaaaaab3
+12a8888aab312a888888b3
+12aaaaaaab312aaaaaaab3
+12a88888ab312a8888aab3
+12aaaaaaab312aaaaaaab3
+12a888aaab312a88888ab3
+122bbbbbb23122bbbbbb23
+.333333333..333333333.`,
+ 'Soft Hands':`
+....11...11...11......
+...12a3.12a3.12a3.....
+...12b3.12b3.12b3.....
+...1LL3.1LL3.1LL3.....
+...12b3.12b3.12b3.11..
+...12b3.12b3.12b312a3.
+...1LL3.1LL3.1LL312b3.
+...12222222222223LL3..
+...12aaaaaaaaaab2b3...
+...12aLLLLLLLLab233...
+...12bLLLLLLLLbb23....
+...122bbbbbbbbb233....
+....1hihihihihih3.....
+....1ihihihihihi3.....
+.....56666666677......
+.....56666666677......`,
+ "Headsman's Belt":`
+.11111.111111111.11111.
+12aaab12aaaaaaab12aaab3
+12a88b12a555555b12a88b3
+12a88b12a5RRRR6b12a88b3
+12a88b12a5R..R6b12a88b3
+12a88b12a5RRRR6b12a88b3
+12a88b12a566666b12a88b3
+12bbbb12bbbbbbbb12bbbb3
+.33333.333333333.33333.
+..67....6677766....67..
+..67....67i7i76....67..
+........67i7i76........
+........67i7i76........
+.........77777.........`};
 // letters to a picture, with the dark edge round it
 function inkPic(s){const R=s.split('\n').slice(1),h=R.length,w=max(...R.map(r=>r.length)),c=mk(w+2,h+2),x=c.getContext('2d'),on=(i,j)=>{const q=R[j]?.[i];return q&&q!=='.'&&q!==' '};
  for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++){const col=on(i,j)?GEARINK[R[j][i]]||gunColor(R[j][i],i,j,0,0):[-1,0,1].some(a=>[-1,0,1].some(b=>on(i+a,j+b)))?LINE:0;if(col){x.fillStyle=col;x.fillRect(i+1,j+1,1,1)}}return c}

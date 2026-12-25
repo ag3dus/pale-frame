@@ -10,12 +10,12 @@ function fan(x0,y0,R,N,mark,stop=opaque){const P=new Float32Array(N*2),i0=floor(
   for(;;){if(tx<ty){t=tx;tx+=ax;i+=sx}else{t=ty;ty+=ay;j+=sy}if(t>=R){t=R;break}if(stop(i,j))break;mark.add(j*W+i)}P[k*2]=x0+dx*t;P[k*2+1]=y0+dy*t}
  return P}
 // blocks that face any of those open tiles are lit as whole blocks, so rooms keep their walls
-function faces(open){const w=new Set;for(const n of open){const x=n%W,y=(n-x)/W;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((i||j)&&at(x+i,y+j)>0)w.add((y+j)*W+x+i)}return w}
+function faces(open){const w=new Set,front=new Set;for(const n of open){const x=n%W,y=(n-x)/W;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((i||j)&&at(x+i,y+j)>0){w.add((y+j)*W+x+i);const b=j<0&&!i&&builtOn(x+i,y+j);if(b&&BUILT[b.k].whole)front.add(b)}}for(const b of front)for(let j=0;j<BUILT[b.k].h;j++)for(let i=0;i<BUILT[b.k].w;i++)w.add((b.y+j)*W+b.x+i);return w}
 function litPath(P,walls){const q=new Path2D;q.moveTo(P[0],P[1]);for(let k=2;k<P.length;k+=2)q.lineTo(P[k],P[k+1]);q.closePath();for(const n of walls)q.rect(n%W*T,floor(n/W)*T,T,T);return q}
 const los={x:-1,y:-1,path:null,P:null};let losOld=true;
 function look(){const p=S.p;if(!losOld&&los.path&&hypot(p.x-los.x,p.y-los.y)<.4)return;losOld=false;const open=new Set,P=fan(p.x,p.y,VIEWR,720,open),walls=faces(open);vt.fill(0);for(const n of open)vt[n]=1;for(const n of walls)vt[n]=1;los.x=p.x;los.y=p.y;los.P=P;los.path=litPath(P,walls)}
 const inView=(x,y)=>{const i=floor(x/T),j=floor(y/T);return i>=0&&j>=0&&i<W&&j<H&&!!vt[j*W+i]};
-const shown=e=>!!FOES[e.k].boss||hypot(e.x-S.p.x,e.y-S.p.y)<34||inView(e.x,e.y);
+const shown=e=>S.zone===TOWN||!!FOES[e.k].boss||hypot(e.x-S.p.x,e.y-S.p.y)<34||inView(e.x,e.y);
 // what has been seen stays on the map
 function see(){look();let n=0;for(let i=0;i<W*H;i++)if(vt[i]&&!S.seen[i]){S.seen[i]=1;n=1}if(n){mapOld=true;fogPaint()}}
 function fogPaint(){sc.clearRect(0,0,W,H);sc.fillStyle='#fff';for(let i=0;i<W*H;i++)if(S.seen[i])sc.fillRect(i%W,floor(i/W),1,1)}
@@ -44,10 +44,10 @@ function keyLight(p){let b=null,m=1e9;for(const l of lamps){const d=hypot(l.x-p.
 
 function radial(c,x,y,r,stops){const q=c.createRadialGradient(x,y,0,x,y,r);for(const[a,v]of stops)q.addColorStop(a,v);return q}
 const K_=a=>`rgba(0,0,0,${a})`;
-function drawLight(ox,oy){const p=S.p,Z=ZONES[S.zone];look();const near=lamps.filter(l=>l.x>ox-l.r&&l.y>oy-l.r&&l.x<ox+VW+l.r&&l.y<oy+VH+l.r).map(l=>[l,lampLight(l)]).filter(l=>l[1]>0);
+function drawLight(ox,oy){const p=S.p,Z=ZONES[S.zone],home=S.zone===TOWN;look();const near=lamps.filter(l=>l.x>ox-l.r&&l.y>oy-l.r&&l.x<ox+VW+l.r&&l.y<oy+VH+l.r).map(l=>[l,lampLight(l)]).filter(l=>l[1]>0);
  dg.setTransform(1,0,0,1,0,0);dg.globalCompositeOperation='source-over';dg.globalAlpha=1;dg.clearRect(0,0,VW,VH);dg.fillStyle=Z.amb;dg.globalAlpha=Z.dark;dg.fillRect(0,0,VW,VH);dg.globalCompositeOperation='destination-out';dg.translate(-ox,-oy);dg.globalAlpha=1;
- dg.fillStyle=radial(dg,p.x,p.y,215,[[0,K_(.95)],[.3,K_(.82)],[.6,K_(.42)],[1,K_(0)]]);dg.fill(los.path);
- {const n=720,c=round((p.face%(PI*2)+PI*2)%(PI*2)/(PI*2)*n),w=58,q=new Path2D;q.moveTo(p.x,p.y);for(let k=-w;k<=w;k++){const i=((c+k)%n+n)%n;q.lineTo(los.P[i*2]+cos(i/n*PI*2)*9,los.P[i*2+1]+sin(i/n*PI*2)*9)}dg.fillStyle=radial(dg,p.x,p.y,245,[[0,K_(.8)],[.7,K_(.5)],[1,K_(0)]]);dg.fill(q)} // headlamp
+ dg.fillStyle=radial(dg,p.x,p.y,215,[[0,K_(.95)],[.3,K_(.82)],[.6,K_(.42)],[1,K_(0)]]);home?dg.fillRect(ox,oy,VW,VH):dg.fill(los.path);
+ if(!home){const n=720,c=round((p.face%(PI*2)+PI*2)%(PI*2)/(PI*2)*n),w=58,q=new Path2D;q.moveTo(p.x,p.y);for(let k=-w;k<=w;k++){const i=((c+k)%n+n)%n;q.lineTo(los.P[i*2]+cos(i/n*PI*2)*9,los.P[i*2+1]+sin(i/n*PI*2)*9)}dg.fillStyle=radial(dg,p.x,p.y,245,[[0,K_(.8)],[.7,K_(.5)],[1,K_(0)]]);dg.fill(q)} // headlamp
  lampsNow=near;for(const[l,a]of near){dg.globalAlpha=a;dg.fillStyle=radial(dg,l.x,l.y,l.r,[[0,K_(1)],[.45,K_(.7)],[1,K_(0)]]);dg.fill(l.path)}
  dg.globalAlpha=1;const lt=(x,y,r,a=1)=>{if(x<ox-r||y<oy-r||x>ox+VW+r||y>oy+VH+r)return;dg.globalAlpha=a;dg.drawImage(glow,x-r,y-r,r*2,r*2)};
  for(const o of S.props)if(!o.done||o.k==='valve')lt(o.x,o.y,o.k==='depot'?90:o.k==='lift'?80:42);for(const j of S.jets)lt(j.x,j.y,48+(still?0:random()*16));for(const c of S.clouds)lt(c.x,c.y,c.r*1.3);for(const s of S.shots)lt(s.x,s.y-GUNZ,18);for(const b of blasts)lt(b.x,b.y,b.r*2.4);for(const b of bolts)for(const q of b.P){const o=q||p;lt(o.x,o.y-10,44+(still?0:random()*14),min(1,b.t*6))}for(const o of S.dev||[])if(o.k==='well')lt(o.x,o.y-12,o.u<1?26:70);else if(o.k==='gun')lt(o.x,o.y-8,o.hot>0?64:34);else if(o.k==='blade')lt(o.x,o.y-12,40,.7);else if(o.k==='burn')for(let k=0;k<o.P.length;k+=3)lt(o.P[k][0],o.P[k][1],26,min(1,o.P[k][2])*.7);for(const q of flashL)lt(q.x,q.y,q.r);for(const c of clashes)lt(c.x,c.y,[40,75,130][c.n],clashLight(c));for(const m of S.marks)lt(m.x,m.y,m.r*1.6);if(S.train?.on){const R=S.train;lt(R.x+R.d*50,R.y,120);for(let q=0;q<R.L;q+=60)lt(R.x-R.d*q,R.y,54,.55)}if(S.boss===1){lt(mid(AR).x,mid(AR).y,230,.6);for(const e of S.E)if(FOES[e.k].boss)lt(e.x,e.y-14,95,.75)}

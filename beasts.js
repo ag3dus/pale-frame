@@ -61,12 +61,13 @@ const KINDS={
   put(at([0,0,0])[2]-.3,()=>{hull(V(-sx+1,0,z-2.6),V(sx-2,0,z-2.6),[3.2,3.4],[3.2,3.4],M,{clean:1});for(let i=0;i<4;i++)dotAt(V(mix(-sx+2,sx-3,i/3),0,z-5.6),M[i&1?0:2],1,2)});
   put(at([-sx+2,0,0])[2]+.3,()=>{hull(V(-sx-3,0,z+1),V(-1,0,z+1.6),[4.2,4.8],[4.8,5.4],A);for(const i of[0,1,2])bar(V(-sx-1+i*2.6,0,z+5.8),V(-sx-1+i*2.6,0,z+8.4),2,1,i&1?RAMP.haz:RAMP.steel,{clean:1})});
   put(at([sx-2,0,0])[2]+.3,()=>{hull(V(0,0,z+1.2),V(sx+2.6,0,z+.4),[4.8,5.4],[3.8,4.4],A);const s=n>.5?0:1;for(let i=0;i<3;i++)dotAt(V(sx-3+i*1.6,s*4,z-.6),RAMP.haz[i&1?1:3],1,2)});
+  if(b.load)put(at([-1,0,0])[2]+(n<-.3?4:1.4),()=>{for(const[h,k]of[[5.6,'olive'],[9.6,'tan']]){const r=RAMP[k];hull(V(-sx-1.5,0,z+h),V(sx-1,0,z+h),[1.9,5.4],[1.9,5.4],r);for(const x of[-sx+1,0,sx-3])bar(V(x,-3.6,z+h+1.6),V(x,3.6,z+h+1.6),1,1,RAMP.dark,{clean:1})}for(const x of[-sx+2.4,sx-3.6])bar(V(x,0,z+2),V(x,0,z+12.4),1.6,1.6,RAMP.haz,{clean:1})});
   // the tube: a cradle, a breech and a long barrel. It sinks into the cradle when it fires
   const el=.42+.62*min(1,ex/4)-(ex>4?.06:0)+up,rc=ex===6?3:ex===5?1.2:0,cx=cos(el),sz=sin(el),b0=V(-3.4,0,z+6.6).map((v,i)=>v-[cx,0,sz][i]*rc),b1=[b0[0]+cx*15,0,b0[2]+sz*15],b_=u=>[mix(b0[0],b1[0],u),0,mix(b0[2],b1[2],u)];
-  put(at([0,0,0])[2]+(n<-.3?4:1.4),()=>{bar(V(-3,0,z+4),V(-2.4,0,z+7.6),5,4,J,{clean:1});bar(b_(-.16),b_(.26),5.4,5.4,RAMP.dark);bar(b_(.2),b_(.94),4,4,RAMP.slate);bar(b_(.5),b_(.6),5,5,RAMP.haz,{clean:1});bar(b_(.88),b_(1.02),5.4,5.4,RAMP.dark);if(n>-.4)dotAt(b1,LINE,3,2)});
+  if(!b.load)put(at([0,0,0])[2]+(n<-.3?4:1.4),()=>{bar(V(-3,0,z+4),V(-2.4,0,z+7.6),5,4,J,{clean:1});bar(b_(-.16),b_(.26),5.4,5.4,RAMP.dark);bar(b_(.2),b_(.94),4,4,RAMP.slate);bar(b_(.5),b_(.6),5,5,RAMP.haz,{clean:1});bar(b_(.88),b_(1.02),5.4,5.4,RAMP.dark);if(n>-.4)dotAt(b1,LINE,3,2)});
   const hx=sx+5.4,hz=z-1-hd*2.4-cr;put(at([sx+3,0,0])[2]+.4,()=>bar(V(sx+1,0,z),V(hx-1,0,hz),4.4,3.6,M,{clean:1}));
   if(!lost.includes('H'))put(at([hx+2,0,0])[2]+.7,()=>face(V(hx,0,hz),o.hd));else put(at([hx,0,0])[2]+.7,()=>{dotAt(V(hx-1,0,hz),BN[0],2,2);dotAt(V(hx,0,hz-2),BLOOD[2],1,2)});out.H=at(V(hx,0,hz));out.tip=at(b1);
-  cast(V(-sx-3,0,z),V(sx+3,0,z),9);cast(b0,b1,5);cast(V(sx,0,z),V(hx,0,hz),5)},
+  cast(V(-sx-3,0,z),V(sx+3,0,z),9);if(b.load)cast(V(-sx,0,z+8),V(sx,0,z+8),9);else cast(b0,b1,5);cast(V(sx,0,z),V(hx,0,hz),5)},
  // the small scout: a flat shell slung low between four plated legs, one lens, two hooks under it. ex = the hooks working
  tick({o,b,ph,am,cr,st,ex,c,n,A,J,M,BN,at,put,bar,hull,dotAt,cast,step,out,off,far}){
   const up=max(0,st),z=b.z*(1-.45*cr)+up*1.5+am*abs(sin(ph*PI*2))*.5;
