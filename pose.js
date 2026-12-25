@@ -63,8 +63,8 @@ const shoulders=(dir,tw,W)=>{const K=tw+(dir===2?CHEST:0),s=sin(K),c=cos(K);if(d
 function anchors(V,tw,W){const a=shoulders(V.dir,V.dir===2?tw*V.hs:tw,W),k=V.dir===2?V.m:V.M,l=a.map(([x,y])=>[x*k,y]);return V.dir===2&&V.hs<0?[l[1],l[0]]:l}
 // where the elbow has to be. Two bones; the joint hangs down and out, and swings in front when the arm reaches across
 const BONE=[7,7.8];
-function elbow(V,tw,W,H,i){const K=tw+(V.dir===2?CHEST*V.hs:0),z=1+(W-6)*.07,sd=i?-1:1,A=BONE[0]*z,B=BONE[1]*z,s0=[-sd*W*sin(K),sd*W*cos(K),0],v=H.map((c,n)=>c-s0[n]),L=hypot(...v)||1,n=v.map(c=>c/L);
- const x=clamp(.3-H[1]*sd/6,0,1),P=[mix(-.45,.5,x),sd*mix(.75,.35,x),-.62],d=min(L,(A+B)*.995),a=L>d?L*A/(A+B):(A*A-B*B+d*d)/(2*d),h=L>d?0:sqrt(max(0,A*A-a*a)),k=P[0]*n[0]+P[1]*n[1]+P[2]*n[2],o=unit(P.map((c,j)=>c-k*n[j]));return s0.map((c,j)=>c+n[j]*a+o[j]*h)}
+function elbow(V,tw,W,H,i,tk=0){const K=tw+(V.dir===2?CHEST*V.hs:0),z=1+(W-6)*.07,sd=i?-1:1,A=BONE[0]*z,B=BONE[1]*z,s0=[-sd*W*sin(K),sd*W*cos(K),0],v=H.map((c,n)=>c-s0[n]),L=hypot(...v)||1,n=v.map(c=>c/L);
+ const x=clamp(.3-H[1]*sd/6,0,1),P=[mix(mix(-.45,.5,x),n[2],tk),sd*mix(mix(.75,.35,x),V.dir?.1:.3,tk),mix(-.62,-n[0],tk)],d=min(L,(A+B)*.995),a=L>d?L*A/(A+B):(A*A-B*B+d*d)/(2*d),h=L>d?0:sqrt(max(0,A*A-a*a)),k=P[0]*n[0]+P[1]*n[1]+P[2]*n[2],o=unit(P.map((c,j)=>c-k*n[j]));return s0.map((c,j)=>c+n[j]*a+o[j]*h)}
 
 // ---- what the rig wants to be doing: [name, pose, seconds to get there] ----
 const hitAt=(p=S.p)=>p.pw?POWER.hit:handsOnly()&&FIST[p.mv]?FIST[p.mv].at/FIST[p.mv].end:D.w.hit; // how far into its swing the main hand lands
@@ -73,10 +73,11 @@ const comboOf=A=>COMBO[A.type]||COMBO.blade;
 const swingOf=(p,A)=>p.pw?POWER.moves[A.type]||'slam':comboOf(A)[p.cb||0].m;
 const stowed=i=>!(armState(i).act>0); // a weapon in the other hand is out of the way until you use it
 function gunPose(w,u,s=1){const k=u<0?0:1-ease(u,.05,.7),b=min(8,2+w.rec*.045)*k;return{g:[6-b,5*s,-8+b*.3],d:dirOf(.13*w.rec*k,0),tw:.35+.2*k,ln:-min(3,w.rec*.02)*k,cr:.6+.8*k,ft:[-3,3,0,0]}}
-// Empty hands hang at its sides and barely sway. At a run they stream out behind the hips, clear of the body. sd = 1 for the weapon side, -1 for the other
+// Empty hands hang at its sides and barely sway. sd = 1 for the weapon side, -1 for the other, k = 1 when that arm is all the way forward.
+// Running, they work the way a sprinter's do: the front fist comes up under the chin in line with its shoulder, the back one drops to the thigh, and neither crosses the body.
 const hang=(dir,sd,k)=>[(dir===2?sd*-4.8:.2)+k*1.7,sd*(dir===2?5.8:MECH.hero.W+1),-14.6];
-const swept=(dir,sd,k)=>dir===2?[(sd>0?-13.5:-10.5)+k*1.2,sd*7,(sd>0?-9.6:-6.4)+k*.9]:[-1.6+k*1.1,sd*(MECH.hero.W+4.8+k*.4),(dir?-12.4:-13.2)+k*.6];
-function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsOnly(),H_=F?BAREHOLDS:HOLDS,down_=t=>F?punchAt('slam',t):keyAt('slam',t),low={g:LOW[dir][0].slice(),d:LOW[dir][1],tw:0,ln:0,cr:0,ft:null,l:[(dir===2?4:1)+fwd*5,-8+max(0,fwd)*2,(dir===2?-14:-11.3)+fwd*fwd*1.5]};low.g[0]-=fwd*2;if(F)Object.assign(low,{g:hang(dir,1,-fwd),l:hang(dir,-1,fwd),d:[1,0,0]});
+const pump=(dir,sd,k)=>dir===2?[(sd>0?-1:5.4)+k*(sd>0?7.4:5.6),sd*6,-4.6+k*6.2]:dir?[k*5.6,sd*(MECH.hero.W+1.2),-4.8+k*4.6]:[k*5.2,sd*(MECH.hero.W+1-2.6*max(0,k)),-4.4+k*5.2];
+function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsOnly(),H_=F?BAREHOLDS:HOLDS,down_=t=>F?punchAt('slam',t):keyAt('slam',t),low={g:LOW[dir][0].slice(),d:LOW[dir][1],tw:0,ln:0,cr:0,ft:null,l:[(dir===2?4:1)+fwd*5,-8+max(0,fwd)*2,(dir===2?-14:-11.3)+fwd*fwd*1.5]};low.g[0]-=fwd*2;if(F)Object.assign(low,{g:hang(dir,1,-fwd),l:hang(dir,-1,fwd),d:[1,0,0],tk:.7});
  if(cut){const a=cut.last>0?cut.last-cut.t:9;if(F)return a<.4?['cut'+cut.n,punchAt(cut.n%2?'hay':'hook',min(1.4,.94+a*3.4)),.03]:['poise',GUARDUP,.2];return a<.4?['cut'+cut.n,keyAt(cut.n%2?'fall':'sweep',min(1.4,.94+a*3.4)),.03]:['poise',keyAt(cut.n%2?'sweep':'fall',.62),.2]}
  if(p.pf>0){const u=1-max(0,p.pf-between())/PARRY.beat,k=1-(1-clamp(u/.2,0,1))**3,a=H_.meet,b=H_.wide;return['beat',{...b,g:mixV(a.g,b.g,k),d:turnV(a.d,b.d,k),tw:mix(a.tw,b.tw,k),ln:mix(a.ln,b.ln,k),cr:mix(a.cr,b.cr,k),l:k<.15?null:b.l,hot:u<.3},0]}
  if(p.par>0&&PARRY.t-p.par<D.par)return['raise',{...H_.raise,hot:1},.05];
@@ -91,8 +92,7 @@ function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsO
  if(gun)return['gun',{...gunPose(w,-1),ft:null,tw:0,ln:0,cr:0},.12];
  if(F&&(p.cbt>0||p.mv)&&!(p.dash>0))return['stance',{...GUARDUP,g:[5,4,3+sin(clock*5)*.6],l:[9,-4,3+sin(clock*5+.6)*.6]},.13];
  if(p.cbt>0&&!(p.dash>0))return['swing'+(p.pw?'P':p.cb||0),keyAt(swingOf(p,A),2),.1];
- // running: head down, chest out over the front foot, the free arms swept back
- if(p.dash>0||p.run>0){const u=clamp(fwd,-1,1),r={...low,l:swept(dir,-1,u),tw:u*-.08,ln:4.4,cr:1.6};return['run',F?{...r,g:swept(dir,1,-u)}:{...r,g:[-5-fwd*1.5,8,-7],d:unit([-.92,.2,-.3])},.14]}
+ if(p.dash>0||p.run>0){const u=clamp(fwd*1.15,-1,1),r={...low,l:pump(dir,-1,u),tw:u*-.2,ln:2.2,cr:.5,tk:1};return['run',F?{...r,g:pump(dir,1,-u)}:{...r,g:[-5-fwd*1.5,8,-7],d:unit([-.92,.2,-.3]),ln:3},.12]}
  return['low',low,.28]}
 const LAND=.36; // seconds the rig stays down after Drop Hammer lands
 // The pose on screen. Whatever it was doing, it moves from there into the next thing: nothing ever jumps.
@@ -101,9 +101,9 @@ const planted=p=>p.sw>=0&&D.w.kind!=='gun'&&(q=>q>.2&&q<1.72)(whenOf(p.sw,hitAt(
 function posing(p,dir,fwd,feet,walking){const now=cut?clock:S.time+between(),[k,to,T]=wantPose(p,dir,fwd),free=stowed(1),brace=to.brace,h=D.arms[0].type;if(walking)to.ft=null;
  // the other hand: on the weapon, or wherever the pose puts it. A weapon of its own takes it away
  if(to.l===undefined&&free&&HOLD[h]!==undefined)to.l=null;const l=to.l===null?to.g.map((c,i)=>c+to.d[i]*(brace?BRACE[h]??HOLD[h]:HOLD[h]??6)):to.l||[4,-9,-6];
- const t={g:to.g,d:to.d,l,b:[to.tw,to.ln,to.cr],ft:to.ft||feet,spin:to.spin||0,hot:to.hot,k},leg=to.ft?k:'legs';
+ const t={g:to.g,d:to.d,l,b:[to.tw,to.ln,to.cr],ft:to.ft||feet,spin:to.spin||0,hot:to.hot,tk:to.tk||0,k},leg=to.ft?k:'legs';
  let R=rigNow;const dt=R?now-R.now:0;if(!R||dt<0||dt>.3)R=rigNow={k,leg,t:9,u:9,T:0,a:t,q:t.ft,on:t};R.now=now;
  if(k!==R.k){R.k=k;R.a=R.on;R.t=0;R.T=T}if(leg!==R.leg){R.leg=leg;R.q=R.on.ft;R.u=0}R.t+=dt;R.u+=dt;
- const u=R.T?ease(R.t/R.T,0,1):1,v=ease(R.u/.11,0,1),a=R.a;return R.on={...t,g:mixV(a.g,t.g,u),d:turnV(a.d,t.d,u),l:mixV(a.l,t.l,u),b:mixV(a.b,t.b,u),ft:mixV(R.q,t.ft,v),legs:!to.ft&&v>=1,done:u>=1}} // legs = the feet are back under the walk
+ const u=R.T?ease(R.t/R.T,0,1):1,v=ease(R.u/.11,0,1),a=R.a;return R.on={...t,g:mixV(a.g,t.g,u),d:turnV(a.d,t.d,u),l:mixV(a.l,t.l,u),b:mixV(a.b,t.b,u),tk:mix(a.tk||0,t.tk,u),ft:mixV(R.q,t.ft,v),legs:!to.ft&&v>=1,done:u>=1}} // legs = the feet are back under the walk
 // the body frame that goes with a pose, as a short code for mechs.js: crouch, lean, shoulders, then the feet
 function bodyCode(P,V,walking){const s=V.dir===2&&V.hs<0,f=s?[P.ft[1],P.ft[0],P.ft[3],P.ft[2]]:P.ft;return'b'+[round(P.b[2]*2),round(P.b[1]*2),round(P.b[0]*(s?-6:6)),...(walking?[]:f.map(round))].join('.')}
