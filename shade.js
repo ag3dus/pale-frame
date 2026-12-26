@@ -33,7 +33,7 @@ function throwCast(G,x,y,c,x0,y0,w,h){const[vx,vy]=c.v,B=LY+c.gy-y,F=c.feet,M=B-
  else{const W_=ceil(max(...F.legs.map(l=>abs(l.x)))+F.w/2+3);flat();put(0,0,LW,hip+1);put(0,hip,LX-W_,M+2);put(LX+W_,hip,LW,M+2);for(const q of held){cg.setTransform(1,0,0,1,q.h*vx,q.h*(1+vy));raw(q.l,q.t,q.r,LH)}
   for(const l of F.legs){const g_=B-l.g,h=l.h+(c.air||0),yf=max(g_-h,hip+3),Yf=g_+h*vy,Yh=M+(M-hip)*vy,d=(Yh-Yf)/(hip-yf),q=((M-hip)*vx-h*vx)/(hip-yf);cg.setTransform(1,0,q,d,(M-hip)*vx-q*hip,Yh-d*hip);l.x<0?put(LX-W_,hip-1,LX,yf+3):put(LX,hip-1,LX+W_,yf+3)}}
  cg.setTransform(1,0,0,1,0,0);cg.globalCompositeOperation='source-atop';cg.fillStyle='#080906';cg.fillRect(bx,by,bw,bh);
- G.globalAlpha=.46;G.drawImage(fall,bx,by,bw,bh,x-LX+bx,y-LY+by,bw,bh);G.globalAlpha=1}
+ castBox=[bx,by,bw,bh,.46];G.globalAlpha=.46;G.drawImage(fall,bx,by,bw,bh,x-LX+bx,y-LY+by,bw,bh);G.globalAlpha=1}
 // a dark patch under each foot. It shrinks as the foot comes up
 function underfoot(x,gy,F,air,w){const a=max(0,1-air/40);g.globalAlpha=(F?.12:.34)*a;disk2(x,gy-(F?.mid||0),w/2);if(F)for(const l of F.legs){const u=max(0,1-(l.h+air)/9);if(u<=0)continue;g.globalAlpha=.42*u;disk2(x+l.x,gy-l.g,(F.w/2+3)*(.55+.45*u))}g.globalAlpha=1}
 const disk2=(x,y,r)=>{g.fillStyle=INK;const h=max(1,round(r*.36));for(let j=-h;j<=h;j++){const w=r*sqrt(max(0,1-(j/(h+.6))**2));g.fillRect(round(x-w),round(y+j),max(1,round(w*2)),1)}};
@@ -41,6 +41,17 @@ const disk2=(x,y,r)=>{g.fillStyle=INK;const h=max(1,round(r*.36));for(let j=-h;j
 // bright plate under a strong lamp rolls off towards white and keeps its shape
 const TONE=Uint8ClampedArray.from({length:512},(_,v)=>v<168?v:168+76*(1-Math.exp((168-v)/95)));
 let veil=1; // how solid the next thing is
+// ===== THRIFT: when a frame takes too long, machines that only walk or stand are painted and lit every second frame. In between, the last picture moves along with them, so they still glide =====
+// 0 = everything fresh every frame, 1 = every second frame for those that aren't fighting, 2 = for all of them, and every third for the ones far off
+let thrift=0,keepFor=null,castBox=null;const shotOf=new WeakMap,pace={n:0,t:0,slow:0,ms:0,good:0};
+function gaugeFrame(gap,ms){if(gap>250||paused||freeze>0||cut)return;pace.n++;pace.t+=gap;pace.ms+=ms;if(gap>20.5)pace.slow++;if(pace.t<1400||pace.n<24)return;const late=pace.slow/pace.n,m=pace.ms/pace.n;pace.n=pace.t=pace.slow=pace.ms=0;
+ if(late>.3){pace.good=0;if(thrift<2)thrift++}else if(thrift&&late<.03&&m<5.5&&++pace.good>14){pace.good=0;thrift--}}
+const roomy=(c,w,h)=>c&&c.width>=w&&c.height>=h?c:sheet(ceil(w/32)*32,ceil(h/32)*32,2),keepIt=(c,im,x,y,w,h)=>{c=roomy(c,w,h);c.getContext('2d',SOFT).putImageData(im.dots(),-x,-y,x,y,w,h);return c};
+// true = it is on the screen already. busy = it is in the middle of something you have to read
+function thrifty(e,busy,x,y,show){if(!thrift||cut||rip||freeze>0||paused||e.fl>0||busy&&thrift<2||FOES[e.k].boss&&thrift<2){shotOf.delete(e);return false}
+ let q=shotOf.get(e);if(!q)shotOf.set(e,q={at:tick,ok:0});const far=thrift>1&&!busy&&hypot(e.x-S.p.x,e.y-S.p.y)>110?3:2;if(q.ok&&tick-q.at<far){laidAgain(q,x,y);return true}
+ q.at=tick;q.ok=0;keepFor=q;try{show()}finally{keepFor=null}return true}
+function laidAgain(q,x,y){const X=x-LX,Y=y-LY;if(q.c){g.globalAlpha=q.c[4];g.drawImage(q.sh,0,0,q.c[2],q.c[3],X+q.c[0],Y+q.c[1],q.c[2],q.c[3])}g.globalAlpha=q.v;g.drawImage(q.im,0,0,q.w,q.h,X+q.x,Y+q.y,q.w,q.h);g.globalAlpha=1;if(towerOn)towerPut(q.im,0,0,q.w,q.h,X+q.x,Y+q.y);if(!tall)standPut(q.im,0,0,q.w,q.h,X+q.x,Y+q.y,x,y,q.v)}
 // A machine is painted, measured and lit right in the layer's own memory. used = the box the last one painted in: only that has to be wiped for the next
 const layP=lay.px,LIT=new Float64Array(28);let used=[0,0,0,0];
 function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g,[ul,ut,ur,ub]=used;let x0=max(0,LX-R),x1=min(LW,LX+R),y0=max(0,LY-H_),y1=min(LH,LY+D_),w=x1-x0,h=y1-y0;const even=x0+y0;
@@ -51,7 +62,7 @@ function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g,
  // only the box that has paint in it gets lit and casts a shadow: most of the layer is empty
  const px=layP,N=LW,X0=max(x0,used[0]),X1=min(x1,used[2]),Y0=max(y0,used[1]),Y1=min(y1,used[3]);let l=X1,r=-1,t=-1,b=-1;
  for(let j=Y0;j<Y1;j++){const o=j*N;let i=X0;while(i<X1&&!px[o+i])i++;if(i===X1)continue;if(t<0)t=j;b=j;if(i<l)l=i;let k=X1-1;while(k>r&&!px[o+k])k--;if(k>r)r=k}if(t<0)return;x0=l;y0=t;w=r-l+1;h=b-t+1;x1=x0+w;y1=y0+h;
- G.save();if(c?.beast)beastShadow(x,y,c.beast.im,c.v,c.air||0,c.gy);else if(c?.v)throwCast(G,x,y,c,x0,y0,w,h);const ls=lightsFor(x,(c?.ly??y)-14,self),nl=ls.length;
+ castBox=null;G.save();if(c?.beast)beastShadow(x,y,c.beast.im,c.v,c.air||0,c.gy);else if(c?.v)throwCast(G,x,y,c,x0,y0,w,h);const ls=lightsFor(x,(c?.ly??y)-14,self),nl=ls.length;
  // which pixels are plate, and which way each one faces: across its own stretch of plate, side to side and top to bottom
  for(let j=t;j<=b;j++)for(let i=l,s=-1,o=j*N;i<=r+1;i++){const v=i<=r?px[o+i]:0,on=v>>>24>200&&(v&0xffffff)!==INKN_;if(i<=r)mask[o+i]=on?1:0;if(on){if(s<0)s=i}else if(s>=0){const n=i-s,m=min(1,.45+n*.09);if(n<2)nX[o+s]=0;else for(let k=s;k<i;k++)nX[o+k]=((k-s)/(n-1)*2-1)*m;s=-1}}
  for(let i=l;i<=r;i++)for(let j=t,s=-1;j<=b+1;j++){if(j<=b&&mask[j*N+i]){if(s<0)s=j}else if(s>=0){const n=j-s,m=min(.8,.35+n*.05);if(n<2)nY[s*N+i]=0;else for(let k=s;k<j;k++)nY[k*N+i]=((k-s)/(n-1)*2-1)*m;s=-1}}
@@ -61,4 +72,5 @@ function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g,
   const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8)),di=(i+j-even)&1?.18:-.18;let R_=.56,G_=.575,B_=.61;for(let q=0;q<e7;q+=7){const k=nx*LIT[q]+ny*LIT[q+1]+nz*LIT[q+2];if(k<=.04)continue;const v=ceil(min(1.7,k*LIT[q+3])*5+di)/5;R_+=v*LIT[q+4];G_+=v*LIT[q+5];B_+=v*LIT[q+6]} // five steps of light, with a dithered edge
   const up=max(0,38-(a*R_*.3+b*G_*.59+c*B_*.11)); // plate never sinks to the black of its own outline, or a dark leg is gone in a dark room
   px[n]=(v&0xff000000|TONE[c*min(1.75,B_)+up|0]<<16|TONE[b*min(1.75,G_)+up|0]<<8|TONE[a*min(1.75,R_)+up|0])>>>0}
- lay.ver++;if(veil<1)G.globalAlpha=veil;G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore();if(towerOn)towerPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0);if(!tall)standPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,x,y,veil);if(self)takeEcho(x0,y0,w,h,x,y)}
+ lay.ver++;if(keepFor){const q=keepFor;q.im=keepIt(q.im,lay,x0,y0,w,h);q.x=x0;q.y=y0;q.w=w;q.h=h;q.v=veil;q.c=castBox;if(castBox)q.sh=keepIt(q.sh,fall,castBox[0],castBox[1],castBox[2],castBox[3]);q.ok=1}
+ if(veil<1)G.globalAlpha=veil;G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore();if(towerOn)towerPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0);if(!tall)standPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,x,y,veil);if(self)takeEcho(x0,y0,w,h,x,y)}

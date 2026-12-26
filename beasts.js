@@ -119,4 +119,4 @@ const beastBox=e=>{const b=mechOf(e).b,a=rigOf.get(e)?.yaw??e.dir,k=b.k||1,z=FOE
 // Its shadow is its own skeleton laid out on the floor, away from the light, so every leg's shadow starts at that leg's foot
 function beastShadow(x,y,im,v,air,gy){const X0=LX,Y0=LY+gy-y-1-SOLE;let l=LW,r=0,t=LH,b=0;const Q=[];for(const[x0,y0,h0,x1,y1,h1,w]of im.seg){const a=[X0+x0+(h0+air)*v[0],Y0+y0+(h0+air)*v[1]],c=[X0+x1+(h1+air)*v[0],Y0+y1+(h1+air)*v[1]],n=max(1,ceil(hypot(c[0]-a[0],c[1]-a[1])));for(let i=0;i<=n;i++){const X=round(mix(a[0],c[0],i/n)-w/2),Y=round(mix(a[1],c[1],i/n)-w*.28),W_=max(1,round(w)),H_=max(1,round(w*.56));Q.push([X,Y,W_,H_]);l=min(l,X);r=max(r,X+W_);t=min(t,Y);b=max(b,Y+H_)}}
  l=max(0,l);t=max(0,t);r=min(LW,r);b=min(LH,b);if(r<=l||b<=t)return;cg.setTransform(1,0,0,1,0,0);cg.globalCompositeOperation='source-over';cg.clearRect(l,t,r-l,b-t);cg.fillStyle='#080906';for(const q of Q)cg.fillRect(...q);
- g.globalAlpha=.46*(1-air/60);g.drawImage(fall,l,t,r-l,b-t,x-LX+l,y-LY+t,r-l,b-t);g.globalAlpha=1}
+ castBox=[l,t,r-l,b-t,.46*(1-air/60)];g.globalAlpha=castBox[4];g.drawImage(fall,l,t,r-l,b-t,x-LX+l,y-LY+t,r-l,b-t);g.globalAlpha=1}

@@ -48,7 +48,7 @@ let dbgT=0;
 function dbgTick(dt,ms){if(!dbg.on||!S)return;const p=S.p;dbg.ms+=(ms-dbg.ms)*.05;if(dt)dbg.fps+=(1/dt-dbg.fps)*.05;
  if(dbg.free){p.sta=D.sta;p.pr=D.pr;for(const A of D.arms)if(A.w.mag){const s=armState(A.i);s.am=A.w.mag;s.rl=0}}
  if((dbgT-=dt)>0)return;dbgT=.2;const n=S.E.filter(e=>!e.dead&&e.st!=='idle').length,near_=S.E.filter(e=>e.st!=='idle').sort((a,b)=>hypot(a.x-p.x,a.y-p.y)-hypot(b.x-p.x,b.y-p.y))[0];
- $('dst').textContent=`${round(dbg.fps)} fps, ${dbg.ms.toFixed(1)} ms`;
+ $('dst').textContent=`${round(dbg.fps)} fps, ${dbg.ms.toFixed(1)} ms${thrift?', saving '+thrift:''}`;
  $('dinf').textContent=`You ${floor(p.x/T)},${floor(p.y/T)}  health ${round(p.hp)}  stamina ${round(p.sta??D.sta)}\n${n} awake of ${S.E.length}, ${S.shots.length} rounds, ${parts.length+puffs.length} bits\n`+(near_?`${FOES[near_.k].name}: ${near_.stun>0?'stunned':near_.st}, health ${round(near_.hp)} of ${near_.mx}`:'Nothing awake nearby')+`\nParried ${S.parries||0}`}
 // hitboxes, drawn over the finished picture
 function drawDebug(ox,oy,zz){if(!dbg.on||!dbg.boxes)return;const p=S.p,X=x=>((x-ox-VW/2)*(1+zz)+VW/2)*K,Y=y=>((y-oy-VH/2)*(1+zz)+VH/2)*K,c=out,ring_=(x,y,r,col)=>{c.strokeStyle=col;c.beginPath();c.arc(X(x),Y(y),r*K*(1+zz),0,7);c.stroke()};c.save();c.lineWidth=max(1,K*.5);c.textAlign='center';c.font=`600 ${7*K}px "Saira Semi Condensed",sans-serif`;

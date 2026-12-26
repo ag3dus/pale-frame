@@ -82,10 +82,10 @@ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspe
 let last=0,acc=0,tick=0,saveT=0;
 const later=e=>setTimeout(()=>{throw e}),safely=f=>{try{f()}catch(e){later(e)}}; // the error still gets reported, after the frame is finished
 function frame(now){const t0=performance.now();requestAnimationFrame(frame); // booked first, so one bad frame can never stop the game
- const dt=min(.05,(now-last)/1000||0);last=now;safely(()=>gpStep(dt));clock+=paused?0:dt*rateNow();tick++;
+ const gap=now-last,dt=min(.05,gap/1000||0);last=now;safely(()=>gpStep(dt));clock+=paused?0:dt*rateNow();tick++;
  if($('title').classList.contains('on')){if(tick%(thump()>.03?2:4)===0)titleArt(now/1000);safely(()=>music(false))}
  else if(S){if(heldK.size&&!document.hasFocus())dropKeys();cutDt=dt;grip();safely(()=>{if(freeze>0)freeze-=dt;else if(cut&&!paused){step(dt*.05);if(cut)cutStep(dt)}else if(!paused){if(slowT>0)slowT-=dt;acc+=dt*(slowT>0?.3:1)*dbg.speed;while(acc>=1/60){acc-=1/60;const w=due();note(w);step(1/60,w);if(paused||freeze>0){acc=0;break}}if((saveT+=dt)>10){saveT=0;if(!S.p.over)save()}}});
-  if(!paused||tick%6===0)safely(()=>draw(paused||freeze>0?0:cut?dt*.12:slowT>0?dt*.3:dt));if(!paused)safely(()=>{hud(dt);if(tick%10===0){see();miniMap()}});safely(()=>music(paused));dbgTick(dt,performance.now()-t0)}}
+  if(!paused||tick%6===0)safely(()=>draw(paused||freeze>0?0:cut?dt*.12:slowT>0?dt*.3:dt));if(!paused)safely(()=>{hud(dt);if(tick%10===0){see();miniMap()}});safely(()=>music(paused));const ms=performance.now()-t0;gaugeFrame(gap,ms);dbgTick(dt,ms)}}
 function start(d){size();addEventListener('resize',size);const live=d&&d.S&&load(d.S);toTitle();if(live&&d.on){begin();openPanel('menu')}requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot(()=>({S:S&&JSON.parse(frozen()),on:!!S&&!$('title').classList.contains('on')}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
