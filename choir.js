@@ -1,77 +1,85 @@
 // ===== THE CHOIR: the giant of the Generator Halls. A body as wide as the hall, up to its waist in a hole of its own making =====
-const CHO=['#bcc0b8','#8d938d','#5b6160','#32383b'],AMBER=['#ffe2ae','#f0a94e','#8a4f1e','#2b1c12'];
+const CHO=['#d2d2c7','#999c93','#666a65','#3b3f3e'],AMBER=['#ffe2ae','#f0a94e','#8a4f1e','#2b1c12'],VOID=['#0c0c0b','#0c0c0b','#0c0c0b','#0c0c0b'];
 const mirror=(P,r,o)=>{slabOf(P,r,o);slabOf(P.map(([x,y])=>[-x,y]),r,{...o,s:o?.s===undefined?undefined:o.s+7})};
-// forty lamps on its chest. They go out one by one, in no order anybody has worked out
+// forty lamps behind its ribs. They go out one by one, in no order anybody has worked out
 const LAMPS=Array.from({length:40},(_,i)=>[i,rnd(i,91,4)]).sort((a,b)=>a[1]-b[1]).map(q=>q[0]);
 // the pipes on its back: they stand up behind the shoulders like the front of an organ. sing = how hard they blow
-function choirPipes(sing=0){const st=RAMP.steel,dk=RAMP.soot;for(const m of[-1,1])for(let i=5;i>=0;i--){const x=m*(27+i*12),h=[204,197,184,166,144,118][i],w=5-(i>3?1:0),s=60+i*2+(m>0?1:0);
- slabOf([[x-w,-h],[x+w,-h],[x+w,-70],[x-w,-70]],i%2?dk:st,{s});slabOf([[x-w-1,-h-4],[x+w+1,-h-4],[x+w+1,-h],[x-w-1,-h]],CHO,{s});slabOf([[x-w-1,-h+40],[x+w+1,-h+40],[x+w+1,-h+44],[x-w-1,-h+44]],CHO);
- slabOf([[x-3,-h+14],[x+3,-h+14],[x+2,-h+25],[x-2,-h+25]],['#0d0c0b','#0d0c0b','#0d0c0b','#0d0c0b']);if(sing>.05)box(sing>.6?AMBER[0]:AMBER[1],x-2,-h+22-round(sing*6),4,1+round(sing*6));box(CHO[2],x-3,-h+26,7,2)}}
+function choirPipes(sing=0){for(const m of[-1,1])for(let i=5;i>=0;i--){const x=m*(27+i*12),h=[206,199,185,166,143,116][i],w=i>3?4:5,a=x-m*w,b=x+m*w,s=60+i*2+(m>0?1:0);
+ slabOf([[a,-h-6],[b,-h+7],[b,-70],[a,-70]],i%2?RAMP.soot:GUNM,{s,m,cut:.62,run:.1});slabOf([[a,-h-6],[b,-h+7],[b,-h+17],[a,-h+4]],CHO,{m,cut:.62,run:.1});strokeOf(a,-h+52,b,-h+58,LINE);
+ slabOf([[x-1,-h+21],[x+2,-h+21],[x+2,-h+46],[x-1,-h+46]],VOID,{flat:1});if(sing>.05){const n=round(min(1,sing)*22);box(AMBER[2],x-1,-h+46-n,3,n);box(sing>.6?AMBER[0]:AMBER[1],x,-h+46-n,1,n)}}
+ // the blades of the collar stand in front of them
+ pairOf([[-50,-160],[-41,-146],[-19,-122],[-34,-114],[-46,-134]],CHO,{s:80,cut:.6,run:.3});pairOf([[-34,-143],[-26,-137],[-14,-119],[-28,-117]],GUNM,{s:82});}
 // the body from the edge of the hole up. d = how much is shot away, open = the doors on its chest, lamps = how many are lit, blow = the light behind them
-function choirBody(d,open,lamps,blow=0){const M=CHO,dk=RAMP.soot,st=RAMP.steel,fl=RAMP.flesh,bn=RAMP.bone;
- for(const[x,r]of[[-25,fl],[-17,dk],[17,dk],[25,fl],[-32,dk],[32,dk]])cord(x*.8,-46,x*1.3,12,x>0?5:3,r,4);
- slabOf([[-13,-48],[13,-48],[11,12],[-11,12]],dk);for(let y=-44;y<10;y+=8)slabOf([[-11,y],[11,y],[8,y+5],[-8,y+5]],bn,{s:y+90});
- mirror([[-36,-54],[-15,-48],[-13,-30],[-27,-16],[-33,-30]],M,{s:71});mirror([[-30,-28],[-14,-26],[-13,-12],[-22,-4]],st,{s:73});
+function choirBody(d,open,lamps,blow=0){const M=CHO,dk=RAMP.soot,fl=RAMP.flesh,bn=PALE;
+ for(const[x,r]of[[-25,SINW],[-17,dk],[17,dk],[25,SINW],[-32,dk],[32,dk]])cord(x*.8,-46,x*1.3,12,x>0?5:3,r,4);
+ // the waist: a bare spine, and a blade of plate on each side
+ slabOf([[-13,-48],[13,-48],[10,12],[-10,12]],dk);for(let y=-42;y<10;y+=9)slabOf([[-10,y],[10,y],[6,y+6],[-6,y+6]],bn,{cut:.7,run:.3});
+ pairOf([[-40,-54],[-15,-48],[-13,-32],[-20,-8],[-24,-2],[-34,-28]],M,{s:71,cut:.66,run:.2});pairOf([[-24,-44],[-14,-42],[-13,-30],[-17,-22]],GUNM,{});
  slabOf([[-62,-118],[62,-118],[70,-96],[52,-56],[30,-42],[-30,-42],[-52,-56],[-70,-96]],dk);
- for(const m of[-1,1])for(let i=0;i<4;i++)cord(m*(60-i*5),-88+i*12,m*(34-i*2),-80+i*13,2,i%2?fl:dk,3);
+ for(const m of[-1,1])for(let i=0;i<4;i++)cord(m*(60-i*5),-88+i*12,m*(34-i*2),-80+i*13,2,i%2?SINW:dk,4);
  // what the doors keep in
- slabOf([[-32,-112],[32,-112],[30,-50],[-30,-50]],[fl[1],fl[2],fl[3],'#120807']);
- if(open>.04){for(let i=0;i<46;i++)box(fl[i%3],-27+rnd(i,3,18)*54,-108+rnd(i,4,18)*54,2+i%3,1);for(const m of[-1,1])for(let i=0;i<4;i++){const y=-106+i*14;strokeOf(m*2,y+4,m*20,y,LINE,5);strokeOf(m*20,y,m*29,y+7,LINE,5);strokeOf(m*2,y+4,m*20,y,bn[1],3);strokeOf(m*20,y,m*29,y+7,bn[2],3)}
-  choirHeart(0,-80,lamps,blow)}
- // the two doors, twenty windows in each
- const o=round(open*27);for(const m of[-1,1]){slabOf([[m*(1+o),-113],[m*(31+o*.8),-110],[m*(33+o*.8),-84],[m*(27+o*.8),-52],[m*(1+o),-47]],M,{s:75+m});strokeOf(m*(2+o),-112,m*(2+o),-48,LINE);strokeOf(m*(4+o),-79,m*(28+o*.8),-79,M[3]);
-  for(let r=0;r<5;r++)for(let c=0;c<4;c++){const i=(m>0?20:0)+r*4+c,x=round(m*(6+c*6.4+o*(1-c*.05))),y=-107+r*11+(c%2),on=LAMPS.indexOf(i)<lamps,k=on&&!still&&floor(clock*9+i*7)%23===0?0:on?1:0;box(LINE,x-2,y-2,5,6);box(k?AMBER[1]:AMBER[3],x-1,y-1,3,4);if(k)box(AMBER[0],x-1,y-1,1,2)}
-  for(const[a,b]of[[28,-107],[29,-88],[25,-56],[4,-51]]){box(M[3],m*(a+o*.8)-1,b,3,3);box(M[0],m*(a+o*.8)-1,b,1,1)}}
- // breast plates and the yoke over them
- mirror([[-68,-112],[-38,-120],[-33,-112],[-34,-66],[-48,-56],[-62,-80]],M,{s:77});mirror([[-64,-108],[-44,-113],[-40,-100],[-56,-92]],[M[0],M[0],M[1],M[2]],{bare:1});for(const m of[-1,1]){strokeOf(m*36,-90,m*63,-84,LINE);for(let k=0;k<4;k++)strokeOf(m*(40+k*4),-72-k*1.6,m*(44+k*4),-80-k*1.6,'#1b1d1d',2)}
- slabOf([[-44,-122],[44,-122],[36,-111],[-36,-111]],st,{s:79});for(let x=-34;x<36;x+=10)box(LINE,x,-119,4,4);
- // the collar stands up round the neck
- mirror([[-31,-139],[-22,-137],[-15,-121],[-33,-118]],M,{s:80});
- for(const[a,b,w,h]of[[0,0,2,6],[5,0,2,11],[0,5,6,2],[9,0,6,2],[9,9,6,2],[9,1,2,9],[13,1,2,9]])box(M[3],-61+a,-106+b,w,h);
- if(d>0)for(let i=0;i<22;i++){const y=-62-rnd(i,6,22)*50,x=(i%2?1:-1)*(35+rnd(i,5,22)*(y>-76?10:y>-92?20:27));box(LINE,x-1,y-1,5,4);box(fl[i%3],x,y,3,2)}
- if(d>1)for(const[a,b,c,e]of[[-60,-100,-42,-76],[-42,-76,-50,-62],[44,-112,58,-88],[58,-88,46,-70],[-12,-112,-20,-90],[-20,-90,-9,-74]])strokeOf(a,b,c,e,LINE)}
-// what the windows look out of
+ slabOf([[-32,-112],[32,-112],[30,-50],[-30,-50]],['#4a1713','#2e0f0d','#1e0a09','#120807'],{cut:.5,run:0});
+ if(open>.04){for(const m of[-1,1])for(let i=0;i<4;i++){const y=-106+i*14;strokeOf(m*2,y+4,m*20,y,LINE,5);strokeOf(m*20,y,m*29,y+7,LINE,5);strokeOf(m*2,y+4,m*20,y,bn[1],3);strokeOf(m*20,y,m*29,y+7,bn[2],3)}choirHeart(0,-80,lamps,blow)}
+ // the two doors: five ribs in each, and the lamps show between them
+ const o=round(open*27);for(const m of[-1,1]){const k=o*.8;slabOf([[m*(1+o),-114],[m*(31+k),-112],[m*(34+k),-86],[m*(26+k),-52],[m*(9+o),-43],[m*(1+o),-46]],M,{s:75+m,m,cut:.7,run:.4});strokeOf(m*(2+o),-113,m*(2+o),-47,M[m<0?2:0]);
+  for(let r=0;r<5;r++){const y=-101+r*11,X=c=>round(m*(5+c*5.8+o*(1-c*.05))),W_=r===4?.8:1,yy=c=>round(y-c*2.2*W_);strokeOf(X(0),yy(0),X(4)-m,yy(4),LINE,5);strokeOf(X(0),yy(0)+3,X(4)-m,yy(4)+3,M[0]);
+   for(let c=0;c<4;c++){const i=(m>0?20:0)+r*4+c,on=LAMPS.indexOf(i)<lamps,q=on&&!still&&floor(clock*9+i*7)%23===0?0:on;strokeOf(X(c)+m,yy(c+.2),X(c+1)-m,yy(c+1),q?AMBER[1]:AMBER[3],3);if(q)strokeOf(X(c)+m,yy(c+.2),X(c+1)-m,yy(c+1),AMBER[0])}}}
+ // breast plates that sweep up into the shoulders
+ pairOf([[-74,-118],[-44,-126],[-33,-116],[-35,-72],[-49,-55],[-58,-64],[-70,-92]],M,{s:77,cut:.6,run:.35});for(const m of[-1,1]){strokeOf(m*40,-104,m*60,-112,M[3],2);strokeOf(m*40,-105,m*60,-113,M[0]);strokeOf(m*40,-92,m*62,-98,M[3],2);strokeOf(m*40,-93,m*62,-99,M[0]);cube(m*42,-68,3)}
+ slabOf([[-40,-123],[40,-123],[30,-112],[8,-108],[-8,-108],[-30,-112]],GUNM,{s:79,cut:.7,run:.2});
+ if(d>0){for(let i=0;i<18;i++){const y=-62-rnd(i,6,22)*50,x=(i%2?1:-1)*(38+rnd(i,5,22)*(y>-76?8:y>-92?16:24));box(LINE,x-1,y-1,5,4);box(fl[i%3],x,y,3,2)}slabOf([[44,-122],[58,-120],[62,-104],[48,-98]],[fl[1],fl[2],fl[3],'#1a0b0a'])}
+ if(d>1){slabOf([[-60,-90],[-42,-94],[-40,-72],[-50,-66]],[fl[1],fl[2],fl[3],'#1a0b0a']);for(let i=0;i<4;i++)strokeOf(-58+i*3,-87+i*6,-41,-90+i*6,PALE[1],2);for(const[a,b,c,e]of[[44,-112,58,-88],[58,-88,46,-70]])strokeOf(a,b,c,e,LINE)}}
+// what the ribs keep in
 // lamps under zero = somebody took it: only the ends of its cords are left
 function choirHeart(x,y,lamps,blow){if(lamps<0){x=round(x);y=round(y);for(const[u,v]of[[-24,-18],[24,-16],[-25,12],[25,14],[-8,-30],[9,-30],[-10,28],[12,28]])cord(x+u*.62,y+v*.62+3,x+u,y+v,3,u>0?RAMP.flesh:RAMP.soot,2);return}const u=still?.6:.55+.45*sin(clock*3.1)*sin(clock*1.3),k=clamp(blow+u*.5,0,1),fl=RAMP.flesh;x=round(x);y=round(y);for(const[a,b]of[[-24,-18],[24,-16],[-25,12],[25,14],[-8,-30],[9,-30],[-10,28],[12,28]])cord(x,y,x+a,y+b,3,a>0?fl:RAMP.soot,4);
- slabOf([[x-15,y-17],[x-5,y-23],[x+6,y-23],[x+15,y-16],[x+17,y+6],[x+9,y+20],[x-8,y+20],[x-17,y+7]],fl,{s:88});slabOf([[x-9,y-13],[x+9,y-13],[x+10,y+9],[x-10,y+9]],[AMBER[0],k>.5?AMBER[1]:'#c9853a',AMBER[2],AMBER[3]]);
+ slabOf([[x-15,y-17],[x-5,y-23],[x+6,y-23],[x+15,y-16],[x+17,y+6],[x+9,y+20],[x-8,y+20],[x-17,y+7]],fl,{s:88});slabOf([[x-8,y-14],[x+8,y-14],[x+10,y+4],[x,y+14],[x-10,y+4]],[AMBER[0],k>.5?AMBER[1]:'#c9853a',AMBER[2],AMBER[3]]);
  for(let i=0;i<20;i++){const X=x-7+(i%5)*3.4,Y=y-10+floor(i/5)*4.6;box(i<lamps/2?'#6b3517':'#2b1a10',X,Y,2,3)}for(const a of[-9,0,9])strokeOf(x+a,y-14,x+a,y+10,LINE)}
-// the head: tall, narrow, one slot to look out of and a row of reeds to sing through. Its neck joint is at 0, 0
-function choirHead(eye,open,d){const M=CHO,dk=RAMP.soot,st=RAMP.steel,fl=RAMP.flesh,j=round(open*11);
- for(let i=-2;i<3;i++)cord(i*5,-16,i*6,7,i,i%2?fl:dk,4);
- mirror([[-16,-60],[-10,-64],[-9,-88],[-14,-94],[-19,-80]],M,{s:81});mirror([[-15,-66],[-11,-68],[-11,-84],[-14,-86]],[RAMP.rust[0],RAMP.rust[1],RAMP.rust[2],RAMP.rust[3]],{bare:1});
- // the throat, then the jaw with its reeds
- slabOf([[-12,-26],[12,-26],[10,-3+j],[-10,-3+j]],[fl[1],fl[2],fl[3],'#140807']);if(open>.08)for(let i=-3;i<4;i++){strokeOf(i*3,-22,i*2.6,-6+j,i%2?fl[0]:'#1c0a09',2)}
- if(open>.3)box(AMBER[1],-5,-15+j*.4,10,2+round(open*3));
- slabOf([[-13,-15+j],[13,-15+j],[11,1+j],[6,6+j],[-6,6+j],[-11,1+j]],dk,{s:82});for(let i=-4;i<5;i++){box(LINE,i*2.6-1,-12+j,3,11);box(i%2?RAMP.bone[1]:RAMP.bone[0],i*2.6-1,-11+j,1.6,9-abs(i))}
- // the tower
- slabOf([[-12,-74],[12,-74],[18,-62],[19,-34],[13,-19],[-13,-19],[-19,-34],[-18,-62]],M,{s:83});mirror([[-19,-56],[-9,-52],[-8,-26],[-13,-17],[-20,-30]],M,{s:84});slabOf([[-6,-78],[6,-78],[7,-58],[-7,-58]],RAMP.slate,{s:85});for(let y=-75;y<-60;y+=4)box(LINE,-5,y,10,1);
- // the slot
- slabOf([[-5,-57],[5,-57],[6,-30],[-6,-30]],['#0b0b0b','#0b0b0b','#0b0b0b','#0b0b0b']);if(eye>.03){const c=eye>.6?AMBER[0]:AMBER[1];box(AMBER[2],-4,-55,8,24);box(c,-3,-54,6,22);if(eye>.6)box('#fff',-1,-53,2,20);for(let y=-50;y<-32;y+=5)box(AMBER[2],-3,y,6,1)}
- for(const m of[-1,1]){strokeOf(m*10,-50,m*17,-46,LINE);strokeOf(m*10,-40,m*18,-38,LINE);strokeOf(m*10,-31,m*16,-30,LINE);box(M[3],m*14-1,-60,3,3);box(M[0],m*14-1,-60,1,1);cord(m*17,-26,m*22,2,m*2,fl,3)}
- if(d>0)for(let i=0;i<9;i++){const x=-16+rnd(i,7,31)*32,y=-68+rnd(i,8,31)*42;box(LINE,x-1,y-1,4,3);box(fl[i%2],x,y,2,1)}
+// the head: a tall hood of plate with three slits in it, and under that a throat full of cords. Its neck joint is at 0, 0
+function choirHead(eye,open,d){const M=CHO,dk=RAMP.soot,fl=RAMP.flesh,j=round(open*13);
+ for(let i=-2;i<3;i++)cord(i*5,-16,i*6,7,i,i%2?SINW:dk,4);
+ // two long blades that lie back along the hood
+ pairOf([[-25,-104],[-18,-88],[-14,-62],[-17,-44],[-22,-52],[-25,-76]],GUNM,{s:81,cut:.6,run:.2});
+ // the throat: every voice is a cord
+ slabOf([[-13,-30],[13,-30],[10,-2+j],[-10,-2+j]],['#4a1713','#2e0f0d','#1e0a09','#120807'],{cut:.5,run:0});for(let i=-3;i<4;i++){const s=open>.08&&!still?sin(clock*31+i*2)*open*1.2:0;strokeOf(i*3+s,-24,i*2.4,-6+j,i%2?SINW[1]:SINW[0],2)}if(open>.3)box(AMBER[1],-5,-22,10,1+round(open*2));
+ // the jaw is one pale wedge
+ slabOf([[-13,-17+j],[13,-17+j],[11,-3+j],[4,8+j],[-4,8+j],[-11,-3+j]],dk,{});slabOf([[-10,-14+j],[10,-14+j],[8,-4+j],[2,10+j],[-2,10+j],[-8,-4+j]],PALE,{s:82,cut:.64,run:.25});strokeOf(0,-13+j,0,8+j,PALE[2]);
+ // the hood
+ slabOf([[-4,-100],[4,-100],[14,-76],[20,-50],[17,-30],[10,-19],[-10,-19],[-17,-30],[-20,-50],[-14,-76]],M,{s:83,cut:.78,run:.36});slabOf([[-3,-100],[3,-100],[5,-70],[-5,-70]],GUNM,{s:85,cut:.7,run:.1});
+ slabOf([[-9,-70],[9,-70],[15,-52],[13,-32],[7,-24],[-7,-24],[-13,-32],[-15,-52]],VOID,{flat:1});
+ {const c=eye>.6?[AMBER[0],AMBER[1]]:eye>.03?[AMBER[1],'#a8622a']:['#3a2413','#241810'],w=eye>.6;box(c[1],-2,-67,5,38);box(c[0],-1,-65,3,34);if(w)box('#fff4dc',0,-62,1,28);for(const m of[-1,1]){const x=m<0?-11:9;box(c[1],x,-54,3,18);box(c[0],m<0?x+1:x,-52,2,14)}}
+ // the brow and the two plates of the cheeks
+ for(const m of[-1,1]){slabOf([[m*3,-73],[m*9,-72],[m*17,-52],[m*15,-49],[m*8,-61],[m*3,-67]],M,{m});slabOf([[m*6,-28],[m*15,-40],[m*20,-46],[m*17,-26],[m*9,-15],[m*6,-19]],M,{s:84+m,m,cut:.62,run:.3});cord(m*16,-24,m*22,2,m*2,SINW,3)}
+ if(d>0)for(let i=0;i<7;i++){const x=-14+rnd(i,7,31)*28,y=-88+rnd(i,8,31)*16;box(LINE,x-1,y-1,4,3);box(fl[i%2],x,y,2,1)}
  // a plate has gone. There is more face behind the face
- if(d>1){slabOf([[7,-54],[18,-58],[19,-36],[12,-26],[8,-34]],[fl[1],fl[2],fl[3],'#140807']);slabOf([[10,-50],[16,-51],[16,-39],[12,-35],[10,-40]],RAMP.bone,{s:86});box('#17100d',12,-46,3,2);strokeOf(-14,-72,-7,-58,LINE);strokeOf(-7,-58,-13,-44,LINE)}}
+ if(d>1){slabOf([[7,-54],[18,-58],[19,-36],[12,-26],[8,-34]],[fl[1],fl[2],fl[3],'#140807']);slabOf([[10,-50],[16,-51],[16,-39],[12,-35],[10,-40]],RAMP.bone,{s:86});box('#17100d',12,-46,3,2);strokeOf(-8,-86,-13,-68,LINE);strokeOf(-13,-68,-9,-58,LINE)}}
 // upper arm and forearm. S, E, W = shoulder, elbow and wrist on the screen, m = side, q = how whole the forearm still is
-function choirUpper(S,E,m){const M=CHO,dk=RAMP.soot,fl=RAMP.flesh,F=alongOf(S,E);cord(...F.at(4,-10*m),...F.at(F.L-4,-9*m),-4,fl,4);plateOn(F,m,[[0,-9],[1,-7],[1,7],[0,9]],dk);cord(...F.at(6,11*m),...F.at(F.L-2,9*m),5,fl,3);
- plateOn(F,m,[[.12,-12],[.6,-14],[.84,-9],[.88,7],[.6,12],[.16,10]],M,{s:91});strokeOf(...F.at(F.L*.4,-13*m),...F.at(F.L*.42,11*m),LINE);strokeOf(...F.at(F.L*.5,-6*m),...F.at(F.L*.78,-4*m),M[3]);for(const[u,v]of[[.2,-7],[.2,6],[.72,-6],[.72,5]]){const[x,y]=F.at(F.L*u,v*m);box(M[3],x,y,2,2);box(M[0],x,y,1,1)}}
-function choirFore(E,W,m,q){const M=CHO,dk=RAMP.soot,st=RAMP.steel,fl=RAMP.flesh,F=alongOf(E,W);
- cord(...F.at(2,-9*m),...F.at(F.L-2,-11*m),-3,fl,4);cord(...F.at(2,9*m),...F.at(F.L-2,11*m),4,st,3);plateOn(F,1,[[0,-7],[1,-9],[1,9],[0,7]],dk);for(let u=.08;u<.98;u+=.06){const[x,y]=F.at(F.L*u,0);box(q<.67?fl[0]:dk[0],x-4,y-1,8,1)}
- if(q>.34)plateOn(F,m,[[.04,-10],[.16,-14],[.5,-15],[.54,-6],[.54,9],[.4,13],[.08,10]],M,{s:93});if(q>.67){plateOn(F,m,[[.58,-15],[.8,-19],[1,-18],[1,18],[.8,19],[.58,13]],M,{s:94});stripes(F,m,F.L*.84,F.L*.94,-13,13)}else plateOn(F,m,[[.84,-15],[1,-17],[1,17],[.84,15]],st,{s:95});
- if(q>.34){strokeOf(...F.at(F.L*.3,-13*m),...F.at(F.L*.3,11*m),LINE);strokeOf(...F.at(F.L*.12,-4*m),...F.at(F.L*.46,-5*m),M[3])}if(q<=.67)for(let i=0;i<7;i++){const[x,y]=F.at(F.L*(.5+i*.06),(i%2?5:-5)*m);box(fl[i%2],x,y,3,3)}
- plateOn(alongOf(E,[E[0]+m*13,E[1]-17]),m,[[0,-9],[.6,-6],[1,-1],[1,1],[.5,8],[0,10]],M,{s:96});hub(...E,10,dk);hub(...E,5,M)}
+function choirUpper(S,E,m){const M=CHO,dk=RAMP.soot,F=alongOf(S,E);cord(...F.at(4,-10*m),...F.at(F.L-4,-9*m),-4,SINW,4);plateOn(F,m,[[0,-9],[1,-7],[1,7],[0,9]],dk);sinew(F,m,.55,.96,7);cord(...F.at(6,11*m),...F.at(F.L-2,9*m),5,SINW,3);
+ plateOn(F,m,[[.06,-11],[.4,-15],[.74,-9],[.7,5],[.44,11],[.1,10]],M,{s:91,cut:.7,run:.35});strokeOf(...F.at(F.L*.18,-4*m),...F.at(F.L*.66,-4*m),M[3])}
+function choirFore(E,W,m,q){const M=CHO,dk=RAMP.soot,fl=RAMP.flesh,F=alongOf(E,W);
+ cord(...F.at(2,-9*m),...F.at(F.L-2,-11*m),-3,SINW,4);cord(...F.at(2,9*m),...F.at(F.L-2,11*m),4,dk,3);plateOn(F,1,[[0,-7],[1,-9],[1,9],[0,7]],dk);sinew(F,m,.05,q>.34?.24:.86,6);if(q<=.67)sinew(F,m,.5,.86,7);
+ // a blade off the outside of it, then the gauntlet: thin at the elbow, wide at the wrist
+ if(q>.34)plateOn(F,m,[[.18,-9],[.02,-25],[.42,-26],[.74,-15]],GUNM,{s:92});
+ if(q>.34)plateOn(F,m,[[.14,-8],[.3,-14],q>.67?[.94,-20]:[.52,-15],q>.67?[1,-17]:[.44,-3],q>.67?[1,17]:[.56,6],q>.67?[.92,19]:[.46,13],[.24,10],[.14,6]],M,{s:93,cut:.72,run:.3});if(q>.67){strokeOf(...F.at(F.L*.28,-3*m),...F.at(F.L*.84,-6*m),M[3]);plateOn(F,m,[[.5,4],[.74,-3],[1,-12],[1,13],[.8,12]],PALE,{s:94,cut:.7,run:.2})}else plateOn(F,m,[[.84,-15],[1,-17],[1,17],[.84,15]],GUNM,{s:95});
+ if(q<=.67)for(let i=0;i<5;i++){const[x,y]=F.at(F.L*(.52+i*.07),(i%2?6:-6)*m);box(fl[i%2],x,y,3,3)}
+ plateOn(alongOf(E,[E[0]+m*17,E[1]-24]),m,[[-.2,-9],[.5,-7],[1,-1],[1,1],[.5,8],[-.2,10]],M,{s:96});hub(...E,9,dk,0);cube(E[0],E[1],4)}
 // what is left of an arm: at the wrist, or at the elbow
 function choirStump(x,y,a,r){const F=alongOf([x,y],[x+cos(a)*10,y+sin(a)*10]),fl=RAMP.flesh;for(let i=0;i<6;i++){const p=F.at(-2,(i-2.5)*r*.34),q=F.at(8+rnd(i,3,55)*10,(i-2.5)*r*.44);cord(...p,...q,3,i%2?fl:RAMP.steel,i%2?3:2)}for(let i=0;i<14;i++){const p=F.at(-3+rnd(i,4,55)*6,(rnd(i,5,55)-.5)*r*1.9);box(fl[i%3],p[0]-1,p[1]-1,3,3)}}
-// a shoulder, over the top of the arm
-function choirShoulder(m){const M=CHO,X=q=>q.map(([x,y])=>[x*m,y]);slabOf(X([[-24,-10],[2,-24],[27,-18],[37,-4],[31,12],[12,22],[-10,17],[-26,6]]),M,{s:97});slabOf(X([[-17,-9],[3,-19],[23,-14],[16,-4],[-10,2]]),[M[0],M[0],M[1],M[2]],{bare:1});slabOf(X([[20,-22],[31,-27],[35,-12],[27,-10]]),M,{s:98});for(let k=0;k<4;k++)strokeOf((-14+k*5)*m,15-k*.4,(-10+k*5)*m,10-k*.2,'#1b1d1d',2);strokeOf(-22*m,5,28*m,10,LINE);strokeOf(12*m,-20,16*m,20,LINE);for(const[x,y]of[[-16,-2],[6,-16],[24,3],[4,13]]){box(M[3],x*m-1,y,3,3);box(M[0],x*m-1,y,1,1)}}
+// a shoulder, over the top of the arm: two plates, and the upper one sweeps up into a wing
+function choirShoulder(m){const M=CHO,X=q=>q.map(([x,y])=>[x*m,y]);slabOf(X([[-20,0],[30,-8],[36,8],[24,22],[6,30],[-10,20]]),GUNM,{s:98,m,cut:.62,run:.3});cube(m*10,19,3);
+ slabOf(X([[-26,2],[-18,-16],[4,-28],[24,-34],[46,-58],[45,-26],[38,0],[18,12],[-8,14]]),M,{s:97,m,cut:.6,run:.12});strokeOf(-20*m,-4,34*m,-14,M[3],2);strokeOf(-20*m,-6,34*m,-16,M[0]);strokeOf(24*m,-31,31*m,4,M[3])}
 // a hand. a = where the fingers point, c = how far they are curled, sp = how far spread, m = which one it is. Its wrist is at 0, 0
-function choirHand(a,c,sp,m,q=1){const M=CHO,dk=RAMP.soot,st=RAMP.steel,fl=RAMP.flesh,F=alongOf([0,0],[cos(a)*10,sin(a)*10]),seg=(A,b,L,w0,w1,r,s)=>{const B=[A[0]+cos(b)*L,A[1]+sin(b)*L],G=alongOf(A,B);slabOf([G.at(0,-w0),G.at(L,-w1),G.at(L,w1),G.at(0,w0)],r,{s});return B};
- const finger=(u,v,b,L,w,i)=>{let A=F.at(u,v);const l=[L*(1-c*.3),L*.82*(1-c*.62),L*.66*(1-c*.72)];const k1=A;A=seg(A,b,l[0],w,w-.4,dk,i);const k2=A;A=seg(A,b+c*.35*(v>0?-1:1)*0,l[1],w-.2,w-.8,dk,i+3);const k3=A;const t=[A[0]+cos(b)*l[2],A[1]+sin(b)*l[2]],G=alongOf(A,t);slabOf([G.at(0,-w+.6),G.at(l[2]*.55,-w+1),G.at(l[2]+2,-.6),G.at(l[2]+2,.6),G.at(l[2]*.55,w-1),G.at(0,w-.6)],st,{s:i+5});
-  for(const[p,L_,w_]of[[k1,l[0],w],[k2,l[1],w-.6]]){const H=alongOf(p,[p[0]+cos(b)*5,p[1]+sin(b)*5]);if(L_>4)slabOf([H.at(1.5,-w_+.6),H.at(L_-1.5,-w_+1.4),H.at(L_-1.5,w_-1.4),H.at(1.5,w_-.6)],M,{s:i,bare:1})}hub(k2[0],k2[1],2,dk,0);hub(k3[0],k3[1],1,dk,0)};
+function choirHand(a,c,sp,m,q=1,tap=0){const M=CHO,dk=RAMP.soot,fl=RAMP.flesh,F=alongOf([0,0],[cos(a)*10,sin(a)*10]);
+ // a finger: dark underneath, a pale plate on each bone, and a claw
+ const finger=(u,v,b,L,w,i,c0=c)=>{const c=c0,l=[L*(1-c*.3),L*.82*(1-c*.62),L*.9*(1-c*.6)],J=[F.at(u,v)];for(const k of l){const p=J[J.length-1];J.push([p[0]+cos(b)*k,p[1]+sin(b)*k])}const G=k=>alongOf(J[k],J[k+1]);
+  for(let k=0;k<2;k++){const H=G(k),n=w-k*.6;slabOf([H.at(-1,-n+1),H.at(H.L+1,-n+1.4),H.at(H.L+1,n-1.4),H.at(-1,n-1)],dk,{flat:1})}
+  {const H=G(2);slabOf([H.at(-1,-w+1),H.at(H.L*.45,-w+.8),H.at(H.L+3,-.7),H.at(H.L+3,.7),H.at(H.L*.45,w-.8),H.at(-1,w-1)],GUNM,{cut:.6,run:.2})}
+  for(let k=0;k<2;k++){const H=G(k),n=w-k*.6;if(H.L>4)slabOf([H.at(1,-n+.8),H.at(H.L*.6,-n),H.at(H.L-1,-n+1.6),H.at(H.L-1,n-1.6),H.at(H.L*.6,n),H.at(1,n-.8)],M,{s:i+k,cut:.62,run:.2})}};
  // thumb first: it is under the rest
  finger(7,15*m,a+m*(1.05-.5*c),13,5,31);
- slabOf([[0,-13],[14,-19],[27,-17],[29,0],[27,17],[14,18],[0,13]].map(([u,v])=>F.at(u,v*m)),dk);for(let i=3;i>=0;i--)finger(25-abs(i-1.4)*1.8,(i-1.5)*9.2*m,a+(i-1.5)*sp*.2*m,[13,15,14.5,12][i],4.6,20+i);
- slabOf([[1,-10],[13,-16],[25,-14],[27,0],[25,14],[13,15],[1,10]].map(([u,v])=>F.at(u,v*m)),M,{s:33+m});slabOf([[4,-6],[13,-9],[20,-7],[20,7],[13,9],[4,6]].map(([u,v])=>F.at(u,v*m)),[M[0],M[0],M[1],M[2]],{bare:1});for(let i=0;i<4;i++){const[x,y]=F.at(24-abs(i-1.4),(i-1.5)*8.6*m);hub(x,y,3,dk,0);box(M[0],x-1,y-1,2,1)}strokeOf(...F.at(9,-13*m),...F.at(9,13*m),LINE);
- if(q<.67)for(let i=0;i<9;i++){const[x,y]=F.at(3+rnd(i,5,40)*22,(rnd(i,6,40)-.5)*28);box(LINE,x-2,y-2,5,4);box(fl[i%3],x-1,y-1,3,2)}if(q<.34){strokeOf(...F.at(3,-9*m),...F.at(16,2*m),LINE);strokeOf(...F.at(16,2*m),...F.at(24,-9*m),LINE)}}
+ slabOf([[0,-13],[14,-19],[27,-17],[29,0],[27,17],[14,18],[0,13]].map(([u,v])=>F.at(u,v*m)),dk);for(let i=3;i>=0;i--)finger(24-abs(i-1.4)*1.8,(i-1.5)*9.4*m,a+(i-1.5)*sp*.2*m,[13,15,14.5,12][i],4.8,20+i,c+(tap?.55*max(0,1-abs((1-tap)*5-.7-i)):0)); // tap: one finger after the other lifts and comes down
+ // the back of it is one plate with a ridge to every finger
+ slabOf([[0,-9],[11,-17],[22,-17],[27,-6],[28,3],[24,16],[12,16],[0,9]].map(([u,v])=>F.at(u,v*m)),M,{s:33+m,cut:.7,run:.4});for(let i=0;i<3;i++)strokeOf(...F.at(13,(i-1)*7*m),...F.at(25,(i-1)*9.4*m),M[3]);strokeOf(...F.at(5,-10*m),...F.at(5,10*m),M[3]);
+ if(q<.67){for(let i=0;i<7;i++){const[x,y]=F.at(3+rnd(i,5,40)*22,(rnd(i,6,40)-.5)*28);box(LINE,x-2,y-2,5,4);box(fl[i%3],x-1,y-1,3,2)}}if(q<.34){slabOf([[6,-9],[18,-12],[20,-2],[9,1]].map(([u,v])=>F.at(u,v*m)),[fl[1],fl[2],fl[3],'#1a0b0a']);strokeOf(...F.at(16,2*m),...F.at(24,9*m),LINE)}}
 // the hole it stands in: the whole top end of the hall, a floor below that, and another one below that. u = how far it has opened
 function choirPit(u=1){const im=giantPic('pit'+round(u*12),HW.x1-HW.x0,96,()=>{const W_=HW.x1-HW.x0,y0=-96;for(let i=0;i<W_;i++){const x=HW.x0+i,e=round((pitY()-HW.y0+lipOf(x))*u);if(e<3)continue;const X=i-(W_>>1),r=(a,b)=>rnd(x,a,b);
   box('#070808',X,y0,1,e);const s=5+floor(r(1,5)*2);box(r(2,5)<.3?'#54564e':'#474940',X,y0,1,min(e,s));if(r(3,5)<.12)box('#6b6d63',X,y0+1,1,2);box('#1a1b18',X,y0+s,1,1);
@@ -101,15 +109,18 @@ DO.held=(o,p,dt)=>{p.inv_t=max(p.inv_t,.2);p.face=PI/2;p.vx=p.vy=p.ux=p.uy=0;con
 GIANTS.choir={at:36,
 make(G){G.x=HW.cx;G.y=pitY();Object.assign(G,{h:-250,vh:0,lean:0,hd:[0,14,-150],jaw:0,eye:0,doors:0,blow:0,lamps:0,on:[1,1],hn:[1,1],stk:[0,0],W:[[G.x-98,G.y-14,-70],[G.x+98,G.y-14,-70]],A:[PI/2,PI/2],C:[.6,.6],Sp:[.6,.6],arm:0,at:0,gh:60,nm:0,cds:3,far:1.14,fs:1,lv:null,pu:0,down:0});
  for(const i of[0,1]){section(G,'chand',i);section(G,'cfore',i)}section(G,'cface',0);section(G,'cheart',0);section(G,'cbody',0);this.place(G)},
-vec:G=>[G.h,G.lean,...G.hd,G.jaw,G.eye,G.doors,G.blow,...G.W[0],...G.W[1],...G.A,...G.C,...G.Sp],
+vec:G=>[G.h,G.lean,...G.hd,G.jaw,G.eye,G.doors,G.blow,...G.W[0],...G.W[1],...G.A,...G.C,...G.Sp,...(G.sh||[0,0]),G.pl||0],
 palm(G,i){const W=G.W[i],a=G.A[i],l=G.hn[i]?20:4;return[W[0]+cos(a)*l,W[1]+sin(a)*l]},
-joints(G,i){const m=armSide(i),q=[G.x+G.lean+m*CHR.span,G.y+2,104+G.h],W=G.W[i],E=choirElbow(q,W,m);if(G.st==='enter'){E[2]=max(E[2],24);E[1]=min(E[1],G.y+6)}return[q,E,W]},
+joints(G,i){const m=armSide(i),q=[G.x+G.lean+m*CHR.span,G.y+2,104+G.h+(G.sh?.[i]||0)],W=G.W[i],E=choirElbow(q,W,m);if(G.st==='enter'){E[2]=max(E[2],24);E[1]=min(E[1],G.y+6)}return[q,E,W]},
 place(G){for(const e of partsOf(G)){const i=e.part,x=G.x+G.lean;e.st=G.st==='enter'?'under':'up';e.stuck=0;
  if(e.k==='chand'){const W=G.W[i],[a,b]=this.palm(G,i);e.x=a;e.y=b;e.z=W[2]+4;e.hi=W[2]>30?1:0;e.box=[18+round(abs(cos(G.A[i]))*7),-W[2]-28,-W[2]+22];e.stuck=G.stk[i]}
  else if(e.k==='cfore'){const[,E,W]=this.joints(G,i),q=E.map((v,j)=>mix(v,W[j],.6));e.x=q[0];e.y=q[1];e.z=q[2];e.hi=q[2]>50?1:0;e.box=[max(13,abs(W[0]-E[0])*.26),-q[2]-24,-q[2]+22];e.stuck=G.stk[i]}
  else if(e.k==='cface'){const z=G.hd[2];e.x=x+G.hd[0];e.y=G.y+G.hd[1];e.z=z+20;e.hi=z>30?1:0;e.box=[20,-z-86,-z+6]}
  else if(e.k==='cheart'){e.x=x;e.y=G.y+6;e.z=80+G.h;e.hi=G.h>-34?1:0;e.box=[20,-G.h-108,-G.h-54];if(G.doors<.55)e.st='under'}
  else{e.x=x;e.y=G.y+6;e.z=76+G.h;e.hi=G.h>-34?1:0;e.box=[60,-G.h-118,min(18,-G.h-44)]}}},
+// weight: a shoulder goes up with its arm and takes the blow when that lands, the side it leans to sinks, and the pipes on its back come after
+weigh(G,dt){G.sh||(G.sh=[0,0]);G.vs||(G.vs=[0,0]);G.oz||(G.oz=G.W.map(w=>w[2]));for(const i of[0,1]){const m=armSide(i),z=G.W[i][2],hit=G.oz[i]>14&&z<4?1:0;G.oz[i]=z;if(hit)G.vs[i]-=110;const to_=G.on[i]?clamp(z/98,0,1.1)*8-m*G.lean*.3+sin(G.at*1.6-.8)*1.6:-5;G.vs[i]+=((to_-G.sh[i])*90-G.vs[i]*9)*dt;G.sh[i]=clamp(G.sh[i]+G.vs[i]*dt,-9,12)}
+ const x=G.lean+G.h*.12,v=clamp((x-(G.ol??x))/dt,-80,80);G.ol=x;G.vp=(G.vp||0)+((v*.07-(G.pl||0))*70-(G.vp||0)*5)*dt;G.pl=clamp((G.pl||0)+G.vp*dt,-6,6)},
 arms:G=>G.on[0]+G.on[1],
 calm(G,t){G.st='loom';G.wait=t??rr(.75,1.25);G.n=0;G.tm=0;G.stk=[0,0];G.lv=null;G.hot=0},
 goto(G,s,t,o){G.st=s;G.n=0;G.tm=t;G.hot=0;G.stk=[0,0];G.lv=null;Object.assign(G,o)},
@@ -126,7 +137,7 @@ fling(x,v=270){const p=S.p,s=x>HW.x1-60?-1:x<HW.x0+60?1:p.x>=x?1:-1;p.vx+=s*v;p.
 pound(G,x,y,pw,o={}){const p=S.p,near=clamp(1.3-hypot(p.x-x,p.y-y)/330,.4,1);for(const k of[-16,0,16])circleTiles(x+k,y,15,99);fx.crater(x,y,o.r||22);fx.dust(x,y+3,20);fx.bits(x,y,ZONES[S.zone].rock,14);fx.shake((o.s||9)*near);fx.stop(o.f||.045);snd('boom',near);snd('slam',near);
  if(pw&&!p.over&&!(p.jump>0)&&inOval(p,x,y,o.rx||CHR.slam.rx,o.ry||CHR.slam.ry)){this.fling(x);hurtHero(pw*(o.d||1.5),x,y,0,null,1)};if(o.R)quake(x,y,150,o.R,pw*.7)},
 step(G,dt,pw,p=S.p){const me=S.p,sp=[1,1.13,1.28][G.ph];G.tm-=dt*sp;G.wait-=dt*sp;G.open=max(0,G.open-dt);G.at+=dt*(G.st==='enter'&&S.trg?HURRY:1);G.pu=max(0,G.pu-dt*2.2);
- this[G.st](G,dt,pw,{p,sp,n:this.arms(G),dx:p.x-G.x,dy:p.y-G.y});if(G.st!=='enter')G.lamps+=(clamp(G.hp/G.mx*40,G.hp>0?1:0,40)-G.lamps)*min(1,dt*4);this.place(G);if(G.dead)return;
+ this[G.st](G,dt,pw,{p,sp,n:this.arms(G),dx:p.x-G.x,dy:p.y-G.y});this.weigh(G,dt);if(G.st!=='enter')G.lamps+=(clamp(G.hp/G.mx*40,G.hp>0?1:0,40)-G.lamps)*min(1,dt*4);this.place(G);if(G.dead)return;
  // nobody falls in, and nobody stands inside a hand or under the chin
  if(S.pit&&!me.over&&doing?.k!=='held'){const out=(x,y_,rx,ry)=>{const a=(me.x-x)/rx,b=(me.y-y_)/ry,q=hypot(a,b);if(q<1&&q>.01)move(me,a/q*(1-q)*rx*.4,max(0,b/q*(1-q)*ry*.4),4.5)};
   for(const i of[0,1])if(G.on[i]&&G.W[i][2]<16&&!(G.st==='grab'&&G.n<3))out(...this.palm(G,i),29,21);if(G.hd[2]<18)out(G.x+G.lean+G.hd[0],G.y+G.hd[1],23,13)}
@@ -240,7 +251,7 @@ open(G,dt,pw,{p}){if(!G.dn){G.dn=1;G.from=[G.h,...G.hd];G.u=0}if(G.u<1){G.u=min(
 };
 Object.assign(GIANTS.choir,{
 // where every joint is between two ticks
-look(G){const v=gMix(G,this.vec(G)),P=Object.create(G);P.h=v[0];P.lean=v[1];P.hd=v.slice(2,5);P.jaw=v[5];P.eye=v[6];P.doors=v[7];P.blow=v[8];P.W=[v.slice(9,12),v.slice(12,15)];P.A=v.slice(15,17);P.C=v.slice(17,19);P.Sp=v.slice(19,21);return P},
+look(G){const v=gMix(G,this.vec(G)),P=Object.create(G);P.h=v[0];P.lean=v[1];P.hd=v.slice(2,5);P.jaw=v[5];P.eye=v[6];P.doors=v[7];P.blow=v[8];P.W=[v.slice(9,12),v.slice(12,15)];P.A=v.slice(15,17);P.C=v.slice(17,19);P.Sp=v.slice(19,21);P.sh=v.slice(21,23);P.pl=v[23]||0;return P},
 // where the camera looks while it climbs out, where its light is, and where you walk to meanwhile
 gaze(G){return[G.x,G.y-14-34*clamp((G.at-2)/1.4,0,1)]},lamp(G){return[G.x+G.lean+G.hd[0],G.y+G.hd[1]-G.hd[2]-43]},
 back(G,p){const d=G.y+122-p.y;return d>0?[solid(floor(p.x/T),floor((p.y+16)/T))?p.x>G.x?1:-1:0,1]:[0,0]},
@@ -265,19 +276,21 @@ layers(G){const L=[],P=this.look(G),X=P.x+P.lean,Y=P.y,h=P.h,E={};for(const e of
   else{lit(x+j,y,()=>{if(j)g.translate(j,0);draw()},0,R,U,{ly:max(y,Y+30)},D_);if(!bare){const q=K.c.getContext('2d');q.clearRect(0,0,228,188);q.drawImage(lay,LX-R,LY-U,R*2,U+D_,114-R,149-U,R*2,U+D_);K.k=e?.fl>0?'':k;K.v=v}}
   if(e?.fl>0&&!bare){g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.35;g.drawImage(lay,x+j-LX,y-LY);g.restore()}g.globalAlpha=a0},from=(x,y,f)=>()=>{g.translate(round(x),round(y));f()};
  const under=f=>within(lipPath(),f),d=G.ph||0,B=[X,Y-h];
- L.push([Y-9,()=>under(()=>piece(null,X,Y-h-92,100,120,24,from(...B,()=>choirPipes(P.blow)),0,blow))]);
+ L.push([Y-9,()=>under(()=>piece(null,X-P.pl,Y-h-92,100,120,24,from(X-P.pl,Y-h,()=>choirPipes(P.blow)),0,blow))]);
  L.push([Y,()=>under(()=>piece(E.cbody0,X,Y-h+4,76,146,16,from(...B,()=>choirBody(d,P.doors,G.lamps,P.blow)),0,[P.doors*30,(G.hr||0)*20,...blow]))]);
  for(const i of[0,1]){const m=armSide(i),[s,e,w]=this.joints(P,i).map(flat_),W=P.W[i],deep_=G.st==='enter'&&W[2]<0,wrap=deep_?under:f=>f();
   if(G.on[i]){if(G.st==='enter'&&G.at<[1.35,1.9][i])continue;const cf=E['cfore'+i],q=G.hulk?.2:[1,.5,.2][cf?.crk||0];
    {const b=max(s[1],e[1])+12,t=min(s[1],e[1])-16;L.push([Y+28,()=>wrap(()=>under(()=>piece(cf,(s[0]+e[0])/2,b-14,abs(s[0]-e[0])/2+26,b-t,16,()=>choirUpper(s,e,m),0,[e[0]-s[0],e[1]-s[1]])))])}
-   L.push([Y+28.5,()=>under(()=>piece(null,s[0],s[1]+14,42,46,14,from(s[0],s[1],()=>choirShoulder(m))))]);
-   {const b=max(e[1],w[1])+20,t=min(e[1],w[1])-22;L.push([max(Y+29,W[1]),()=>wrap(()=>piece(cf,(e[0]+w[0])/2,b-20,abs(e[0]-w[0])/2+24,b-t-18,22,()=>choirFore(e,w,m,q),max(Y+29,W[1]),[w[0]-e[0],w[1]-e[1]]))])}
-   if(G.hn[i]){const hold=G.st==='hold'&&G.n<2,ch=E['chand'+i];L.push([hold?S.p.y+1:max(Y+29.5,W[1]+18),()=>wrap(()=>piece(ch,w[0],w[1]+22,62,64,39,from(w[0],w[1],()=>choirHand(P.A[i],P.C[i],P.Sp[i],m,G.hulk?.5:[1,.5,.2][ch?.crk||0])),max(Y+29.5,W[1]+18),[P.A[i]*28,P.C[i]*16,P.Sp[i]*16]))])}
+   L.push([Y+28.5,()=>under(()=>piece(null,s[0],s[1]+14,52,78,20,from(s[0],s[1],()=>choirShoulder(m))))]);
+   {const b=max(e[1],w[1])+20,t=min(e[1],w[1])-22;L.push([max(Y+29,W[1]),()=>wrap(()=>piece(cf,(e[0]+w[0])/2,b-20,abs(e[0]-w[0])/2+32,b-t-6,22,()=>choirFore(e,w,m,q),max(Y+29,W[1]),[w[0]-e[0],w[1]-e[1]]))])}
+   // the air behind a hand that comes down
+   if(!paused&&G.st==='slam'&&i===G.arm&&(G.n===2||G.n===3&&G.tm>CHR.slam.stuck*(G.left>0?.5:1)-.09)&&W[2]<90)L.push([W[1]-2,()=>{const q=G.n===2?1:.5;for(let k=0;k<64;k+=2){g.globalAlpha=.28*q*(1-k/64);const v=21-k*.24;box('#cfc7ab',w[0]-v,w[1]-8-k,v*2,2)}g.globalAlpha=1}]);
+   if(G.hn[i]){const hold=G.st==='hold'&&G.n<2,tap=!still&&G.st==='loom'&&W[2]<4?max(0,1-((G.at+i*1.9)%3.8)/.9):0,ch=E['chand'+i];L.push([hold?S.p.y+1:max(Y+29.5,W[1]+18),()=>wrap(()=>piece(ch,w[0],w[1]+22,62,64,39,from(w[0],w[1],()=>choirHand(P.A[i],P.C[i],P.Sp[i],m,G.hulk?.5:[1,.5,.2][ch?.crk||0],tap)),max(Y+29.5,W[1]+18),[P.A[i]*28,P.C[i]*16,P.Sp[i]*16,tap*40]))])}
    else L.push([max(Y+29.5,W[1]+2),()=>piece(null,w[0],w[1]+10,30,40,24,from(w[0],w[1],()=>choirStump(0,0,atan2(w[1]-e[1],w[0]-e[0]),11)),0,[atan2(w[1]-e[1],w[0]-e[0])*12])])}
-  else L.push([Y+28,()=>under(()=>piece(null,s[0],s[1]+20,48,52,32,from(s[0],s[1],()=>{choirStump(m*16,10,PI/2-m*.7,12);choirShoulder(m)})))])}
- const[hx,hy,hz_]=P.hd,q=[X+hx,Y+hy-hz_],roll=clamp(1-(hz_-1)/40,0,1)*clamp(abs(hx)/40,0,1),nx=X+Math.sign(hx)*27*roll,ny=Y-h-116,dn=hz_<22; // roll = the head hangs over one shoulder, and its neck with it, so what is behind the doors stays in sight
+  else L.push([Y+28,()=>under(()=>piece(null,s[0],s[1]+20,54,84,32,from(s[0],s[1],()=>{choirStump(m*16,10,PI/2-m*.7,12);choirShoulder(m)})))])}
+ const[hx,hy,hz_]=P.hd,q=[X+hx,Y+hy-hz_],roll=clamp(1-(hz_-1)/40,0,1)*clamp(abs(hx)/40,0,1),nx=X+Math.sign(hx)*27*roll,ny=Y-h-116,dn=hz_<22&&G.st!=='enter'; // roll = the head hangs over one shoulder, and its neck with it, so what is behind the doors stays in sight
  L.push([Y+26,()=>under(()=>piece(null,(nx+q[0])/2,max(ny,q[1])+4,abs(nx-q[0])/2+24,abs(ny-q[1])+22,8,()=>{for(let i=-2;i<3;i++)cord(nx+i*mix(8,4,roll),ny,q[0]+i*5,q[1]-8,abs(i)*2+2,i%2?RAMP.flesh:RAMP.soot,4)},0,[nx-q[0],ny-q[1],roll*8]))]);
- L.push([dn?Y+hy+3:Y+30,()=>(dn?f=>f():under)(()=>piece(E.cface0,q[0],q[1]+8,34,108,24,from(q[0],q[1],()=>choirHead(P.eye,P.jaw,d)),dn?Y+hy+3:Y+30,[P.eye*6,P.jaw*22]))]);
+ L.push([dn?Y+hy+3:Y+30,()=>(dn?f=>f():under)(()=>piece(E.cface0,q[0],q[1]+8,34,118,26,from(q[0],q[1],()=>choirHead(P.eye,P.jaw,d)),dn?Y+hy+3:Y+30,[P.eye*6,P.jaw*22]))]);
  if(G.gl>0&&!bare)for(const q of[G.gx,G.g2])if(q)glints.push([q[0],q[1]-q[2],G.gl,G.gc]);return L},
 draw(G){for(const q of this.layers(G).sort((a,b)=>a[0]-b[0]))q[1]()},
 secs(G){const E=partsOf(G),s=(k,i)=>{const e=E.find(e=>e.k===k&&e.part===i);return!e?'x':S.time-(e.hc??-9)<.16?'h':''+(e.crk||0)};return'Hands '+s('chand',0)+s('chand',1)+'|Arms '+s('cfore',0)+s('cfore',1)},
