@@ -22,7 +22,7 @@ function sprintStep(m,dt){const p=S.p,on=key.run&&m>.5&&!p.over&&!(p.sw>=0&&D.w.
 const facingIt=(x,y)=>{const p=S.p;return hypot(x-p.x,y-p.y)<12||abs(angDiff(atan2(y-p.y,x-p.x),p.face))<PARRY.arc};
 function caught(x,y,e,kind){const p=S.p,a=atan2(y-p.y,x-p.x),n=impDue(kind)?2:kind==='shot'?0:1,X=p.x+cos(a)*15,Y=p.y-GUNZ-3+sin(a)*12; // n = how much of a show it gets
  p.sta=min(D.sta,(p.sta??0)+PARRY.cost+PARRY.back);p.inv_t=max(p.inv_t,.35);if(p.par>0){p.pg=.32;p.par=0}if(!(p.pf>PARRY.beat*.55))p.pf=PARRY.beat; // a second round caught mid-swing rides on the same swing
- p.pa=a;p.prt=BEAT.counter;S.parries=(S.parries||0)+1;const v=[20,50,75][n];p.vx-=cos(a)*v;p.vy-=sin(a)*v;clash(X,Y,a,n);fx.dust(p.x+cos(a)*4,p.y+4,[2,5,9][n]);
+ onCatch();p.pa=a;p.prt=BEAT.counter;S.parries=(S.parries||0)+1;const v=[20,50,75][n];p.vx-=cos(a)*v;p.vy-=sin(a)*v;clash(X,Y,a,n);fx.dust(p.x+cos(a)*4,p.y+4,[2,5,9][n]);
  fx.stop([.06,.12,.21][n]);if(n===2){fx.slow(kind==='break'?.6:.4);if(!still)impact={x:X,y:Y,a,e,t:0,im:null}}
  fx.punch([.02,.045,.1][n]);fx.kick(a+PI,[2,5,8][n]);if(n)fx.shake([0,3,7][n]);snd(['ping','parry','clash'][n]);return n}
 // a blow met by the guard

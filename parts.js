@@ -56,7 +56,7 @@ const armDps=A=>{if(A.type==='fist')return fistDps();if(!isMelee(A)){const w=A.w
 // ---- the arms at work. Hand 0 keeps its swing on the hero itself, the others in p.ar ----
 const armState=i=>i?((S.p.ar||(S.p.ar={}))[i]||(S.p.ar[i]={sw:-1,hit:0,cb:0,cbt:0,ct:0,face:0})):S.p;
 function reload(st,A){if(A.w.mag&&!(st.rl>0)&&st.am<A.w.mag){st.rl=A.w.rl;st.jam=0;st.hot=0;snd('mag')}}
-function armStep(A,fire,dt){const p=S.p,st=armState(A.i),w=A.w,gun=w.kind==='gun',dump=gun&&p.dump>0,boost=D.rate*(p.ov?1.3:1)*haste()*(dump?3:1),main=!A.i;if(dump)fire=true;
+function armStep(A,fire,dt){const p=S.p,st=armState(A.i),w=A.w,gun=w.kind==='gun',dump=gun&&p.dump>0,boost=D.rate*(p.ov?1.3:1)*haste()*(dump?dumpRate():1),main=!A.i;if(dump)fire=true;
  if(st.ty!==A.type){st.ty=A.type;st.am=w.mag||0;st.rl=0;st.sw=-1;st.bu=0}
  if(!main){st.ct=max(0,st.ct-dt);
   if(A.i>1&&gun){const t=target(w.v*w.life*.9),wish=t?atan2(t.y-p.y,t.x-p.x):p.face;st.face+=angDiff(wish,st.face)*min(1,dt*14);st.t=!!t}else st.face=p.face}

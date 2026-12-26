@@ -81,7 +81,7 @@ You pick a class when you start a new game, and you can change it for free at an
 
 ### Two ways for a skill
 
-From rank 2 on, a skill goes one of two ways, and each way changes what it does. You pick on the skills page and can switch at any depot. So far the Conductor and the Runner have them.
+From rank 2 on, a skill goes one of two ways, and each way changes what it does. You pick on the skills page and can switch at any depot. Every class has them for all of its skills.
 
 | Skill | One way | The other |
 | --- | --- | --- |
@@ -94,6 +94,22 @@ From rank 2 on, a skill goes one of two ways, and each way changes what it does.
 | Pinball | Loose Ball: twice the hits, lighter | Last Stop: ends in one heavy blow |
 | Burn Line | Closed Circuit: draw a ring to strike what is inside | Live Wake: the line bites at what comes near |
 | Overclock | Redline: third gear throughout, kills add time | Take It Back: returns you to where and how you were |
+| Spike Driver | Nailed Down: three lighter spikes that pin what they hit | Long Spike: hold still, then one spike through everything in line |
+| Empty the Mag | Belt Fed: twice as long and ever faster, at half your walking speed | Walk It In: nothing slows you, and every kill adds time |
+| Sentry | Crew of Two: two smaller ones | Mortar Post: lobs shells over walls |
+| Shell Mortar | Cluster Shell: bursts into five more | Live Shell: the ground stays dangerous for a while |
+| Through Cut | There and Back: through them twice, back to where you stood | One Cut: wait, parry anything that lands in the wait, then one heavy cut |
+| Let Go | On a Leash: the blade circles you for five seconds | Pinned: it stays in the target, press again to jump there |
+| Meat Grinder | Undertow: drags machines in | Wall of Steel: rounds bounce off |
+| Berserk | Blood Price: costs health instead of energy | Dead Calm: swings are free, a parry or a close dodge adds time |
+| Drop Hammer | Fault Line: a crack runs out ahead and breaks walls | Aftershocks: three hits, each wider |
+| Bull Rush | Freight: twice as far, through concrete | Short Fuse: a hit loads Payback |
+| Haul | Use It as a Club: swing a machine round you three times, then throw it | Meat Shield: hold a machine in front of you, press again to throw it |
+| Dig In | Walking Fort: you can walk | Return to Sender: rounds and blows go back |
+| Active Camo | Dead Air: free while you stand still | Out and In: short, and a kill hides you again |
+| Stand-in | Trade Places: press again to swap with it | Rigged: press again to blow it up |
+| Behind You | And You: a kill takes you to the next one | Reach In: harder, and takes an arm off |
+| Chaff | Crossfire: machines inside hit each other | Carry It: the cloud follows you |
 
 ## Combos
 
