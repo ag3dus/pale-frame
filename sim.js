@@ -69,7 +69,7 @@ function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&pa
  if(!soft){p.inv_t=firm?.35:.6;p.kt=0;p.par=0;p.sr=PACE.sta.rest;if(!firm){p.fx=.32;p.gd=0;if(p.sw>=0&&p.sw<hitAt(p)&&D.w.kind!=='gun')p.sw=-1}fx.stop(.04);const a=atan2(p.y-fy,p.x-fx_);p.vx+=cos(a)*130;p.vy+=sin(a)*130;fx.shake(5);snd('ouch');fx.num(p.x,p.y-12,round(d),'#ff5a4a');fx.blood(p.x,p.y,a,9,16)}
  if(!soft||(p.sf||0)<S.time){p.sf=S.time+.3;fx.hurt()}if(p.hp<=0){p.hp=0;p.over=1;fx.bits(p.x,p.y,['#7b7e75','#565950'],24);fx.blood(p.x,p.y,random()*6,70,14);fx.pool(p.x,p.y+4,13);fx.shake(9);snd('boom');if(random()<.5)scream();const lost=floor(p.scrap*.1);p.scrap-=lost;setTimeout(()=>S&&S.p===p&&onDeath(lost),1100)}}
 // does this round touch it? A section of a giant has a height as well: a round at your chest goes under a hull that stands up
-const struck=(s,e)=>{if(!FOES[e.k].piece)return mean(e)&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1;if(!aimable(e))return false;const[w,a,b]=e.box,z=s.z??GUNZ;return abs(s.x-e.x)<w+s.r-2&&abs(s.y-e.y)<(FOES[e.k].foot?.[1]||0)+9&&-z>a-3&&-z<b+3};
+const struck=(s,e)=>{if(!FOES[e.k].piece&&!e.hi)return mean(e)&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1;if(!aimable(e))return false;const[w,a,b]=e.box,z=s.z??GUNZ;return abs(s.x-e.x)<w+s.r-2&&abs(s.y-e.y)<(FOES[e.k].foot?.[1]||0)+9&&-z>a-3&&-z<b+3};
 function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.lie>0||e.ally>0&&(o.from===S.p||o.me)||FOES[e.k].giant)return 0;const f=FOES[e.k],d0=d;
  const Wd=o.from&&!o.env&&!o.sky?wardOf(e):null;if(Wd&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))<Wd.arc){const x=e.x+cos(e.dir)*10,y=e.y+sin(e.dir)*10;e.sh=(S.time<e.shT?e.sh:0)+(o.heavy||o.fin?9:o.from===S.p?1:.5);e.shT=S.time+Wd.mend;
   if(e.sh>=Wd.hits){e.sh=0;if(e.k==='bastion')slabOff(e);e.stun=max(e.stun,Wd.open*(e.el?.75:1));e.vx+=cos(e.dir+PI)*90;e.vy+=sin(e.dir+PI)*90;fx.bits(x,y-8,['#a3a59b','#fff','#6d7069'],14);fx.sparks(x,y-14,e.dir,10);fx.stop(.05);fx.shake(3.5);fx.num(e.x,e.y-34,'Shield down','#ffd9a0');snd('smash')} // knocked aside: this blow goes all the way in
@@ -80,7 +80,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.lie>0||e.ally>0&&(o.from
  if(e.op>0&&!o.env)d*=PARRY.punish; // thrown open by a parry
  const[ck,say_]=edgeFor(e,o);d*=ck;if(say_&&!(e.sayT>S.time)){e.sayT=S.time+.5;fx.num(e.x,e.y-46,say_,'#e8b45a')}
  const sp=o.tear===.1?null:f.piece?sectSpot(e):spotOf(e,o);if(sp){d*=sp.m*(sp.tag?D.spot:1);if(sp.slow)e.slw=1.6}if(dbg.kill&&!o.env)d=e.hp+1;
- const c=!o.env&&random()<D.crit;if(c)d*=2;d*=rr(.92,1.08);if(e.el&&D.uniq.names&&!o.env)d*=1.3;if(D.uniq.tally&&o.from===S.p&&!o.env&&!o.quiet&&!o.again)d*=countUp(S.p);e.hp-=d;if(f.post)e.hp=e.mx;else if(e.whole&&e.hp<1)e.hp=1;else if(e.dog&&e.hp<=0){dogDown(e);return d}if(!o.quiet){e.fl=.045;e.ht=o.heavy?.3:.16;if(e.k==='shade'&&e.hp>0)found(e);if(o.heavy&&!f.boss&&!e.el&&e.k!=='kettle'&&['wind','aim','draw','crouch','sight','lob','cast','mow'].includes(e.st)){e.st='rest';e.tm=.4;e.wait=max(e.wait,.5)}if(o.from){const a=atan2(e.y-o.from.y,e.x-o.from.x);const z=o.z??(e.box?clamp(o.from===S.p?GUNZ+6:-(e.box[1]+e.box[2])/2,3-e.box[2],-e.box[1]-3):sp?.tag==='Head'?e.y-headBox(e).y:GUNZ),X=e.box?clamp(o.hx??o.from.x,e.x-e.box[0]+4,e.x+e.box[0]-4):e.x;fx.sparks(X,e.y-z,a,o.heavy?5:2);if(!(o.tear===.1)&&!f.dry)fx.blood(X,e.y,a,o.heavy?16:7,z+3)}}
+ const c=!o.env&&random()<D.crit;if(c)d*=2;d*=rr(.92,1.08);if(e.el&&D.uniq.names&&!o.env)d*=1.3;if(D.uniq.tally&&o.from===S.p&&!o.env&&!o.quiet&&!o.again)d*=countUp(S.p);if(D.uniq.quorum&&o.from===S.p&&!o.env)d*=1+.06*min(8,S.E.filter(q=>q!==e&&!q.dead&&!(q.ally>0)&&hypot(q.x-S.p.x,q.y-S.p.y)<130).length);e.hp-=d;if(f.post)e.hp=e.mx;else if(e.whole&&e.hp<1)e.hp=1;else if(e.dog&&e.hp<=0){dogDown(e);return d}if(!o.quiet){e.fl=.045;e.ht=o.heavy?.3:.16;if(e.k==='shade'&&e.hp>0)found(e);if(o.heavy&&e.st==='maul'&&!f.boss&&!e.el&&f.mass<2&&!e.hi&&e.mw<moveOf(e).wind){e.st='walk';e.mw=0;e.wait=max(e.wait,.6);e.stun=max(e.stun,.3)}if(o.heavy&&!f.boss&&!e.el&&e.k!=='kettle'&&['wind','aim','draw','crouch','sight','lob','cast','mow'].includes(e.st)){e.st='rest';e.tm=.4;e.wait=max(e.wait,.5)}if(o.from){const a=atan2(e.y-o.from.y,e.x-o.from.x);const z=o.z??(e.box?clamp(o.from===S.p?GUNZ+6:-(e.box[1]+e.box[2])/2,3-e.box[2],-e.box[1]-3):sp?.tag==='Head'?e.y-headBox(e).y:GUNZ),X=e.box?clamp(o.hx??o.from.x,e.x-e.box[0]+4,e.x+e.box[0]-4):e.x;fx.sparks(X,e.y-z,a,o.heavy?5:2);if(!(o.tear===.1)&&!f.dry)fx.blood(X,e.y,a,o.heavy?16:7,z+3)}}
  if(o.from&&o.kb){const a=atan2(e.y-o.from.y,e.x-o.from.x);e.vx+=cos(a)*o.kb/f.mass;e.vy+=sin(a)*o.kb/f.mass}
  if(!f.boss&&!e.brink&&LIMBS(e)&&e.hp>0&&e.hp<e.mx*.35){e.brink=1;e.stun=max(e.stun,.6)} // nearly dead: it staggers and lies open
  if(o.stun&&!f.boss)e.stun=max(e.stun,o.stun/(e.el?2:1));
@@ -101,7 +101,8 @@ function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!sp
  if(D.uniq.refund)p.pr=min(D.pr,p.pr+12);
  scrap(e.x,e.y,ri(2,5)*(e.el?4:1)*(1+e.lvl*.12));if(random()<.07)S.items.push({k:'heal',x:e.x,y:e.y});
  if(e.el||random()<(e.k==='tick'?.04:.13))dropItem(mkItem(e.lvl,e.el?.22:0),e.x,e.y);
- if(e.mini)miniDown(e);if(e.el==='volatile'||e.k==='kettle')S.booms.push({x:e.x,y:e.y,t:.25,r:36,d:f.dmg*1.2*pow(e.lvl),b:3,env:1});
+ if(e.mini)miniDown(e);if(o.burst){fx.blood(e.x,e.y,random()*6.3,60,16);ring(e,8,92,f.dmg*HARD.dmg*pow(e.lvl)*.45,random());snd('tear');snd('wail')}
+ if(e.el==='volatile'||e.k==='kettle'||o.burst)S.booms.push({x:e.x,y:e.y,t:o.burst?0:.25,r:o.burst?40:36,d:f.dmg*1.2*pow(e.lvl),b:3,env:1});
  if(f.boss){const more=!f.giant&&!!ZONES[S.zone].giant;S.boss=more?3:2;S.cleared=more?0:1;if(more){S.gw=PAUSE.first;S.trg=0;p.kits=max(p.kits,D.kits)}S.marks=[];S.shots=S.shots.filter(s=>!s.foe);S.E.forEach(q=>{if(q!==e&&!q.dead&&q.add){q.dead=1;fx.bits(q.x,q.y,['#cfd8d8','#ff9a4a'],12)}});
   dropItem(mkItem(e.lvl+1,0,UNIQ[e.k]),e.x,e.y);for(let k=0;k<2;k++)dropItem(mkItem(e.lvl+1,.35),e.x,e.y);if(e.k==='foreman'&&!hasYoke())dropItem(mkYoke(e.lvl+1,1),e.x,e.y);scrap(e.x,e.y,60+e.lvl*8);for(let k=0;k<3;k++)S.items.push({k:'heal',x:e.x+rr(-20,20),y:e.y+rr(-20,20)});
   fx.shake(12);fx.stop(.25);fx.slow(1.1);if(!more){setGate(0);const c=mid(AR);S.props.push({k:'lift',x:c.x,y:c.y});circleTiles(c.x,c.y,20,99)}
@@ -112,7 +113,7 @@ function boom(b){const up=(b.z||0)>30;fx.blast(b.x,b.y-(up?b.z:0),b.r);snd('boom
 // a harpoon in it: it comes to you, unless it is too heavy to move
 function reel(e){const p=S.p,f=FOES[e.k],d=hypot(p.x-e.x,p.y-e.y);if(e.dead)return;e.stun=max(e.stun,f.boss?0:.7);line={e,t:f.boss?.35:.55};if(!f.boss)e.hk=.55;else{const a=atan2(e.y-p.y,e.x-p.x);p.vx+=cos(a)*min(420,d*5);p.vy+=sin(a)*min(420,d*5)}snd('reel')}
 let line=null; // the harpoon's cable, while it is pulling
-function wake(e,alone){e.st='walk';if(RIVAL[e.k]&&RADIO[e.k]&&S.zone!==TOWN&&once(e.k))hear(RADIO[e.k],7);if(!FOES[e.k].boss){if(shown(e))fx.num(e.x,e.y-16,'!','#ff7a2e',1);if(!alone)for(const q of S.E)if(q.st==='idle'&&hypot(q.x-e.x,q.y-e.y)<60)q.st='walk'}}
+function wake(e,alone){e.st='walk';if(FLESH[e.k]&&S.zone===3&&once('flesh'))hear(RADIO.flesh,8);else if((RIVAL[e.k]||FLESH[e.k])&&RADIO[e.k]&&S.zone!==TOWN&&once(e.k))hear(RADIO[e.k],7);if(!FOES[e.k].boss){if(shown(e))fx.num(e.x,e.y-16,'!','#ff7a2e',1);if(!alone)for(const q of S.E)if(q.st==='idle'&&hypot(q.x-e.x,q.y-e.y)<60)q.st='walk'}}
 
 // ---- hero actions ----
 function target(R){let b=R,t=null;for(const e of S.E){if(!mean(e))continue;const d=hypot(e.x-S.p.x,e.y-S.p.y);if(hidden(e)&&d>32)continue;if(d<b&&(d<40||sees(S.p,e))){b=d;t=e}}return t}
@@ -155,7 +156,7 @@ function foesStep(dt){const p=S.p;fieldStep();tiesStep(dt);
  // keep machines from stacking. The nearest three fight, the rest wait their turn at arm's length
  const live=S.E.filter(e=>!e.dead&&!FOES[e.k].giant&&!FOES[e.k].piece&&e.st!=='idle'&&e.st!=='under'&&hypot(e.x-p.x,e.y-p.y)<330);let turn_=0;for(const e of live.map(e=>[hypot(e.x-p.x,e.y-p.y)+(e.hold?9:0),e]).sort((a,b)=>a[0]-b[0]).map(q=>q[1])){const f=FOES[e.k];const h=!f.boss&&!f.fly&&!(e.ally>0)&&man(e)&&e.k!=='kettle'&&e.k!=='riveter'&&e.k!=='whitehare'&&e.k!=='conductor'&&e.k!=='shade'&&e.stun<=0&&++turn_>PACE.attackers;if(h!==!!e.hold&&S.time>(e.hoT||0)){e.hold=h;e.hoT=S.time+GAIT.swap}}
  for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j],R=FOES[a.k].r+FOES[b.k].r+(man(a)&&man(b)?10:man(a)||man(b)?4:0),dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy);if(d<R&&d>.01){const q=(R-d)*.2,x=dx/d*q,y=dy/d*q,ma=FOES[a.k],mb=FOES[b.k];if(!ma.boss)move(a,-x,-y,ma.r,ma.fly);if(!mb.boss)move(b,x,y,mb.r,mb.fly)}}
- for(const e of live)if(e.st==='walk'&&e.k!=='tick'&&!FOES[e.k].fly&&!FOES[e.k].boss&&e.k!=='kettle'){const dx=e.x-p.x,dy=e.y-p.y,d=hypot(dx,dy);if(d<18&&d>.01)move(e,dx/d*(18-d)*.15,dy/d*(18-d)*.15,FOES[e.k].r)} // nobody stands on top of you
+ for(const e of live)if(e.st==='walk'&&e.k!=='tick'&&!e.hi&&!FOES[e.k].fly&&!FOES[e.k].boss&&e.k!=='kettle'){const dx=e.x-p.x,dy=e.y-p.y,d=hypot(dx,dy);if(d<18&&d>.01)move(e,dx/d*(18-d)*.15,dy/d*(18-d)*.15,FOES[e.k].r)} // nobody stands on top of you
  S.E=S.E.filter(e=>!e.dead);for(const e of S.E)if(FOES[e.k].boss||hypot(e.x-p.x,e.y-p.y)<330)settle(e,dt);}
 function step(dt,w=due()){ // w = the world moves on this tick as well. In focus it only does now and then
  const p=S.p,r_=rateNow();lag=r_===1?0:lag+r_-(w?1:0);mine+=dt;if(w){S.time+=dt;pacing(dt)}
@@ -230,10 +231,10 @@ function advance(e,s,f){ // follow the field one tile lane at a time; hit what i
 // It keeps walking for a moment after its last step, and only turns its body once it has meant it for a moment, unless it is about to strike.
 function settle(e,dt){e.pwk=e.owk??e.wk;if(e.wk!==e.owk){if(e.owk!==undefined)e.mt=GAIT.hold;e.owk=e.wk}else e.mt=(e.mt||0)-dt;e.mv=e.mt>0;
  const q=quad(e.dir,e.qa);if(q===e.qa)e.qt=0;else if(e.qa==null||e.st!=='walk'||e.stun>0||(e.qt=(e.qt||0)+dt)>GAIT.turn){e.qa=q;e.qt=0}}
-const turn=(e,a)=>{const v=e.k==='bulwark'?SHIELD.turn:e.k==='bastion'?SLABS.turn:0;return v?e.dir+clamp(angDiff(a,e.dir),-v,v):a};
+const turn=(e,a)=>{const v=e.k==='bulwark'?SHIELD.turn:e.k==='bastion'?SLABS.turn:(FLESH[e.k]?.turn||0)/60;if(FLESH[e.k])a=faceTo(e,a);return v?e.dir+clamp(angDiff(a,e.dir),-v,v):a};
 // a Bulwark hides behind its shield only while it walks and waits. Swinging, and getting over a swing, it hangs open
 const shieldUp=e=>(e.k==='bulwark'?!lost(e,'L'):e.k==='bastion'&&slabsOf(e)>0)&&!(e.stun>0)&&e.st!=='wind'&&e.st!=='rest';
-const wardOf=e=>!shieldUp(e)?null:e.k==='bulwark'?SHIELD:{...SLABS,soak:SLABS.soak[slabsOf(e)],arc:slabsOf(e)>2?SLABS.arc:.85}; // what it is hiding behind
+const wardOf=e=>FLESH[e.k]?fleshGuard(e):!shieldUp(e)?null:e.k==='bulwark'?SHIELD:{...SLABS,soak:SLABS.soak[slabsOf(e)],arc:slabsOf(e)>2?SLABS.arc:.85}; // what it is hiding behind
 function foeStep(e,dt){if(FOES[e.k].post||FOES[e.k].piece){marksOn(e,dt);e.fl-=dt;e.ht=(e.ht||0)-dt;e.stun=e.vx=e.vy=0;return}if(e.lie>0&&(e.lie-=dt)<=0)e.hp=round(e.mx*.5);
  const p=quarry(e),f=FOES[e.k],d=hypot(p.x-e.x,p.y-e.y),to=atan2(p.y-e.y,p.x-e.x),pw=f.dmg*HARD.dmg*(S.tier?1:HARD.ramp[S.zone]??1)*pow(e.lvl)*(e.el?1.25:1)*(BUILD[e.sz]?.dmg||1)*(1-.15*((e.lost||'').length)),q=(e.el==='fast'?1.45:1)*(e.fed>0?RIVAL.conductor.tie.haste:1),shoots=e.k==='riveter'&&!lost(e,'R'),M=man(e),nl=LIMBS(e)&&!f.boss?M?legsLost(e):legsLost(e)>>1:0;
  if(f.giant){giantStep(e,dt,pw);return}
@@ -241,7 +242,7 @@ function foeStep(e,dt){if(FOES[e.k].post||FOES[e.k].piece){marksOn(e,dt);e.fl-=d
  if(e.k==='shade')fadeStep(e,dt);e.fed=max(0,(e.fed||0)-dt);e.gl=(e.gl||0)-dt;e.op=(e.op||0)-dt;e.slw=(e.slw||0)-dt;e.fl-=dt;e.ht=(e.ht||0)-dt;if(e.rk>0)reelStep(e,dt);e.hitT=(e.hitT||0)-dt;e.sc=(e.sc??9)+dt;e.wait-=dt*q*PACE.tempo;if(e.vx||e.vy){move(e,e.vx*dt,e.vy*dt,f.r);e.vx*=.84;e.vy*=.84;if(abs(e.vx)+abs(e.vy)<2)e.vx=e.vy=0}
  if(e.el==='volatile'&&e.st!=='idle'&&random()<dt*4)fx.arc(e.x-6,e.y-rr(4,24),e.x+6,e.y-rr(4,24));
  if(e.hk>0){e.hk-=dt;const n=min(330*dt,d-f.r-15);if(n>0)move(e,cos(to)*n,sin(to)*n,f.r);else e.hk=0}
- if(marksOn(e,dt))return;
+ if(marksOn(e,dt))return;if(e.k==='sac')hangStep(e,dt);
  if(e.stun>0){e.lv=0;e.stun-=dt;if(e.stun<=0&&e.st!=='idle'){e.st='walk';e.wait=max(e.wait,.2)}return}
  if(dbg.freeze)return;if(!(e.ally>0))foresee(e,d);if(f.boss)return bossStep(e,dt,d,to,pw,p);if(e.mini&&e.st!=='idle')miniStep(e,dt,d);
  blowStep(e,dt,d);if(e.stun>0||e.dead)return;
@@ -275,6 +276,7 @@ function foeStep(e,dt){if(FOES[e.k].post||FOES[e.k].piece){marksOn(e,dt);e.fl-=d
   else if(e.k==='breacher'){if(d<28&&e.wait<0)windUp(e,.62,to);else if(!nl&&d>50&&d<170&&e.wait<0){e.st='aim';e.tm=.75;e.dir=to;snd('growl')}else if(d>20)chase()}
   else if(RIVALS[e.k])RIVALS[e.k](e,{d,to,s,dt,los,nl,p,f,chase,back,lean})
  }
+ else if(FLESH[e.k]&&(e.st==='maul'||e.st==='rest'&&e.mw>0))maulStep(e,dt,d,to,pw,p);
  else if(e.st==='wind'){if(shoots)e.dir=to;
   if(e.tm<0){e.st='rest';e.tm=e.k==='bulwark'?.75:.42;e.wait=.85;
    if(!M&&!f.fly&&e.k!=='tick'){letFly(e,pw);if(e.k==='mule'){const x=e.x+cos(e.dir)*12,y=e.y+sin(e.dir)*12;e.lv=.12;e.tm=.8;e.wait=1.4;fx.crater(x,y,11);fx.dust(x,y,12);fx.shake(4);circleTiles(x,y,12,2);snd('slam')}else snd('dash')}
@@ -324,6 +326,7 @@ function bossStep(e,dt,d,to,pw,p=S.p){
  if(e.st==='intro'){if(e.tm<0)rest(.3);return}
  if(e.st!=='daze')e.flat=0;if(e.st==='rest'&&e.hp<e.mx*(TORN[e.brk||0]??-1)){e.brk=(e.brk||0)+1;e.up=0;e.st='daze';e.tm=3;e.n=0;fx.blood(e.x,e.y,random()*6,50,24);fx.shake(7);snd('growl');toast(f.name+' is torn open. Get in and pull'+btnTip('use').replace('  ',' '),'boss');return}
  if(e.st==='daze'&&e.k!=='foreman'){if(e.tm<0)rest(.3);return}
+ if(FLESH[e.k]){chairStep(e,dt,d,to,pw,p,sp,mad,go,rest);return}
  if(armless(e)&&maimStep(e,dt,d,to,pw,sp,mad,go,rest))return;
  if(e.k==='foreman'){
   if(e.st==='rest'){e.dir=to;if(d>30)go(to,f.spd*sp);if(e.tm<0)next(['aim','aim','slam','slabs',S.E.length<9?'call':'slam'])}

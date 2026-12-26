@@ -13,6 +13,7 @@ const FOLK={
    ['a1',t=>1,['Stand in front of the mirror. No, don\'t fix anything yet. Look first.','Ansel. I hammer out the dents. Some of them are on the inside.']],
    ['a2',t=>t.beat.foreman,['They brought me the Foreman\'s faceplate to straighten, once. He asked me to leave the dent.','He said it was from a door frame, at home.']],
    ['a3',t=>t.beat.governor,['The Governor had eleven coats of white on him. Under the last one there was a handprint.','I left it where it was.']],
+   ['a5',t=>t.beat.chair,['Somebody brought me a piece of a chair. Good chair. Somebody had polished the rests with their sleeves.','I sanded it back. There was another chair under it.']],
    ['a4',t=>t.beat.deepwell,['Nobody ever painted the deep one. No point, they said. Who would see it.','There was a face drawn on the inside of the plate. Two eyes and a mouth, the way a child does it.']],
    ['a5',t=>t.open,['Brandt came by to use the mirror, after. He had to stand on a crate.','He laughed so much that he had to sit down again.']]],
   idle:['Everybody asks for the same thing first. Taller.','Most people look in the mirror once and then look at their hands.','Paint covers everything except the walk.','You want the Governor\'s shoulders, you can have the Governor\'s shoulders. I\'m not a snob.','I had red hands when I came here. It took me a week to find out it was only paint.']},
@@ -26,6 +27,7 @@ const FOLK={
    ['h1',t=>1,['Stop there. Let me see how you stand.','Your weight is wrong. You walk as if you had somewhere to be. Nobody has walked like that in here for years.','Halden. I open things. Doors first, then drums. Now I have something with nine bolts, one latch, and one part that is neither.']],
    ['h2',t=>t.beat.foreman,['You got the frame out of the Foreman. Put it down here.','Straps. Why would a machine need straps.']],
    ['h3',t=>t.beat.governor,['The Governor\'s frame is lined. Wool, two layers. Somebody was worried about the cold.']],
+   ['h5',t=>t.beat.chair,['I looked at what you left of the big one. I looked for the frame. There isn\'t one.','It didn\'t need one any more. Go and wash. Please.']],
    ['h4',t=>t.beat.deepwell,['The deep one\'s is worn through on the left. It sat leaning for thirty years. The lamp was on that side.','That makes three. I know where the last bolt goes.','Brandt says he will go first. I told him to think about it. He said he has had the time.']],
    ['h5',t=>t.open,['It took most of a night. Nine bolts, one latch. The last part opened by itself.','He asked if it was morning. I said yes. I went and looked afterwards. It was.','So it can be done. Now there are only the rest of them.']]],
   idle:['The bolts are left-handed. Whoever built these did not want them opened by accident. That is not the same as not wanting them opened.','I have good hands. I don\'t know where I learned it.','Nobody locks a thing from the inside unless there is an inside.']},
@@ -52,6 +54,7 @@ const FOLK={
    ['o2',t=>t.beat.foreman,['That was the easy one. He liked shouting. The ones who never shouted signed more.']],
    ['o3',t=>t.beat.governor,['You turned the lights off for a whole second. I have waited a long time to hear that.']],
    ['o4',t=>t.beat.deepwell,['There. Now nothing up here is holding anything shut.','Go and see Halden. I would come, but it is the stairs.']],
+   ['o6',t=>t.beat.chair,['Second always sat like that. Both hands on the rests, as if the chair might leave.','We sat next to each other for eleven years. We voted the same way every time. I would rather you didn\'t ask which way.']],
    ['o5',t=>t.played>=TAPES.length,['Third chair. That was mine. I kept the minutes. I voted for all of it, and I would vote for it again.','We said we would come round and wake everybody. Then there were seven of us, and then there were four.','So I took one loose myself. It took me nine tries. You are the ninth.','Don\'t thank me. Finish it.']]],
   idle:['You can hear the wind on this frequency. There is wind again. Nobody told me when it started.','Somebody comes in and dusts the chair. I have never caught them at it.','I leave the set on. It is something to be next to.']}};
 

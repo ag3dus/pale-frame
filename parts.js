@@ -95,9 +95,9 @@ function strike(A,st){const p=S.p,w=A.w,a=st.face,main=A.i===0||A===D.lead,gun=w
 const aimFor=(e,o)=>o.hd&&LIMBS(e)&&!lost(e,'H')&&!FOES[e.k].boss?{...o,part:'H'}:o;
 
 // ---- taking machines apart ----
-const NOLIMB={kettle:1,tick:1,drone:1},LIMBS=e=>!!MECH[e.k]&&!NOLIMB[e.k]&&!e.whole,man=e=>!!MECH[e.k]&&!MECH[e.k].b,lost=(e,s)=>!!e.lost&&e.lost.includes(s);
+const NOLIMB={kettle:1,tick:1,drone:1},LIMBS=e=>!!MECH[e.k]&&!NOLIMB[e.k]&&!e.whole,man=e=>!!MECH[e.k]&&!MECH[e.k].b,lost=(e,s)=>!!e.lost&&e.lost.includes(s)||!!NOPART[e.k]?.includes(s);
 const slotOf=s=>s==='H'?'head':s==='l'||s==='r'?'leg':'arm';
-const legsLost=e=>lost(e,'l')+lost(e,'r')+(man(e)?0:lost(e,'L')+lost(e,'R')),skin=e=>MECH[e.k]?e.k+(e.sz?'~'+e.sz:'')+(e.el?'+'+e.el:''):e.k,mechOf=e=>MECH[skin(e)],sinkOf=e=>man(e)&&(legsLost(e)===2||e.k==='governor'&&armless(e))?mechOf(e).ll-4:0; // no legs: it drags itself along
+const legsLost=e=>man(e)?lost(e,'l')+lost(e,'r'):(e.lost||'').replace('H','').length,skin=e=>MECH[e.k]?e.k+(e.sz?'~'+e.sz:'')+(e.el?'+'+e.el:''):e.k,mechOf=e=>MECH[skin(e)],sinkOf=e=>man(e)&&(legsLost(e)===2||e.k==='governor'&&armless(e))?mechOf(e).ll-4:0; // no legs: it drags itself along
 const stump=(e,s)=>{if(!man(e)){const q=rigOf.get(e)?.j?.[s]||[0,-9];return[e.x+q[0],e.y+FOES[e.k].r-1-liftOf(e)+q[1]]}const j=(s==='L'||s==='R')&&rigOf.get(e)?.sh;if(j){const[x,y]=j[s==='L'?1:0];return[e.x+x,e.y+FOES[e.k].r-1-liftOf(e)+sinkOf(e)+y]}const o=mechOf(e),a=facing(e.dir),q=(s==='L'||s==='l'?-1:1)*(a===1?-1:1)*(a===2&&cos(e.dir)<0?-1:1),y=e.y+sinkOf(e);return s==='H'?[e.x,y-o.ll-o.th]:slotOf(s)==='leg'?[e.x+q*o.tw*.25,y-o.ll*.6]:[e.x+q*o.W,y-o.ll-o.th*.6]};
 // the part under the cursor, if the cursor is on this machine
 function aimedPart(e){if(gpOn)return lockE===e&&lockS&&!lost(e,lockS)?lockS:null;if(!aim.on||TOUCH)return null;const o=mechOf(e),x=aim.x+cam.x-e.x,up=e.y+FOES[e.k].r+sinkOf(e)-(aim.y+cam.y),boss=FOES[e.k].boss;if(!man(e)){if(!lost(e,'H')&&onHead(e))return'H';let b=null,m=9;for(const s of['L','R','l','r'])if(!lost(e,s)){const q=stump(e,s),d=hypot(q[0]-e.x-x,(q[1]+4-aim.y-cam.y)*.8);if(d<m){m=d;b=s}}return b}if(abs(x)>o.W+9||up<-5||up>o.ll+o.th+o.hh+14)return null;

@@ -38,6 +38,7 @@ function throwCast(G,x,y,c,x0,y0,w,h){const[vx,vy]=c.v,B=LY+c.gy-y,F=c.feet,M=B-
 function underfoot(x,gy,F,air,w){const a=max(0,1-air/40);g.globalAlpha=(F?.12:.34)*a;disk2(x,gy-(F?.mid||0),w/2);if(F)for(const l of F.legs){const u=max(0,1-(l.h+air)/9);if(u<=0)continue;g.globalAlpha=.42*u;disk2(x+l.x,gy-l.g,(F.w/2+3)*(.55+.45*u))}g.globalAlpha=1}
 const disk2=(x,y,r)=>{g.fillStyle=INK;const h=max(1,round(r*.36));for(let j=-h;j<=h;j++){const w=r*sqrt(max(0,1-(j/(h+.6))**2));g.fillRect(round(x-w),round(y+j),max(1,round(w*2)),1)}};
 // draw = paints the machine at world position. R = how far to the side it can reach. c = where and which way its shadow falls
+let veil=1; // how solid the next thing is
 function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g;let x0=max(0,LX-R),x1=min(LW,LX+R),y0=max(0,LY-H_),y1=min(LH,LY+D_),w=x1-x0,h=y1-y0;
  lg.setTransform(1,0,0,1,0,0);lg.globalAlpha=1;lg.clearRect(0,0,LW,LH);lg.imageSmoothingEnabled=false;lg.translate(LX-x,LY-y);g=lg;castW=[];try{draw()}finally{g=G}
  if(bare){G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);if(self)takeEcho(x0,y0,w,h,x,y);return}
@@ -53,4 +54,4 @@ function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g;
   const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8)),di=(i+j)&1?.18:-.18;let R_=.56,G_=.575,B_=.61;for(let u=0;u<nl;u++){const l=ls[u],k=nx*l.x+ny*l.y+nz*l.z;if(k<=.04)continue;const v=ceil(min(1.7,k*l.i*1.15)*5+di)/5;R_+=v*l.c[0]*.62;G_+=v*l.c[1]*.62;B_+=v*l.c[2]*.62} // five steps of light, with a dithered edge
   const up=max(0,38-(a*R_*.3+b*G_*.59+c*B_*.11)); // plate never sinks to the black of its own outline, or a dark leg is gone in a dark room
   d[q]=min(255,a*min(1.75,R_)+up);d[q+1]=min(255,b*min(1.75,G_)+up);d[q+2]=min(255,c*min(1.75,B_)+up)}
- lg.setTransform(1,0,0,1,0,0);lg.putImageData(im,X0,Y0,l,t,w,h);G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore();if(towerOn)towerPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0);if(self)takeEcho(x0,y0,w,h,x,y)}
+ lg.setTransform(1,0,0,1,0,0);lg.putImageData(im,X0,Y0,l,t,w,h);if(veil<1)G.globalAlpha=veil;G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore();if(towerOn)towerPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0);if(self)takeEcho(x0,y0,w,h,x,y)}

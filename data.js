@@ -273,7 +273,7 @@ const UPRANK=3,UPGRADES={
  wind:{cls:'runner',name:'Tailwind',lvl:2,text:r=>`Full momentum makes you ${5*r}% faster still`},
  driveby:{cls:'runner',name:'Drive-by',lvl:4,text:r=>`Dodging through a machine cuts it for ${50*r}% damage`}};
 // The pace of a fight. tempo = speed of enemy wind-ups and recoveries, crowd = share of machines per room, roll = one dodge, sta = your stamina.
-const LAST_STAGE=2; // after this one it starts over, a shift later
+const LAST_STAGE=3; // after this one it starts over, a shift later
 const PACE={tempo:.68,foe:.85,hero:70,crowd:.7,attackers:2,roll:{t:.3,v:195,safe:.24,cost:26,wait:.62},sta:{max:100,regen:42,rest:.55},punish:1.35,kit:.95,xp:.5};
 // Parry: win = seconds the guard is live, t = the whole move, arc = how far to each side it covers. stun = how long a parried machine lies open, punish = extra damage while it does.
 // boss = parries it takes to knock a boss off balance, daze = for how long. shot = damage of a returned round, as a share of yours.
@@ -298,7 +298,8 @@ const RIVAL={
 const SQUADS=[
  {z:[0],who:['hound','hare']},{z:[0],who:['welder','riveter','welder','tick']},{z:[0],who:['headsman','longblade']},{z:[0],who:['shade','riveter']},
  {z:[1],who:['conductor','twinblade','longblade']},{z:[1],who:['mower','hare','hound']},{z:[1,2],who:['shade','shade','welder']},{z:[1],who:['bulwark','riveter','whitehare']},{z:[1,2],who:['headsman','mower']},{z:[1],who:['mule','bulwark','tick']},
- {z:[2],who:['bastion','whitehare','riveter']},{z:[2],who:['conductor','bastion','twinblade']},{z:[2],who:['conductor','headsman','headsman']},{z:[2],who:['mower','mower','shade']},{z:[2],who:['mule','bastion','kettle']},{z:[2],who:['hound','hound','shade']}];
+ {z:[2],who:['bastion','whitehare','riveter']},{z:[2],who:['conductor','bastion','twinblade']},{z:[2],who:['conductor','headsman','headsman']},{z:[2],who:['mower','mower','shade']},{z:[2],who:['mule','bastion','kettle']},{z:[2],who:['hound','hound','shade']},
+ {z:[3],who:['drag','crawler','crawler']},{z:[3],who:['pillar','neck']},{z:[3],who:['twoup','sac']},{z:[3],who:['bloom','bloom','drag']},{z:[3],who:['neck','neck','sac']},{z:[3],who:['twoup','bloom','crawler']},{z:[3],who:['conductor','pillar']}];
 // Guard: keep holding parry. soak = share of a blow it stops, blast = the same for explosions, sta = stamina each point of damage costs you, slow = walking speed, jolt = how long a blow shoves you, broke = seconds you reel when stamina runs out.
 const GUARD={soak:.88,blast:.5,sta:.9,slow:.42,regen:.3,jolt:.2,broke:.9};
 // Sprint: hold Shift, or keep holding dodge. spd = times walking speed, sta = stamina a second, min = what you need to start
@@ -333,6 +334,13 @@ const RADIO={
  3:'Concession Nine. Nobody ever switched it off, because nobody had to. The trams are late and the queue is moving. The yellow door is at the far end, past the big square. Watch your feet, or don\'t. They did ask us not to look down.',
  trod1:'That was somebody.',trod25:'Twenty five. I am only saying the number. There used to be a book for it.',trod100:'A hundred. We always told them it would be quick.',
  flesh:'I don\'t know what that is on them. It was never on the drawings. Something in there did not stop when it was full.',
+ sac:'Look up. Shoot one down and it lands on its face. Leave it and it lands on yours.',
+ pillar:'That hand is the only door it has. Go round it.',
+ twoup:'It has no behind. They never could agree on one.',
+ neck:'It only wants a closer look at you. The neck is quick and the feet are not. Knock the head aside and step in.',
+ bloom:'It is opening. Do not be there when it does.',
+ drag:'Still clocking in, that one. The big arm is what hurts. Take it off.',
+ crawler:'Count the arms. Some of those I signed for.',
  gantry:'That was only the foreman. The thing it was foreman of has just started walking. Go for the legs.',
  row:'That was the drill. This is the row behind it. Thirteen, by the sound, and it is counting. Break it in the middle and you will have two of them. Take it from the end.',
  choir:'Governor is off and the lights are still on. Something under that floor is drawing more power than the whole hall. It is singing.',

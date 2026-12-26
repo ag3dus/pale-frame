@@ -37,8 +37,8 @@ const MINIS={
  pair:{z:1,k:'twinblade',n:'Both Of Them',line:'They answer to one name.',trick:'again'},
  harvest:{z:2,k:'mower',n:'Long Harvest',line:'It has not looked up in years.',trick:'again'},
  sow:{z:2,k:'mule',n:'The Sow',line:'It is still carrying.',trick:'brood'},
- porter:{z:3,k:'breacher',n:'The Porter',line:'It held the door for all of them.',trick:'wave'},
- usher:{z:3,k:'headsman',n:'The Usher',line:'One at a time, please.',trick:'again'}};
+ porter:{z:3,k:'pillar',n:'The Porter',line:'It held the door for all of them.',trick:'wave'},
+ usher:{z:3,k:'neck',n:'The Usher',line:'One at a time, please.',trick:'again'}};
 const MINI={hp:4.6,dmg:1.12,scrap:5,wave:[150,105],brood:7}; // how much more hull and harm than a plain one, shock speed and reach, seconds between litters
 function big(id,x,y,l){const m=MINIS[id],e=foe(m.k,x,y,l,'','g');e.mini=id;e.hp=e.mx=round(e.hp*MINI.hp);e.dir=PI/2;return e}
 const miniNow=()=>S.E.find(e=>e.mini&&!e.dead&&(e.st!=='idle'&&hypot(e.x-S.p.x,e.y-S.p.y)<260));
@@ -46,7 +46,8 @@ const miniNow=()=>S.E.find(e=>e.mini&&!e.dead&&(e.st!=='idle'&&hypot(e.x-S.p.x,e
 function miniStep(e,dt,d){const m=MINIS[e.mini];if(!e.met){e.met=1;card(m.n,m.line,2.4,true);snd('growl');scream(.6,0,1.4)}
  if(m.trick==='brood'&&e.st==='walk'&&(e.lit=(e.lit??3)-dt)<0){e.lit=MINI.brood;if(S.E.filter(o=>o.brd===e.mini&&!o.dead).length<4)for(const s of[-1,1]){const a=e.dir+PI+s*.6,x=e.x+cos(a)*16,y=e.y+sin(a)*12;if(blocked(x,y,4))continue;const q=foe('tick',x,y,max(1,e.lvl-2));q.st='walk';q.brd=e.mini;S.E.push(q);fx.blood(x,y,a,6,4);snd('tear')}}
  if(m.trick==='rush'&&e.st==='rest'&&e.was==='run'){e.rn=(e.rn||0)+1;if(e.rn%3){e.st='aim';e.tm=.5;e.wait=.4}}
- if(m.trick==='again'&&e.st==='wind'&&e.was!=='wind'&&!((e.ag=(e.ag||0)+1)%2))e.n=(e.n||1)+1;
+ if(m.trick==='again'&&FLESH[e.k]){if(e.st==='walk'&&e.was==='rest'&&(e.ag=(e.ag||0)+1)%2)e.wait=0}
+ else if(m.trick==='again'&&e.st==='wind'&&e.was!=='wind'&&!((e.ag=(e.ag||0)+1)%2))e.n=(e.n||1)+1;
  e.was=e.st}
 // its heavy blow has just met the floor
 function miniLands(e,x,y){if(MINIS[e.mini].trick!=='wave'||S.time<(e.wvT||0))return;e.wvT=S.time+1.2;quake(x,y,MINI.wave[0],MINI.wave[1],FOES[e.k].dmg*HARD.dmg*pow(e.lvl)*.55);fx.shake(6);snd('boom')}
@@ -54,9 +55,9 @@ function miniDown(e){const p=S.p,m=MINIS[e.mini];fx.slow(.7);fx.shake(9);fx.stop
 
 // ---- who is where ----
 // budget: how many plain machines' worth stands in a place, before the size of the room and the stage count
-function settleIn(M,z,E,spot,clearAt){const t=M.t,lv=S.tier*12+z*4+1,bag=Object.entries(ZONES[z].foes).flatMap(([k,n])=>Array(n).fill(k)),far=x=>min(3,floor(x/(AR.x-8)*4)),weigh=k=>k==='bastion'?2.6:['breacher','bulwark','mule','hound','conductor','headsman'].includes(k)?2:1.2,mild=bag.filter(k=>weigh(k)<2);
+function settleIn(M,z,E,spot,clearAt){const t=M.t,lv=S.tier*12+z*4+1,bag_=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k)),bag=bag_(ZONES[z].foes),early=ZONES[z].first&&bag_(ZONES[z].first),far=x=>min(3,floor(x/(AR.x-8)*4)),weigh=k=>k==='bastion'||k==='pillar'?2.8:['breacher','bulwark','mule','hound','conductor','headsman','twoup','drag'].includes(k)?2:FLESH[k]?1.5:1.2,mild=(early||bag).filter(k=>weigh(k)<2);
  const place=(k,r,l,el)=>{let X,Y,g=0;do{X=ri(r.x+1,r.x+r.w-2);Y=ri(r.y+1,r.y+r.h-2)}while(!clearAt(X,Y)&&g++<60);if(clearAt(X,Y)){const e=foe(k,X*T+8,Y*T+8,l,el);E.push(e);return e}};
- const squad=()=>pick(SQUADS.filter(q=>q.z.includes(z))).who,crowd_=(r,budget,l,from)=>{let i=0;const plan=random()<.55?squad():null;while(budget>0){const k=plan&&i<6?plan[i++%plan.length]:pick(from||bag);for(let n=k==='tick'?3:k==='hound'?2:1;n--;)place(k,r,l);budget-=weigh(k)}};
+ const squad=()=>pick(SQUADS.filter(q=>q.z.includes(z))).who,crowd_=(r,budget,l,from)=>{let i=0;const plan=random()<.55&&!(early&&r.x<34)?squad():null;while(budget>0){const k=plan&&i<6?plan[i++%plan.length]:pick(from||(early&&r.x<34?early:bag));for(let n=k==='tick'?3:k==='hound'?2:1;n--;)place(k,r,l);budget-=weigh(k)}};
  const names=Object.keys(MINIS).filter(k=>MINIS[k].z===z).sort(()=>random()-.5);
  for(const r of M.rooms){const l=lv+far(r.x+r.w/2);
   if(r.k==='room')crowd_(r,min(8,r.w*r.h/32+1+z*.7)*PACE.crowd,l),random()<.3&&place(pick(bag.filter(k=>k!=='tick'&&k!=='kettle'&&k!=='bastion')),r,l+1,pick(Object.keys(ELITE)));

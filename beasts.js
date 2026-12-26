@@ -21,8 +21,8 @@ function beastArt(k,code,white,off,lost=''){
    B.fill(y0,L,Q_,r,o_||{})},
   dotAt=(v,col,w=1,h=1)=>{const a=at(v);for(let j=0;j<h;j++)for(let i=0;i<w;i++)dot(a[0]-w/2+.5+i,a[1]-h/2+.5+j,col)};
  const out={H:null,L:null,R:null,l:null,r:null,tip:null},
-  face=(v,name,turn=0)=>{const n=sin(A_+turn),c=cos(A_+turn),view=n>.8?0:n<-.8?1:2,a=faceOf(name,o.gr),p=at([v[0],v[1],v[2]+max(0,n)*2.4]), // coming at you, its head stands clear of its shoulders
-   C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':o.eye,E:off?'#2c2620':coreOf(o.eye),k:RAMP.joint[3],t:A[0],j:J[1],o:LINE,b:BN[0],m:M[1]},x=round(p[0]-a.w/2),y=round(p[1]-a.h/2),fl=view===2&&c<0;a.v[view].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(fl?x+a.w-1-i:x+i,y+j,C[r[i]])});out.H=p};
+  face=(v,name,turn=0,over_=0)=>{const n=sin(A_+turn),c=cos(A_+turn),view=n>.8?0:n<-.8?1:2,a=faceOf(name,o.gr),p=at([v[0],v[1],v[2]+max(0,n)*2.4]), // coming at you, its head stands clear of its shoulders
+   C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':o.eye,E:off?'#2c2620':coreOf(o.eye),k:RAMP.joint[3],t:A[0],j:J[1],o:LINE,b:BN[0],m:M[1]},x=round(p[0]-a.w/2),y=round(p[1]-a.h/2),fl=view===2&&c<0;a.v[view].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(fl?x+a.w-1-i:x+i,y+(over_?a.h-1-j:j),C[r[i]])});out.H=p};
  // where foot i is: 0 left hind, 1 right hind, 2 left fore, 3 right fore. Forward of its hip, and up
  const step_=(i,z)=>{const u=(ph+lerp3(GAITS.off[i],ga))%1,d=lerp3(GAITS.duty,ga),s=u<d?.5-u/d:-.5+ease((u-d)/(1-d),0,1),h=u<d?0:sin((u-d)/(1-d)*PI);return[am*lerp3(GAITS.reach,ga)*z*s,am*lerp3(GAITS.lift,ga)*z*h]};
  const gone=i=>lost.includes('lrLR'[i]),NAME='lrLR';
@@ -94,7 +94,7 @@ const MOOD={hound:{idle:[1,0,1],stun:[.62,0,1],crouch:[.95,-.8,.7],pounce:[0,1,.
  mule:{idle:[1,0,1],stun:[.7,0,1],wind:[0,1,0],hit:[.8,-.4,.7],rest:[.3,0,.4],lob:[.85,0,.1],near:[.1,0,.3],far:[0,0,.2],dead:[.4,0,1]},
  tick:{idle:[1,0,1],stun:[.75,0,1],wind:[.95,0,0],hit:[0,1,0],rest:[.35,0,0],near:[.3,0,0],far:[.1,0,0],dead:[.2,.6,0]},
  lineman:{idle:[0,0,1],stun:[0,0,1],near:[0,0,.4],far:[0,0,.2],dead:[0,0,1]}};
-function beastNow(e){let R=rigOf.get(e);const o=mechOf(e),b=o.b,K=b.kind,now=S.time+since();if(!R)rigOf.set(e,R={yaw:e.dir,ph:random(),am:0,ga:0,cr:1,st:0,hd:0,lk:0,rl:0,v:0,vx:0,vy:0,tube:0,jo:0,jv:0,ht:0,x:e.x,y:e.y});
+function beastNow(e){let R=rigOf.get(e);const o=mechOf(e),b=o.b,K=b.kind,now=S.time+since();if(!R)rigOf.set(e,R={yaw:e.dir,ph:random(),am:0,ga:0,cr:1,st:0,hd:0,lk:0,rl:0,v:0,vx:0,vy:0,tube:0,jo:0,jv:0,ht:0,x:e.x,y:e.y});if(FLESH[e.k])return fleshNow(e,R,now);
  const p=S.p,dt=R.seen===undefined?0:clamp(now-R.seen,0,.05),dx=e.x-R.x,dy=e.y-R.y,go=hypot(dx,dy),to=(n,v,k)=>R[n]+=(v-R[n])*(1-Math.exp(-dt*k)),fly=FOES[e.k].fly,st=e.st,stun=e.stun>0||e.rk>0;R.seen=now;R.x=e.x;R.y=e.y;
  if(dt&&go<20){const k=min(1,dt*12);R.vx+=(dx/dt-R.vx)*k;R.vy+=(dy/dt-R.vy)*k;R.v=hypot(R.vx,R.vy)}
  const near=hypot(p.x-e.x,p.y-e.y)<76,back=R.vx*cos(e.dir)+R.vy*sin(e.dir)<-.4*R.v?-1:1,on=!stun&&!fly&&['walk','run','rest'].includes(st)&&R.v>6;
@@ -107,15 +107,15 @@ function beastNow(e){let R=rigOf.get(e);const o=mechOf(e),b=o.b,K=b.kind,now=S.t
  if((e.ht||0)>R.ht+.03)R.jv+=e.ht>.2?24:14;R.ht=max(0,e.ht||0);if(dt){R.jv+=(-R.jo*360-R.jv*24)*dt;R.jo+=R.jv*dt}
  to('tube',st==='lob'?4:e.fired&&S.time-e.fired<.5?4:0,5);const sf=S.time-(e.fired??-9),br=(clock*.55+(e.br??(e.br=random()*4)))%1;
  R.sway=fly?br:R.ph;R.ex=fly?floor(clock*(stun?5:26))%6:K==='mule'?sf<.07?6:sf<.18?5:clamp(round(R.tube),0,4):K==='tick'?st==='wind'?round(sin(clock*30))+1:0:R.am<.17?floor(br*6):0;return R}
-const beastCode=R=>[((round(R.yaw/(PI*2)*YAWS)%YAWS)+YAWS)%YAWS,floor(R.sway*PHASES)%PHASES,round(clamp(R.ga,0,2)*2),round(R.am*3),round(clamp(R.cr+abs(R.jo)*.25,0,1)*4),round(clamp(R.st-R.jo*.4,-1,1)*2),round(clamp(R.hd+R.jo*.3,0,1)*3),R.ex,round(R.lk),R.rl].map(v=>v||0).join('.');
-function beastPicOf(e,R,wh,off){const k=skin(e),c=beastCode(R),id=k+'q'+c+(wh?'w':'')+(off?'o':'')+(e.lost||'');if(!mechCache[id]){mechCache[id]=beastArt(k,c,wh,off,e.lost||'');if(foePoses.push(id)>1600)for(const n of foePoses.splice(0,800))delete mechCache[n]}return mechCache[id]}
+const beastCode=R=>R.fc?R.fc.concat(R.rl||0).map(v=>v||0).join('.'):[((round(R.yaw/(PI*2)*YAWS)%YAWS)+YAWS)%YAWS,floor(R.sway*PHASES)%PHASES,round(clamp(R.ga,0,2)*2),round(R.am*3),round(clamp(R.cr+abs(R.jo)*.25,0,1)*4),round(clamp(R.st-R.jo*.4,-1,1)*2),round(clamp(R.hd+R.jo*.3,0,1)*3),R.ex,round(R.lk),R.rl].map(v=>v||0).join('.');
+function beastPicOf(e,R,wh,off){const k=skin(e),key=R.fc?k+(wh?'w':'')+(off?'o':'')+(e.lost||''):'',c=beastCode(R),id=k+'q'+c+(wh?'w':'')+(off?'o':'')+(e.lost||'');if(!mechCache[id]){if(R.fc&&fleshLate(R,key))return R.im;const t0=R.fc?performance.now():0;mechCache[id]=beastArt(k,c,wh,off,e.lost||'');if(R.fc)fleshMs+=performance.now()-t0;if(foePoses.push(id)>1600)for(const n of foePoses.splice(0,800))delete mechCache[n]}R.ik=key;return mechCache[id]}
 const SOLE=2; // the middle of a beast stands this far above the line a two-legged one puts its feet on
 // x, y = where it stands. What it leaves behind for the rest of the game: where its head and its legs are, and the thing it hurts you with
 function beastBody(e,x,y,R,wh,off){const im=beastPicOf(e,R,wh,off),O=im.out,rel=p=>p&&[p[0]-im.ox,p[1]-im.oy-SOLE];g.drawImage(im,round(x-im.ox),round(y-SOLE-im.oy));R.im=im;R.j={H:rel(O.H),L:rel(O.L),R:rel(O.R),l:rel(O.l),r:rel(O.r)};R.head=R.j.H;const t=rel(O.tip);return t&&[x+t[0],y+t[1]]}
 // a picture of it as it is, for cutting up and for lying where it fell. The same shape of answer as foePic() in rig.js
-function beastPic(e,off,white){const W_=130,H_=110,c=mk(W_,H_),x=c.getContext('2d',{willReadFrequently:true}),b=mechOf(e).b,R=rigOf.get(e)||beastNow(e),im=beastPicOf(e,R,white,off);x.drawImage(im,W_/2-im.ox,H_-30-SOLE-im.oy);return{im:c,ax:W_/2,ay:H_-30,core:[W_/2,H_-30-SOLE-b.z*(b.k||1)]}}
+function beastPic(e,off,white){const b=mechOf(e).b,k=b.k||1,lo=max(30,ceil(b.room[2]*k)+4),W_=max(130,ceil(b.room[0]*k/2)*2+8),H_=max(110,ceil(b.room[1]*k)+lo-ceil(b.room[2]*k)+6),c=mk(W_,H_),x=c.getContext('2d',{willReadFrequently:true}),R=rigOf.get(e)||beastNow(e),im=beastPicOf(e,R,white,off);x.drawImage(im,W_/2-im.ox,H_-lo-SOLE-im.oy);return{im:c,ax:W_/2,ay:H_-lo,core:[W_/2,H_-lo-SOLE-b.z*k]}}
 // its outline on the screen, near enough to hit: half as wide as it is long from where you stand, its top, its feet
-const beastBox=e=>{const b=mechOf(e).b,a=rigOf.get(e)?.yaw??e.dir,k=b.k||1,z=FOES[e.k].fly?15:0;return[max(7,abs(cos(a))*b.long*k),FOES[e.k].r-SOLE-(b.z+9)*k-z-abs(sin(a))*3,FOES[e.k].r+4-z]};
+const beastBox=e=>{const b=mechOf(e).b,a=rigOf.get(e)?.yaw??e.dir,k=b.k||1,z=FOES[e.k].fly?15:0;return[max(7,abs(cos(a))*b.long*k),FOES[e.k].r-SOLE-(b.z+(b.top?b.top-8:9))*k-z-abs(sin(a))*3,FOES[e.k].r+4-z]};
 // Its shadow is its own skeleton laid out on the floor, away from the light, so every leg's shadow starts at that leg's foot
 function beastShadow(x,y,im,v,air,gy){const X0=LX,Y0=LY+gy-y-1-SOLE;let l=LW,r=0,t=LH,b=0;const Q=[];for(const[x0,y0,h0,x1,y1,h1,w]of im.seg){const a=[X0+x0+(h0+air)*v[0],Y0+y0+(h0+air)*v[1]],c=[X0+x1+(h1+air)*v[0],Y0+y1+(h1+air)*v[1]],n=max(1,ceil(hypot(c[0]-a[0],c[1]-a[1])));for(let i=0;i<=n;i++){const X=round(mix(a[0],c[0],i/n)-w/2),Y=round(mix(a[1],c[1],i/n)-w*.28),W_=max(1,round(w)),H_=max(1,round(w*.56));Q.push([X,Y,W_,H_]);l=min(l,X);r=max(r,X+W_);t=min(t,Y);b=max(b,Y+H_)}}
  l=max(0,l);t=max(0,t);r=min(LW,r);b=min(LH,b);if(r<=l||b<=t)return;cg.setTransform(1,0,0,1,0,0);cg.globalCompositeOperation='source-over';cg.clearRect(l,t,r-l,b-t);cg.fillStyle='#080906';for(const q of Q)cg.fillRect(...q);

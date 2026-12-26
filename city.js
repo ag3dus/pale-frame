@@ -2,7 +2,9 @@
 // Everything here was built at the size of the people in it. You were not.
 ZONES[3]={name:'Concession Nine',job:'The lights are on and the trains run. Nobody outside has heard from it in years.',amb:'#0d1016',dark:.6,
  floor:['#4b4c49','#50514d','#454643'],joint:'#33342f',hi:'#5d5e58',ground:['#3b3c39','#42433f','#343531'],rock:['#6b6a63','#838178','#3f3e39'],panel:['#8d8b80','#a6a397','#52504a','#73716a'],accent:'#8a7038',
- foes:{welder:3,riveter:2,longblade:2,twinblade:2,hound:2,mower:2,headsman:2,conductor:1,bastion:1,mule:1},boss:'foreman'};
+ // first = who stands about in the first streets, before it gets bad
+ first:{welder:3,riveter:2,longblade:2,headsman:1,hound:1,drag:2,crawler:2,bloom:1},
+ foes:{drag:4,crawler:4,neck:4,twoup:3,sac:3,bloom:3,pillar:2,longblade:1,headsman:1,mower:1,conductor:1},boss:'chair'};
 LOOKS[3]={room:'slab',open:'road',rock:'roofs'};LAMPC[3]='196,212,186';
 Object.assign(LAMPK,{lantern:{r:104},shopfront:{r:58,c:'238,196,120'}});
 const HOUSE=18;MAT[HOUSE]={hp:.9};SEEOVER.add(HOUSE); // you look right over the roofs

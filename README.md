@@ -1,6 +1,6 @@
 # Pale Frame
 
-A top-down pixel art action RPG that runs in the browser. You pilot a biomechanical mech through three generated industrial stages, take enemy machines apart, and graft their limbs onto your own frame.
+A top-down pixel art action RPG that runs in the browser. You pilot a biomechanical mech through three generated industrial stages and a city that is still awake, take enemy machines apart, and graft their limbs onto your own frame.
 
 ## Play
 
@@ -160,12 +160,14 @@ The goal of a stage is to reach the yellow door at its far end and beat what is 
 
 What there is to find:
 
-- Eight named machines, two to a stage, each larger than its kind and with one move of its own. Three stages are open so far, so six of them can be met.
+- Eight named machines, two to a stage, each larger than its kind and with one move of its own.
 - Twenty-four things people left behind. Every six of them add a dose to carry.
 - Spare plates, two to a stage. Each one adds a little hull for good.
 - Sealed lockers that open once everything around them is scrap, ordinary lockers, and vaults with no door at all.
 
 A shelter is a depot inside the stage. The last one entered is where the player returns after dying.
+
+The fourth stage, Concession Nine, is a city that nobody ever switched off. The player is taller than its houses. Buildings break in chunks, trams and cars can be crushed, and the people in the streets run. The machines there are different: something has grown out of their armor, and no two kinds are built alike. Seven kinds walk, crawl, or hang from the wires over the street, and each has its own moves, warnings, and parts that come off. Two of them cannot be parried and announce it in red. At the far end sits the Second Chair, which has seven moves on six arms. Damage to its open chest shuts it again, a charge into a wall leaves it stunned, and once its fists are gone it fights with its own weight.
 
 Some of what breaks can be used:
 
@@ -232,7 +234,8 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `world.js`, `maps.js` | Tiles, and the tools a stage is laid out with |
 | `levels.js` | The layout of each stage, place by place |
 | `route.js` | What happens in each place: set pieces, named machines, finds, shelters |
-| `city.js` | A fourth stage, in progress and not reachable yet |
+| `city.js` | The fourth stage: streets, houses, traffic, and the people in it |
+| `flesh.js`, `maul.js` | The machines of the city: how they look, and how they move and fight |
 | `place.js` | What the stages are made of: floors, rock, and everything built on them |
 | `burst.js` | Breaking things: they fly apart into the pixels they were drawn with |
 | `door.js` | The sliding bulkhead in front of each boss |
