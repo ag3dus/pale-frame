@@ -216,7 +216,7 @@ The goal of a stage is to reach the yellow door at its far end and beat what is 
 
 | Stage | Place | Set pieces |
 | --- | --- | --- |
-| Relay Yards | An open rail yard with freight cars, containers and signal houses | The Cut: a narrow pass with rails down the middle and a train that still runs. Step into a niche when the rails glow red |
+| Relay Yards | An open rail yard with freight cars, containers and signal houses | The Cut: a narrow pass with rails down the middle and a train that still runs. Step into a niche when the rails glow red. The Stacks: rows of containers under a loading crane that follows you and drops its load. The shadow on the floor and the blinking lamps show where it lands. Break the container while it stands on the floor, or the wall under one of the crane's legs, and it is done |
 | Generator Halls | Rooms full of turbines and transformers, with flooded floors and glass control rooms | The Turbine Gallery, where the lamps go out and something uses the dark. The Spillway, where cables keep falling into the water |
 | The Shaft | Caves cut by a boring machine, with lava, conveyor belts and growth on the rock | The Burn, a lava lake that throws rock. The Sorting Line, belts that end under four-column presses. The shadow on the belt and the lamps warn before each stroke, and a press goes down with the crusher behind it. Bad Ground, where the roof comes down |
 
@@ -296,6 +296,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `world.js`, `maps.js` | Tiles, and the tools a stage is laid out with |
 | `levels.js` | The layout of each stage, place by place |
 | `route.js` | What happens in each place: set pieces, named machines, finds, shelters |
+| `crane.js` | The loading crane in the first stage |
 | `city.js` | The fourth stage: streets, houses, traffic, and the people in it |
 | `flesh.js`, `maul.js` | The machines of the city: how they look, and how they move and fight |
 | `place.js` | What the stages are made of: floors, rock, and everything built on them |

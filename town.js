@@ -159,7 +159,7 @@ function reflect(x,y){const p=S.p,dx=p.x-x,dy=p.y-y;if(!glass||glassOf!==headOn|
 
 // ---- coming and going ----
 // what a stage is made of: put away while you are on the Landing, so you come back to the same holes in the same walls
-const STAGE=['zone','t','fl','hp','seen','rooms','E','props','items','gate','valves','boss','tries','trg','gw','cleared','arena','door','dgo','shop','said','st','lm','train','falls','live','jobs','hid','pit','hulk','camp','beats','dark'];
+const STAGE=['zone','t','fl','hp','seen','rooms','E','props','items','gate','valves','boss','tries','trg','gw','cleared','arena','door','dgo','shop','said','st','lm','train','falls','live','jobs','hid','pit','hulk','camp','beats','dark','crane'];
 const inPen=p=>{const x=p.x/T-TX0,y=p.y/T-TY0;return x>2&&x<12&&y>18&&y<25};
 // weapons stay down past the line
 const truce=()=>S.zone===TOWN&&!inPen(S.p);

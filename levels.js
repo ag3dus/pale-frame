@@ -41,9 +41,20 @@ function layYards(M){levelKit(M);const O=FL.OPEN;
  // SETPIECE. The Cut: walls of slag on both sides, rails in the middle, and the one train that still runs. The niches are the only place it does not reach
  const c0=X+36,c1=X+76;M.beat('set','The Cut',c0,11,c1-c0,7,{ev:'train'});M.pave(c0-2,12,c1-c0+4,1,O);M.pave(c0-2,16,c1-c0+4,1,O);M.hold(c0-2,12,c1-c0+4,5);M.add('hall',c0+4,12,c1-c0-8,5,'cut');
  for(let i=0,x=c0+3;x<c1-3;i++,x+=6){const up=i%2;M.pave(x,up?9:17,4,3,O);M.hold(x,up?9:17,4,3);if(i%2)M.lm.push({k:'mast',x,y:9}),M.put('mast',x,9);if(i===2)M.find('keep',x+3,19);if(i===5)M.find('chest',x+2,9);if(i===4)M.put('cases',x,19)}
- // out of the cut, a shelter, and the turntable
- M.lane([[c1,14],[c1+8,14],[c1+8,24]],5,O);const s2={x:c1+4,y:20,w:10,h:9};M.shelter(s2,[[2,0,4,1],[3,8,4,1]]);
- const ax=END.x-40,ay=27,aw=38,ah=33;M.beat('arena','The Turntable',ax,ay+3,aw,ah-3);M.rough(ax,ay+3,aw,ah-3,O,2);M.lane([[c1+9,28],[c1+9,34]],4,O);
+ // out of the cut and back along a siding, past the box where somebody used to work the signals
+ M.lane([[c1,14],[c1+3,14],[c1+3,23],[c0+17,23]],5,O);M.beat('hall','The Siding',c0+21,20,27,6);M.add('hall',c0+22,21,16,5,'lane');M.rough(c0+23,25,10,4,O,1);M.put('gondola',c0+24,26);M.put('crateS',c0+30,26);for(const[x,y]of[[c0+18,21],[c0+33,25],[c1+1,17]]){M.un(y*W+x);M.mast(x,y)}
+ const sig=house(c1+6,16,9,8,[[0,3,1,3]]);M.lane([[c1+3,19],[c1+6,19]],3,O);M.find('keep',sig.x+6,sig.y+4);
+ // SETPIECE. The Stacks: rows of freight you have to wind through, and a crane on two rails that is still loading. Below its rails there is a quiet corner
+ const kx=88,ky=26,kw=19,kh=22;M.beat('set','The Stacks',kx,ky,kw,kh,{ev:'crane'});M.pave(kx,21,kw,ky-21,O);M.pave(kx,ky,kw,kh,FL.EDGE);M.rough(kx,ky+kh,kw,11,O,1.6);M.pave(kx+1,ky+kh,kw-2,2,O);M.crane={x:kx,y:ky,w:kw,h:kh};
+ for(const x of[kx,kx+kw-1])M.fill(x,ky,1,kh,CONC);
+ for(const[i,left]of[[0,1],[1,0],[2,1]]){const y=ky+1+i*9;M.hold(kx+(left?1:kw-6),y-1,5,5);for(let j=0;j<5;j++){if(j===(left?0:4))continue;const x=kx+2+j*3;random()<.6?M.put('stackL',x,y):M.put('crateL',x,y+1)}for(const j of left?[kx+kw-2]:[kx+1])M.fill(j,y+1,1,2,CRATE);M.lm.push({k:'wall',x:kx+(left?12:6),y:y+2})}
+ for(const y of[ky+4,ky+13]){M.add('room',kx+1,y,kw-2,6,'field');for(let g=0,n=0;g<30&&n<2;g++){const x=kx+ri(3,kw-7);if(M.put('crateL',x,y+ri(1,3),ri(0,9),1))n++}M.loose(TANK,{x:kx,y,w:kw,h:6},1)}
+ M.add('side',kx+1,ky+kh,kw-2,9,'field');M.hold(kx+8,ky+kh,11,6);M.mast(kx+3,ky+kh+2);M.mast(kx+15,ky+kh+8);M.some('crateS',{x:kx,y:ky+kh+4,w:kw,h:6},2);M.put('spool',kx+7,ky+kh+7);M.find('chest',kx+3,ky+kh+7);M.find('keep',kx+15,ky+16);
+ // plate in the ground between the parts of the way that run past each other, or one swing at a wall skips half of it
+ M.fill(kx-1,20,1,H-20,HULL);M.fill(kx,20,c1-kx,1,HULL);M.fill(kx+kw,29,28,1,HULL);
+ // a shelter, and the turntable
+ M.lane([[kx+kw-3,ky+kh+3],[kx+kw+3,ky+kh+3]],4,O);const s2={x:kx+kw+1,y:ky+kh-1,w:9,h:9};M.shelter(s2,[[0,3,1,4],[8,3,1,4]]);
+ const ax=END.x-40,ay=27,aw=38,ah=33;M.beat('arena','The Turntable',ax,ay+3,aw,ah-3);M.rough(ax,ay+3,aw,ah-3,O,2);M.lane([[s2.x+8,ky+kh+3],[ax+5,ky+kh+3]],4,O);
  const mx=ax+floor(aw/2),my=ay+18;M.mat('ring',mx-6,my-6,0);M.each(mx-9,my,19,3,(i,j,n)=>{if(!M.t[n]&&(i<mx-6||i>mx+5))M.fl[n]=FL.RAIL+j-my});M.put('loco',mx-3,my);M.hold(mx-8,my-8,17,17);
  const E1=M.add('arena',ax+2,ay+5,aw-4,ah-7,'yard');for(const[x,y]of[[ax+3,ay+7],[ax+aw-9,ay+6],[ax+4,ay+ah-6],[ax+aw-9,ay+ah-6]])M.put('tankcar',x,y);for(const[x,y]of[[ax+4,my-4],[ax+aw-6,my+5],[mx-1,ay+6],[mx+2,ay+ah-5]])M.put('crateL',x,y);for(const[x,y]of[[mx-10,my-8],[mx+9,my-8],[mx-10,my+8],[mx+9,my+8]])M.mast(x,y);M.find('cache',mx,my+5);M.find('plate',ax+3,ay+ah-9);
  // the last platform, and the door

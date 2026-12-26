@@ -29,7 +29,7 @@ function buildZone(){
  let v=0;for(let n=0;n<9000&&v<3;n++){const r={x:ri(12,AR.x-12),y:ri(2,H-9),w:7,h:6,k:'vault'};let ok=1;for(let j=r.y-1;j<=r.y+r.h&&ok;j++)for(let i=r.x-1;i<=r.x+r.w;i++){const m=get(i,j);if(m!==ROCK&&m!==VEIN||fl[j*W+i]){ok=0;break}}
   if(!ok)continue;M.room(r,CONC,FL.ROOM);rooms.push(r);v++;const q=mid(r);props.push({k:'chest',x:q.x,y:q.y,vault:1});set(r.x+1,r.y+1,VEIN);set(r.x+5,r.y+4,VEIN);M.lm.push({k:'wall',x:r.x+3,y:r.y})}
  settleIn(M,z,E,spot,clearAt);
- Object.assign(S,{t,fl,hp:t.map(m=>m?MAT[m].hp:0),seen:Array(W*H).fill(0),rooms,E,props,items:[],gate:1,camp:0,beats:M.beats,dark:null,door:0,dgo:0,valves:0,boss:0,tries:0,trg:0,gw:0,cleared:0,arena:null,shop:null,said:{},st:M.st,lm:M.lm,train:M.line?{r:M.line.y,a:M.line.a,b:M.line.b,y:M.line.y*T+8,x:-999,d:1,v:0,t:rr(16,24),on:0}:null,falls:[],live:null,
+ Object.assign(S,{t,fl,hp:t.map(m=>m?MAT[m].hp:0),seen:Array(W*H).fill(0),rooms,E,props,items:[],gate:1,camp:0,beats:M.beats,dark:null,door:0,dgo:0,valves:0,boss:0,tries:0,trg:0,gw:0,cleared:0,arena:null,shop:null,said:{},st:M.st,lm:M.lm,train:M.line?{r:M.line.y,a:M.line.a,b:M.line.b,y:M.line.y*T+8,x:-999,d:1,v:0,t:rr(16,24),on:0}:null,falls:[],live:null,crane:M.crane?craneNew(M.crane):null,
   jobs:JOBS.filter(j=>j.id!=='vault'||v).sort(()=>random()-.5).slice(0,2).map(j=>({id:j.id,n:0,need:j.need,done:0}))});
  S.arena=arenaCopy();S.pit=0;S.hulk=S.body=null;quakes=[];backs=[];
  const p=S.p;p.x=m0.x;p.y=m0.y+14;p.hp=1e9;p.pr=1e9;p.kits=D.kits;

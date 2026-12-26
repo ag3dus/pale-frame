@@ -363,6 +363,6 @@ const RADIO={
  cut:'That one is finished. Slow it down and take it apart properly. The lit core is worth having.',
  vault:'Survey has a sealed room with no door on your map. So go and make it one.',
 
- dark:'There go the lamps. They had us keep a list of what comes out when the lamps go. It was a short list.',spill:'Stay on the grating. The cable has been trying to reach that water for years.',burn:'It throws things. Keep moving and keep to the plates.',sort:'Everything on those belts ends up in the same place. Mind which way your feet are going.',fall:'That roof is only there out of habit. Run.',
+ dark:'There go the lamps. They had us keep a list of what comes out when the lamps go. It was a short list.',spill:'Stay on the grating. The cable has been trying to reach that water for years.',burn:'It throws things. Keep moving and keep to the plates.',sort:'Everything on those belts ends up in the same place. Mind which way your feet are going.',fall:'That roof is only there out of habit. Run.',crane:'It is still loading. Nobody ever told it the last train had gone. Break what it carries, or break what it stands on.',
  low:'Battery is low. Find a cable or give it a second.',
  win:'It stopped. Listen to that. Come home, or go round again: the deeper shift pays better.'};
