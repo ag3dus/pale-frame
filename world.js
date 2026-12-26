@@ -39,7 +39,9 @@ const arenaCopy=()=>{const a=[];for(let j=0;j<AR.h;j++)a.push(...S.t.slice((AR.y
 function arenaReset(){S.arena.forEach((m,i)=>{const n=(AR.y+floor(i/AR.w))*W+AR.x+i%AR.w;S.t[n]=m;S.hp[n]=m?MAT[m].hp:0});S.door=S.dgo=S.pit=0;S.hulk=null;quakes=[];backs=[];allDirty();pathOld=true}
 
 // sz: '' standard, 's' light, 'b' heavy
-function foe(k,x,y,lvl,elite,sz=dbg.size??(d=>d.boss||!MECH[k]||k==='kettle'?'':random()<(elite?.12:.22)?'s':random()<(elite?.45:.28)?'b':'')(FOES[k])){const d=FOES[k],m=(elite?3.2:1)*(BUILD[sz]?.hp||1)*(d.boss?1+.12*S.tier:1);const hp=round(d.hp*pow(lvl)*m*(d.boss?HARD.boss:HARD.hp*(S.tier?1:HARD.ramp[S.zone]??1)));
+// a number of its own for each stage. After the last stage it stays where it ended
+const byZone=l=>S.tier?l[l.length-1]:l[S.zone]??l[0],sting=e=>HARD.dmg*byZone(HARD.bite)*pow(e.lvl);
+function foe(k,x,y,lvl,elite,sz=dbg.size??(d=>d.boss||!MECH[k]||k==='kettle'?'':random()<(elite?.12:.22)?'s':random()<(elite?.45:.28)?'b':'')(FOES[k])){const d=FOES[k],m=(elite?3.2:1)*(BUILD[sz]?.hp||1)*(d.boss?1+.12*S.tier:1);const hp=round(d.hp*pow(lvl)*m*(d.giant?HARD.boss:d.boss?HARD.boss*byZone(HARD.chief):HARD.hp*byZone(HARD.ramp)));
  return{k,x,y,lvl,el:elite||'',sz,hp,mx:hp,st:'idle',tm:0,wait:rr(.4,1.6),dir:random()*6,vx:0,vy:0,fl:0,wk:0,stun:0}}
 
 // ---- blocks ----
@@ -50,7 +52,7 @@ function hurtTile(x,y,d,mine){if(S.zone===TOWN)return at(x,y);
  S.hp[i]-=d;const dead=S.hp[i]<=0;fx.tile(x,y,m,dead);if(dead)lightMoved(x,y);
  if(m===HOUSE)houseHit(x,y);if(dead){S.t[i]=0;S.hp[i]=0;pathOld=true;const cx=x*T+8,cy=y*T+8;
   if(mine){S.p.smashed++;job('smash')}
-  if(m===TANK)S.booms.push({x:cx,y:cy,t:.12,r:42,d:26*pow(S.tier*12+S.zone*4+2),b:4,env:1});
+  if(m===TANK)S.booms.push({x:cx,y:cy,t:.12,r:42,d:26*pow(S.tier*HARD.shift+S.zone*4+2),b:4,env:1});
   if(m===VEIN)scrap(cx,cy,ri(3,6));
   if(m===CRATE){if(random()<.4)scrap(cx,cy,ri(1,3));if(random()<.1)S.items.push({k:'heal',x:cx,y:cy})}
   if(m===MACH&&random()<.5)scrap(cx,cy,ri(1,3));
@@ -58,7 +60,7 @@ function hurtTile(x,y,d,mine){if(S.zone===TOWN)return at(x,y);
   if(m===STEEL&&random()<.22)scrap(cx,cy,ri(1,2));if(m===STUFF&&random()<.14)scrap(cx,cy,1);
   if(m===GLASS)for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]])if(at(x+i,y+j)===GLASS&&random()<.7)hurtTile(x+i,y+j,rr(.15,.6),mine);
   // a built thing that goes as one: a tank car, a transformer, a sac, a lamp post
-  const b=builtOn(x,y);if(b&&!b.gone){const B=BUILT[b.k],X=(b.x+B.w/2)*T,Y=(b.y+B.h/2)*T,pw=pow(S.tier*12+S.zone*4+2);
+  const b=builtOn(x,y);if(b&&!b.gone){const B=BUILT[b.k],X=(b.x+B.w/2)*T,Y=(b.y+B.h/2)*T,pw=pow(S.tier*HARD.shift+S.zone*4+2);
    if(m===FUEL){b.gone=1;snd('hiss');say('fuel');for(let k=-1;k<2;k++)S.booms.push({x:X+k*27,y:Y+rr(-3,3),t:.5+(k+1)*.09,r:k?50:72,d:(k?22:40)*pw,b:12,env:1})}
    else if(m===COIL){b.gone=1;S.jets.push({x:X,y:Y,t:7});fx.ring(X,Y,40,'#8fd0ec');for(let k=0;k<7;k++)fx.arc(X,Y,X+rr(-40,40),Y+rr(-34,34));snd('buzz');snd('pop');if(!electrify(b.x,b.y))electrify(b.x+1,b.y+1)}
    else if(m===MEAT){b.gone=1;for(let k=0;k<(B.w>1?5:2);k++)fx.blood(X,Y,random()*6.3,B.w>1?16:10,12);fx.pool(X,Y+4,B.w>1?15:8);snd('tear');if(B.w>1||random()<.5)S.items.push({k:'heal',x:X,y:Y+2})}

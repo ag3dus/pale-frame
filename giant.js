@@ -105,17 +105,17 @@ const PAUSE={first:8,back:5,late:2.5};
 function giantWait(dt){const p=S.p,k=dbg.boss||ZONES[S.zone].giant;if(!inHall(p)){S.gw=max(S.gw,PAUSE.late);return}const t0=S.gw;S.gw-=dt;
  if(t0<6.2&&floor(t0/.9)!==floor(S.gw/.9)){fx.shake(2.5+(6.2-S.gw)*.7);snd('stomp');for(let i=0;i<7;i++){const x=p.x+rr(-150,150),y=p.y+rr(-80,80);if(!solid(floor(x/T),floor(y/T)))fx.dust(x,y,2)}}
  if(t0>5.8&&S.gw<=5.8&&!S.trg)hear(RADIO[k]||'',7);
- if(S.gw<=0){S.boss=1;setGate(1);dbg.boss='';const G=giantComes(k);if(S.trg)G.hp=round(G.mx*(1-min(.4,.08*S.trg)))}}
+ if(S.gw<=0){S.boss=1;setGate(1);dbg.boss='';const G=giantComes(k);if(S.trg)G.hp=round(G.mx*(1-min(.5,.1*S.trg)))}}
 // The introduction. The camera leaves you and looks at what has come in, and until it is back nothing can touch you and nothing you press counts. A second try runs through it faster
 const unveil=()=>{if(S.boss!==1)return null;const G=giantNow();return G?.st==='enter'?G:null},HURRY=1.7;
 // stand where it comes down and you walk out from under it, with your eyes on it
 function standBack(G,p){for(const k of['bolt','hit','shot','cast','cut','load','hot','par','dash','kit','use','foc'])want[k]=0;held=held2=false;key.par=0;if(inFocus)focusing(false);if(GIANTS[G.k].back)return GIANTS[G.k].back(G,p);const c=mid(AR),x=p.x-c.x,y=(p.y-c.y)*1.3,d=hypot(x,y);return d>108?[0,0]:d>1?[x/d,y/d/1.3]:[0,1]}
 // the light comes on: its name, one frame in black and white and the first beat of its music, all at once
 function reveal(G){G.met=1;const[x,y]=GIANTS[G.k].lamp(G);bossIntro(FOES[G.k],S.trg);fx.stop(.17);fx.punch(.07);if(!still)impact={x,y,a:.35,e:G,t:0,im:null}}
-function giantComes(k){const c=mid(AR),G=foe(k,c.x,c.y-34,S.tier*12+S.zone*4+5);Object.assign(G,{id:++S.id,dir:PI/2,st:'enter',n:0,ph:0,wait:1.6,open:0});S.E.push(G);GIANTS[k].make(G);return G}
+function giantComes(k){const c=mid(AR),G=foe(k,c.x,c.y-34,S.tier*HARD.shift+S.zone*4+5);Object.assign(G,{id:++S.id,dir:PI/2,st:'enter',n:0,ph:0,wait:1.6,open:0});S.E.push(G);GIANTS[k].make(G);return G}
 // what a hit on a section is worth. One blow across a whole row of pieces (`many`) counts in full only on the first
 function sectSpot(e){const G=ownerOf(e),K=SECT[e.k];if(!G)return null;if(K.tag)return{m:G.open>0?K.open:1,tag:G.open>0?K.tag:''};if(e.stuck)return{m:1.4,tag:'Open'};return K.plate&&e.hp>e.mx*.67?{m:K.plate}:null}
-function sectionHurt(e,d,o){const G=ownerOf(e),K=SECT[e.k];if(!G||G.st==='open')return;if(K.hp<1)d=max(0,d+min(0,e.hp));else e.hp=e.mx;const again=o.z===undefined&&G.tp!==e.id&&mine-G.tk<(K.many?.1:1e-9);if(!again){G.tk=mine;G.tp=e.id}else if(K.many)e.hp+=d*(1-K.many);G.hp-=d*K.take*(again?.35:1);G.hc=S.time;const q=e.hp/e.mx,s=q>.67?0:q>.34?1:2;
+function sectionHurt(e,d,o){const G=ownerOf(e),K=SECT[e.k];if(!G||G.st==='open')return;if(K.hp<1)d=max(0,d+min(0,e.hp));else e.hp=e.mx;const again=o.z===undefined&&G.tp!==e.id&&mine-G.tk<(K.many?.1:1e-9);if(!again){G.tk=mine;G.tp=e.id}else if(K.many)e.hp+=d*(1-K.many);G.hp-=dulled(G,d*K.take*(again?.35:1));G.hc=S.time;const q=e.hp/e.mx,s=q>.67?0:q>.34?1:2;
  if(s>(e.crk||0)&&e.hp>0&&K.hp<1){e.crk=s;GIANTS[G.k].crack?.(G,e)}
  if(e.hp<=0&&!e.dead){e.dead=1;G.hp-=G.mx*(K.bust||0);GIANTS[G.k].bust(G,e,o)}
  if(G.hp<=0)giantOpens(G)}
@@ -174,7 +174,7 @@ place(G){for(const e of partsOf(G)){const i=e.part;if(e.k==='gleg'){const F=G.F[
  else if(e.k==='ggun'){const z=G.h+46;e.x=G.x+G.lean+(i?52:-52);e.y=G.y-2;e.z=z;e.hi=z>58?1:0;e.box=[11,-z-11,-z+9]}
  else{e.x=G.x+G.lean;e.y=G.y+2;e.z=G.h+26;e.hi=G.h>26?1:0;e.box=[50,-G.h-52,-G.h+4]}}},
 legs:G=>G.on[0]+G.on[1]+G.on[2]+G.on[3],
-calm(G,t){const n=this.legs(G);G.st=n>2?'walk':n?'crawl':'flop';G.wait=t??rr(1,1.6);G.n=0;G.stk=-1;G.tm=0},
+calm(G,t){const n=this.legs(G);G.st=n>2?'walk':n?'crawl':'flop';G.wait=t??rr(1.6,2.3)-.3*(G.ph||0);G.n=0;G.stk=-1;G.tm=0},
 goto(G,s,t,o){G.st=s;G.n=0;G.tm=t;Object.assign(G,o)},
 // height, neck and jaw drift to where the pose wants them
 pose(G,dt,h,cab,jaw=0,k=9){G.vh+=((h-G.h)*k*k*.9-G.vh*k*1.35)*dt;G.h+=G.vh*dt;if(G.h<GAN.low-2){G.h=GAN.low-2;G.vh*=-.3}const q=min(1,dt*k);G.cab=G.cab.map((v,i)=>v+(cab[i]-v)*q);G.jaw+=(jaw-G.jaw)*min(1,dt*16)},
@@ -185,7 +185,7 @@ floorCab(G,p){return[clamp((p.x-G.x)*.1,-9,9),38,9]},
 // one foot sets off for a spot on the floor
 stride(G,i,x,y,T_,up){const F=G.F[i];G.P[i]={x0:F[0],y0:F[1],z0:F[2],x1:x,y1:y,t:0,T:T_,up}},
 land(G,i,pw,big){const F=G.F[i],p=S.p,near=clamp(1.3-hypot(p.x-F[0],p.y-F[1])/230,.2,1);F[2]=0;G.vh-=big?46:17;G.vr=(G.vr||0)+legSide(i)*(big?-.5:-.17);G.vb=(G.vb||0)+legSide(i)*(big?90:26);circleTiles(F[0],F[1],big?19:13,99);fx.dust(F[0],F[1]+3,big?22:7);snd(big?'boom':'stomp',near);if(big)snd('slam',near);fx.shake((big?10:3.4)*near);if(big){fx.crater(F[0],F[1],20);fx.stop(.045);fx.bits(F[0],F[1],ZONES[S.zone].rock,16)}
- const r=big?GAN.stomp.r:12;if(!p.over&&!(p.jump>0)&&hypot(p.x-F[0],(p.y-F[1])*1.15)<r+3)hurtHero(pw*(big?1.5:.6),F[0],F[1],0,null,1)},
+ const r=big?GAN.stomp.r:12;if(!p.over&&!(p.jump>0)&&hypot(p.x-F[0],(p.y-F[1])*1.15)<r+3)hurtHero(pw*(big?1.3:.6),F[0],F[1],0,null,1)},
 // the feet that hang behind take a step, never two on the same side at once
 gait(G,dt,pw,lx=0,ly=0){const K=GAN,w=G.h<30?1.12:1;for(let i=0;i<4;i++){const q=G.P[i];if(!q)continue;const F=G.F[i];q.t+=dt;const u=min(1,q.t/q.T),e=ease(min(1,u*1.18),0,1);F[0]=mix(q.x0,q.x1,e);F[1]=mix(q.y0,q.y1,e);F[2]=(u<.42?sin(u/.42*PI/2):1-((u-.42)/.58)**2.6)*q.up+q.z0*(1-u);if(u>=1){G.P[i]=0;this.land(G,i,pw)}}
  const air=[0,1,2,3].filter(i=>G.P[i]);if(air.length>1||air.length&&G.P[air[0]].t<G.P[air[0]].T*.5)return;let b=-1,m=K.far;for(let i=0;i<4;i++){if(!G.on[i]||G.P[i]||i===G.leg&&G.st==='stomp'||air.length&&i!==3-air[0])continue;const[x,y]=this.homeOf(G,i,w),d=hypot(G.F[i][0]-x,G.F[i][1]-y);if(d>m){m=d;b=i}}

@@ -50,12 +50,12 @@ function miniStep(e,dt,d){const m=MINIS[e.mini];if(!e.met){e.met=1;card(m.n,m.li
  else if(m.trick==='again'&&e.st==='wind'&&e.was!=='wind'&&!((e.ag=(e.ag||0)+1)%2))e.n=(e.n||1)+1;
  e.was=e.st}
 // its heavy blow has just met the floor
-function miniLands(e,x,y){if(MINIS[e.mini].trick!=='wave'||S.time<(e.wvT||0))return;e.wvT=S.time+1.2;quake(x,y,MINI.wave[0],MINI.wave[1],FOES[e.k].dmg*HARD.dmg*pow(e.lvl)*.55);fx.shake(6);snd('boom')}
+function miniLands(e,x,y){if(MINIS[e.mini].trick!=='wave'||S.time<(e.wvT||0))return;e.wvT=S.time+1.2;quake(x,y,MINI.wave[0],MINI.wave[1],FOES[e.k].dmg*sting(e)*.55);fx.shake(6);snd('boom')}
 function miniDown(e){const p=S.p,m=MINIS[e.mini];fx.slow(.7);fx.shake(9);fx.stop(.14);toast(m.n+' is scrap','boss');scream(.55,1,1.8);dropItem(mkItem(e.lvl+1,.55),e.x,e.y);dropItem(mkItem(e.lvl+1,.3),e.x,e.y);scrap(e.x,e.y,30+e.lvl*7);p.sp=(p.sp||0)+1;S.items.push({k:'heal',x:e.x+8,y:e.y+4},{k:'heal',x:e.x-9,y:e.y+6});(S.met=S.met||{})[e.mini]=1}
 
 // ---- who is where ----
 // budget: how many plain machines' worth stands in a place, before the size of the room and the stage count
-function settleIn(M,z,E,spot,clearAt){const t=M.t,lv=S.tier*12+z*4+1,bag_=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k)),bag=bag_(ZONES[z].foes),early=ZONES[z].first&&bag_(ZONES[z].first),far=x=>min(3,floor(x/(AR.x-8)*4)),weigh=k=>k==='bastion'||k==='pillar'?2.8:['breacher','bulwark','mule','hound','conductor','headsman','twoup','drag'].includes(k)?2:FLESH[k]?1.5:1.2,mild=(early||bag).filter(k=>weigh(k)<2);
+function settleIn(M,z,E,spot,clearAt){const t=M.t,lv=S.tier*HARD.shift+z*4+1,bag_=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k)),bag=bag_(ZONES[z].foes),early=ZONES[z].first&&bag_(ZONES[z].first),far=x=>min(3,floor(x/(AR.x-8)*4)),weigh=k=>k==='bastion'||k==='pillar'?2.8:['breacher','bulwark','mule','hound','conductor','headsman','twoup','drag'].includes(k)?2:FLESH[k]?1.5:1.2,mild=(early||bag).filter(k=>weigh(k)<2);
  const place=(k,r,l,el)=>{let X,Y,g=0;do{X=ri(r.x+1,r.x+r.w-2);Y=ri(r.y+1,r.y+r.h-2)}while(!clearAt(X,Y)&&g++<60);if(clearAt(X,Y)){const e=foe(k,X*T+8,Y*T+8,l,el);E.push(e);return e}};
  const squad=()=>pick(SQUADS.filter(q=>q.z.includes(z))).who,crowd_=(r,budget,l,from)=>{let i=0;const plan=random()<.55&&!(early&&r.x<34)?squad():null;while(budget>0){const k=plan&&i<6?plan[i++%plan.length]:pick(from||(early&&r.x<34?early:bag));for(let n=k==='tick'?3:k==='hound'?2:1;n--;)place(k,r,l);budget-=weigh(k)}};
  const names=Object.keys(MINIS).filter(k=>MINIS[k].z===z).sort(()=>random()-.5);
@@ -92,7 +92,7 @@ function routeStep(dt){if(S.zone===TOWN||!S.beats)return;const p=S.p,b=p.over?un
  // the arena is empty: say so once
  for(const r of S.rooms)if(r.k==='arena'&&r.n&&!r.won&&inRoom(r,p.x/T,p.y/T)&&!stillUp(r).length){r.won=1;toast('The floor is yours','boss');snd('gate');job('arena');save()}
  if(S.dark){const q=S.dark;q.t-=dt;gloom=q.t>ROUTE.dark-.5?1:q.t<1.6?max(0,sin(q.t*23)>.1?q.t/1.6:0):1;if(q.t<=0){S.dark=null;gloom=0;snd('valve')}}else gloom=0;
- const ev=b?.ev;if(!ev||p.over||S.boss===1)return;const x=p.x/T,y=p.y/T,pw=S.tier*12+S.zone*4+2;
+ const ev=b?.ev;if(!ev||p.over||S.boss===1)return;const x=p.x/T,y=p.y/T,pw=S.tier*HARD.shift+S.zone*4+2;
  if(ev==='train'){const R=S.train;if(R&&!R.on&&R.t>ROUTE.cut[1])R.t=rr(...ROUTE.cut)}
  else if(ev==='dark'){if(!b.done&&x>b.at){b.done=1;S.dark={b:i,t:ROUTE.dark};snd('uncloak');snd('buzz');fx.shake(3);say('dark');for(const o of S.E)if(!o.dead&&o.st==='idle'&&inRoom(b,o.x/T,o.y/T)&&hypot(o.x-p.x,o.y-p.y)<230)o.st='walk';
    for(const s of[-1,1,2]){const q=nearTo(p.x+s*92,p.y+rr(-20,20));if(q){const e=foe('shade',q[0],q[1],pw,'','');e.st='walk';e.wait=1+s*.4;S.E.push(e)}}}}

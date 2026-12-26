@@ -53,7 +53,7 @@ function mkIssue(c,lvl,slot,rar){const F=FIT[c],it={id:++S.id,slot,rar,lvl,cls:c
  if(!named)it.name=grade(it);return it}
 // what the depot has: everything on the shelf suits what you play. It keeps one shelf for each class
 function stockUp(){const c=S.p.cls||'',O=S.shops||(S.shops={});if(S.shop&&S.shopFor===c)return;if(S.shop&&S.shopFor!=null)O[S.shopFor]=S.shop;S.shopFor=c;if(O[c]){S.shop=O[c];delete O[c];return}
- const l=S.p.lvl,R=()=>{const r=random()-.12-(D.luck||0);return r<.05?3:r<.2?2:r<.52?1:0};
+ const l=S.p.lvl,R=()=>{const r=random()-.12-(D.luck||0);return modest(r<.05?3:r<.2?2:r<.52?1:0,l)};
  if(!c){S.shop=[...Array.from({length:5},()=>mkItem(l,.12)),mkPart('arm','welder',l,0)];return}
  const F=FIT[c],guns=F.w.filter(w=>GUNS.includes(w)),hands=F.w.filter(w=>MELEE.includes(w)),W_=l=>{const it=mkIssue(c,S.p.lvl,'weapon',R());if(l.length&&!it.uniq&&!l.includes(it.type)){it.type=pick(l);it.name=grade({...it,name:WEAPONS[it.type].name})}return it};
  S.shop=[W_(c==='blade'||c==='mage'?hands:guns),hasYoke()?W_(hands):mkYoke(l,1),mkIssue(c,l,'plating',R()),mkIssue(c,l,'boiler',R()),mkIssue(c,l,'module',max(1,R())),aPart(F.from,l)]}

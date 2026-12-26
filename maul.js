@@ -43,8 +43,8 @@ function maulStep(e,dt,d,to,pw,p){const f=FOES[e.k],F=FLESH[e.k],M=moveOf(e),k=s
 const M_ok=(e,i)=>FLESH[e.k].moves[i].hits.some(h=>hitLimb(e,h));
 // the ground takes it at the same moment you would
 function maulLands(e,M,k){const h=M.hits[0]||{r:0};e.hitT=.2;if(M.throws){flingF(e,M);return}
- if(M.bare){fx.ring(e.x,e.y-30,60,'#ff4d3a');fx.blood(e.x,e.y,random()*6.3,50,20);fx.shake(9);ring(e,e.mad?14:10,96,FOES[e.k].dmg*HARD.dmg*pow(e.lvl)*.6,random());snd('tear');snd('wail');snd('boom');return}
- if(M.slam&&hitLimb(e,h))for(const o of M.hits.length>1&&e.k==='twoup'?[0,PI]:[0]){const x=e.x+cos(e.dir+o)*M.slam*k,y=e.y+sin(e.dir+o)*M.slam*k,big=FOES[e.k].mass>2.5;if(FOES[e.k].boss){fx.crater(x,y,21);fx.dust(x,y,26);fx.shake(M.wave?11:7);fx.stop(.04);snd('boom');circleTiles(x,y,24,9);if(M.wave)quake(x,y,M.wave[0],M.wave[1],FOES[e.k].dmg*HARD.dmg*pow(e.lvl)*.6)}fx.crater(x,y,big?15:10);fx.dust(x,y,big?16:9);fx.shake(big?6:3);snd('slam');circleTiles(x,y,big?16:12,big?5:3);if(e.mini)miniLands(e,x,y)}
+ if(M.bare){fx.ring(e.x,e.y-30,60,'#ff4d3a');fx.blood(e.x,e.y,random()*6.3,50,20);fx.shake(9);ring(e,e.mad?14:10,96,FOES[e.k].dmg*sting(e)*.6,random());snd('tear');snd('wail');snd('boom');return}
+ if(M.slam&&hitLimb(e,h))for(const o of M.hits.length>1&&e.k==='twoup'?[0,PI]:[0]){const x=e.x+cos(e.dir+o)*M.slam*k,y=e.y+sin(e.dir+o)*M.slam*k,big=FOES[e.k].mass>2.5;if(FOES[e.k].boss){fx.crater(x,y,21);fx.dust(x,y,26);fx.shake(M.wave?11:7);fx.stop(.04);snd('boom');circleTiles(x,y,24,9);if(M.wave)quake(x,y,M.wave[0],M.wave[1],FOES[e.k].dmg*sting(e)*.6)}fx.crater(x,y,big?15:10);fx.dust(x,y,big?16:9);fx.shake(big?6:3);snd('slam');circleTiles(x,y,big?16:12,big?5:3);if(e.mini)miniLands(e,x,y)}
  else{snd('swing');snd('lurch',1);const r=h.r*k*.62;circleTiles(e.x+cos(e.dir)*r,e.y+sin(e.dir)*r,12,2);if(e.mini&&!M.run)miniLands(e,e.x+cos(e.dir)*18,e.y+sin(e.dir)*18)}}
 // A Chandelier drifts after you while it gathers itself, lets go, and lies there until it has climbed back up
 function dropStep(e,M,a,b,d,to,pw,p,q){const h=M.hits[0];
@@ -90,7 +90,7 @@ function bareStep(e,M,b,dt,d,to,p){if(b<BARE.from){e.h0=e.hp;return false}e.op=m
  if(!p.fake&&d>24&&!(p.dash>0)&&!unveil())move(S.p,-cos(to)*BARE.pull*dt,-sin(to)*BARE.pull*dt,4.5);if(random()<dt*26){const a=random()*6.3,r=rr(40,90),x=e.x+cos(a)*r,y=e.y+sin(a)*r*.7;fx.dust(x,y,1)}
  if(e.h0-e.hp<e.mx*BARE.need)return false;e.st='daze';e.tm=BARE.daze;e.mw=0;e.op=BARE.daze;e.nxt=null;fx.stop(.12);fx.shake(8);fx.punch(.03);fx.blood(e.x,e.y+4,PI/2,50,30);snd('smash');snd('wail');fx.num(e.x,e.y-70,'Shut','#ffd9a0');return true}
 // it pulls lumps off itself and throws them where you will be
-function flingF(e,M){const p=quarry(e),n=M.throws+(e.mad?2:0),m=tipOf.get(e),pw=FOES[e.k].dmg*HARD.dmg*pow(e.lvl);snd('tear');snd('whip');fx.blood(e.x,e.y,e.dir,20,60);for(let i=0;i<n;i++){const L=.5+i*.16,x=p.x+(p.ux||0)*L+(i?rr(-46,46):0),y=p.y+(p.uy||0)*L+(i?rr(-40,40):0);mark(x,y,20,.85+i*.13,pw*.8,{b:4,arc:1,meat:1,sx:m?m[0]:e.x,sy:m?m[1]:e.y-70})}}
+function flingF(e,M){const p=quarry(e),n=M.throws+(e.mad?2:0),m=tipOf.get(e),pw=FOES[e.k].dmg*sting(e);snd('tear');snd('whip');fx.blood(e.x,e.y,e.dir,20,60);for(let i=0;i<n;i++){const L=.5+i*.16,x=p.x+(p.ux||0)*L+(i?rr(-46,46):0),y=p.y+(p.uy||0)*L+(i?rr(-40,40):0);mark(x,y,20,.85+i*.13,pw*.8,{b:4,arc:1,meat:1,sx:m?m[0]:e.x,sy:m?m[1]:e.y-70})}}
 function chairStep(e,dt,d,to,pw,p,sp,mad,go,rest){
  if(e.st==='maul'||e.st==='rest'&&e.mw>0){maulStep(e,dt,d,to,pw,p);return}
  if(e.st==='drop'||e.st==='bounce'){maimStep(e,dt,d,to,pw,sp,mad,go,rest);return} // its fists are gone: it throws its weight around

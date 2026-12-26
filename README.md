@@ -187,6 +187,10 @@ The giants are drawn by the same rules as the machines of normal size: flat plat
 
 After a defeat a giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
 
+### How strength grows
+
+Machines, bosses and giants get tougher from stage to stage at the pace the player does. Scrapping machines below your level is worth less and less experience. The two best grades of gear are scarce in the first two stages. A boss braces when it loses a lot of its hull in a short time, so one good burst cannot empty it, while a steady fight never notices. The numbers are in `HARD` and `CALM` in `data.js`.
+
 ## Music
 
 The soundtrack is synthesized in the browser from written notes, with the waveforms of an old sound chip. There are no audio files. Every place has its own song, and the songs follow the play: in the stages the melodies only come in when an enemy attacks, and the giant's song changes with each phase of the fight. Browsers do not allow sound before the first input, so the title screen shows only the name until a key, button or tap wakes it. The volume can be set in the menu.

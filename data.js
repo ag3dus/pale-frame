@@ -47,10 +47,10 @@ const FOES={
  governor:{name:'The Governor',hp:760,dmg:11,spd:26,r:13,mass:30,xp:240,boss:1,fly:1,line:'It keeps the generators in step. You are a load it did not schedule.'},
  deepwell:{name:'Deepwell',hp:1080,dmg:11,spd:36,r:13,mass:40,xp:340,boss:1,line:'The drill that dug this place. It never got the order to stop.'},
  // giants: what comes after the boss of a stage. The machine itself can't be hit, only its sections (piece). foot = half the floor a wide one covers. See giant.js
- gantry:{name:'Gantry Two',hp:2100,dmg:17,spd:30,r:20,mass:99,xp:260,boss:1,giant:1,line:'Two sets of controls in the cab. Both seats are worn.'},
- row:{name:'The Long Row',hp:8200,dmg:16,spd:0,r:24,mass:99,xp:520,boss:1,giant:1,line:'It keeps count of itself.'},
+ gantry:{name:'Gantry Two',hp:1450,dmg:12,spd:30,r:20,mass:99,xp:260,boss:1,giant:1,line:'Two sets of controls in the cab. Both seats are worn.'},
+ row:{name:'The Long Row',hp:9400,dmg:16,spd:0,r:24,mass:99,xp:520,boss:1,giant:1,line:'It keeps count of itself.'},
  rseg:{name:'Piece',hp:1,dmg:0,spd:0,r:14,mass:99,xp:0,boss:1,piece:1,foot:[14,9]},rhead:{name:'Head',hp:1,dmg:0,spd:0,r:20,mass:99,xp:0,boss:1,piece:1,foot:[18,12]},
- choir:{name:'The Choir',hp:2000,dmg:16,spd:0,r:24,mass:99,xp:420,boss:1,giant:1,line:'Forty voices on one breaker.'},
+ choir:{name:'The Choir',hp:2400,dmg:16,spd:0,r:24,mass:99,xp:420,boss:1,giant:1,line:'Forty voices on one breaker.'},
  chand:{name:'Hand',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[8,6]},cfore:{name:'Forearm',hp:1,dmg:0,spd:0,r:11,mass:99,xp:0,boss:1,piece:1},cface:{name:'Face',hp:1,dmg:0,spd:0,r:15,mass:99,xp:0,boss:1,piece:1,foot:[4,2]},cheart:{name:'Heart',hp:1,dmg:0,spd:0,r:14,mass:99,xp:0,boss:1,piece:1},cbody:{name:'Body',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[50,8]},
  gleg:{name:'Leg',hp:1,dmg:0,spd:0,r:11,mass:99,xp:0,boss:1,piece:1},gcab:{name:'Cab',hp:1,dmg:0,spd:0,r:16,mass:99,xp:0,boss:1,piece:1,foot:[8,2]},ggun:{name:'Gun',hp:1,dmg:0,spd:0,r:10,mass:99,xp:0,boss:1,piece:1},ghull:{name:'Hull',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[42,8]}};
 const POUNCE={v:300,t:.34}; // how fast a Hound comes at you, and for how long
@@ -151,6 +151,8 @@ const GUNSAY={knife:'Quick and short. It does a third more in the back.',twinscy
 const FRAMES={hp:.035,spd:.018,name:f=>f<-.6?'Light':f<.7?'Standard':f<2.2?'Heavy':'Giant'};
 const SLOTS={weapon:'Weapon',arm:'Arm',head:'Head',body:'Body',leg:'Legs',back:'Backpack',plating:'Plating',boiler:'Battery',module:'Module'};
 const BASES={plating:['Hull Plate','Field Shell','Layered Plate'],boiler:['Cell Pack','Twin Cell','Deep Cell'],module:['Servo Bus','Relay Pack','Survey Lens']};
+// the better grades are scarce at first: below this level most finds of a grade come out one lower
+const CALM={from:[0,0,5,10],odds:.75},modest=(r,l)=>r>1&&l<CALM.from[r]&&random()<CALM.odds?r-1:r;
 const RAR=[{n:'Salvage',c:'#45473f',g:'#b0ae9e',m:1,a:0},{n:'Machined',c:'#2c5069',g:'#84a5b5',m:1.1,a:1},{n:'Prototype',c:'#5c3f6b',g:'#a68bb3',m:1.22,a:2},{n:'One-off',c:'#86390f',g:'#d98a45',m:1.38,a:3}];
 const AFFIX={dmg:['damage',6,14],crit:['critical chance',3,7],hp:['health',6,14],regen:['energy recovery',12,30],spd:['move speed',3,7],demo:['block damage',20,50],leech:['of damage returned as health',1,3],skill:['skill damage',8,18],rate:['attack speed',5,11],scrap:['scrap found',15,40],gun:['gun damage',6,14],tear:['limb damage',10,25],guard:['of each hit soaked',2,5],reload:['reload speed',8,20]};
 const UNIQ={
@@ -194,8 +196,8 @@ const SKILLS={
 const OLDBAR=['lance','drop','vent','mortar','over'];
 // ---- the classes. m = what the class does to your numbers, start = the parts a new rig comes in: [place on the rig, what, which] ----
 const CLASSES={
- gunner:{name:'Gunner',role:'Ranged',c:'#c9a45c',skills:['lance','dump','turret','mortar'],perks:['quick','steady','barrel'],m:{gun:1.25,melee:.8},
-  play:'Keep them at the end of your barrels.',up:'25% more gun damage, and you keep walking while you shoot',down:'20% less melee damage',
+ gunner:{name:'Gunner',role:'Ranged',c:'#c9a45c',skills:['lance','dump','turret','mortar'],perks:['quick','steady','barrel'],m:{gun:1.5,melee:.8},
+  play:'Keep them at the end of your barrels.',up:'50% more gun damage, and you keep walking while you shoot',down:'20% less melee damage',
   rule:['Hot Reload','Shoot again, or press {load}, as the reload bar crosses the bright mark. The gun is full at once and that magazine hits 35% harder. You get one try.'],
   start:[['weapon2','weapon','smg'],['head','head','riveter'],['body','body','riveter'],['legs','leg','riveter']]},
  blade:{name:'Duelist',role:'Melee',c:'#d8d2bb',skills:['dashcut','hurlblade','whirl','over'],perks:['ripost','bleeder','longarm'],m:{melee:1.2,gun:.8},
@@ -210,8 +212,8 @@ const CLASSES={
   play:'Charge them up, then set them off.',up:'60% more energy, faster energy, 25% more skill damage',down:'20% less weapon damage',
   rule:['Charge','Lightning is free, just hold {shot}. It leaves a charge in what it hits. The third one blows them all and jumps to the two nearest. Your hands or a weapon set them off early and give you energy back.'],
   start:[['arm1','arm','conductor'],['arm2','arm','conductor'],['head','head','conductor'],['body','body','conductor'],['legs','leg','conductor']]},
- ghost:{name:'Ghost',role:'Stealth',c:'#8fa893',skills:['camo','decoy','behind','chaff'],perks:['soft','cold','clean'],m:{hp:.88},
-  play:'Pick who dies first. They never see it.',up:'Machines notice you from half as far, unless you sprint',down:'12% less health',
+ ghost:{name:'Ghost',role:'Stealth',c:'#8fa893',skills:['camo','decoy','behind','chaff'],perks:['soft','cold','clean'],m:{hp:.95},
+  play:'Pick who dies first. They never see it.',up:'Machines notice you from half as far, unless you sprint',down:'5% less health',
   rule:['Blindside','Hit something in the back, or before it has seen you, for 60% more. A giant has no back: hit whatever it is not using.'],
   start:[['weapon','weapon','knife'],['weapon2','weapon','needle'],['head','head','shade'],['body','body','shade'],['legs','leg','shade']]},
  runner:{name:'Runner',role:'Speedster',c:'#d9785a',skills:['skip','pinball','trail','slip'],perks:['feet','wind','driveby'],m:{hp:.88,spd:1.15,roll:.5},
@@ -233,7 +235,7 @@ const RULES={bolt:{every:[.42,.42,.68],wind:[.07,.07,.24],dmg:[.5,.5,1.1],up:[.1
  wire:{n:[1,1,2,2,3],near:90,t:8,tup:2,blast:2,up:.5,r:48},
  blind:1.6,
  // mom: seconds of moving until it is full, of standing until it is gone, what a dodge, a hit and a clean miss add. at = where the three gears begin, foot = how fast you still walk in a swing, drive = what a dodge cuts for, echo = what the second hit is worth
- mom:{up:3.2,down:1.3,dash:.1,hit:.035,miss:.34,at:[.3,.62,.92],spd:.35,dmg:.2,foot:.9,drive:.8,echo:.5},dig:{soak:.6,give:1.8,r:66},turned:1.9};
+ mom:{up:3.2,down:1.3,dash:.1,hit:.035,miss:.34,at:[.3,.62,.92],spd:.35,dmg:.16,foot:.9,drive:.8,echo:.4},dig:{soak:.6,give:1.8,r:66},turned:1.9};
 // ---- levels. Every level gives you a bit of the first six stats by itself (own), points to put into stats where you like, and one point for a skill or an upgrade ----
 // pt = what one stat point adds. The first `soft` points in a stat count in full, the ones after that count half
 const LEVEL={points:2,soft:15};
@@ -320,7 +322,7 @@ const DYES={paint:'Armor',trim:'Trim',jnt:'Joints',eyec:'Eye'};
 const EYES=[['Red','#e04a2c'],['Amber','#f0a24a'],['Yellow','#e8d24a'],['Green','#4fbf6a'],['Teal','#3fb5b5'],['Blue','#4a78e0'],['Violet','#9a5fe0'],['Pink','#e05a9a'],['White','#dfe6e4']];
 const PAINTS=[['Bone','#a9a79f'],['Ash','#7b7e75'],['Gunmetal','#565c60'],['Soot','#3d3f3d'],['Olive','#666850'],['Sand','#8c7d60'],['Rust','#7d4733'],['Oxblood','#6c2d28'],['Hazard','#a37a30'],['Navy','#3b4a63'],['Sea','#3e6663'],['Plum','#5b4560']];
 const SPOT={head:1.75,bossHead:1.4,back:1.35,leg:.9,slow:.55}; // damage by where it lands. A leg hit also slows it down
-const HARD={hp:2.5,dmg:2.75,boss:5.5,ramp:[.75,.9,1]};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
+const HARD={hp:2.5,dmg:2.75,boss:5.5,ramp:[.8,1.7,2.2,2.8],chief:[1.4,3,2.6,3.6],bite:[.75,.95,1.15,1.3],shift:16,behind:.22,brace:{hold:4,free:.08,bite:20},heave:{hold:6,free:.06,bite:45}};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
 const MAXRANK=5,INV=100,KITS=3;
 // Deepwell's dive, in seconds: going down, the first trip, the trips after it, stopped under you, standing in the open, the rest at the end. spd = pixels a second under the floor
 const DIVE={down:.6,quick:.38,long:1.25,short:.8,aim:.62,up:1.05,rest:1.9,spd:125};

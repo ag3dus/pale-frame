@@ -20,7 +20,7 @@ const kin=(got,q)=>!!q.own&&[...got].some(e=>e.own===q.own); // two sections of 
 function classStats(){const p=S.p,m=CLASSES[p.cls]?.m||{};D.gunK=m.gun||1;D.melK=m.melee||1;for(const k of['hp','pr'])if(m[k])D[k]=round(D[k]*m[k]);for(const k of['regen','spd','skill','guard','roll'])if(m[k])D[k]*=m[k];
  if(isA('tank'))D.guard*=1-.05*rank('plate');if(isA('mage'))D.regen*=1+.15*rank('cells');issueStats()}
 // and to what you hold
-function tuned(w){const gun=w.kind==='gun';if(isA('gunner')&&gun){const s=rank('steady'),b=rank('barrel');return{...w,slow:w.slow+(1-w.slow)*.55,sta:w.sta*(1-.18*s),rec:w.rec*(1-.2*s),life:w.life*(1+.15*b),pc:b?(w.pc||1)+b:w.pc}}
+function tuned(w){const gun=w.kind==='gun';if(isA('gunner')&&gun){const s=rank('steady'),b=rank('barrel');return{...w,slow:w.slow+(1-w.slow)*.55,sta:w.sta*.75*(1-.18*s),rec:w.rec*(1-.2*s),life:w.life*(1+.15*b),pc:b?(w.pc||1)+b:w.pc}}
  if(isA('blade')&&!gun&&rank('longarm'))return{...w,reach:w.reach*(1+.06*rank('longarm'))};return w}
 const haste=()=>isA('blade')?1+RULES.fury.rate*floor(S.p.fury||0):1;                          // how much faster you swing and shoot
 const zest=()=>{const p=S.p;return isA('blade')?1+RULES.fury.dmg*floor(p.fury||0):isA('runner')?1+RULES.mom.dmg*(p.mom||0):1}; // how much harder you hit

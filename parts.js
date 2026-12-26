@@ -34,7 +34,7 @@ const HANDS=['weapon','weapon2','weapon3','weapon4'],OFF=[1,.35,.28,.28];  // da
 const builtIn=i=>{const f=S.p.eq['arm'+(i+1)]?.from;return f?ARMS[baseOf(f)]?.w||'':''};
 const hasArm=k=>{const i=HANDS.indexOf(k);return i<0||!builtIn(i)&&(i<2||!!S.p.eq['arm'+(i+1)])};
 const sockets=it=>FITS[it.slot].filter(hasArm),bestSock=it=>{const l=sockets(it);return l.find(k=>!S.p.eq[k])||l[0]};
-function mkPart(slot,from,lvl,rar){const P=PARTS[slot][baseOf(from)],it={id:++S.id,slot,from,rar,lvl,aff:[]};finish(it,rar);const B=BUILD[from.match(/~(\w)/)?.[1]];it.name=B?B.n+' '+P.name:P.name;const q=1+.07*rar;
+function mkPart(slot,from,lvl,rar){rar=modest(rar,lvl);const P=PARTS[slot][baseOf(from)],it={id:++S.id,slot,from,rar,lvl,aff:[]};finish(it,rar);const B=BUILD[from.match(/~(\w)/)?.[1]];it.name=B?B.n+' '+P.name:P.name;const q=1+.07*rar;
  if(slot==='arm'){it.str=+(P.str*q*(B?.str||1)).toFixed(2);it.rt=+(P.rt*(B?.rt||1)).toFixed(2);it.val=round(10*RAR[rar].m*pow(lvl))}else it.val=0;
  it.aff=[[P.aff[0],round(P.aff[1]*q)],...it.aff.filter(a=>a[0]!==P.aff[0])];return it}
 const bigMag=w=>w.mag&&rank('mag')?{...w,mag:ceil(w.mag*(1+.2*rank('mag')))}:w; // Deep Magazines
