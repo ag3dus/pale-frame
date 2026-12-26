@@ -18,7 +18,7 @@ function relStart(){const c=document.createElement('canvas'),G=c.getContext('web
 function shining(ox,oy){const p=S.p,L=[],add=(x,y,z,r,I,c,a=1)=>{const X=x-ox,Y=y-oy;if(X<-r||Y<-r||X>VW+r||Y>VH+r)return;L.push([X,Y,z,r,I*a,c,I*r])};
  for(const[l,a]of lampsNow)add(l.x,l.y+(l.k==='wall'?7:0),l.k==='sky'?60:l.k==='lava'?9:24,l.r*1.2,1.7,lampC(l).split(',').map(v=>v/190),a);
  for(const b of blasts)add(b.x,b.y,20,b.r*3.6,2.6*max(0,1-b.t),[1.35,.95,.55]);for(const q of flashL)add(q.x,q.y+8,14,q.r*2.2,2,[1.3,1,.65]);for(const c of clashes)add(c.x,c.y+8,16,[70,110,170][c.n],2*clashLight(c),[1.3,1.02,.7]);
- for(const j of S.jets)add(j.x,j.y,8,80,1.6,[.7,1,1.4]);for(const c of S.clouds)add(c.x,c.y,10,c.r*1.8,.9,c.foe?[.7,1,1.4]:volt().light);for(const o of S.props)if(!o.done)add(o.x,o.y,16,o.k==='depot'?84:48,.8,o.k==='valve'?[1.3,.5,.4]:[.8,1.1,.85]);
+ for(const j of S.jets)add(j.x,j.y,8,80,1.6,[.7,1,1.4]);for(const c of S.clouds)add(c.x,c.y,10,c.r*1.8,.9,c.foe?[.7,1,1.4]:volt().light);for(const o of S.props)if(!o.done)add(o.x,o.y,16,o.k==='depot'?84:48,.8,[.8,1.1,.85]);
  let k=0;for(const s of S.shots)if(k++<5)add(s.x,s.y,10,38,1,[1.3,.85,.5]);if(S.train?.on){const R=S.train;add(R.x+R.d*26,R.y,14,190,3,[1.25,1.1,.8]);for(let q=60;q<R.L;q+=120)add(R.x-R.d*q,R.y+20,16,70,.9,[1.2,.9,.6])}
  return[[p.x-ox,p.y-oy-3,26,215,1.15,[1.02,1,.94]],...L.sort((a,b)=>b[6]-a[6]).slice(0,relN-1)]}
 function relief(ox,oy){if(relOff||bare)return;const t0=performance.now();try{rel=rel||relStart();if(!rel){relOff=true;return}

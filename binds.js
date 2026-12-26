@@ -11,7 +11,7 @@ const ACTS={
  par:{n:'Parry and guard',t:'Catch a blow and the machine is thrown open. Catch a round or a wave and it flies back. Keep holding to guard: blocked hits cost stamina, and an empty bar breaks the guard',k:['KeyC','KeyV','Mouse1'],b:'b4'},
  foc:{n:'Focus',t:'Everything slows to a crawl except you. It burns stamina, and it ends when that runs out',k:['KeyZ'],b:'m1'},
  kit:{n:'Dose',t:'Gets you back on your feet. Takes a second, and a hit stops it',k:['KeyQ'],b:'b2'},
- use:{n:'Use',t:'Rip a part off a hurt or stunned machine. Also talk, read, breakers, lockers, depot, lift',k:['KeyE'],b:'b0'},
+ use:{n:'Use',t:'Rip a part off a hurt or stunned machine. Also talk, read, lockers, depot, lift',k:['KeyE'],b:'b0'},
  cut:{n:'Slice',t:'Take a nearly dead machine apart in slow motion. Drag across it to cut',np:'Slice, or reload',tp:'Take a nearly dead machine apart. With none around it reloads, and a Gunner presses it again as the bar crosses the bright mark',k:['KeyF'],b:'b3'},
  load:{n:'Reload',t:'A Gunner presses it again as the bar crosses the bright mark',k:['KeyR']},
  fist:{n:'Bare hands',t:'Put your weapons away and use your fists, or take them out again',k:['KeyX'],b:'b13'},

@@ -150,13 +150,22 @@ Machines come light, standard and heavy, and so do their parts. Light parts shri
 
 ## Stages
 
-Every stage is generated fresh each time, and almost everything in it breaks.
+The goal of a stage is to reach the yellow door at its far end and beat what is behind it. There is nothing to switch on along the way. Every stage follows the same order: a way in, a set piece, a wide area to explore, an arena full of machines, and a last stretch. The rooms, the machines and the finds are generated fresh each time, and almost everything breaks.
 
-| Stage | What it is |
-| --- | --- |
-| Relay Yards | An open rail yard with freight cars, containers and signal houses. One line still runs: when its rails glow red, get off them |
-| Generator Halls | A few enormous rooms full of turbines and transformers, with flooded floors and glass control rooms |
-| The Shaft | Caves cut by a boring machine, with lava, conveyor belts and growth on the rock |
+| Stage | Place | Set pieces |
+| --- | --- | --- |
+| Relay Yards | An open rail yard with freight cars, containers and signal houses | The Cut: a narrow pass with rails down the middle and a train that still runs. Step into a niche when the rails glow red |
+| Generator Halls | Rooms full of turbines and transformers, with flooded floors and glass control rooms | The Turbine Gallery, where the lamps go out and something uses the dark. The Spillway, where cables keep falling into the water |
+| The Shaft | Caves cut by a boring machine, with lava, conveyor belts and growth on the rock | The Burn, a lava lake that throws rock. The Sorting Line, belts that end under hammers. Bad Ground, where the roof comes down |
+
+What there is to find:
+
+- Eight named machines, two to a stage, each larger than its kind and with one move of its own. Three stages are open so far, so six of them can be met.
+- Twenty-four things people left behind. Every six of them add a dose to carry.
+- Spare plates, two to a stage. Each one adds a little hull for good.
+- Sealed lockers that open once everything around them is scrap, ordinary lockers, and vaults with no door at all.
+
+A shelter is a depot inside the stage. The last one entered is where the player returns after dying.
 
 Some of what breaks can be used:
 
@@ -220,10 +229,13 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | File | What is in it |
 | --- | --- |
 | `data.js` | Every number and table you would want to tune |
-| `world.js`, `maps.js` | Map generation, the layout of each stage, and tiles |
+| `world.js`, `maps.js` | Tiles, and the tools a stage is laid out with |
+| `levels.js` | The layout of each stage, place by place |
+| `route.js` | What happens in each place: set pieces, named machines, finds, shelters |
+| `city.js` | A fourth stage, in progress and not reachable yet |
 | `place.js` | What the stages are made of: floors, rock, and everything built on them |
 | `burst.js` | Breaking things: they fly apart into the pixels they were drawn with |
-| `door.js` | The sliding bulkhead in front of each boss, and its three breaker lights |
+| `door.js` | The sliding bulkhead in front of each boss |
 | `hazard.js` | The train, live water, lava, belts, and the towers you can bring down |
 | `sim.js` | Rules: hero, machines, bosses, loot, progress |
 | `parts.js` | Limbs, grafting, and every arm the mech carries |

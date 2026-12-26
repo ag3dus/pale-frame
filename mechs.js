@@ -44,8 +44,8 @@ const coreOf=(C=>c=>C[c]||(C[c]=shadesOf(c)[0]))({}); // the bright spot in an e
 const roomFor=o=>{if(!o.big){const f=faceOf(o.hd,o.gr);o.hw=f.w;o.hh=f.h;o.h=o.ll+o.th+o.hh+8;o.w=2*(o.W+o.sw+7)}return o};
 for(const k in MECH)roomFor(MECH[k]);
 // Every kind comes off the line in three builds: ~s is a light one, ~b a heavy one. The parts you take off it are as light or as heavy as it was
-const BUILD={s:{k:.86,sz:-1,n:'Light',hp:.8,spd:1.12,dmg:.9,str:.93,rt:1.08},b:{k:1.17,sz:1,n:'Heavy',hp:1.3,spd:.9,dmg:1.12,str:1.1,rt:.93}};
-for(const k of Object.keys(MECH))if(k!=='hero'&&!MECH[k].big)for(const b in BUILD){const o=MECH[k],B=BUILD[b],q=MECH[k+'~'+b]={...o,sz:(o.sz||0)+B.sz,gr:B.sz};for(const n of['tw','th','ll','W','al','sw','sh'])q[n]=max(2,round(o[n]*B.k));if(B.sz>0){q.lw++;q.fw++;q.aw=min(4,o.aw+1)}else q.fw=max(2,o.fw-1);if(o.b)q.b={...o.b,k:B.k};roomFor(q)}
+const BUILD={s:{k:.86,sz:-1,n:'Light',hp:.8,spd:1.12,dmg:.9,str:.93,rt:1.08},b:{k:1.17,sz:1,n:'Heavy',hp:1.3,spd:.9,dmg:1.12,str:1.1,rt:.93},g:{k:1.42,sz:2,n:'Huge',hp:1.3,spd:.86,dmg:1.12,str:1.1,rt:.93}}; // ~g: only the ones with a name are this big
+for(const k of Object.keys(MECH))if(k!=='hero'&&!MECH[k].big)for(const b in BUILD){const o=MECH[k],B=BUILD[b],q=MECH[k+'~'+b]={...o,sz:(o.sz||0)+B.sz,gr:min(1,B.sz)};for(const n of['tw','th','ll','W','al','sw','sh'])q[n]=max(2,round(o[n]*B.k));if(B.sz>0){q.lw++;q.fw++;q.aw=min(4,o.aw+1)}else q.fw=max(2,o.fw-1);if(o.b)q.b={...o.b,k:B.k};roomFor(q)}
 // GUISES = every machine whose shapes you can wear. guise(f, w) = the shapes of w in the size of the part f. A boss's shapes come in everybody's size, and a boss's part takes the heavy build of the others
 const GUISES=['own',...Object.keys(MECH).filter(k=>k!=='hero'&&k!=='own'&&!k.includes('~'))],GUISED={},sizeOf=f=>MECH[f]?.big?'~b':(/~[sb]/.exec(f||'')||[''])[0];
 function guise(f,w){if(!GUISES.includes(w))return MECH[f];const z=sizeOf(f),q=MECH[w];if(!q.big)return MECH[w+z];if(MECH[f]?.big)return q;

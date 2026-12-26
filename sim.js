@@ -11,12 +11,12 @@ function newGame(){S={v:1,bio:1,sword:1,yoke:1,guise:1,id:10,tier:0,zone:0,time:
 const statN=k=>{const n=S.p.st?.[k]||0;return n<=LEVEL.soft?n:LEVEL.soft+(n-LEVEL.soft)/2},rank=k=>S.p.up?.[k]||0;
 function stats(){const p=S.p,s={},u={};for(const k in p.eq){const it=p.eq[k];if(!it)continue;for(const[a,v]of it.aff)s[a]=(s[a]||0)+v;if(it.uniq)u[it.uniq]=1}
  const g=k=>(s[k]||0)/100,L=p.lvl-1,w=p.eq.weapon,fr=frameOf(p.eq),q=k=>STATS[k].own*L+STATS[k].pt*statN(k); // q = what levels and points add to a stat
- D={uniq:u,hp:round((70+STATS.hp.own*p.lvl+(p.eq.plating?.val||0))*(1+g('hp')+STATS.hp.pt*statN('hp'))*(1+FRAMES.hp*fr)),
+ D={uniq:u,hp:round((70+STATS.hp.own*p.lvl+(p.eq.plating?.val||0))*(1+g('hp')+STATS.hp.pt*statN('hp'))*(1+FRAMES.hp*fr)*(1+PLATE_UP*Object.keys(kept()).filter(k=>k.startsWith('plate')).length)),
   pr:round(100+(p.eq.boiler?.val||0)+q('en')),regen:5.5*(1+g('regen')+.01*L+.04*statN('en'))*(S.story?.bulbs?1.15:1),sta:round(PACE.sta.max+q('sta')),srg:PACE.sta.regen*(1+.01*L+.02*statN('sta')),
   might:(1+STATS.dmg.own*p.lvl)*(1+g('dmg')+STATS.dmg.pt*statN('dmg')),spd:PACE.hero*(1+g('spd')+q('spd'))*(1-FRAMES.spd*fr),frame:fr,rate:1+g('rate')+q('spd'),
   guard:(1-min(.4,g('guard')))*(1-STATS.def.own)**L*(1-STATS.def.pt)**statN('def'),crit:.05+g('crit')+q('crit'),spot:1+.03*statN('crit'),luck:.01*statN('luck'),scrap:1+g('scrap')+q('luck'),
   leech:g('leech'),skill:1+g('skill'),reload:1+g('reload')+.1*rank('mag'),tear:g('tear')+.2*rank('rip'),rip:(1+.25*rank('rip'))*(p.fist||!HANDS.some(k=>p.eq[k])?1.35:1),demo:1+g('demo')+.5*rank('demo'),env:1+.3*rank('demo'),
-  fin:1+.15*rank('fin'),reach:1+.08*rank('fin'),roll:1-.15*rank('roll'),far:1+.08*rank('roll'),par:PARRY.win+.03*rank('ctr'),open:PARRY.stun+.3*rank('ctr'),kits:KITS+rank('kit')+(S.story?.green?1:0)};
+  fin:1+.15*rank('fin'),reach:1+.08*rank('fin'),roll:1-.15*rank('roll'),far:1+.08*rank('roll'),par:PARRY.win+.03*rank('ctr'),open:PARRY.stun+.3*rank('ctr'),kits:KITS+rank('kit')+(S.story?.green?1:0)+floor(keptN()/6)};
  classStats();D.dmg=(w?w.val:10*pow(p.lvl))*D.might;armStats(g);D.w=D.arms[0].w;for(const i in p.ar)if(!D.arms.some(A=>A.i==i))Object.assign(p.ar[i],{sw:-1,act:0});p.hp=min(p.hp,D.hp);p.pr=min(p.pr,D.pr)}
 const needXp=l=>round(95*(1+.55*(l-1)));
 // what a level gave you, in words
@@ -84,7 +84,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.lie>0||e.ally>0&&(o.from
  if(o.from&&o.kb){const a=atan2(e.y-o.from.y,e.x-o.from.x);e.vx+=cos(a)*o.kb/f.mass;e.vy+=sin(a)*o.kb/f.mass}
  if(!f.boss&&!e.brink&&LIMBS(e)&&e.hp>0&&e.hp<e.mx*.35){e.brink=1;e.stun=max(e.stun,.6)} // nearly dead: it staggers and lies open
  if(o.stun&&!f.boss)e.stun=max(e.stun,o.stun/(e.el?2:1));
- if(e.st==='idle'&&!f.post)wake(e,o.quietly);
+ if(e.st==='idle'&&!f.post)wake(e,o.quietly);if(e.mini&&e.stun>.5&&!e.brink)e.stun=.5;
  if(!o.quiet){fx.hit(e,d,c,sp?.tag);if(sp?.tag==='Head')snd('crack');e.hc=S.time;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],c?4:2);wound(e,d,o);if(e.dead)return d}
  else if((e.acc=(e.acc||0)+d)>e.mx*.08||e.hp<=0){fx.num(e.x,e.y-14,round(e.acc),'#d8f4ff');e.acc=0}
  if(!o.env&&D.leech)S.p.hp=min(D.hp,S.p.hp+d*D.leech);
@@ -97,22 +97,22 @@ function answerStep(dt){answers=answers.filter(q=>{if((q.t-=dt)>0)return true;co
 function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!split){const a=o.from?atan2(e.y-o.from.y,e.x-o.from.x):random()*6.3,u=random();if((o.tear||0)>.8){if(u<.3){e.dead=1;const s=['H','H','L','R','l','r'].filter(s=>!lost(e,s));if(s.length)sever(e,pick(s),'cut',o.from)}else if(u<.6){fx.bisect(e,a);split=1}}else if((o.blast||o.env)&&u<.45){fx.bisect(e,a,3);split=1}}
  if(FOES[e.k].boss&&!FOES[e.k].giant){dropPart(e,'head',2,random()*6.3);if(random()<.5)dropPart(e,'body',2,random()*6.3)}
  e.dead=1;const f=FOES[e.k],p=S.p;p.kills++;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],f.boss?70:9);fx.blood(e.x,e.y,o.from?atan2(e.y-o.from.y,e.x-o.from.x):random()*6,f.boss?160:26,12);fx.pool(e.x,e.y+f.r,f.boss?34:e.k==='tick'?6:12);if(NOLIMB[e.k]&&e.k!=='kettle'&&random()<.12)dropPart(e,pick(['arm','head','body','leg']),e.el?1:0,random()*6.3);snd('flesh');{const q=(p.ov?.04:0)+(rank('pump')?.02+.02*rank('pump'):0);if(q&&!p.over)p.hp=min(D.hp,p.hp+D.hp*q)}if(!split&&LIMBS(e)&&!f.boss&&random()<(e.el?.4:.09))dropPart(e,'body',min(3,(e.el?1:0)+(random()<.18?1:0)),random()*6.3);if(!split&&!f.giant)fx.wreck(e,o.from);fx.puff(e.x,e.y,f.boss?20:2);snd(f.boss?'boom':'wreck');if(man(e)&&(f.boss||cries()))scream(clamp(1.32-.033*mechOf(e).tw,.5,1.1),lost(e,'H')?0:1,f.boss?2:1,!!o.sliced);if(!f.boss)fx.shake(2);
- gainXp(f.xp*(1+.25*(e.lvl-1))*(e.el?3:1));if(o.env||o.steam)job('scald');if(e.el)job('elite');tallied(e);
+ gainXp(f.xp*(f.boss?1:PACE.xp)*(1+.25*(e.lvl-1))*(e.el?3:1));if(o.env||o.steam)job('scald');if(e.el)job('elite');tallied(e);
  if(D.uniq.refund)p.pr=min(D.pr,p.pr+12);
  scrap(e.x,e.y,ri(2,5)*(e.el?4:1)*(1+e.lvl*.12));if(random()<.07)S.items.push({k:'heal',x:e.x,y:e.y});
  if(e.el||random()<(e.k==='tick'?.04:.13))dropItem(mkItem(e.lvl,e.el?.22:0),e.x,e.y);
- if(e.el==='volatile'||e.k==='kettle')S.booms.push({x:e.x,y:e.y,t:.25,r:36,d:f.dmg*1.2*pow(e.lvl),b:3,env:1});
+ if(e.mini)miniDown(e);if(e.el==='volatile'||e.k==='kettle')S.booms.push({x:e.x,y:e.y,t:.25,r:36,d:f.dmg*1.2*pow(e.lvl),b:3,env:1});
  if(f.boss){const more=!f.giant&&!!ZONES[S.zone].giant;S.boss=more?3:2;S.cleared=more?0:1;if(more){S.gw=PAUSE.first;S.trg=0;p.kits=max(p.kits,D.kits)}S.marks=[];S.shots=S.shots.filter(s=>!s.foe);S.E.forEach(q=>{if(q!==e&&!q.dead&&q.add){q.dead=1;fx.bits(q.x,q.y,['#cfd8d8','#ff9a4a'],12)}});
   dropItem(mkItem(e.lvl+1,0,UNIQ[e.k]),e.x,e.y);for(let k=0;k<2;k++)dropItem(mkItem(e.lvl+1,.35),e.x,e.y);if(e.k==='foreman'&&!hasYoke())dropItem(mkYoke(e.lvl+1,1),e.x,e.y);scrap(e.x,e.y,60+e.lvl*8);for(let k=0;k<3;k++)S.items.push({k:'heal',x:e.x+rr(-20,20),y:e.y+rr(-20,20)});
   fx.shake(12);fx.stop(.25);fx.slow(1.1);if(!more){setGate(0);const c=mid(AR);S.props.push({k:'lift',x:c.x,y:c.y});circleTiles(c.x,c.y,20,99)}
-  toast(f.name+' is scrap','boss');if(S.zone===2){S.won++;say('win',1)}save()}}
+  toast(f.name+' is scrap','boss');if(S.zone===3){S.won++;say('win',1)}save()}}
 function boom(b){const up=(b.z||0)>30;fx.blast(b.x,b.y-(up?b.z:0),b.r);snd('boom');circleTiles(b.x,b.y,b.r,b.b,b.mine);
  for(const e of S.E)if(!e.dead&&!(b.mine&&e.ally>0)&&(!e.box||!!e.hi===up)&&gapTo(e,b)<b.r+FOES[e.k].r)hurtFoe(e,b.env?b.d*D.env:b.d,{from:b,kb:190,heavy:1,env:b.env,blast:1,steam:1,stun:.4,tear:.7,me:b.mine,sk:b.sk});
  if(!b.mine&&hypot(S.p.x-b.x,S.p.y-b.y)<b.r)hurtHero(b.env?b.d*.55:b.d,b.x,b.y,0,0,1)}
 // a harpoon in it: it comes to you, unless it is too heavy to move
 function reel(e){const p=S.p,f=FOES[e.k],d=hypot(p.x-e.x,p.y-e.y);if(e.dead)return;e.stun=max(e.stun,f.boss?0:.7);line={e,t:f.boss?.35:.55};if(!f.boss)e.hk=.55;else{const a=atan2(e.y-p.y,e.x-p.x);p.vx+=cos(a)*min(420,d*5);p.vy+=sin(a)*min(420,d*5)}snd('reel')}
 let line=null; // the harpoon's cable, while it is pulling
-function wake(e,alone){e.st='walk';if(RIVAL[e.k]&&RADIO[e.k]&&S.zone!==TOWN&&once(e.k))hear(RADIO[e.k],7);if(!FOES[e.k].boss){fx.num(e.x,e.y-16,'!','#ff7a2e',1);if(!alone)for(const q of S.E)if(q.st==='idle'&&hypot(q.x-e.x,q.y-e.y)<60)q.st='walk'}}
+function wake(e,alone){e.st='walk';if(RIVAL[e.k]&&RADIO[e.k]&&S.zone!==TOWN&&once(e.k))hear(RADIO[e.k],7);if(!FOES[e.k].boss){if(shown(e))fx.num(e.x,e.y-16,'!','#ff7a2e',1);if(!alone)for(const q of S.E)if(q.st==='idle'&&hypot(q.x-e.x,q.y-e.y)<60)q.st='walk'}}
 
 // ---- hero actions ----
 function target(R){let b=R,t=null;for(const e of S.E){if(!mean(e))continue;const d=hypot(e.x-S.p.x,e.y-S.p.y);if(hidden(e)&&d>32)continue;if(d<b&&(d<40||sees(S.p,e))){b=d;t=e}}return t}
@@ -138,19 +138,17 @@ function use(){if(giantNow()?.st==='open'&&(!heartOf()||heartBy()&&(locked()||ri
  if(o.k==='depot'){openPanel('shop');return}if(o.k==='talk'){speak(o.who);return}if(o.k==='sign'){readSign(o.id);return}if(o.k==='find'){takeFind(o);return}if(o.k==='ride'){snd('valve');leaveTown();return}
  if(o.k==='core'){const G=ownerOf({own:o.g});if(G){heartT=0;o.done=1;take({k:'pull',T:1.25,g:G.id});snd('servo');snd('growl')}return}
  if(o.k==='chest'){o.done=1;const l=S.p.lvl;for(let k=0;k<(o.vault?3:1);k++)dropItem(mkItem(l+(o.vault?1:0),o.vault?.3:.12),o.x,o.y);scrap(o.x,o.y,o.vault?40+l*6:12+l*2);if(o.vault)tapeUp();snd('chest');fx.puff(o.x,o.y,4)}
- if(o.k==='valve'){o.done=1;S.valves++;snd('valve');fx.shake(5);fx.puff(o.x,o.y,14);const l=S.tier*12+S.zone*4+3;
-  for(let k=0;k<4+S.zone;k++){const a=k*1.6+random(),d=rr(50,80);let x=o.x+cos(a)*d,y=o.y+sin(a)*d;if(blocked(x,y,5)){x=o.x+cos(a)*24;y=o.y+sin(a)*24}if(!blocked(x,y,5)){const e=foe(pick(Object.keys(ZONES[S.zone].foes).filter(k=>k!=='breacher')),x,y,l);e.st='walk';e.wait=1;S.E.push(e);fx.puff(x,y,5)}}
-  if(S.valves>=VALVES){S.gate=1;setGate(0);say('gate',1);toast('Bulkhead unlocked','boss')}else say('valve',1);if(once('town'))hear(RADIO.town,9,1);save()}
- if(o.k==='lift'){S.next=S.zone<2?{z:S.zone+1}:{z:0,up:1};toTown()}}
+ if(o.k==='cache'){openCache(o);return}if(o.k==='keep'||o.k==='plate'){takeKeep(o);return}
+ if(o.k==='lift'){S.next=S.zone<LAST_STAGE?{z:S.zone+1}:{z:0,up:1};toTown()}}
 function kit(){const p=S.p;if(p.over||p.kt>0||p.sw>=0||p.dash>0)return;if(p.kits<1||p.hp>=D.hp){fx.num(p.x,p.y-46,p.kits<1?'No doses left':'Hull is full','#d8a08a');snd('empty');return}p.kt=PACE.kit;snd('mag');snd('servo')} // takes a moment, and a hit stops it
-function respawn(){const p=S.p,m=mid(S.rooms[0]);Object.assign(p,{x:m.x,y:m.y+14,over:0,hp:D.hp,pr:D.pr,kits:D.kits,inv_t:1.5,vx:0,vy:0,dash:0,sw:-1,ov:0,jump:0,fx:0,ct:0,cb:0,rl:0,par:0,pg:0,pf:0,gd:0,run:0,lnd:0,pw:0,mv:'',nx:'',tc:9,fs:0,heat:0,ar:{}});rip=null;cut=null;recall();classOff();S.shots=[];S.marks=[];S.clouds=[];S.booms=[];S.E.forEach(e=>{if(e.st!=='idle'&&!FOES[e.k].boss){e.st='idle';e.stun=0}});
+function respawn(){const p=S.p,m=mid(home());Object.assign(p,{x:m.x,y:m.y+14,over:0,hp:D.hp,pr:D.pr,kits:D.kits,inv_t:1.5,vx:0,vy:0,dash:0,sw:-1,ov:0,jump:0,fx:0,ct:0,cb:0,rl:0,par:0,pg:0,pf:0,gd:0,run:0,lnd:0,pw:0,mv:'',nx:'',tc:9,fs:0,heat:0,ar:{}});rip=null;cut=null;recall();classOff();S.shots=[];S.marks=[];S.clouds=[];S.booms=[];S.E.forEach(e=>{if(e.st!=='idle'&&!FOES[e.k].boss){e.st='idle';e.stun=0}});
  if(S.boss===1){const big=!!giantNow();if(big){S.boss=3;S.trg=(S.trg||0)+1}else{S.boss=0;S.tries=(S.tries||0)+1}S.E=S.E.filter(e=>!FOES[e.k].boss&&!e.add);S.props=S.props.filter(o=>o.k!=='core');quakes=[];backs=[];arenaReset()}if(S.boss===3)S.gw=PAUSE.back;save()}
 
 // ===== STEP =====
 let pathT=0;
 function foesStep(dt){const p=S.p;fieldStep();tiesStep(dt);
  // boss wakes when you walk in
- if(S.gate&&S.boss===0&&!p.over&&p.x>(AR.x+3.2)*T&&inRoom(AR,p.x/T,p.y/T)){S.boss=1;setGate(1);const k=dbg.boss||ZONES[S.zone].boss,c=mid(AR),e=foe(k,c.x+40,c.y,S.tier*12+S.zone*4+4);circleTiles(e.x,e.y,18,99);e.hp=round(e.mx*(1-min(.4,.08*(S.tries||0))));e.st='intro'; /* it keeps some damage from each lost fight */e.tm=1.6;dbg.boss='';S.E.push(e);bossIntro(FOES[k],S.tries);snd('growl')}
+ if(S.boss===0&&!p.over&&p.x>(AR.x+3.2)*T&&inRoom(AR,p.x/T,p.y/T)){S.boss=1;setGate(1);const k=dbg.boss||ZONES[S.zone].boss,c=mid(AR),e=foe(k,c.x+40,c.y,S.tier*12+S.zone*4+4);circleTiles(e.x,e.y,18,99);e.hp=round(e.mx*(1-min(.4,.08*(S.tries||0))));e.st='intro'; /* it keeps some damage from each lost fight */e.tm=1.6;dbg.boss='';S.E.push(e);bossIntro(FOES[k],S.tries);snd('growl')}
  if(S.boss===3)giantWait(dt);
  if((pathT-=dt)<0||pathOld&&pathT<.22){const q=lureNow();field=findPaths(clamp(floor(q.x/T),0,W-1),clamp(floor(q.y/T),0,H-1));pathOld=false;pathT=.3}
  for(const e of S.E)if(!e.dead&&(FOES[e.k].boss||hypot(e.x-p.x,e.y-p.y)<330)){const n=S.shots.length,m=S.marks.length;foeStep(e,dt);if(e.ally>0){for(let i=n;i<S.shots.length;i++)Object.assign(S.shots[i],{foe:0,sent:1,d:S.shots[i].d*RULES.turned});for(let i=m;i<S.marks.length;i++)S.marks[i].mine=1}}
@@ -192,21 +190,22 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
   const glide_=1-Math.exp(-dt*(m>.2?SLIDE.go:SLIDE.stop));p.ux=(p.ux||0)+(vx-(p.ux||0))*glide_;p.uy=(p.uy||0)+(vy-(p.uy||0))*glide_;vx=p.ux;vy=p.uy;
   if(p.dash>0){p.dash-=dt;const v=PACE.roll.v*D.far*(.55+.9*p.dash/PACE.roll.t);vx=cos(p.da)*v;vy=sin(p.da)*v;p.ux=vx*.6;p.uy=vy*.6;fx.ghost(p)}
   // slide round block corners instead of snagging on them
-  const b=move(p,(vx+p.vx)*dt,(vy+p.vy)*dt,4.5);
+  const b=move(p,(vx+p.vx)*dt,(vy+p.vy)*dt,4.5);if(m>.2||p.dash>0)wade(p,b,dt);
   if(b&&m>.2&&(abs(mx)<.2||abs(my)<.2)){const ax=abs(mx)<.2?'x':'y',c=floor(p[ax]/T)*T+8-p[ax],dx=abs(mx)<.2?0:Math.sign(mx),dy=abs(my)<.2?0:Math.sign(my);if(abs(c)>1&&!solid(floor(p.x/T)+dx,floor(p.y/T)+dy))ax==='x'?move(p,Math.sign(c)*50*dt,0,4.5):move(p,0,Math.sign(c)*50*dt,4.5)}
   p.vx*=.84;p.vy*=.84;p.wk=m>.2?((p.wk+dt*(p.dash>0?10:hypot(p.ux,p.uy)*(p.run>0?.72:1)*(abs(mx)>abs(my)?.11:.1)*(cos(p.mA-(heroQ??p.face))<-.3?-1:1)))%STRIDE+STRIDE)%STRIDE||.001:0;
-  if(inRoom(S.rooms[0],p.x/T,p.y/T)&&!S.E.some(e=>!e.dead&&e.st!=='idle'&&hypot(e.x-p.x,e.y-p.y)<150)){p.hp=min(D.hp,p.hp+D.hp*.25*dt);p.pr=min(D.pr,p.pr+40*dt);p.kits=D.kits}
+  if(sheltered(p)&&!S.E.some(e=>!e.dead&&e.st!=='idle'&&hypot(e.x-p.x,e.y-p.y)<150)){p.hp=min(D.hp,p.hp+D.hp*.25*dt);p.pr=min(D.pr,p.pr+40*dt);p.kits=D.kits}
   S.items=S.items.filter(i=>{const d=hypot(i.x-p.x,i.y-p.y);if(i.t>0){i.t-=dt;if(i.vx&&!solid(floor((i.x+i.vx*dt)/T),floor((i.y+i.vy*dt)/T))){i.x+=i.vx*dt;i.y+=i.vy*dt}return true}
    if(i.k==='item'){if(d>13)return true;if(p.inv.length>=INV){if(!i.full){i.full=1;toast('Pack is full')}return true}p.inv.push(i.it);toast(i.it.name,'r'+i.it.rar);snd('gear');return false}
    if(i.k==='tag'){if(d<44){const f=min(1,dt*9);i.x+=(p.x-i.x)*f;i.y+=(p.y-i.y)*f}if(d<9){tagUp();return false}return true}if(i.k==='heal'&&p.hp>=D.hp)return true;if(d<44){const f=min(1,dt*9);i.x+=(p.x-i.x)*f;i.y+=(p.y-i.y)*f}
    if(d<9){if(i.k==='scrap')p.scrap+=i.n;else p.hp=min(D.hp,p.hp+D.hp*.18);snd('coin');return false}return true});
  }
- if(w){hazardStep(dt);foesStep(dt);folkStep(dt)}if(S.zone===TOWN){penStep();duelStep(dt)}
+ if(w){hazardStep(dt);foesStep(dt);folkStep(dt);cityStep(dt);routeStep(dt)}if(S.zone===TOWN){penStep();duelStep(dt)}
  devStep(dt,w);
  const blow=s=>S.booms.push({x:s.x,y:s.y,z:s.z,t:0,r:s.he,d:s.d,b:s.b,mine:1,hot:0});
  // shots
  S.shots=S.shots.filter(s=>{if(s.foe&&!w)return true;s.life-=dt;s.ghost-=dt;fly(s,dt);const n=ceil(hypot(s.vx,s.vy)*dt/5);for(let k=0;k<n;k++){s.x+=s.vx*dt/n;s.y+=s.vy*dt/n;const i=floor(s.x/T),j=floor(s.y/T);
-   if(stops(i,j)&&s.ghost<=0){if(s.he){blow(s);return false}if(at(i,j)>0)hurtTile(i,j,s.b,!s.foe);fx.bits(s.x,s.y,['#fff','#ffd98a'],2);if(s.wall>0&&!solid(i,j)){s.wall--;s.d*=.85;continue}return false}
+   if(at(i,j)===HOUSE&&s.hs!==j*W+i){s.hs=j*W+i;hurtTile(i,j,min(.45,s.b*.3),!s.foe)}
+  if(stops(i,j)&&s.ghost<=0){if(s.he){blow(s);return false}if(at(i,j)>0)hurtTile(i,j,s.b,!s.foe);fx.bits(s.x,s.y,['#fff','#ffd98a'],2);if(s.wall>0&&!solid(i,j)){s.wall--;s.d*=.85;continue}return false}
    if(s.foe){if(!p.over&&grazes(s)){if(p.dash>0||parryShot(s))continue;hurtHero(s.d,s.x-s.vx,s.y-s.vy);return false}if((lures.length||turnedN)&&sideShot(s))return false}
    else for(const e of S.E)if(struck(s,e)){if(e.lh===s.id)continue;if(s.he){blow(s);return false}e.lh=s.id;const L=locks.get(s),blind=s.back&&(e.st==='idle'||e.stun>0||cos(atan2(s.vy,s.vx)-e.dir)>.4);hurtFoe(e,s.d*(blind?s.back:1),{from:{x:s.x-s.vx*.1,y:s.y-s.vy*.1},kb:s.kb,tear:s.tear,part:L&&L.e===e?L.part:null,z:s.z,hx:s.x,quietly:s.quiet,stun:s.stun,me:s.sent?0:1});if(blind&&!isA('ghost'))fx.num(e.x,e.y-46,'Blindside','#e8b45a');if(s.hook)reel(e);snd('flesh');if(!(--s.pc>0))return false;s.d*=.75}}if(s.life<=0&&s.he)blow(s);return s.life>0});
  // live fields and cut cables
@@ -244,7 +243,7 @@ function foeStep(e,dt){if(FOES[e.k].post||FOES[e.k].piece){marksOn(e,dt);e.fl-=d
  if(e.hk>0){e.hk-=dt;const n=min(330*dt,d-f.r-15);if(n>0)move(e,cos(to)*n,sin(to)*n,f.r);else e.hk=0}
  if(marksOn(e,dt))return;
  if(e.stun>0){e.lv=0;e.stun-=dt;if(e.stun<=0&&e.st!=='idle'){e.st='walk';e.wait=max(e.wait,.2)}return}
- if(dbg.freeze)return;if(!(e.ally>0))foresee(e,d);if(f.boss)return bossStep(e,dt,d,to,pw,p);
+ if(dbg.freeze)return;if(!(e.ally>0))foresee(e,d);if(f.boss)return bossStep(e,dt,d,to,pw,p);if(e.mini&&e.st!=='idle')miniStep(e,dt,d);
  blowStep(e,dt,d);if(e.stun>0||e.dead)return;
  if(e.st==='idle'){if(!p.over&&p.fake!=='spot'&&p.fake!=='friend'&&d<f.sight*(isA('ghost')&&!p.fake&&!(p.run>0)?.5:1)&&(d<34||sees(e,p)))wake(e);return}
  if(p.over){e.st='walk';return}

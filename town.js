@@ -101,7 +101,7 @@ const won=t=>Object.keys(t.beat).length;
 // everything that has happened, in one place. It is part of the save
 const tale=()=>S.story||(S.story={beat:{},slain:{},q:{},said:{},tags:[],given:0,cores:0,got:{},played:0,visits:0});
 function buildTown(){S.zone=TOWN;const M=mapKit();layTown(M);const{t,fl,rooms}=M,at_=(u,v)=>({x:(TX0+u)*T,y:(TY0+v)*T});
- Object.assign(S,{t,fl,hp:t.map(q=>q?Infinity:0),seen:Array(W*H).fill(0),rooms,E:[[3.6,20],[3.6,23.2]].map(([u,v])=>({...foe('post',at_(u,v).x,at_(u,v).y,1,0,''),dir:0})),props:[{k:'depot',quiet:1,...at_(11,6.4)},{k:'ride',...at_(6.3,9)}],items:[],gate:0,valves:0,boss:0,tries:0,trg:0,gw:0,cleared:0,arena:[],pit:0,hulk:null,said:{},st:M.st,lm:M.lm,train:null,falls:[],live:null,jobs:[]});
+ Object.assign(S,{t,fl,hp:t.map(q=>q?Infinity:0),seen:Array(W*H).fill(0),rooms,E:[[3.6,20],[3.6,23.2]].map(([u,v])=>({...foe('post',at_(u,v).x,at_(u,v).y,1,0,''),dir:0})),props:[{k:'depot',quiet:1,...at_(11,6.4)},{k:'ride',...at_(6.3,9)}],items:[],gate:0,valves:0,boss:0,tries:0,trg:0,gw:0,cleared:0,arena:[],camp:0,beats:null,dark:null,pit:0,hulk:null,said:{},st:M.st,lm:M.lm,train:null,falls:[],live:null,jobs:[]});
  for(let v=0;v<27;v++)for(let u=0;u<46;u++)S.seen[(TY0+v)*W+TX0+u]=1;
  const p=S.p;Object.assign(p,at_(4,7.2));for(const k of['shots','clouds','marks','booms','jets'])S[k]=[];quakes=[];backs=[];classOff()}
 
@@ -147,7 +147,7 @@ function mitesStep(dt){const p=S.p;for(const m of mites){const d=hypot(p.x-m.x,p
 function drawMite(m){const x=round(m.x),y=round(m.y),h=m.small?3:4,s=m.g&&floor(m.g)%2;g.globalAlpha=.35;box('#000',x-1,y,3,1);g.globalAlpha=1;box(INK,x-1,y-h-1,3,h+1);box(m.c,x,y-h+1,1,h-1);box('#b98d72',x,y-h,1,1);if(s)box(INK,x-1,y,1,1);else box(INK,x+1,y,1,1)}
 
 // everything of the village that has a place among the people
-function townLayer(L,vis){for(const e of folk)if(vis(e.x,e.y,60))L.push([e.y+(e.k==='mags'?-6:0),()=>drawFoe(e)]);if(S.zone!==TOWN)return;for(const m of mites)if(!(m.in>0)&&vis(m.x,m.y))L.push([m.y,()=>drawMite(m)]);
+function townLayer(L,vis){cityLayer(L,vis);for(const e of folk)if(vis(e.x,e.y,60))L.push([e.y+(e.k==='mags'?-6:0),()=>drawFoe(e)]);if(S.zone!==TOWN)return;for(const m of mites)if(!(m.in>0)&&vis(m.x,m.y))L.push([m.y,()=>drawMite(m)]);
  const x=(TX0+21.5)*T,y=(TY0+18)*T-7;if(vis(x,y))L.push([y+3,()=>{for(let k=0;k<5;k++){const h=still?6:4+abs(sin(clock*(7+k)+k*2))*(k===2?9:6),X=x-6+k*3;box('#7a2a12',X,y-h,3,h);box('#f08a34',X,y-h*.7,2,h*.7);if(k%2===0)box(GLOW[0],X+1,y-h*.4,1,h*.4)}if(!still&&!paused&&random()<cutDt*2.2)puffs.push({x:x+rr(-4,4),y:y-12,vx:rr(-3,5),vy:-rr(10,20),t:0,l:rr(1.4,2.4),r:rr(1.5,3),c:'#4d4b44'});if(!still&&!paused&&random()<cutDt*3)parts.push({x:x+rr(-4,4),y:y+6,z:14,vx:rr(-9,9),vy:rr(-3,3),vz:rr(30,70),c:pick(['#f0a24a','#f08a34','#7a2a12']),s:1})}])}
 
 // your reflection in Ansel's plate. The picture is made between frames, and again when you look different
@@ -159,7 +159,7 @@ function reflect(x,y){const p=S.p,dx=p.x-x,dy=p.y-y;if(!glass||glassOf!==headOn|
 
 // ---- coming and going ----
 // what a stage is made of: put away while you are on the Landing, so you come back to the same holes in the same walls
-const STAGE=['zone','t','fl','hp','seen','rooms','E','props','items','gate','valves','boss','tries','trg','gw','cleared','arena','door','dgo','shop','said','st','lm','train','falls','live','jobs','hid','pit','hulk'];
+const STAGE=['zone','t','fl','hp','seen','rooms','E','props','items','gate','valves','boss','tries','trg','gw','cleared','arena','door','dgo','shop','said','st','lm','train','falls','live','jobs','hid','pit','hulk','camp','beats','dark'];
 const inPen=p=>{const x=p.x/T-TX0,y=p.y/T-TY0;return x>2&&x<12&&y>18&&y<25};
 // weapons stay down past the line
 const truce=()=>S.zone===TOWN&&!inPen(S.p);
@@ -167,7 +167,7 @@ let penIn=false;
 function penStep(){const p=S.p,i=S.zone===TOWN&&inPen(p);if(S.zone!==TOWN||i===penIn)return;penIn=i;if(i){p.fist=p.f0||0;p.f0=0}else{p.f0=p.fist||0;p.fist=1}p.sw=-1;stats();if(!i&&p.f0||i&&!p.fist)snd('gear')}
 const wipeStage=()=>{for(const k of['shots','clouds','marks','booms','jets'])S[k]=[];quakes=[];backs=[];classOff()};
 function toTown(stash){const p=S.p,t=tale();S.away=stash?Object.fromEntries(STAGE.map(k=>[k,S[k]])):null;t.visits++;if(!t.open&&t.said.h4&&won(t)>2)t.open=1;if(t.green)t.green=min(3,t.green+(t.visits>1?1:0));buildTown();S.shop=null;S.hid=null;p.f0=p.fist||0;p.fist=1;penIn=false;p.kits=max(p.kits,D.kits);p.hp=D.hp;p.pr=D.pr;stats();enterZone();save()}
-function leaveTown(){const p=S.p;if(!penIn)p.fist=p.f0||0;p.f0=0;if(S.away){Object.assign(S,S.away);S.away=null;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);const m=mid(S.rooms[0]);p.x=m.x;p.y=m.y+14;S.E=S.E.filter(e=>!e.dead);wipeStage()}else{const n=S.next||{z:0};if(n.up)S.tier++;S.zone=n.z;S.next=null;buildZone()}stats();enterZone();save()}
+function leaveTown(){const p=S.p;if(!penIn)p.fist=p.f0||0;p.f0=0;if(S.away){Object.assign(S,S.away);S.away=null;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);const m=mid(home());p.x=m.x;p.y=m.y+14;S.E=S.E.filter(e=>!e.dead);wipeStage()}else{const n=S.next||{z:0};if(n.up)S.tier++;S.zone=n.z;S.next=null;buildZone()}stats();enterZone();save()}
 // the lever at the edge of the platform
 function drawRide(x,y){shadow(x,y+7,18);box(INK,x-8,y-13,16,21);box('#8d8c7e',x-7,y-12,14,2);box('#6f7065',x-7,y-10,14,13);box('#4c4e45',x-7,y+3,14,4);box('#93793d',x-7,y+1,14,2);for(let k=0;k<14;k+=4)box(INK,x-7+k,y+1,2,2);box(INK,x-2,y-10,4,10);const u=still?0:sin(clock*1.6)*.6;box(CK.bone[1],x-1,round(y-17+u),2,9);box(INK,x-3,round(y-20+u),6,5);box('#c26a2c',x-2,round(y-19+u),4,3);box('#e8b45a',x+3,y-8,2,2)}
 // the big map: the hall alone, with a name and a word on everybody. Oda's goes over the dot, there is no room beside Halden's

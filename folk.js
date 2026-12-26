@@ -25,7 +25,7 @@ const SIGNAT={pipe:[41,3.7],note:[19,3.6],card:[27,3.6],car:[38,12.6]};
 const spot=(u,v)=>({x:(TX0+u)*T,y:(TY0+v)*T});
 let folk=[];
 const person=(k,u,v,d)=>({...foe(k,(TX0+u)*T,(TY0+v)*T,1,0,''),folk:1,st:'walk',dir:d,d0:d,br:rnd(u,v,3)*4,w:rr(2,6),n:0});
-function folkIn(){airT=null;hangUp();folk=[];mites=[];duel=null;chat=null;$('talk').classList.remove('on');$('hud').classList.remove('talking');const t=tale();
+function folkIn(){cityIn();airT=null;hangUp();folk=[];mites=[];duel=null;chat=null;$('talk').classList.remove('on');$('hud').classList.remove('talking');const t=tale();
  if(S.zone===TOWN){for(const k in SPOTS){const s=SPOTS[k];if(WORN[k])folk.push(person(k,s.u,s.v,s.d))}if(t.open)folk.find(e=>e.k==='brandt').st='idle';mitesIn();if(t.dog||t.got.dog){const e=person('biscuit',5.6,8.4,0);e.pet=1;folk.push(e)}}
  else for(const o of S.props)if(o.q==='dog'&&!o.done){const e=person('biscuit',o.x/T-TX0,o.y/T-TY0,FRONT);e.shy=o;folk.push(e)}}
 // every tick of the world: they walk to where they were going, turn to whoever is talking to them, and nobody walks through anybody
@@ -144,7 +144,7 @@ function tapeUp(){const g_=tale().got,n=g_.tape||0;if(n>=TAPES.length)return;g_.
 const FINDS={dog:'dog',fuse:'fuses',tin:'tins'},MOST={fuse:2,tin:2,dog:1};
 // what somebody asked you to look for, put away in the far corners of this stage. Only what is still missing, and never all of it in one place
 function placeFinds(){if(S.zone===TOWN)return;const t=tale(),m0=mid(S.rooms[0]);S.hid=S.hid||{};for(const q in FINDS){const id=FINDS[q];if(!t.q[id]||left(id)<1)continue;let n=min(MOST[q]-(S.hid[q]||0),due_(id)-inHand(id)-S.props.filter(o=>o.k==='find'&&o.q===q&&!o.done).length);
-  const R=S.rooms.filter(r=>(r.k==='room'||r.k==='valve')&&!S.props.some(o=>o.k==='find'&&inRoom(r,o.x/T,o.y/T))).sort((a,b)=>hypot(mid(b).x-m0.x,mid(b).y-m0.y)-hypot(mid(a).x-m0.x,mid(a).y-m0.y)).slice(0,6).sort(()=>random()-.5);
+  const R=S.rooms.filter(r=>(r.k==='room'||r.k==='side')&&!S.props.some(o=>o.k==='find'&&inRoom(r,o.x/T,o.y/T))).sort((a,b)=>hypot(mid(b).x-m0.x,mid(b).y-m0.y)-hypot(mid(a).x-m0.x,mid(a).y-m0.y)).slice(0,6).sort(()=>random()-.5);
   for(const r of R){if(n<1)break;for(let k=0;k<60;k++){const x=r.x+1+floor(random()*(r.w-2)),y=r.y+1+floor(random()*(r.h-2)),f=S.fl[y*W+x];if(solid(x,y)||[FL.WATER,FL.LAVA,FL.EDGE].includes(f)||f>=FL.RAIL&&f<=FL.RAIL+2||S.props.some(o=>hypot(o.x-x*T-8,o.y-y*T-8)<22))continue;S.props.push({k:'find',q,x:x*T+8,y:y*T+8});S.hid[q]=(S.hid[q]||0)+1;n--;break}}}}
 function takeFind(o){const t=tale(),id=FINDS[o.q];o.done=1;t.got[o.q]=(t.got[o.q]||0)+1;snd('chest');fx.puff(o.x,o.y,3);toast(`${{fuse:'Fuse box',tin:'Seed tin'}[o.q]} ${t.got[o.q]} of ${due_(id)}`,'up')}
 function drawFind(o,x,y){if(o.q==='fuse'){shadow(x,y+6,16);box(INK,x-7,y-8,14,15);box('#80837c',x-6,y-7,12,13);box('#a3a69d',x-6,y-7,12,1);box('#5c5f58',x+4,y-6,2,12);box('#d9b03a',x-6,y-1,12,3);box(INK,x-3,y-5,2,2);box(INK,x+1,y-5,2,2)}

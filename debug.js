@@ -19,7 +19,7 @@ function dbgBuild(){const foes=Object.keys(FOES).filter(k=>!FOES[k].post&&!FOES[
  <label class="dr">Game speed<select id="dspd">${[[.1,'Tenth'],[.25,'Quarter'],[.5,'Half'],[1,'Normal'],[2,'Double']].map(([v,n])=>`<option value="${v}" ${v===dbg.speed?'selected':''}>${n}</option>`).join('')}</select></label>
  <div class="dr"><select id="dfoe" aria-label="Machine to spawn">${dbgOpts(foes,k=>FOES[k].name)}</select><button data-d="spawn">Spawn</button></div>
  <div class="dr"><select id="dgear" aria-label="Gear to add">${dbgOpts(gear,k=>{const[s,q]=k.split(':');return s==='weapon'?WEAPONS[q].name:s==='back'?'Outrigger':PARTS[s][q].name})}</select><button data-d="give">Add</button></div>
- <div class="dr"><select id="dzone" aria-label="Zone to go to">${ZONES.map((z,i)=>z&&z.foes?`<option value="${i}" ${i===S.zone?'selected':''}>${z.name}</option>`:'').join('')}</select><button data-d="zone">Go</button></div>
+ <div class="dr"><select id="dzone" aria-label="Zone to go to">${ZONES.map((z,i)=>z&&z.foes&&(i<=LAST_STAGE||i===TOWN)?`<option value="${i}" ${i===S.zone?'selected':''}>${z.name}</option>`:'').join('')}</select><button data-d="zone">Go</button></div>
  <div class="dg"><button data-d="heal">Heal</button><button data-d="level">Level up</button><button data-d="scrap">+500 scrap</button><button data-d="boss">To the boss</button><button data-d="clear">Clear machines</button><button data-d="map">Show map</button></div>
  <div id="derr"></div>
  <div class="dg"><button data-d="report">Copy a report</button><button data-d="undo">Undo it all</button></div><small id="dmsg">Undo puts your save back to before debug mode.</small>`;
@@ -40,7 +40,7 @@ function dbgDo(k){const p=S.p;if(k==='off')return dbgToggle(false);if(k==='fold'
  if(k==='map'){S.seen.fill(1);mapOld=true;fogPaint()}
  if(k==='report')dbgReport();
  if(k==='undo'){let d=null;try{d=JSON.parse(localStorage.getItem(DSAVE))}catch{}if(!d||!load(d))return dbgSay('There is no earlier save to go back to');save();dbgToggle(false);enterZone();toast('Your save from before debug mode is back','up')}}
-function dbgBoss(k){if(S.boss===1||S.cleared)return dbgSay('The boss here is already awake or scrapped');const p=S.p,c=mid(AR);S.valves=VALVES;S.gate=1;setGate(0);Object.assign(p,{x:(AR.x+4)*T+8,y:c.y,vx:0,vy:0,dash:0,jump:0});circleTiles(p.x,p.y,14,99);if(k)dbg.boss=k;if(k&&FOES[k].giant){S.boss=3;S.gw=2.4;S.trg=0;S.dgo=1}cam={x:p.x-VW/2,y:p.y-VH/2}}
+function dbgBoss(k){if(S.boss===1||S.cleared)return dbgSay('The boss here is already awake or scrapped');const p=S.p,c=mid(AR);setGate(0);Object.assign(p,{x:(AR.x+4)*T+8,y:c.y,vx:0,vy:0,dash:0,jump:0});circleTiles(p.x,p.y,14,99);if(k)dbg.boss=k;if(k&&FOES[k].giant){S.boss=3;S.gw=2.4;S.trg=0;S.dgo=1}cam={x:p.x-VW/2,y:p.y-VH/2}}
 const dbgSay=t=>{$('dmsg').textContent=t};
 function dbgReport(){const p=S.p,t=JSON.stringify({zone:S.zone,shift:S.tier,time:round(S.time),level:p.lvl,at:[round(p.x),round(p.y)],hull:[round(p.hp),D.hp],fps:round(dbg.fps),view:[VW,VH,K],gear:Object.fromEntries(Object.entries(p.eq).filter(q=>q[1]).map(([a,b])=>[a,b.type||b.from||b.slot])),machines:S.E.filter(e=>e.st!=='idle').map(e=>e.k+' '+e.st),errors:dbg.errs},null,1);
  const box_=document.createElement('textarea');box_.readOnly=true;box_.value=t;const show=()=>{$('derr').append(box_);box_.focus();box_.select();dbgSay('Copy that text and paste it to Claude')};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>dbgSay('Copied. Paste it to Claude'),show)}

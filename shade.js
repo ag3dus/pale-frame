@@ -16,7 +16,7 @@ function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{const dx=lx
  for(const o of S.dev||[])if(o.k==='well')add(o.x,o.y,110,1.5,volt().light);else if(o.k==='field')add(o.x,o.y,o.R*1.8,.9,volt().light);else if(o.k==='gun'&&o.hot>0)add(o.x,o.y,70,1.4,[1.3,1,.65]);else if(o.k==='burn'&&o.P.length){const q=o.P[o.P.length-1];add(q[0],q[1],50,1,volt().light)}
  for(const j of S.jets)add(j.x,j.y,70,1.5,[.7,1,1.4]);for(const c of S.clouds)add(c.x,c.y,c.r*1.8,.9,c.foe?[.7,1,1.4]:volt().light);
  for(const s of S.shots)add(s.x,s.y-GUNZ,34,.9,[1.3,.85,.5]);
- for(const o of S.props)if(!o.done)add(o.x,o.y-8,o.k==='depot'?80:46,.7,o.k==='valve'?[1.3,.5,.4]:[.8,1.1,.85]);
+ for(const o of S.props)if(!o.done)add(o.x,o.y-8,o.k==='depot'?80:46,.7,[.8,1.1,.85]);
  if(!self){const p=S.p,a=abs(angDiff(atan2(y-p.y,x-p.x),p.face)),u=clamp((.8-a)/.45,0,1);add(p.x,p.y-12,90+100*u,.55+.7*u,[1.02,1,.94],.4)}
  return L.sort((a,b)=>b.w-a.w).slice(0,4)}
 // The shadow on the floor is the machine's own outline laid down away from the light, so it can't be in a different pose.

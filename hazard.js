@@ -19,16 +19,16 @@ function electrify(x,y,t=LIVE.t,own=0){const on=new Set;for(let j=-2;j<=2;j++)fo
 
 // ---- the train ----
 const CARS=['boxcar','tankcar','gondola','boxcar','boxcar'];
-function trainStep(dt){const R=S.train,p=S.p;if(!R)return;const near=clamp(1.15-abs(p.y-R.y)/420,.12,1);
+function trainStep(dt){const R=S.train,p=S.p;if(!R)return;const near=clamp(1.15-hypot(max(0,(R.a??0)*T-p.x,p.x-(R.b??60)*T),p.y-R.y)/420,.05,1);
  if(!R.on){if(S.boss===1&&R.t>TRAIN.warn)return;const t0=R.t;R.t-=dt;if(t0>TRAIN.warn&&R.t<=TRAIN.warn){R.d=random()<.5?1:-1;R.v=ri(0,2);snd('horn',near);say('train')}
-  if(R.t<=0){R.on=1;R.L=trainPic(R.v).im.width;R.x=R.d>0?-30:60*T+30;R.hum=0}return}
- const x0=R.x;R.x+=R.d*TRAIN.v*dt;const a=min(R.x,R.x-R.d*R.L),b=a+R.L,Y=R.y;if((R.hum-=dt)<0){R.hum=.17;snd('rails',near)}if(hypot(clamp(p.x,a,b)-p.x,Y-p.y)<230)fx.shake(1+2.4*near);
- for(let i=floor(min(x0,R.x)/T);i<=floor(max(x0,R.x)/T);i++)for(let j=-1;j<2;j++)if(i>=0&&i<60&&at(i,R.r+j)>0)hurtTile(i,R.r+j,99); // nothing on the rails stops it
- S.shots=S.shots.filter(s=>{if(s.x<a||s.x>b||abs(s.y-Y)>13)return true;fx.sparks(s.x,s.y-GUNZ,atan2(-s.vy,-s.vx),3);snd('clank');return false});
- for(const o of[p,...S.E]){const me=o===p;if(me?o.over:o.dead||!onFloor(o)||FOES[o.k].boss)continue;const r=me?4.5:FOES[o.k].r,s=o.y<Y?-1:1,gap=TRAIN.half+r-abs(o.y-Y);if(gap<=0||o.x<a-r||o.x>b+r)continue;
+  if(R.t<=0){R.on=1;R.L=trainPic(R.v).im.width;R.x=R.d>0?(R.a??0)*T:(R.b??60)*T;R.hum=0}return}
+ const A0=(R.a??0)*T,B0=(R.b??60)*T,x0=clamp(R.x,A0,B0);R.x+=R.d*TRAIN.v*dt;const a=min(R.x,R.x-R.d*R.L),b=a+R.L,Y=R.y;if((R.hum-=dt)<0){R.hum=.17;snd('rails',near)}if(hypot(clamp(p.x,a,b)-p.x,Y-p.y)<230)fx.shake(1+2.4*near);
+ for(let i=floor(min(x0,clamp(R.x,A0,B0))/T);i<=floor(max(x0,clamp(R.x,A0,B0))/T);i++)for(let j=-1;j<2;j++)if(i>=(R.a??0)&&i<(R.b??60)&&at(i,R.r+j)>0)hurtTile(i,R.r+j,99); // nothing on the rails stops it
+ S.shots=S.shots.filter(s=>{if(s.x<max(a,A0)||s.x>min(b,B0)||abs(s.y-Y)>13)return true;fx.sparks(s.x,s.y-GUNZ,atan2(-s.vy,-s.vx),3);snd('clank');return false});
+ for(const o of[p,...S.E]){const me=o===p;if(me?o.over:o.dead||!onFloor(o)||FOES[o.k].boss)continue;const r=me?4.5:FOES[o.k].r,s=o.y<Y?-1:1,gap=TRAIN.half+r-abs(o.y-Y);if(gap<=0||o.x<max(a,A0)-r||o.x>min(b,B0)+r)continue;
   if((o.tr||0)<S.time){o.tr=S.time+.9;const from={x:o.x-R.d*18,y:Y-s*4};if(me){o.gd=0;o.par=0;hurtHero(D.hp*TRAIN.you,from.x,from.y,0,0,1);o.vx+=R.d*230;o.vy+=s*260;fx.stop(.08);fx.punch(.05);snd('slam')}else{o.vx+=R.d*rr(200,330);o.vy+=s*rr(150,260);hurtFoe(o,o.mx*TRAIN.foe,{from,env:1,blast:1,heavy:1,tear:.9,stun:1.3});if(near>.4)snd('slam')}}
   move(o,R.d*90*dt,s*min(gap,7),r)}
- if(R.d>0?a>60*T+40:b<-40){R.on=0;R.t=rr(...TRAIN.every)}}
+ if(R.d>0?a>B0:b<A0){R.on=0;R.t=rr(...TRAIN.every)}}
 // the whole train as one picture, with its bumps, nose to the right
 const trains={};
 function trainPic(v){if(trains[v])return trains[v];const K=['loco',...Array.from({length:4+v},(_,i)=>CARS[(i+v*2)%5])],w=K.reduce((a,k)=>a+BUILT[k].w*T+3,-3),im=mk(w,34),nm=mk(w,34),c=im.getContext('2d'),n=nm.getContext('2d');let x=w;K.forEach((k,i)=>{const A=artOf({k,v:v*3+i+(k==='tankcar'?1:0)}),W_=BUILT[k].w*T;x-=W_;c.drawImage(A.im,x,0);n.drawImage(A.nm,x,0);if(i<K.length-1){c.fillStyle=INK;c.fillRect(x-3,15,3,8);c.fillStyle='#5a5c54';c.fillRect(x-3,18,3,2);x-=3}});
@@ -37,7 +37,7 @@ function trainPic(v){if(trains[v])return trains[v];const K=['loco',...Array.from
  return trains[v]={im,nm,imL:m,nmL:mn}}
 const trainAt=()=>{const R=S.train,P=trainPic(R.v||0);return[R.d>0?P.im:P.imL,R.d>0?P.nm:P.nmL,round(min(R.x,R.x-R.d*P.im.width)),R.y-19]};
 // it comes out of one hole in the world and goes into another
-function drawTrain(G,which,ox=0,oy=0){const R=S.train;if(!R?.on)return;const q=trainAt();G.save();G.beginPath();G.rect(-ox,-oy,60*T,H*T);G.clip();G.drawImage(q[which],q[2]-ox,q[3]-oy);G.restore()}
+function drawTrain(G,which,ox=0,oy=0){const R=S.train;if(!R?.on)return;const q=trainAt();G.save();G.beginPath();G.rect((R.a??0)*T-ox,-oy,((R.b??60)-(R.a??0))*T,H*T);G.clip();G.drawImage(q[which],q[2]-ox,q[3]-oy);G.restore()}
 
 // ---- tall things ----
 // k = what fell, a = which way. The strip on the floor shows where it will land
@@ -71,6 +71,6 @@ function drawGround(ox,oy){const x0=max(0,floor(ox/T)),x1=min(W-1,floor((ox+VW)/
   if(f===FL.WATER){const k=floor(c*1.4+rnd(x,y,3)*9),a=rnd(x,y,k),b=rnd(y,x,k);if(a<.4)box(a<.12?'#7d9696':'#48605f',X+1+b*10,Y+4+a*26,3+b*3,1);if(on?.has(n)){const j=floor(c*22+x*3+y*7);if(rnd(x,y,j)<.3)box(S.live?.own?rnd(y,x,j)<.4?volt().core:volt().mid:rnd(y,x,j)<.4?'#f2fbff':'#8fd0ec',X+rnd(x,j,y)*13,Y+rnd(j,y,x)*14,2+rnd(x,y,j+1)*4,1);if(random()<.012&&!still)fx.arc(X+8,Y+8,X+8+rr(-26,26),Y+8+rr(-20,20),S.live?.own)}}
   else if(f===FL.LAVA){const k=floor(c*.9+rnd(x,y,3)*9),a=rnd(x,y,k),u=sin((c*.9+rnd(x,y,3)*9-k)*PI);if(a<.34){g.globalAlpha=u;box('#ffcf7a',X+3+rnd(y,x,k)*9,Y+4+a*24,2,1);box('#f08a34',X+2+rnd(y,x,k)*9,Y+5+a*24,4,1);g.globalAlpha=1}if(random()<.0025&&!still)fx.sparks(X+8,Y+6,-PI/2,1)}
   else if(f>=FL.BELT&&f<FL.BELT+4){const d=f-FL.BELT,s=d%2?-1:1,o=((c*BELTV*s)%8+8)%8,v=d>1,e=(i,j)=>{const g_=flAt(x+i,y+j);return g_!==f};for(let k=0;k<2;k++){const q=(o+k*8)%16;if(!v){const t=e(0,-1)?4:0,b=e(0,1)?4:0;box('#3b3b35',X+q,Y+t,1,16-t-b);box('#141410',X+(q+1)%16,Y+t,1,16-t-b)}else{const l=e(-1,0)?3:0,r=e(1,0)?3:0;box('#3b3b35',X+l,Y+q,16-l-r,1);box('#141410',X+l,Y+(q+1)%16,16-l-r,1)}}if((v?y:x)%3===0&&!e(v?1:0,v?0:1)){const q=(o+4)%16;for(let k=0;k<4;k++)v?(box('#8c7a45',X+12+k,Y+q-k*s,1,2),box('#8c7a45',X+19-k,Y+q-k*s,1,2)):(box('#8c7a45',X+q-k*s,Y+12+k,2,1),box('#8c7a45',X+q-k*s,Y+19-k,2,1))}}}
- const R=S.train;if(R&&(R.on||R.t<TRAIN.warn)){const u=R.on?1:1-R.t/TRAIN.warn;g.globalAlpha=(.1+.16*u)*(still?1:.62+.38*sin(c*(9+u*9)));g.fillStyle='#d8442a';g.fillRect(max(0,ox),R.y-24,min(60*T,ox+VW)-max(0,ox),48);g.globalAlpha=1;if(!R.on)for(let x=floor(max(0,ox)/48);x<=(min(57*T,ox+VW))/48;x++){const q=((x*48+c*170*R.d)%(48)+48)%48;for(let k=0;k<6;k++)for(const s of[-1,1])box('#f0b23c',x*48+q-k*R.d,R.y+s*k,3,1)}}
- for(const f of S.falls||[]){const K=TALL[f.k],u=min(1,f.t/K.t);g.save();g.translate(f.x,f.y);g.rotate(f.a);g.globalAlpha=.2+.2*u;g.fillStyle='#a83c25';g.fillRect(0,-K.r,K.h*(.3+.7*u),K.r*2);g.globalAlpha=.8;g.strokeStyle='#e0602f';g.lineWidth=1;g.strokeRect(0,-K.r,K.h,K.r*2);g.restore()}
+ const R=S.train;if(R&&(R.on||R.t<TRAIN.warn)){const u=R.on?1:1-R.t/TRAIN.warn;g.globalAlpha=(.1+.16*u)*(still?1:.62+.38*sin(c*(9+u*9)));g.fillStyle='#d8442a';{const l=max((R.a??0)*T,ox),r=min((R.b??60)*T,ox+VW);if(r>l)g.fillRect(l,R.y-24,r-l,48)}g.globalAlpha=1;if(!R.on)for(let x=ceil(max((R.a??0)*T,ox)/48);x<=(min((R.b??60)*T-60,ox+VW))/48;x++){const q=((x*48+c*170*R.d)%(48)+48)%48;for(let k=0;k<6;k++)for(const s of[-1,1])box('#f0b23c',x*48+q-k*R.d,R.y+s*k,3,1)}}
+ drawHammers();for(const f of S.falls||[]){const K=TALL[f.k],u=min(1,f.t/K.t);g.save();g.translate(f.x,f.y);g.rotate(f.a);g.globalAlpha=.2+.2*u;g.fillStyle='#a83c25';g.fillRect(0,-K.r,K.h*(.3+.7*u),K.r*2);g.globalAlpha=.8;g.strokeStyle='#e0602f';g.lineWidth=1;g.strokeRect(0,-K.r,K.h,K.r*2);g.restore()}
  g.globalAlpha=1}

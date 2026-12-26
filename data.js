@@ -273,7 +273,8 @@ const UPRANK=3,UPGRADES={
  wind:{cls:'runner',name:'Tailwind',lvl:2,text:r=>`Full momentum makes you ${5*r}% faster still`},
  driveby:{cls:'runner',name:'Drive-by',lvl:4,text:r=>`Dodging through a machine cuts it for ${50*r}% damage`}};
 // The pace of a fight. tempo = speed of enemy wind-ups and recoveries, crowd = share of machines per room, roll = one dodge, sta = your stamina.
-const PACE={tempo:.68,foe:.85,hero:70,crowd:.7,attackers:2,roll:{t:.3,v:195,safe:.24,cost:26,wait:.62},sta:{max:100,regen:42,rest:.55},punish:1.35,kit:.95};
+const LAST_STAGE=2; // after this one it starts over, a shift later
+const PACE={tempo:.68,foe:.85,hero:70,crowd:.7,attackers:2,roll:{t:.3,v:195,safe:.24,cost:26,wait:.62},sta:{max:100,regen:42,rest:.55},punish:1.35,kit:.95,xp:.5};
 // Parry: win = seconds the guard is live, t = the whole move, arc = how far to each side it covers. stun = how long a parried machine lies open, punish = extra damage while it does.
 // boss = parries it takes to knock a boss off balance, daze = for how long. shot = damage of a returned round, as a share of yours.
 const PARRY={win:.24,t:.5,cost:15,back:12,arc:1.75,stun:1.5,punish:1.5,boss:3,daze:2.4,shot:2,shotBoss:.7,
@@ -313,22 +314,25 @@ const DYES={paint:'Armor',trim:'Trim',jnt:'Joints',eyec:'Eye'};
 const EYES=[['Red','#e04a2c'],['Amber','#f0a24a'],['Yellow','#e8d24a'],['Green','#4fbf6a'],['Teal','#3fb5b5'],['Blue','#4a78e0'],['Violet','#9a5fe0'],['Pink','#e05a9a'],['White','#dfe6e4']];
 const PAINTS=[['Bone','#a9a79f'],['Ash','#7b7e75'],['Gunmetal','#565c60'],['Soot','#3d3f3d'],['Olive','#666850'],['Sand','#8c7d60'],['Rust','#7d4733'],['Oxblood','#6c2d28'],['Hazard','#a37a30'],['Navy','#3b4a63'],['Sea','#3e6663'],['Plum','#5b4560']];
 const SPOT={head:1.75,bossHead:1.4,back:1.35,leg:.9,slow:.55}; // damage by where it lands. A leg hit also slows it down
-const VALVES=3,HARD={hp:2.5,dmg:2.75,boss:5.5,ramp:[.75,.9,1]};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
+const HARD={hp:2.5,dmg:2.75,boss:5.5,ramp:[.75,.9,1]};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
 const MAXRANK=5,INV=100,KITS=3;
 // Deepwell's dive, in seconds: going down, the first trip, the trips after it, stopped under you, standing in the open, the rest at the end. spd = pixels a second under the floor
 const DIVE={down:.6,quick:.38,long:1.25,short:.8,aim:.62,up:1.05,rest:1.9,spd:125};
 
 const JOBS=[
  {id:'smash',text:'Clear blocks',need:160},{id:'scald',text:'Scrap machines with shocks or blasts',need:8},
- {id:'elite',text:'Scrap marked machines',need:3},{id:'limbs',text:'Take machines apart',need:10},{id:'vault',text:'Dig into a sealed vault',need:1}];
+ {id:'elite',text:'Scrap marked machines',need:3},{id:'limbs',text:'Take machines apart',need:10},{id:'vault',text:'Dig into a sealed vault',need:1},{id:'arena',text:'Clear the open floor',need:1}];
 const RADIO={
  train:'Hear that horn? One line down there still runs, and nobody drives it. Red rails mean get off the rails.',
  water:'Water carries it. Everything standing in there just found out.',
  lava:'Get out of that. Your plate melts at nine hundred and that is hotter.',
  fuel:'Tank car. Run.',
- 0:'Oda here. The Yards went quiet nine days ago and the machines kept working. Throw the three breakers to unlock the yellow bulkhead.',
+ 0:'Oda here. The Yards went quiet nine days ago and the machines kept working. There is a yellow door at the far end of it. Get to the door.',
  1:'Generator Halls. Governor is still up, and it is still governing. Mind the shields. They drop when the machine swings, and one heavy hit knocks them aside.',
  2:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',
+ 3:'Concession Nine. Nobody ever switched it off, because nobody had to. The trams are late and the queue is moving. The yellow door is at the far end, past the big square. Watch your feet, or don\'t. They did ask us not to look down.',
+ trod1:'That was somebody.',trod25:'Twenty five. I am only saying the number. There used to be a book for it.',trod100:'A hundred. We always told them it would be quick.',
+ flesh:'I don\'t know what that is on them. It was never on the drawings. Something in there did not stop when it was full.',
  gantry:'That was only the foreman. The thing it was foreman of has just started walking. Go for the legs.',
  row:'That was the drill. This is the row behind it. Thirteen, by the sound, and it is counting. Break it in the middle and you will have two of them. Take it from the end.',
  choir:'Governor is off and the lights are still on. Something under that floor is drawing more power than the whole hall. It is singing.',
@@ -341,5 +345,7 @@ const RADIO={
  focus:'When they crowd you, breathe. {foc} slows everything down except you. Swing all you like while it lasts. It runs on your stamina, nothing else does.',
  cut:'That one is finished. Slow it down and take it apart properly. The lit core is worth having.',
  vault:'Survey has a sealed room with no door on your map. So go and make it one.',
- valve:'Breaker thrown. They heard that.',gate:'All three breakers thrown. The yellow bulkhead is unlocked. Walk up to it.',low:'Battery is low. Find a cable or give it a second.',
+
+ dark:'There go the lamps. They had us keep a list of what comes out when the lamps go. It was a short list.',spill:'Stay on the grating. The cable has been trying to reach that water for years.',burn:'It throws things. Keep moving and keep to the plates.',sort:'Everything on those belts ends up in the same place. Mind which way your feet are going.',fall:'That roof is only there out of habit. Run.',
+ low:'Battery is low. Find a cable or give it a second.',
  win:'It stopped. Listen to that. Come home, or go round again: the deeper shift pays better.'};
