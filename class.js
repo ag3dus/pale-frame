@@ -6,7 +6,7 @@ let bolts=[],slits=[];                   // lightning still on the screen, and t
 let spotted={x:0,y:0};                   // where the machines last saw you
 let stood=null;                          // how you were last drawn, for a stand-in to copy
 const isA=k=>S.p.cls===k,barOf=(p=S.p)=>{const c=CLASSES[p.cls];return c?[...c.skills,p.sk5||'']:OLDBAR};
-const locked=()=>S.p.jump>0||!!doing;    // a move has you: no swinging, no dodging, no parry
+const locked=()=>S.p.jump>0||!!doing||!!unveil();    // a move has you: no swinging, no dodging, no parry
 const devs=()=>S.dev||(S.dev=[]);
 const aimable=e=>!e.dead&&e.st!=='under'&&!(e.ally>0)&&!FOES[e.k].giant; // something a round or a bolt can reach, however high it is
 const mean=e=>aimable(e)&&!e.hi;         // something you can hurt from where you stand

@@ -62,7 +62,7 @@ function mark(x,y,r,t,d,o={}){S.marks.push({x,y,r,t,t0:t,d,...o})}
 // by = the machine whose blow this is, if it can be parried
 // Rounds fly at chest height, so one can cross your chest or head while its shadow is a little behind your feet. It counts where you see it touch you
 const grazes=s=>{const p=S.p,g=parryOpen()?5:0,y=s.y-p.y;return abs(s.x-p.x)<s.r+3.5+g&&y>-11-g&&y<s.r+4+g};
-function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&parryOpen()&&facingIt(by.x,by.y)){parryBlow(by);return'p'}if(!soft&&p.inv_t>0||dbg.god)return;d*=D.guard*rr(.9,1.1);const raw=d,blocked=!soft&&p.gd>0&&facingIt(fx_,fy)&&block(d,fx_,fy,by,blast);if(blocked)d*=blocked;d=braced(d);p.hp-=d;if(duel&&p.hp<1)p.hp=1;if(!soft){grudge(raw,d);if(p.camo)uncloak();if(isA('runner'))p.mom=(p.mom||0)*.5}
+function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&parryOpen()&&facingIt(by.x,by.y)){parryBlow(by);return'p'}if(!soft&&p.inv_t>0||dbg.god||unveil())return;d*=D.guard*rr(.9,1.1);const raw=d,blocked=!soft&&p.gd>0&&facingIt(fx_,fy)&&block(d,fx_,fy,by,blast);if(blocked)d*=blocked;d=braced(d);p.hp-=d;if(duel&&p.hp<1)p.hp=1;if(!soft){grudge(raw,d);if(p.camo)uncloak();if(isA('runner'))p.mom=(p.mom||0)*.5}
  if(p.hp<=0&&rank('last')&&!(p.lst>0)){const r=rank('last');p.hp=round(D.hp*(.15+.05*r));p.lst=120-30*r;p.inv_t=1.4;fx.slow(.5);fx.ring(p.x,p.y,34,'#ff7a2e');fx.shake(8);snd('valve');toast("Dead Man's Switch. That one should have killed you",'boss')}
  const firm=D.uniq.belt&&p.sw>=0&&!soft||p.pw&&p.sw>POWER.poise&&p.sw<POWER.hit+.1||standsFirm(); // deep in a power attack nothing knocks you out of it
  if(blocked&&p.hp>0)return;
@@ -155,9 +155,9 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
  const p=S.p,r_=rateNow();lag=r_===1?0:lag+r_-(w?1:0);mine+=dt;if(w){S.time+=dt;pacing(dt)}
  if(!p.over&&want.cut){const t=cutTarget();if(t){want.cut=0;focusing(false);startCut(t)}else if((want.cut-=dt)<.65)want.cut=0}
  if(!p.over&&!cut){
-  if(chat||S.zone===TOWN)hold_();let mx=chat?0:(key.r?1:0)-(key.l?1:0)+stick.x,my=chat?0:(key.d?1:0)-(key.u?1:0)+stick.y;const m=hypot(mx,my);if(m>1){mx/=m;my/=m}
+  if(chat||S.zone===TOWN)hold_();const show=unveil(),off=show&&standBack(show,p);let mx=off?off[0]:chat?0:(key.r?1:0)-(key.l?1:0)+stick.x,my=off?off[1]:chat?0:(key.d?1:0)-(key.u?1:0)+stick.y;const m=hypot(mx,my);if(m>1){mx/=m;my/=m}
   const busy=held||held2||p.sw>=0||rip||sparking(),aimR=max(60,sparking()?RULES.bolt.range:0,...D.arms.filter(A=>A.i<2&&(pressed(A)||armState(A.i).sw>=0)).map(A=>A.w.kind==='gun'?150:60));if(rip)mx=my=0;p.mA=m>.2?atan2(my,mx):null;
-  if(p.sw>hitAt(p)-.26&&p.sw<.8&&D.w.kind!=='gun'||p.dash>0||doing&&!doing.free);else if(aim.on)p.face=aimAngle(p);else{const t=busy||want.cast?target(want.cast?150:aimR):null;if(t)p.face=atan2(t.y-p.y,t.x-p.x);else if(m>.2)p.face=atan2(my,mx)}
+  if(p.sw>hitAt(p)-.26&&p.sw<.8&&D.w.kind!=='gun'||p.dash>0||doing&&!doing.free);else if(show)p.face=atan2(show.y-24-p.y,show.x-p.x);else if(aim.on)p.face=aimAngle(p);else{const t=busy||want.cast?target(want.cast?150:aimR):null;if(t)p.face=atan2(t.y-p.y,t.x-p.x);else if(m>.2)p.face=atan2(my,mx)}
   p.dw-=dt;p.inv_t-=dt;p.fx=(p.fx||0)-dt;p.ov=max(0,(p.ov||0)-dt);for(const k in p.cd)p.cd[k]-=dt;
   p.pow=(p.ov?1.25+.05*(p.sk.over||0):1)*zest();
   p.pr=min(D.pr,p.pr+D.regen*dt);p.sr=(p.sr||0)-dt;if(p.sr<=0&&p.sw<0&&!(p.run>0))p.sta=min(D.sta,(p.sta??D.sta)+D.srg*(p.ov?1.5:1)*(p.gd>0?GUARD.regen:1)*dt);p.lnd=max(0,(p.lnd||0)-dt);p.gh=max(0,(p.gh||0)-dt);p.lst=max(0,(p.lst||0)-dt);focusStep(dt);classStep(dt,m);

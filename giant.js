@@ -85,8 +85,14 @@ function section(G,k,part,o={}){const e=foe(k,G.x,G.y,G.lvl),h=round(G.mx*SECT[k
 const PAUSE={first:8,back:5,late:2.5};
 function giantWait(dt){const p=S.p,k=dbg.boss||ZONES[S.zone].giant;if(!inHall(p)){S.gw=max(S.gw,PAUSE.late);return}const t0=S.gw;S.gw-=dt;
  if(t0<6.2&&floor(t0/.9)!==floor(S.gw/.9)){fx.shake(2.5+(6.2-S.gw)*.7);snd('stomp');for(let i=0;i<7;i++){const x=p.x+rr(-150,150),y=p.y+rr(-80,80);if(!solid(floor(x/T),floor(y/T)))fx.dust(x,y,2)}}
- if(t0>4.6&&S.gw<=4.6&&!S.trg)hear(RADIO[k]||'',7);
+ if(t0>5.8&&S.gw<=5.8&&!S.trg)hear(RADIO[k]||'',7);
  if(S.gw<=0){S.boss=1;setGate(1);dbg.boss='';const G=giantComes(k);if(S.trg)G.hp=round(G.mx*(1-min(.4,.08*S.trg)))}}
+// The introduction. The camera leaves you and looks at what has come in, and until it is back nothing can touch you and nothing you press counts. A second try runs through it faster
+const unveil=()=>{if(S.boss!==1)return null;const G=giantNow();return G?.st==='enter'?G:null},HURRY=1.7;
+// stand where it comes down and you walk out from under it, with your eyes on it
+function standBack(G,p){for(const k of['bolt','hit','shot','cast','cut','load','hot','par','dash','kit','use','foc'])want[k]=0;held=held2=false;key.par=0;if(inFocus)focusing(false);const c=mid(AR),x=p.x-c.x,y=(p.y-c.y)*1.3,d=hypot(x,y);return d>108?[0,0]:d>1?[x/d,y/d/1.3]:[0,1]}
+// the light comes on: its name, one frame in black and white and the first beat of its music, all at once
+function reveal(G){G.met=1;const[x,y]=GIANTS[G.k].lamp(G);bossIntro(FOES[G.k],S.trg);fx.stop(.17);fx.punch(.07);if(!still)impact={x,y,a:.35,e:G,t:0,im:null}}
 function giantComes(k){const c=mid(AR),G=foe(k,c.x,c.y-34,S.tier*12+S.zone*4+5);Object.assign(G,{id:++S.id,dir:PI/2,st:'enter',n:0,ph:0,wait:1.6,open:0});S.E.push(G);GIANTS[k].make(G);return G}
 // what a hit on a section is worth
 function sectSpot(e){const G=ownerOf(e),K=SECT[e.k];if(!G)return null;if(e.k==='gcab'||K.head)return{m:G.open>0?K.open:1,tag:G.open>0?'Head':''};if(e.stuck)return{m:1.4,tag:'Open'};return e.k==='gleg'&&e.hp>e.mx*.67?{m:.85}:null}
@@ -150,16 +156,16 @@ gait(G,dt,pw,lx=0,ly=0){const K=GAN,w=G.h<30?1.12:1;for(let i=0;i<4;i++){const q
 homeOf:(G,i,w=1)=>[G.x+GAN.home[i][0]*w,G.y+GAN.home[i][1]*w],
 glide(G,dt,x,y,v){const d=hypot(x-G.x,y-G.y),k=min(1,dt*2.6),q=d>7?min(v,d*1.6):0;G.ux+=((d?(x-G.x)/d:0)*q-G.ux)*k;G.uy+=((d?(y-G.y)/d:0)*q-G.uy)*k;G.x=clamp(G.x+G.ux*dt,(AR.x+1)*T+100,(AR.x+AR.w-1)*T-100);G.y=clamp(G.y+G.uy*dt,(AR.y+1)*T+46,(AR.y+AR.h-1)*T-44)},
 warnAt(G,x,y,z,ok){G.gx=[x,y,z];warn(G,ok)},
-step(G,dt,pw,p=S.p){const K=GAN,me=S.p,n=this.legs(G),sp=[1,1.12,1.25][G.ph],dx=p.x-G.x,dy=p.y-G.y,c={p,n,sp,dx,dy,d:hypot(dx,dy)};G.tm-=dt*sp;G.wait-=dt*sp;G.open=max(0,G.open-dt);G.at+=dt;
+step(G,dt,pw,p=S.p){const K=GAN,me=S.p,n=this.legs(G),sp=[1,1.12,1.25][G.ph],dx=p.x-G.x,dy=p.y-G.y,c={p,n,sp,dx,dy,d:hypot(dx,dy)};G.tm-=dt*sp;G.wait-=dt*sp;G.open=max(0,G.open-dt);G.at+=dt*(G.st==='enter'&&S.trg?HURRY:1);
  this[G.st](G,dt,pw,c);this.place(G);if(G.dead)return;
  // nothing stands inside its feet, or inside the hull while that is on the floor
  if(!me.over){for(let i=0;i<4;i++)if(G.on[i]&&G.F[i][2]<18){const F=G.F[i],a=me.x-F[0],b=me.y-F[1],q=hypot(a,b);if(q<13&&q>.01)move(me,a/q*(13-q),b/q*(13-q),4.5)}if(G.h<24&&G.st!=='enter'){const a=(me.x-G.x)/54,b=(me.y-G.y-2)/21,q=hypot(a,b);if(q<1&&q>.01)move(me,a/q*(1-q)*54*.4,b/q*(1-q)*21*.4,4.5)}}
  if(G.hp<G.mx*.5&&random()<dt*9)fx.smoke(G.x+rr(-40,40),G.y-G.h-rr(20,60));if(random()<dt*(4-n)*7)fx.blood(G.x+rr(-44,44),G.y+rr(-6,10),random()*6,1,G.h+rr(6,30))},
 turnUp(G){if(G.ph<2&&G.hp<G.mx*[.66,.33][G.ph]){G.ph++;this.goto(G,'roar',.5);return true}return false},
 // four feet out of the dark, then the rest of it
-enter(G,dt,pw,{p}){const t=G.at,K=GAN,when=[.95,1.65,1.2,1.9];G.h=t<.95?mix(340,112,pow2(min(1,t/.95))):t<2.15?112:mix(112,K.stand,ease(min(1,(t-2.15)/1),0,1));G.vh=0;G.cab=[0,24,4];
- for(let i=0;i<4;i++){const F=G.F[i],w=when[i],up=max(0,G.h-48);if(t<w-.12)F[2]=up;else if(F[2]>0){F[2]=max(0,up*(w-t)/.12);if(t>=w){this.land(G,i,pw,1);G.far=(G.far||1)+.055;if(i===3)bossIntro(FOES.gantry,S.trg)}}}
- if(t>3&&!G.eye){G.eye=1;G.jaw=1;snd('growl');scream(.55,1,1);fx.shake(5)}if(t>3)G.jaw=max(0,1-(t-3)*1.2);if(t>4)this.calm(G,.7)},
+enter(G,dt,pw,{p}){const t=G.at,K=GAN,when=[.95,1.65,1.2,1.9];G.h=t<.95?mix(340,112,pow2(min(1,t/.95))):t<2.1?112:mix(112,K.stand,ease(min(1,(t-2.1)/.75),0,1));G.vh=0;G.cab=[0,24,4];
+ for(let i=0;i<4;i++){const F=G.F[i],w=when[i],up=max(0,G.h-48);if(t<w-.12)F[2]=up;else if(F[2]>0){F[2]=max(0,up*(w-t)/.12);if(t>=w){this.land(G,i,pw,1);G.far=(G.far||1)+.055}}}
+ if(t>3&&!G.eye){G.eye=1;G.jaw=1;reveal(G);snd('growl');scream(.55,1,1);fx.shake(5)}if(t>3)G.jaw=max(0,1-(t-3)*1.2);if(t>4.8)this.calm(G,.7)},
 walk(G,dt,pw,{p,n,sp,dx,dy,d}){const K=GAN;this.pose(G,dt,n>3?K.stand+sin(G.at*1.7)*1.5:50+sin(G.at*2.3)*3,this.hang(G,p));G.lean+=(clamp(G.ux*.12,-5,5)-G.lean)*dt*4;this.glide(G,dt,p.x,p.y-66,K.v*sp*(d>150?1.6:1));this.gait(G,dt,pw,G.ux*.35,G.uy*.35);
  if(this.turnUp(G)||G.wait>0||G.P.some(q=>q)||p.over)return;const under=abs(dx)<46&&dy>-26&&dy<34,guns=G.ph>0&&partsOf(G).some(e=>e.k==='ggun');
  this.choose(G,p,under?['drop','drop','stomp']:dy<-22?['stomp']:d<112?['stomp','stomp','sweep','sweep']:['stomp',...(G.load?['toss','toss']:['stomp']),...(guns?['guns','guns']:[])])},
@@ -241,6 +247,8 @@ parried(G){const p=S.p;G.pos=(G.pos||0)+1;const big=G.pos>=PARRY.boss;if(big)G.p
 look(G){const v=gMix(G,this.vec(G)),X=G.x,Y=G.y,h=v[0],l=v[1],F=[0,1,2,3].map(i=>v.slice(12+i*3,15+i*3)),H=GAN.hip.map(([a,b])=>[X+l+a,Y+b,h+26]);
  return{h,l,X,Y,F,H,K:F.map((f,i)=>kneeOf(H[i],f,GLEG.thigh,GLEG.shin)),cab:[X+l+v[2],Y+v[3],h+v[4]],jaw:v[5],eye:v[6],hk:[X+v[7],Y+v[8],h+v[9]],ga:[v[10],v[11]]}},
 // how far the camera leans over to it
+// where the camera looks while it comes in, and where its light is
+gaze(G){return[G.x,G.y-26-28*clamp((112-G.h)/56,0,1)]},lamp(G){return[G.x+G.cab[0],G.y-G.h-G.cab[2]]},
 frame(G){return[clamp((G.x-eye.x)*.34,70-VW/2,VW/2-70),clamp((G.y-min(G.h,112)*.55-36-eye.y)*.52,46-VH/2,VH/2-64)]},
 // under everything that stands: its shadows, blackest where the weight comes down
 floor(G){const P=this.look(G),up=clamp(P.h/140,0,1);g.globalAlpha=.4-.22*up;oval(P.X+P.l,P.Y+4,64-10*up,27-5*up,INK,1);for(const m of S.marks)if(m.toss){const u=1-m.t/m.t0;g.globalAlpha=.3+.34*u;oval(m.x,m.y+1,9+19*u,4+10*u,INK,1);g.globalAlpha=1}for(let i=0;i<4;i++)if(G.on[i]){const[x,y,z]=P.F[i],u=clamp(1-z/130,0,1);g.globalAlpha=.2+.32*u;oval(x,y+1,12+7*u,4.5+3*u,INK,1)}const[cx,cy,cz]=P.cab;g.globalAlpha=.34*clamp(1-cz/90,.15,1);oval(cx,cy+2,22,8,INK,1);g.globalAlpha=1},

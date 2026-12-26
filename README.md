@@ -112,13 +112,17 @@ Most arms end in a hand that can hold any weapon. Four of them end in a weapon i
 
 ### Giants
 
-When the boss of the first stage falls, something much larger walks in. Gantry Two is a freight crane on four legs that fills a good part of the screen, and it is fought piece by piece:
+When the boss of the first stage falls, something much larger walks in. The camera leaves the player to introduce it, and nothing can touch the player until the camera is back. Gantry Two is a freight crane on four legs that fills a good part of the screen, and it is fought piece by piece:
 
 - Every section has its own health: four legs, two shoulder guns, the head and the hull. Damage to a section also comes off the one bar at the top, which lists how whole each section is.
 - The corners around a section show what is being aimed at. They turn orange while that section is open and hits count for more: the head while it hangs low, and a leg that is still stuck in the floor after a stomp.
 - A leg that is destroyed comes off and brings the whole machine down for a few seconds. With two legs left it crawls, with none it throws itself across the hall, so each fight changes with the order in which it is taken apart.
 - Stomps send a shock across the floor that has to be dodged. The swinging hook and the bite can be parried, and three parries knock it off balance.
 - At zero health the chest falls open. Pressing E at the core ends the fight.
+
+## Music
+
+The soundtrack is synthesized in the browser from written notes, with the waveforms of an old sound chip. There are no audio files. Every place has its own song, and the songs follow the play: in the stages the melodies only come in when an enemy attacks, and the giant's song changes with each phase of the fight. Browsers do not allow sound before the first input, so the title screen shows only the name until a key, button or tap wakes it. The volume can be set in the menu.
 
 After a defeat the giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
 
@@ -221,7 +225,8 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `beasts.js` | The four-legged machines, the scouts and the flyers, and their gaits |
 | `light.js`, `shade.js`, `relief.js` | Lamps, fog of war, shadows, and per-pixel lighting of the machines and of the stage (on the graphics chip, through WebGL) |
 | `cut.js` | Slow-motion slicing |
-| `sound.js`, `modem.js`, `music.js` | Synthesized sound effects, the machines' modem screams, and the chiptune soundtrack |
+| `sound.js`, `modem.js` | Synthesized sound effects and the machines' modem screams |
+| `songs.js`, `music.js` | The songs as written notes, and the player that moves between them in time |
 | `ui.js`, `title.js`, `font.js` | Menus, the title screen, the pixel font of the damage numbers |
 | `pad.js` | Controllers: the buttons, locking on, menus, slicing with the sticks, rumble |
 | `guise.js` | How the mech looks apart from what it wears, and the page that changes it |

@@ -69,15 +69,15 @@ let radioQ=[]; // what comes after the line that is on
 // then = let the line that is on finish first. On a small screen every line waits until the name of the stage is gone
 function hear(t,s=8,then){if(then&&radioT>0||cardT>0&&innerWidth<900){radioQ.push([t,s]);if(radioQ.length>2)radioQ.shift();return}$('radio').innerHTML=padWords(t);$('radio').style.display='block';radioT=s}
 function say(k,force){if(!force&&S.said[k])return;S.said[k]=1;hear(RADIO[k])}
-function card(h,p,t=3){$('card').querySelector('h2').textContent=h;$('card').querySelector('p').textContent=p;$('card').classList.add('on');cardT=t}
-const bossIntro=(f,again)=>card(f.name,again?'Still carrying the damage from last time.':f.line,2.6);
+function card(h,p,t=3,low){$('card').classList.toggle('low',!!low);$('card').querySelector('h2').textContent=h;$('card').querySelector('p').textContent=p;$('card').classList.add('on');cardT=t}
+const bossIntro=(f,again)=>card(f.name,again?'Still carrying the damage from last time.':f.line,f.giant?again?1.3:2.1:2.6,f.giant);
 function enterZone(){wipeFx();mapOld=true;see();card(ZONES[S.zone].name,ZONES[S.zone].job+(S.tier?` Shift ${S.tier+1}.`:''));S.said={};radioQ=[];radioT=0;$('radio').style.display='none';placeFinds();folkIn();dogIn();if(S.zone===TOWN)once('home')&&say('home',1);else say(S.zone,1);buildBar()}
 // a slot on the bar: use what is in it, or go and put something there
 function useSlot(i){const k=barOf()[i];if(!k)openPanel('skills');else S.p.sk[k]?want.cast=k:toast(`${SKILLS[k].name} is not learned yet`)}
 function buildBar(){const p=S.p,B_=i=>gpOn?gpNames()[GSKILL[i]]:i+1;$('bar').innerHTML=(gpOn?`<span class="ltb">${gpNames()[6]}</span>`:'')+barOf(p).map((k,i)=>k?`<button data-s="${k}" class="${p.sk[k]?'':'off'}" aria-label="${SKILLS[k].name}"><canvas data-i="${k}"></canvas><u>${p.sk[k]?SKILLS[k].cost:''}</u><em>${B_(i)}</em><i></i></button>`:`<button data-s="" class="none" aria-label="Slot ${i+1}: borrow a skill from another class"><em>${B_(i)}</em></button>`).join('')+`<button data-s="kit" aria-label="Dose"><canvas data-i="kit" data-c="#c2503f"></canvas><u id="kn">x${p.kits}</u><em>${btnOf('kit')}</em></button><button data-s="fist" id="fb" aria-label="Put your weapons away, or take them out"><canvas data-i="fist"></canvas><em>${gpOn?'▼':'X'}</em></button>`;putIcons($('bar'),'#c9c5b3');
  $('bar').querySelectorAll('button').forEach(b=>b.onpointerdown=e=>{e.stopPropagation();if(TOUCH)aim.on=0;b.dataset.s==='fist'?drawFists():b.dataset.s==='kit'?want.kit=1:useSlot(barOf().indexOf(b.dataset.s))})}
 const memo={};const put=(k,v,f)=>{if(memo[k]!==v){memo[k]=v;f(v)}};
-function hud(dt){const p=S.p;put('hot',heatNow()>0||held||held2,v=>$('hud').classList.toggle('hot',!!v));
+function hud(dt){const p=S.p;put('film',!!unveil(),v=>$('hud').classList.toggle('film',v));put('hot',heatNow()>0||held||held2,v=>$('hud').classList.toggle('hot',!!v));
  put('hp',round(p.hp)+'/'+D.hp,v=>{$('hull').firstChild.style.width=p.hp/D.hp*100+'%';$('hull').lastChild.textContent=v.replace('/',' / ')});
  put('pr',round(p.pr)+'/'+D.pr,()=>{$('pr').textContent=round(p.pr);$('ndl').style.height=p.pr/D.pr*100+'%'});put('sta',round(max(0,p.sta??D.sta)),v=>{$('sta').firstChild.style.width=min(100,v/D.sta*100)+'%';$('sta').classList.toggle('dry',v<=0)});put('foc',inFocus,v=>{$('sta').classList.toggle('foc',!!v);$('tfoc').classList.toggle('on',!!v)});lowT-=dt;put('low',lowT>0,v=>$('dial').classList.toggle('low',v));
  put('xp',p.lvl+'|'+p.xp,()=>$('xp').firstChild.style.width=p.xp/needXp(p.lvl)*100+'%');put('who',`Level ${p.lvl}, ${p.scrap} scrap`,v=>$('who').textContent=v);

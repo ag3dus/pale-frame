@@ -1,4 +1,5 @@
-// ===== MUSIC: "faster four on the floor", rebuilt note for note for an old sound chip: pulse waves, a 4 bit triangle and shift register noise. No audio files =====
+// ===== MUSIC: whole songs rebuilt note for note for an old sound chip: pulse waves, a 4 bit triangle and shift register noise. No audio files =====
+// First song 1, "faster four on the floor", with its own way of building up. The others are in songs.js. Then the player, which can hand over from one to the next.
 // 130 bpm, D minor, 16 steps to a bar. A note is [step, note, length in steps]: 60 is middle C, 12 is an octave.
 const SONG={bpm:130,
  kick:[0,4,8,12],clap:[4,12],
@@ -38,11 +39,11 @@ function bakeAll(){
   bake('tune'+q,L,t=>t>L-.03?.1:.14+.86*Math.exp(-t/.18),layer([()=>.62,pulse(hz(n),d50,v)],[fade(.6,.12),pulse(hz(n+12),d25,v)]))}}
 
 // ---- the player ----
-const MSET='drysteam-1-music';let mbus,mlow,mvol=7,nextT=0,mcut=0;try{mvol=clamp(+(localStorage.getItem(MSET)??7)||0,0,10)}catch{}
+const MSET='drysteam-1-music';let mbus,mlow,mout=null,mvol=7,mcut=0;try{mvol=clamp(+(localStorage.getItem(MSET)??7)||0,0,10)}catch{}
 const mgain=()=>MVOL*(mvol/7)**1.6;
 function setMusic(v){mvol=clamp(+v||0,0,10);try{localStorage.setItem(MSET,mvol)}catch{}if(mbus)mbus.gain.value=mgain()}
 function musicOn(){mbus=ac.createGain();mbus.gain.value=mgain();mbus.connect(bus);mlow=ac.createBiquadFilter();mlow.type='lowpass';mlow.frequency.value=16000;mlow.connect(mbus);bakeAll()}
-function play(k,t,v,at=0,d){if(!(v>.002))return;const s=ac.createBufferSource(),a=ac.createGain();s.buffer=CHIP[k];a.gain.value=v;s.connect(a).connect(mlow);d?s.start(t,at,d):s.start(t)}
+function play(k,t,v,at=0,d){if(!(v>.002))return;const s=ac.createBufferSource(),a=ac.createGain();s.buffer=CHIP[k];a.gain.value=v;s.connect(a).connect(mout||mlow);d?s.start(t,at,d):s.start(t)}
 // one step of one bar. L = what is playing, bar = how far into the part
 function songStep(L,bar,s,t){const M=MIX,b=L.rise,root=b&&bar>5?24:26,low=b?SONG.low[bar]:L.big?1.35:1,top=b?.55+.45*low:low;
  if(SONG.kick.includes(s)&&!(b&&bar>5))play('kick',t,M.kick*min(1,top)*(L.big||b?1:.7));
@@ -57,8 +58,7 @@ function songStep(L,bar,s,t){const M=MIX,b=L.rise,root=b&&bar>5?24:26,low=b?SONG
 // Nobody about: kick and bass, turned down and heard through a wall. A machine wakes: the wall opens on the next beat and the lead starts.
 // Stay in the fight and it builds and drops, then the second melody, a longer build, and drops again for as long as it lasts. A crowd, a marked machine or a boss skips the small talk.
 const NEXT={lead:['build',4,4],build:['drop',8],drop:['tune',8],tune:['build',8]}; // part, how many bars, and the bar of it to start from
-let song=null,hotT=-9,hotN=0;
-const newSong=()=>({part:'groove',len:4,bar:0,step:0,heat:0,L:PART.groove});
+let song=null,hotT=-9,hotN=0; // song = what is playing: the last of the decks
 // 0 nobody about, 1 a fight, 2 a bad one, 3 a boss
 function heatNow(){const p=S.p;if(S.boss===1)return 3;if(S.boss===3&&S.gw<6&&inHall(p))return 1;let n=0;for(const e of S.E)if(!e.dead&&e.st!=='idle'&&!e.ally&&!FOES[e.k].post&&hypot(e.x-p.x,e.y-p.y)<190)n+=e.el?2:e.k==='tick'||e.k==='drone'?.6:1;if(n){hotT=clock;hotN=n}return clock-hotT<1.6?hotN>=3?2:1:0}
 function go(m,part,len,bar=0){m.part=part;m.bar=bar;m.len=bar+len;m.L={...PART[part]};if(m.heat>1&&part!=='build')m.L.clap=1;if(m.heat)m.L.big=1}
@@ -68,8 +68,49 @@ function turnBar(m,h){const was=m.heat;m.bar++;m.heat=h;
  else if(m.bar>=m.len)go(m,...NEXT[m.part])}
 // a fight that starts in the middle of a bar brings the lead in on the very next beat. The part itself waits for the bar
 function turnBeat(m){if(!m.heat&&heatNow()){m.heat=.5;m.L={...m.L,arp:1,big:1}}}
-function music(away){if(!ac||mute||ac.state!=='running'||!S||!mbus)return;const now=ac.currentTime;
- if(ovens.length){for(const t=performance.now();ovens.length&&performance.now()-t<5;)ovens.shift()();nextT=now+.08;return}  // a few sounds a frame, so the first click never stalls
- if(!song)song=newSong();if(nextT<now)nextT=now+.03;
- const f=S.p.over?260:away?420:cut?340:slowT>0?1100:inFocus?900:song.heat?16000:CALMF;if(f!==mcut){mcut=f;mlow.frequency.setTargetAtTime(f,now,f>5000?.12:f===CALMF?.5:.04)} // menus, slow motion and dying push it under water
- while(nextT<now+.16){if(song.step%4===0)turnBeat(song);songStep(song.L,song.bar,song.step,nextT);nextT+=STEP_T;if(++song.step>15){song.step=0;turnBar(song,heatNow())}}}
+
+// ---- the other songs: oscillators with a chip's waves, steered 60 times a second ----
+let chipAc=null,waves={};const inked=new Map;
+// one round of a wave, taken apart into its overtones so that it never whistles
+function waveOf(w){if(chipAc!==ac){chipAc=ac;waves={}}if(waves[w])return waves[w];const N=160,re=new Float32Array(N),im=new Float32Array(N),d=+w.slice(1)/100||0;
+ for(let n=1;n<N;n++)if(w!=='tri')re[n]=2/(n*PI)*sin(n*PI*(d===.12?.125:d));else for(let i=0;i<256;i++){const q=i>>3,v=(q<16?15-q:q-16)/7.5-1;re[n]+=v*cos(2*PI*n*i/256)/128;im[n]+=v*sin(2*PI*n*i/256)/128}
+ return waves[w]=ac.createPeriodicWave(re,im)}
+// noise from a shift register. n9 = nine thousand steps a second, z9 = the short loop, which rings
+function noiseOf(w){if(chipAc!==ac){chipAc=ac;waves={}}if(waves[w])return waves[w];const r=ac.sampleRate,b=ac.createBuffer(1,r,r),d=b.getChannelData(0),k=+w.slice(1)*1000/r,far=w[0]==='z'?6:1;let q=0x4a35,c=0;for(let i=0;i<r;i++){for(c+=k;c>=1;c--){const v=(q^q>>far)&1;q=q>>1|v<<14}d[i]=q&1?.8:-.8}return waves[w]=b}
+// a curve in steps of a sixtieth. g = how loud at the most: then it has 15 levels, like the real thing, and ends on nothing
+function inSteps(f,L,g){const n=max(1,ceil(L*60)),o=new Float32Array(n*4+1);for(let i=0;i<n;i++){const v=f(i/60);o.fill(g?round(clamp(v,0,1)*15)/15*g:v,i*4,i*4+4)}o[n*4]=g?0:o[n*4-1];return o}
+function strikeNote(m,k,t,n,L,v){if(!(v>.002))return;const id=k+n+'|'+L.toFixed(3)+'|'+v.toFixed(4);let Q=inked.get(id);
+ if(!Q){if(inked.size>900)inked.clear();inked.set(id,Q=VOX[k](n,L,k).map(([w,g_,lev,f,x={}])=>{const d=x.d||L;return{w,x,d:ceil(d*60)/60,a:inSteps(lev,d,g_*v),f:f&&inSteps(f,d),lp:x.lp&&inSteps(x.lp,d)}}))}
+ for(const q of Q){const hiss_=/^[nz]/.test(q.w),s=hiss_?ac.createBufferSource():ac.createOscillator(),a=ac.createGain();if(hiss_){s.buffer=noiseOf(q.w);s.loop=true}else{s.setPeriodicWave(waveOf(q.w));s.frequency.setValueCurveAtTime(q.f,t,q.d)}
+  let from=s;if(q.lp||q.x.hp){const b=ac.createBiquadFilter();if(q.lp){b.type='lowpass';b.Q.value=q.x.q||1;b.frequency.setValueCurveAtTime(q.lp,t,q.d)}else{b.type='highpass';b.frequency.value=q.x.hp}s.connect(b);from=b}
+  a.gain.setValueCurveAtTime(q.a,t,q.d);from.connect(a).connect(DRUMS.has(k)?m.out:m.duck);hiss_?s.start(t,random()*.9):s.start(t);s.stop(t+q.d)}}
+
+// ---- decks: each song that can be heard has its own loudness and its own clock ----
+let decks=[],thumps=[];
+function newOut(m){m.out=ac.createGain();m.duck=ac.createGain();m.duck.connect(m.out);m.out.connect(mlow)}
+function newDeck(k,t){const d=SONGS[k],m={k,d,T:d?60/d.bpm/4:STEP_T,t,step:0,bar:0,heat:0,mood:'',due:'',gone:0};if(d)m.part=d.first;else Object.assign(m,{part:'groove',len:4,L:PART.groove});newOut(m);return m}
+function songBar(m){const P=m.d.parts[m.part];if(++m.bar>=P.n){m.bar=0;m.part=m.d.next[m.part]}}
+function songBeat(m,t){for(const q of m.d.parts[m.part].t){const l=q.at[(m.bar*16+m.step)%q.n];if(l)for(const[,n,L,x,v]of l){const k=v||q.v;strikeNote(m,k,t,n,L*m.T,q.g*x*(m.d.vol||1));if(k==='kick'||k==='knock'){const g_=m.duck.gain;g_.setValueAtTime(.42,t);g_.linearRampToValueAtTime(1,t+.15);if(m===song)thumps.push(t)}}}}
+function deckStep(m){if(m.d){if(m.due&&m.step%4===0){m.part=m.due;m.due='';m.bar=m.step=0;strikeNote(m,'crash',m.t,0,1,.26)}songBeat(m,m.t)}else{mout=m.out;if(m.step%4===0)turnBeat(m);songStep(m.L,m.bar,m.step,m.t);mout=null}
+ m.t+=m.T;if(++m.step>15){m.step=0;m.d?songBar(m):turnBar(m,heatNow())}}
+// go to another part. Hard = this very moment, and whatever was already planned is cut off: that is how a blow and a beat land together
+function cueMusic(part,hard){const m=song;if(!m?.d||!m.d.parts[part])return;if(!hard){m.due=part;return}const t=ac.currentTime,o=m.out;o.gain.cancelScheduledValues(t);o.gain.setTargetAtTime(0,t,.012);setTimeout(()=>o.disconnect(),250);newOut(m);m.t=t+.015;m.step=m.bar=0;m.part=part;m.due='';strikeNote(m,'crash',m.t,0,1,.34)}
+// the next song starts on the next beat of this one, which keeps playing while it fades
+function handOver(k){const t=ac.currentTime,o=song,over=o&&o.k==='giant'&&S?.boss===2;let at=t+.05;if(over)cueMusic('end',1);if(o){if(!over)at=max(at,o.t+(4-o.step%4)%4*o.T);const end=over?t+3.2:at+(o.k==='title'?.5:1);o.gone=end;const g_=o.out.gain;g_.cancelScheduledValues(t);g_.setValueAtTime(1,over?t+1.4:t);g_.linearRampToValueAtTime(0,end);if(over)at=t+4}decks.push(song=newDeck(k,at));thumps=[]}
+// which song this place has
+const giantOn=()=>S.boss===3?S.gw<6.2&&inHall(S.p):S.boss===1&&!!giantNow();
+const songHere=()=>$('title').classList.contains('on')?'title':giantOn()?'giant':'one';
+// how the fight with a giant is going, for its music
+const DOWNED=new Set(['fell','lie','slump','daze','down']);
+function giantMood(){const G=giantNow();return!G?S.boss===3?'wait':'gone':G.st==='enter'&&!G.met?'wait':G.st==='open'?'open':DOWNED.has(G.st)?'down':'p'+min(2,G.ph||0)}
+// how much of it gets through the wall: menus, slow motion and dying push it under water
+function toneNow(away){if(song.k==='title')return 16000;if(S.p.over)return 260;if(away)return 420;if(cut)return 340;if(slowT>0)return 1100;if(inFocus)return 900;if(!song.d)return song.heat?16000:CALMF;return song.mood==='wait'?S.boss===3?900:2600:song.mood==='open'?2200:16000}
+// how hard the last kick still shakes things, 0 to 1
+function thump(){if(!ac||!song?.d)return 0;const t=ac.currentTime;while(thumps.length>1&&thumps[1]<=t)thumps.shift();return thumps[0]<=t?Math.exp(-(t-thumps[0])/.14):0}
+function music(away){if(!ac||mute||ac.state!=='running'||!mbus)return;const t=ac.currentTime;let k=songHere();
+ if(ovens.length){for(const q=performance.now();ovens.length&&performance.now()-q<5;)ovens.shift()();if(k==='one'&&!song)return;if(k==='one')k=song.k}  // a few sounds a frame, so the first click never stalls
+ if(!song||song.k!==k)handOver(k);
+ if(song.k==='giant'){const q=giantMood();if(q!==song.mood){const was=song.mood;song.mood=q;const[part,hard]=song.d.moods[q];if(was||q!=='wait')cueMusic(part,hard&&was!=='down')}}
+ const f=toneNow(away);if(f!==mcut){mcut=f;mlow.frequency.setTargetAtTime(f,t,f>5000?.12:f===CALMF?.5:.04)}
+ for(const m of decks){if(m.t<t)m.t=t+.03;while(m.t<t+.16)deckStep(m)}
+ decks=decks.filter(m=>!m.gone||t<m.gone||(m.out.disconnect(),false))}

@@ -42,5 +42,5 @@ function impSheet(dark,fig,X,Y,a,step,Z){const cx=VW/2,cy=VH/2,c=desk(VW,VH),q=c
  q.putImageData(im,0,0);
  const st=(R_,col)=>{q.fillStyle=col;q.beginPath();for(let k=0;k<18;k++){const b=a+PI/2+k/9*PI,L=k%2?R_*.16:R_*(.4+.6*abs(cos(b-a-PI/2))**2)*rr(.75,1.15);q.lineTo(cx+cos(b)*L,cy+sin(b)*L)}q.fill()};
  st([44,62,80][step],dark?'#ece7d6':'#ce3420');st([18,32,26][step],dark?'#ce3420':'#ece7d6');return c}
-function impPic(ox,oy,dt){const q=impact,cx=q.x-ox,cy=q.y-oy;if(!q.im){const F=[impMap(drawHero,ox,oy)];if(q.e&&!q.e.dead)F.push(impMap(()=>drawFoe(q.e),ox,oy));if(q.e&&q.e.y<S.p.y)F.reverse();const big=q.e&&FOES[q.e.k].boss;q.im=[1,0,1].map((d,i)=>impSheet(d,F,round(cx),round(cy),q.a,i,(big?1.45:2.4)+i*(big?.2:.3)))}
+function impPic(ox,oy,dt){const q=impact,cx=q.x-ox,cy=q.y-oy;if(!q.im){const F=[impMap(drawHero,ox,oy)];const vast=q.e&&FOES[q.e.k].giant;if(q.e&&!q.e.dead)F.push(impMap(()=>vast?GIANTS[q.e.k].draw(q.e):drawFoe(q.e),ox,oy));if(q.e&&q.e.y<S.p.y)F.reverse();const big=q.e&&FOES[q.e.k].boss;q.im=[1,0,1].map((d,i)=>impSheet(d,F,round(cx),round(cy),q.a,i,vast?1.25+i*.12:(big?1.45:2.4)+i*(big?.2:.3)))}
  let k=0,t=q.t;while(k<3&&t>=IMPT[k])t-=IMPT[k++];if(!paused)q.t+=dt;if(k>2){impact=null;return null}return q.im[k]}

@@ -68,7 +68,7 @@ function gpPlay(dt,hit,on){const lt=on(6),n=lt?GSKILL.findIndex(hit):-1;put('lt'
  if(!panel){if(hit(12))openPanel('gear');else if(hit(8)||hit(17))openPanel('map');else if(hit(9))openPanel(S.p.sp||S.p.pts?'skills':'menu')}if(!panel)gpAim(dt)}
 const canLock=e=>aimable(e)&&!hidden(e)&&e.st!=='intro'&&S.E.includes(e),gpFar=e=>hypot(e.x-S.p.x,e.y-S.p.y),gpSees=(e,R)=>{const d=gpFar(e);return canLock(e)&&d<R&&(FOES[e.k].boss?S.boss===1:shown(e))&&(d<40||sees(S.p,e))};
 // the nearest one, and rather one in front of you than one behind
-function gpNear(R){const p=S.p,up=!!frontGun()||isA('mage');let b=null,m=1e9;for(const e of S.E){if(!gpSees(e,R))continue;const d=gpFar(e)*(e.hi&&!up?2.5:1)*(1+.5*abs(angDiff(atan2(e.y-p.y,e.x-p.x),p.face))/PI);if(d<m){m=d;b=e}}return b}
+function gpNear(R){const p=S.p,up=!!frontGun()||isA('mage');let b=null,m=1e9;for(const e of S.E){if(!gpSees(e,R))continue;const d=gpFar(e)*(e.hi&&!up?4:1)*(1+.5*abs(angDiff(atan2(e.y-p.y,e.x-p.x),p.face))/PI);if(d<m){m=d;b=e}}return b}
 // the one a stick points at. The one you already had wins if it is close
 function gpSoft(x,y){const p=S.p,a=atan2(y,x);let b=null,m=1e9;for(const e of S.E){if(!gpSees(e,220))continue;const d=gpFar(e),q=abs(angDiff(atan2(e.y-p.y,e.x-p.x),a));if(q>max(.3,atan2(FOES[e.k].r+7,max(12,d))))continue;const n=q*120+d*.35-(e===softE?14:0);if(n<m){m=n;b=e}}return b}
 function gpLock(){if(lockE)lockE=null;else{lockE=softE||gpNear(240);lockT=0}snd('blip',lockE?620:380)}
@@ -103,7 +103,7 @@ function drawPoint(){const c=cut,P=c.pt;if(!gpOn||!P)return;const x=round(P[0]*2
 
 // ---- talking, and the title ----
 function gpTalk(hit,to){const B=[...$('talk').querySelectorAll('.row button')],i=B.indexOf(document.activeElement);if(hit(0))B.length?(B[i]||B[0]).click():onward();else if(hit(1))stopTalk();else if(to&&B.length)B[(i+(to[0]||to[1])+B.length)%B.length].focus()}
-function gpTitle(hit,to){const l=[$('cont'),$('new')].filter(q=>q.offsetParent);let i=l.indexOf(document.activeElement);if(i<0){i=max(0,l.findIndex(q=>q.classList.contains('go')));l[i].focus()}if(to)l[(i+(to[0]||to[1])+l.length)%l.length].focus();else if(hit(0)||hit(9))l[i].click()}
+function gpTitle(hit,to){if(asleep()){if(gpNow.some((v,i)=>v&&!gpWas[i]))rouse();return}const l=[$('cont'),$('new')].filter(q=>q.offsetParent);let i=l.indexOf(document.activeElement);if(i<0){i=max(0,l.findIndex(q=>q.classList.contains('go')));l[i].focus()}if(to)l[(i+(to[0]||to[1])+l.length)%l.length].focus();else if(hit(0)||hit(9))l[i].click()}
 
 // ---- in the menus: the cross goes to the next thing that way, like it looks on the screen ----
 const gpList=()=>[...$('pb').querySelectorAll('button,input')].filter(q=>!q.disabled&&q.type!=='color'&&q.getClientRects().length);

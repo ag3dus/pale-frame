@@ -347,7 +347,7 @@ function paintAhead(ox,oy){let b=-1,m=1e9;const X=(ox+VW/2)/T/C-.5,Y=(oy+VH/2)/T
 function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world's
  {const v=giantNow()?.far||1;if(abs(v-farOut)>.004)stepBack(farOut+clamp(v-farOut,-.012,.02))}
  const p=S.p,cl=(v,view,world)=>clamp(v-view/2,-12,max(-12,world+12-view)),k=min(1,rt*8),lead=aim.on&&(!TOUCH||gpOn)?gpOn&&lockE?.2:.12:0;
- if(cut){const q=min(1,cutDt*9),o=cut.o;cam.x+=((p.x*.25+cut.e.x*.75)-VW/2-cam.x)*q;cam.y+=(o.y+o.core[1]+2-VH/2-cam.y)*q}else if(chat){const q=k*.55;cam.x+=((p.x+chat.at[0])/2-VW/2-cam.x)*q;cam.y+=((p.y+chat.at[1])/2+VH*(VH>VW?.1:.17)-VH/2-cam.y)*q}else{const G=giantNow(),[lx,ly]=G?GIANTS[G.k].frame(G):[0,0],q=G?lead*.5:lead;cam.x+=(cl(eye.x+lx+(aim.x-VW/2)*q,VW,W*T)-cam.x)*k*(G?.7:1);cam.y+=(cl(eye.y+ly+(aim.y-VH/2)*q,VH,H*T)-cam.y)*k*(G?.7:1)}markE=paused||cut?null:ripTarget()||cutTarget();
+ const show=cut?null:unveil();bars=clamp(bars+rt*(show?3:-3),0,1);if(cut){const q=min(1,cutDt*9),o=cut.o;cam.x+=((p.x*.25+cut.e.x*.75)-VW/2-cam.x)*q;cam.y+=(o.y+o.core[1]+2-VH/2-cam.y)*q}else if(chat){const q=k*.55;cam.x+=((p.x+chat.at[0])/2-VW/2-cam.x)*q;cam.y+=((p.y+chat.at[1])/2+VH*(VH>VW?.1:.17)-VH/2-cam.y)*q}else if(show){const q=min(1,rt*(S.trg?7:4.5)),[x,y]=GIANTS[show.k].gaze(show);cam.x+=(cl(x,VW,W*T)-cam.x)*q;cam.y+=(cl(y,VH,H*T)-cam.y)*q}else{const G=giantNow(),[lx,ly]=G?GIANTS[G.k].frame(G):[0,0],q=G?lead*.5:lead;cam.x+=(cl(eye.x+lx+(aim.x-VW/2)*q,VW,W*T)-cam.x)*k*(G?.7:1);cam.y+=(cl(eye.y+ly+(aim.y-VH/2)*q,VH,H*T)-cam.y)*k*(G?.7:1)}markE=paused||cut?null:ripTarget()||cutTarget();
  const f60=dt*60,r60=rt*60,ox=p.x-round(eye.x-cam.x-(random()-.5)*shakeN-kx),oy=p.y-round(eye.y-cam.y-(random()-.5)*shakeN-ky);if(dt){const k=.78**r60;kx*=k;ky*=k;zoom*=.8**r60;if(zoom<.002)zoom=0;stepWrecks(dt);trail=trail.filter(q=>(q.t-=rt)>0);stepPools(dt);stepGibs(dt);stepCrumbs(dt)}if(dt)shakeN*=.86**r60;if(shakeN<.4)shakeN=0;p.hf=(p.hf||0)-rt;surge=max(0,surge-rt);
  const vis=(x,y,m=40)=>x>ox-m&&y>oy-m&&x<ox+VW+m&&y<oy+VH+m;
  g.setTransform(1,0,0,1,0,0);g.fillStyle=INK;g.fillRect(0,0,VW,VH);g.translate(-ox,-oy);
@@ -382,15 +382,16 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
  if(!cut&&!dbg.see)drawLight(ox,oy);if(foc||inFocus){drawFocus(rt,ox,oy);if(foc)drawShots()}if(!cut){drawFoil(vis);drawTies();drawBolts(rt)}drawWakes(rt);drawGlints();if(!cut&&!chat&&!paused){if(big)pieceMark();drawMark()}doorLights();townTop(vis);if(!cut)drawClashes(cutDt);if(!cut&&!S.p.over)drawGuard(p,p.y-GUNZ+3);flashL=flashL.filter(q=>(q.t-=dt)>0);
  puffs=puffs.filter(haze(false));
  arcs=arcs.filter(q=>{const P=q.P;for(const[w,col,al]of q.own?[[3,volt().edge,.5],[1,volt().core,1]]:[[3,'#5f97c4',.45],[1,'#e4f3ff',1]]){g.globalAlpha=al;for(let k=2;k<P.length;k+=2){const dx=P[k]-P[k-2],dy=P[k+1]-P[k-1],n=max(1,ceil(max(abs(dx),abs(dy))));for(let u=0;u<n;u++)box(col,P[k-2]+dx*u/n-(w-1)/2,P[k-1]+dy*u/n-(w-1)/2,w,w)}}g.globalAlpha=1;return(q.t-=dt)>0});
- if(!cut&&!dbg.see&&S.zone!==TOWN)drawFog(ox,oy);if(S.boss===1&&!cut&&!paused)pointAt(ox,oy);
+ if(!cut&&!dbg.see&&S.zone!==TOWN)drawFog(ox,oy);if(S.boss===1&&!cut&&!paused&&!show)pointAt(ox,oy);
  if(!still){for(let i=0;i<46;i++){const x=((i*97.3+clock*(9+i%7*3)-ox*(.6+i%3*.2))%(VW+20)+VW+20)%(VW+20)-10,y=((i*53.9+clock*(6+i%5*4)-oy*(.6+i%3*.2))%(VH+20)+VH+20)%(VH+20)-10;g.setTransform(1,0,0,1,0,0);g.globalAlpha=.2+i%4*.09;box(i%3?'#b5b09c':'#6f6a5a',x+sin(clock+i)*3,y,1+(i%5===0),1);g.globalAlpha=1}}
  g.setTransform(1,0,0,1,0,0);
+ if(bars>0){const h=round(VH*.085*outQ(bars));box('#060705',0,0,VW,h);box('#060705',0,VH-h,VW,h)}
  if(hurtT>0){hurtT-=rt;g.globalAlpha=max(0,hurtT*2);g.fillStyle='#ff3a2a';g.fillRect(0,0,VW,4);g.fillRect(0,VH-4,VW,4);g.fillRect(0,0,4,VH);g.fillRect(VW-4,0,4,VH);g.globalAlpha=1}
  out.imageSmoothingEnabled=false;const flat=impact&&!cut?impPic(ox,oy,cutDt):null,zz=flat?0:zoom+(cut?cut.z:0);{const q=zz*VW*K/2,r=zz*VH*K/2;out.drawImage(flat||scene,-q,-r,VW*K+q*2,VH*K+r*2)}
  out.textAlign='center';out.lineJoin='round';if(!flat)drawNums(rt,ox,oy,zz);drawDebug(ox,oy,zz);
 }
 // something very big is in the room: the camera takes a few steps back
-let farOut=1;
+let farOut=1,bars=0; // bars = how far the black ones above and below are in
 function stepBack(v){const w=VW,h=VH,x=cam.x+w/2,y=cam.y+h/2;farOut=v;size();cam={x:x-VW/2,y:y-VH/2};aim.x*=VW/w;aim.y*=VH/h}
 function size(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const s=max(1,min(w/(w<560?205:340),h/(w<560?300:205))/farOut),d=devicePixelRatio||1;VW=ceil(w/s);VH=ceil(h/s);K=max(1,ceil(s*d));for(const c of[scene,dk,fogc]){c.width=VW;c.height=VH}out.canvas.width=VW*K;out.canvas.height=VH*K;if(S)cam={x:S.p.x-VW/2,y:S.p.y-VH/2}}
 // ---- map ----

@@ -18,8 +18,13 @@ function giveYoke(){S.yoke=1;if(hasYoke())return;S.p.inv.push(mkYoke(S.p.lvl,1))
 const stored=()=>{try{return JSON.parse(localStorage.getItem(SAVE))}catch{return null}};
 function onDeath(lost){card('Rig down',`A recovery line drags you back to the depot.${lost?` You lost ${lost} scrap.`:''}`,3.2);respawn();cam={x:S.p.x-VW/2,y:S.p.y-VH/2}}
 function setMute(m){mute=m;if(bus)bus.gain.value=m?0:.8}
-function toTitle(){if(dbg.on)dbgToggle(false);paused=true;panel='';$('panel').classList.remove('on');$('hud').classList.remove('on');$('card').classList.remove('on');$('title').classList.add('on');$('cont').style.display=S||stored()?'':'none';$('new').textContent='New game';$('new').classList.toggle('go',!(S||stored()))}
-function begin(){audio();$('title').classList.remove('on');$('hud').classList.add('on');paused=false;keysNow();for(const k in memo)delete memo[k];enterZone();const g=['gift','gift2','gift3','gift4','gift5','gift6'].filter(k=>S[k]).map(k=>{const t=S[k];S[k]='';return t});if(g.length)setTimeout(()=>{for(const t of g)toast(t,'up',5600)},3200)} // once the name of the stage is off the screen
+// A browser keeps quiet until somebody touches the page. So the first screen is the name and nothing else, and any key, click, tap or button wakes it up
+const asleep=()=>$('title').classList.contains('cold');
+function rouse(focus){if(!asleep())return false;audio();$('title').classList.remove('cold');if(focus)[$('cont'),$('new')].find(q=>q.offsetParent)?.focus();return true}
+$('title').addEventListener('click',()=>rouse());if(TOUCH)$('wake').textContent='Tap to start';
+for(const t of['pointerup','touchend'])addEventListener(t,()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume()},true); // a finger only counts once it lifts
+function toTitle(){$('title').classList.toggle('cold',ac?.state!=='running');if(dbg.on)dbgToggle(false);paused=true;panel='';$('panel').classList.remove('on');$('hud').classList.remove('on');$('card').classList.remove('on');$('title').classList.add('on');$('cont').style.display=S||stored()?'':'none';$('new').textContent='New game';$('new').classList.toggle('go',!(S||stored()))}
+function begin(){audio();$('title').classList.remove('on','cold');$('hud').classList.add('on');paused=false;keysNow();for(const k in memo)delete memo[k];enterZone();const g=['gift','gift2','gift3','gift4','gift5','gift6'].filter(k=>S[k]).map(k=>{const t=S[k];S[k]='';return t});if(g.length)setTimeout(()=>{for(const t of g)toast(t,'up',5600)},3200)} // once the name of the stage is off the screen
 // a new rig picks its class first. An older one without a class is asked once
 const askClass=()=>{if(S.p.cls||S.clsAsk)return;S.clsAsk=1;picking=true;openPanel('skills')};
 $('cont').onclick=()=>{if(S||load(stored()))begin();else{newGame();begin()}askClass()};
@@ -35,7 +40,7 @@ function dropKeys(){for(const k of heldK)if(k[0]!=='*')heldK.delete(k);keysNow()
 // some keyboards forget to say that Shift came up
 const shifted=e=>{if(e.shiftKey===false&&isDown('ShiftLeft','ShiftRight')&&!e.code?.startsWith('Shift')){heldK.delete('ShiftLeft');heldK.delete('ShiftRight');keysNow()}};
 let tabbed=false; // was this page opened with Tab?
-addEventListener('keydown',e=>{const c=e.code;if($('title').classList.contains('on')||e.metaKey)return;shifted(e);if(KEYS[c]||!e.repeat&&(RUNK.includes(c)||GUARDK.includes(c))){heldK.add(c);keysNow()}if(e.key==='Alt'&&!paused)e.preventDefault();if(e.ctrlKey||e.altKey)return;
+addEventListener('keydown',e=>{const c=e.code;if(asleep()&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(Escape|Shift|CapsLock|F\d+)$/.test(e.key)){e.preventDefault();rouse(1);return}if($('title').classList.contains('on')||e.metaKey)return;shifted(e);if(KEYS[c]||!e.repeat&&(RUNK.includes(c)||GUARDK.includes(c))){heldK.add(c);keysNow()}if(e.key==='Alt'&&!paused)e.preventDefault();if(e.ctrlKey||e.altKey)return;
  if(cut&&!panel){if(c==='KeyJ'&&!e.repeat)chop();else if(!e.repeat&&['KeyF','KeyE','Escape','Enter'].includes(c))cut.t=0;e.preventDefault();return}
  if(chat){talkKey(e);return}
  if(panel){if(c==='Escape'||PK[c]===panel&&(c!=='Tab'||tabbed&&!$('panel').querySelector(':focus-visible'))||c==='KeyE'&&panel==='shop'){e.preventDefault();closePanel()}else if(PK[c]&&c!=='Tab'){panel=PK[c];sel=null;slotOn='';render()}return}
@@ -65,13 +70,13 @@ st.onpointerdown=e=>{aim.on=0;st.setPointerCapture(e.pointerId);mv(e)};st.onpoin
 $('thit').onpointerdown=e=>{aim.on=0;$('thit').setPointerCapture(e.pointerId);press('l',1,'thumb')};$('thit').onlostpointercapture=()=>press('l',0,'thumb');for(const[id,w,k]of[['tdash','dash','run'],['tpar','par','par']]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);want[w]=1;heldK.add('*'+k);keysNow()};b.onlostpointercapture=()=>{heldK.delete('*'+k);keysNow()}}$('thit2').onpointerdown=e=>{aim.on=0;$('thit2').setPointerCapture(e.pointerId);press('r',1,'thumb')};$('thit2').onlostpointercapture=()=>press('r',0,'thumb');
 $('tfoc').onpointerdown=e=>{e.stopPropagation();want.foc=1};$('use').onpointerdown=e=>{e.stopPropagation();want.use=1};$('cutb').onpointerdown=e=>{e.stopPropagation();want.cut=1};$('mini').onclick=()=>openPanel('map');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));
 addEventListener('blur',()=>{dropKeys();letGo();btns=0;if(!paused&&!S.p.over)openPanel('menu')});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)dropKeys();if(document.hidden&&!$('title').classList.contains('on'))save()});
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();if(document.hidden)dropKeys();if(document.hidden&&!$('title').classList.contains('on'))save()});
 
 let last=0,acc=0,tick=0,saveT=0;
 const later=e=>setTimeout(()=>{throw e}),safely=f=>{try{f()}catch(e){later(e)}}; // the error still gets reported, after the frame is finished
 function frame(now){const t0=performance.now();requestAnimationFrame(frame); // booked first, so one bad frame can never stop the game
  const dt=min(.05,(now-last)/1000||0);last=now;safely(()=>gpStep(dt));clock+=paused?0:dt*rateNow();tick++;
- if($('title').classList.contains('on')){if(tick%4===0)titleArt(now/1000)}
+ if($('title').classList.contains('on')){if(tick%(thump()>.03?2:4)===0)titleArt(now/1000);safely(()=>music(false))}
  else if(S){if(heldK.size&&!document.hasFocus())dropKeys();cutDt=dt;grip();safely(()=>{if(freeze>0)freeze-=dt;else if(cut&&!paused){step(dt*.05);if(cut)cutStep(dt)}else if(!paused){if(slowT>0)slowT-=dt;acc+=dt*(slowT>0?.3:1)*dbg.speed;while(acc>=1/60){acc-=1/60;const w=due();note(w);step(1/60,w);if(paused||freeze>0){acc=0;break}}if((saveT+=dt)>10){saveT=0;if(!S.p.over)save()}}});
   if(!paused||tick%6===0)safely(()=>draw(paused||freeze>0?0:cut?dt*.12:slowT>0?dt*.3:dt));if(!paused)safely(()=>{hud(dt);if(tick%10===0){see();miniMap()}});safely(()=>music(paused));dbgTick(dt,performance.now()-t0)}}
 function start(d){size();addEventListener('resize',size);const live=d&&d.S&&load(d.S);toTitle();if(live&&d.on){begin();openPanel('menu')}requestAnimationFrame(frame)}
