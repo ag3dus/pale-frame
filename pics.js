@@ -3,6 +3,23 @@ const PW=36;                      // a picture is this many pixels square
 // Plates, batteries and modules are never seen in the game itself, so they are drawn here, in the letters of guns.js plus a few: A-D charge, G green, L lamp
 const GEARINK={A:'#bfe0ff',B:'#6fa7dc',C:'#3b5f86',D:'#1f3040',G:'#3f8f51',L:'#e08a34',R:'#c23a2a',M:'#a8925c',N:'#7d673c',O:'#554628',P:'#342b19'};
 const GEARART={
+ 'Running Count':`
+........................
+..11111111111111111111..
+.1222222222222222222223.
+.12xxxxxxxxxxxxxxxxxx23.
+.12xLLLxxLLLxxxxLLxxx23.
+.12xLxLxxLxLxxxxxLxxx23.
+.12xLxLxxLxLxxxxxLxxx23.
+.12xLxLxxLxLxxxxxLxxx23.
+.12xLLLxxLLLxxxxLLLxx23.
+.12xxxxxxxxxxxxxxxxxx23.
+.1222222222222222222233.
+..13333333333333333333..
+....12......12......12..
+....13......13......13..
+...1223....1223....1223.
+........................`,
  'Second Voice':`
 ....121..121..121..121..
 ....1x1..1x1..1x1..1x1..

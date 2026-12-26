@@ -21,7 +21,7 @@ const ZONES=[
  {name:'The Shaft',job:'Nine kilometres down, where the rock itself glows.',amb:'#080706',dark:.76,
   floor:['#3f3f3c','#444440','#3a3a37'],joint:'#292925',hi:'#50504b',ground:['#33322f','#3a3935','#2b2a27'],
   rock:['#4e4c47','#66635c','#2e2c29'],panel:['#6d6b63','#84817a','#3d3c37','#595750'],accent:'#8a4a28',lava:1,
-  foes:{tick:3,welder:2,riveter:2,kettle:3,breacher:2,bulwark:2,drone:3,longblade:2,twinblade:3,hare:3,whitehare:3,hound:3,mule:3,conductor:3,mower:3,headsman:3,shade:3,bastion:2},boss:'deepwell'}];
+  foes:{tick:3,welder:2,riveter:2,kettle:3,breacher:2,bulwark:2,drone:3,longblade:2,twinblade:3,hare:3,whitehare:3,hound:3,mule:3,conductor:3,mower:3,headsman:3,shade:3,bastion:2},boss:'deepwell',giant:'row'}];
 
 // r = body radius in px (under 8 fits a one-tile gap). mass resists knockback.
 const FOES={
@@ -48,6 +48,8 @@ const FOES={
  deepwell:{name:'Deepwell',hp:1080,dmg:11,spd:36,r:13,mass:40,xp:340,boss:1,line:'The drill that dug this place. It never got the order to stop.'},
  // giants: what comes after the boss of a stage. The machine itself can't be hit, only its sections (piece). foot = half the floor a wide one covers. See giant.js
  gantry:{name:'Gantry Two',hp:2100,dmg:17,spd:30,r:20,mass:99,xp:260,boss:1,giant:1,line:'Two sets of controls in the cab. Both seats are worn.'},
+ row:{name:'The Long Row',hp:8200,dmg:16,spd:0,r:24,mass:99,xp:520,boss:1,giant:1,line:'It keeps count of itself.'},
+ rseg:{name:'Piece',hp:1,dmg:0,spd:0,r:14,mass:99,xp:0,boss:1,piece:1,foot:[14,9]},rhead:{name:'Head',hp:1,dmg:0,spd:0,r:20,mass:99,xp:0,boss:1,piece:1,foot:[18,12]},
  choir:{name:'The Choir',hp:2000,dmg:16,spd:0,r:24,mass:99,xp:420,boss:1,giant:1,line:'Forty voices on one breaker.'},
  chand:{name:'Hand',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[8,6]},cfore:{name:'Forearm',hp:1,dmg:0,spd:0,r:11,mass:99,xp:0,boss:1,piece:1},cface:{name:'Face',hp:1,dmg:0,spd:0,r:15,mass:99,xp:0,boss:1,piece:1,foot:[4,2]},cheart:{name:'Heart',hp:1,dmg:0,spd:0,r:14,mass:99,xp:0,boss:1,piece:1},cbody:{name:'Body',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[50,8]},
  gleg:{name:'Leg',hp:1,dmg:0,spd:0,r:11,mass:99,xp:0,boss:1,piece:1},gcab:{name:'Cab',hp:1,dmg:0,spd:0,r:16,mass:99,xp:0,boss:1,piece:1,foot:[8,2]},ggun:{name:'Gun',hp:1,dmg:0,spd:0,r:10,mass:99,xp:0,boss:1,piece:1},ghull:{name:'Hull',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[42,8]}};
@@ -156,7 +158,8 @@ const UNIQ={
  governor:{slot:'boiler',name:'Governor Core',uniq:'refund',text:'Every kill returns 12 energy.'},
  deepwell:{slot:'module',name:'Arc Trail',uniq:'whiteout',text:'Dashing leaves live arcs behind you.'},
  gantry:{slot:'plating',name:'Counterweight',uniq:'quake',text:'Slams and power attacks shake the floor and hurt everything around you.'},
- choir:{slot:'module',name:'Second Voice',uniq:'again',text:'Every fourth hit lands twice.'}};
+ choir:{slot:'module',name:'Second Voice',uniq:'again',text:'Every fourth hit lands twice.'},
+ row:{slot:'module',name:'Running Count',uniq:'tally',text:'Each hit adds 2 percent damage, up to 40. Taking one starts the count over.'}};
 
 // cls = the class it belongs to. Anyone can carry one skill of another class in slot 5
 const pc_=k=>round(k*100)+'%';
@@ -327,6 +330,7 @@ const RADIO={
  1:'Generator Halls. Governor is still up, and it is still governing. Mind the shields. They drop when the machine swings, and one heavy hit knocks them aside.',
  2:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',
  gantry:'That was only the foreman. The thing it was foreman of has just started walking. Go for the legs.',
+ row:'That was the drill. This is the row behind it. Thirteen, by the sound, and it is counting. Break it in the middle and you will have two of them. Take it from the end.',
  choir:'Governor is off and the lights are still on. Something under that floor is drawing more power than the whole hall. It is singing.',
  core:'It is down and it is open. Whatever is lit up in there, take it out by hand. Then come home.',
  pipe:'Live cables run in the walls. Cut one and stand by it: your battery fills, and they fry.',

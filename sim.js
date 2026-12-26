@@ -62,7 +62,7 @@ function mark(x,y,r,t,d,o={}){S.marks.push({x,y,r,t,t0:t,d,...o})}
 // by = the machine whose blow this is, if it can be parried
 // Rounds fly at chest height, so one can cross your chest or head while its shadow is a little behind your feet. It counts where you see it touch you
 const grazes=s=>{const p=S.p,g=parryOpen()?5:0,y=s.y-p.y;return abs(s.x-p.x)<s.r+3.5+g&&y>-11-g&&y<s.r+4+g};
-function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&parryOpen()&&facingIt(by.x,by.y)){parryBlow(by);return'p'}if(!soft&&p.inv_t>0||dbg.god||unveil())return;d*=D.guard*rr(.9,1.1);const raw=d,blocked=!soft&&p.gd>0&&facingIt(fx_,fy)&&block(d,fx_,fy,by,blast);if(blocked)d*=blocked;d=braced(d);p.hp-=d;if(duel&&p.hp<1)p.hp=1;if(!soft){grudge(raw,d);if(p.camo)uncloak();if(isA('runner'))p.mom=(p.mom||0)*.5}
+function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&parryOpen()&&facingIt(by.x,by.y)){parryBlow(by);return'p'}if(!soft&&p.inv_t>0||dbg.god||unveil())return;d*=D.guard*rr(.9,1.1);const raw=d,blocked=!soft&&p.gd>0&&facingIt(fx_,fy)&&block(d,fx_,fy,by,blast);if(blocked)d*=blocked;d=braced(d);p.hp-=d;if(d>0)p.tly=0;if(duel&&p.hp<1)p.hp=1;if(!soft){grudge(raw,d);if(p.camo)uncloak();if(isA('runner'))p.mom=(p.mom||0)*.5}
  if(p.hp<=0&&rank('last')&&!(p.lst>0)){const r=rank('last');p.hp=round(D.hp*(.15+.05*r));p.lst=120-30*r;p.inv_t=1.4;fx.slow(.5);fx.ring(p.x,p.y,34,'#ff7a2e');fx.shake(8);snd('valve');toast("Dead Man's Switch. That one should have killed you",'boss')}
  const firm=D.uniq.belt&&p.sw>=0&&!soft||p.pw&&p.sw>POWER.poise&&p.sw<POWER.hit+.1||standsFirm(); // deep in a power attack nothing knocks you out of it
  if(blocked&&p.hp>0)return;
@@ -80,7 +80,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.ally>0&&(o.from===S.p||o
  if(e.op>0&&!o.env)d*=PARRY.punish; // thrown open by a parry
  const[ck,say_]=edgeFor(e,o);d*=ck;if(say_&&!(e.sayT>S.time)){e.sayT=S.time+.5;fx.num(e.x,e.y-46,say_,'#e8b45a')}
  const sp=o.tear===.1?null:f.piece?sectSpot(e):spotOf(e,o);if(sp){d*=sp.m*(sp.tag?D.spot:1);if(sp.slow)e.slw=1.6}if(dbg.kill&&!o.env)d=e.hp+1;
- const c=!o.env&&random()<D.crit;if(c)d*=2;d*=rr(.92,1.08);if(e.el&&D.uniq.names&&!o.env)d*=1.3;e.hp-=d;if(f.post)e.hp=e.mx;else if(e.whole&&e.hp<1)e.hp=1;else if(e.dog&&e.hp<=0){dogDown(e);return d}if(!o.quiet){e.fl=.045;e.ht=o.heavy?.3:.16;if(e.k==='shade'&&e.hp>0)found(e);if(o.heavy&&!f.boss&&!e.el&&e.k!=='kettle'&&['wind','aim','draw','crouch','sight','lob','cast','mow'].includes(e.st)){e.st='rest';e.tm=.4;e.wait=max(e.wait,.5)}if(o.from){const a=atan2(e.y-o.from.y,e.x-o.from.x);const z=o.z??(e.box?clamp(o.from===S.p?GUNZ+6:-(e.box[1]+e.box[2])/2,3-e.box[2],-e.box[1]-3):sp?.tag==='Head'?e.y-headBox(e).y:GUNZ),X=e.box?clamp(o.hx??o.from.x,e.x-e.box[0]+4,e.x+e.box[0]-4):e.x;fx.sparks(X,e.y-z,a,o.heavy?5:2);if(!(o.tear===.1)&&!f.dry)fx.blood(X,e.y,a,o.heavy?16:7,z+3)}}
+ const c=!o.env&&random()<D.crit;if(c)d*=2;d*=rr(.92,1.08);if(e.el&&D.uniq.names&&!o.env)d*=1.3;if(D.uniq.tally&&o.from===S.p&&!o.env&&!o.quiet&&!o.again)d*=countUp(S.p);e.hp-=d;if(f.post)e.hp=e.mx;else if(e.whole&&e.hp<1)e.hp=1;else if(e.dog&&e.hp<=0){dogDown(e);return d}if(!o.quiet){e.fl=.045;e.ht=o.heavy?.3:.16;if(e.k==='shade'&&e.hp>0)found(e);if(o.heavy&&!f.boss&&!e.el&&e.k!=='kettle'&&['wind','aim','draw','crouch','sight','lob','cast','mow'].includes(e.st)){e.st='rest';e.tm=.4;e.wait=max(e.wait,.5)}if(o.from){const a=atan2(e.y-o.from.y,e.x-o.from.x);const z=o.z??(e.box?clamp(o.from===S.p?GUNZ+6:-(e.box[1]+e.box[2])/2,3-e.box[2],-e.box[1]-3):sp?.tag==='Head'?e.y-headBox(e).y:GUNZ),X=e.box?clamp(o.hx??o.from.x,e.x-e.box[0]+4,e.x+e.box[0]-4):e.x;fx.sparks(X,e.y-z,a,o.heavy?5:2);if(!(o.tear===.1)&&!f.dry)fx.blood(X,e.y,a,o.heavy?16:7,z+3)}}
  if(o.from&&o.kb){const a=atan2(e.y-o.from.y,e.x-o.from.x);e.vx+=cos(a)*o.kb/f.mass;e.vy+=sin(a)*o.kb/f.mass}
  if(!f.boss&&!e.brink&&LIMBS(e)&&e.hp>0&&e.hp<e.mx*.35){e.brink=1;e.stun=max(e.stun,.6)} // nearly dead: it staggers and lies open
  if(o.stun&&!f.boss)e.stun=max(e.stun,o.stun/(e.el?2:1));
@@ -89,6 +89,8 @@ function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.ally>0&&(o.from===S.p||o
  else if((e.acc=(e.acc||0)+d)>e.mx*.08||e.hp<=0){fx.num(e.x,e.y-14,round(e.acc),'#d8f4ff');e.acc=0}
  if(!o.env&&D.leech)S.p.hp=min(D.hp,S.p.hp+d*D.leech);
  if(D.uniq.again&&o.from===S.p&&!o.env&&!o.quiet&&!o.again&&(S.p.ech=(S.p.ech||0)+1)%4===0)answers.push({e,d:d0,t:.17,z:o.z});landed(e,d,o);if(f.piece){sectionHurt(e,d,o);return d}if(e.hp<=0&&!e.dead)kill(e,o);return d}
+// Running Count: it adds up for as long as nothing touches you
+function countUp(p){p.tly=min(20,(p.tly||0)+1);if(p.tly%5===0&&p.tlT!==p.tly)fx.num(p.x,p.y-58,'Count '+p.tly,'#b6e07a');p.tlT=p.tly;return 1+.02*p.tly}
 // Second Voice: the same blow again, a moment later
 let answers=[];
 function answerStep(dt){answers=answers.filter(q=>{if((q.t-=dt)>0)return true;const e=q.e;if(!e.dead&&S.E.includes(e)&&e.st!=='under'){fx.ring(e.x,e.y-(e.z||0)-12,16,'#ffe2ae');hurtFoe(e,q.d,{from:S.p,again:1,z:q.z})}return false})}

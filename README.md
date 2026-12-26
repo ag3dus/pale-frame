@@ -112,7 +112,7 @@ Most arms end in a hand that can hold any weapon. Four of them end in a weapon i
 
 ### Giants
 
-The bosses of the first two stages are not the last thing in their halls. When one falls, something much larger arrives. The camera leaves the player to introduce it, and nothing can touch the player until the camera is back. A giant fills a good part of the screen and is fought piece by piece. Gantry Two, in the first stage, is a freight crane on four legs:
+The boss of a stage is not the last thing in its hall. When one falls, something much larger arrives. The camera leaves the player to introduce it, and nothing can touch the player until the camera is back. A giant fills a good part of the screen and is fought piece by piece. Gantry Two, in the first stage, is a freight crane on four legs:
 
 - Every section has its own health: four legs, two shoulder guns, the head and the hull. Damage to a section also comes off the one bar at the top, which lists how whole each section is.
 - The corners around a section show what is being aimed at. They turn orange while that section is open and hits count for more: the head while it hangs low, and a leg that is still stuck in the floor after a stomp.
@@ -126,6 +126,13 @@ The Choir, in the second stage, climbs out of a pit in the floor of the hall and
 - Its hands and arms have separate health and come off separately, and each loss changes which attacks it still has.
 - When it sings, its chest opens and every note sends a shock across the floor. When it grips the edge of the pit, strips of the floor light up first and then carry current. The dark strips are safe.
 - When it throws itself forward, or loses a piece, it lies on the edge of the pit for a few seconds with its chest doors open. The heart behind them takes the most damage.
+
+The Long Row, in the third stage, is a drill head with thirteen numbered cars behind it. It comes up through the floor and circles the player:
+
+- Every car has its own health. A car destroyed in the middle cuts the row in two, and the loose half keeps fighting on its own. A car cut off alone burns out by itself. Taking cars from the end keeps it in one piece.
+- It charges with a run-up, dives under the floor and comes up where the cracks appear, and closes a ring around the player. The way out of the ring is a dodge through the cars.
+- The windows light up one after another before the cars fire, in the same order.
+- After each of these it lies still for a second or two with the cutter open. Hits on the head count for the most then.
 
 After a defeat a giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
 
@@ -218,7 +225,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
 | `maim.js` | What a boss does once its arms and legs are off |
-| `giant.js`, `choir.js` | The giants: sections with their own health, their moves, and how they are drawn |
+| `giant.js`, `choir.js`, `row.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `town.js`, `folk.js`, `lore.js` | The Landing, the people on it with their quests, and every word they say |
 | `class.js` | The six classes: their rules, their skills, and the class page |
 | `rivals.js` | The five machines that match the classes |

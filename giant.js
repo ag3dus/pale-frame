@@ -75,8 +75,9 @@ function gantryGun(x,y,a,hot,m){const c=cos(a),s=sin(a),k=max(.35,abs(c)+.25),F=
 // ===== RULES. The giant itself is one entry in S.E that nothing can hit. Its sections are entries of their own that point back at it by number (own) =====
 // Whatever a section takes also comes off the one health bar, so every hit counts. A section that runs out comes off.
 const SECT={gleg:{hp:.17,take:.62,bust:.045,plate:.85},gcab:{hp:9,take:1.05,open:1.75,tag:'Head'},ggun:{hp:.07,take:.7,bust:.03},ghull:{hp:9,take:.7,open:1},
- chand:{hp:.1,take:.62,bust:.04},cfore:{hp:.13,take:.62,bust:.05,plate:.85},cface:{hp:9,take:1,open:1.7,tag:'Head'},cheart:{hp:9,take:1,open:1.9,tag:'Heart'},cbody:{hp:9,take:.45}};
-const PIECE={gcab:5,gleg:4,ggun:3,ghull:2,cheart:7,cface:6,chand:5,cfore:4,cbody:2}; // which one the cursor means where two of them overlap
+ chand:{hp:.1,take:.62,bust:.04},cfore:{hp:.13,take:.62,bust:.05,plate:.85},cface:{hp:9,take:1,open:1.7,tag:'Head'},cheart:{hp:9,take:1,open:1.9,tag:'Heart'},cbody:{hp:9,take:.45},
+ rseg:{hp:.06,take:.62,bust:.045,many:.45},rhead:{hp:9,take:1,open:1.75,tag:'Head'}};
+const PIECE={gcab:5,gleg:4,ggun:3,ghull:2,cheart:7,cface:6,chand:5,cfore:4,cbody:2,rhead:6,rseg:4}; // which one the cursor means where two of them overlap
 // what Counterweight does: a ring of broken floor round you
 function ownQuake(p,d){fx.ring(p.x,p.y+4,58,'#d8d2bb');fx.dust(p.x,p.y+4,14);fx.shake(3);circleTiles(p.x,p.y,30,1,1);for(const e of S.E)if(mean(e)&&gapTo(e,p)<56+FOES[e.k].r)hurtFoe(e,d,{from:p,sk:1,kb:90,stun:.3})}
 const giantNow=()=>S.E.find(e=>FOES[e.k].giant&&!e.dead),partsOf=G=>S.E.filter(e=>e.own===G.id&&!e.dead),ownerOf=e=>S.E.find(q=>q.id===e.own&&!q.dead);
@@ -95,9 +96,9 @@ function standBack(G,p){for(const k of['bolt','hit','shot','cast','cut','load','
 // the light comes on: its name, one frame in black and white and the first beat of its music, all at once
 function reveal(G){G.met=1;const[x,y]=GIANTS[G.k].lamp(G);bossIntro(FOES[G.k],S.trg);fx.stop(.17);fx.punch(.07);if(!still)impact={x,y,a:.35,e:G,t:0,im:null}}
 function giantComes(k){const c=mid(AR),G=foe(k,c.x,c.y-34,S.tier*12+S.zone*4+5);Object.assign(G,{id:++S.id,dir:PI/2,st:'enter',n:0,ph:0,wait:1.6,open:0});S.E.push(G);GIANTS[k].make(G);return G}
-// what a hit on a section is worth
+// what a hit on a section is worth. One blow across a whole row of pieces (`many`) counts in full only on the first
 function sectSpot(e){const G=ownerOf(e),K=SECT[e.k];if(!G)return null;if(K.tag)return{m:G.open>0?K.open:1,tag:G.open>0?K.tag:''};if(e.stuck)return{m:1.4,tag:'Open'};return K.plate&&e.hp>e.mx*.67?{m:K.plate}:null}
-function sectionHurt(e,d,o){const G=ownerOf(e),K=SECT[e.k];if(!G||G.st==='open')return;if(K.hp<1)d=max(0,d+min(0,e.hp));else e.hp=e.mx;const again=G.tk===mine&&G.tp!==e.id&&o.z===undefined;if(!again){G.tk=mine;G.tp=e.id}G.hp-=d*K.take*(again?.35:1);G.hc=S.time;const q=e.hp/e.mx,s=q>.67?0:q>.34?1:2;
+function sectionHurt(e,d,o){const G=ownerOf(e),K=SECT[e.k];if(!G||G.st==='open')return;if(K.hp<1)d=max(0,d+min(0,e.hp));else e.hp=e.mx;const again=o.z===undefined&&G.tp!==e.id&&mine-G.tk<(K.many?.1:1e-9);if(!again){G.tk=mine;G.tp=e.id}else if(K.many)e.hp+=d*(1-K.many);G.hp-=d*K.take*(again?.35:1);G.hc=S.time;const q=e.hp/e.mx,s=q>.67?0:q>.34?1:2;
  if(s>(e.crk||0)&&e.hp>0&&K.hp<1){e.crk=s;GIANTS[G.k].crack?.(G,e)}
  if(e.hp<=0&&!e.dead){e.dead=1;G.hp-=G.mx*(K.bust||0);GIANTS[G.k].bust(G,e,o)}
  if(G.hp<=0)giantOpens(G)}
