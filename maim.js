@@ -1,6 +1,11 @@
 // ===== MAIMED: what a boss does once its arms are off. It kicks, it jumps on you, and with nothing left to stand on it throws its whole body around the room =====
 const MAIM={wind:.74,again:.5,crouch:.52,rise:.3,hang:.62,aim:.34,fall:.13,high:86,r:32,lie:1.9,hop:.44,hopV:158,hopUp:24,hops:6};
 const TORN=[.8,.58,.38,.18]; // how much health is left each time it is torn open and you can get your hands in
+// two limbs a stagger, no more: after that a boss or a named machine keeps what it has left until it has been up and fighting again
+const GRIP={most:2,rest:4,gap:5,hull:.1}; // limbs per stagger, seconds a named machine must stay on its feet before the count starts over, seconds between two times a boss is torn open, and how much of a named machine's hull goes with a limb
+const sturdy=e=>!!(FOES[e.k].boss||e.mini),clenched=e=>sturdy(e)&&(e.rp||0)>=GRIP.most;
+function clench(e){if(S.time-(e.lkT??-9)<.9)return;e.lkT=S.time;fx.num(e.x,e.y-58,'Joints locked','#cfd6d0');fx.sparks(e.x,e.y-18,-PI/2,8);snd('clank')}
+const clenchBy=()=>S.E.find(e=>clenched(e)&&!e.dead&&(FOES[e.k].boss?e.st==='daze':e.stun>0)&&hypot(e.x-S.p.x,e.y-S.p.y)<FOES[e.k].r+26);
 const armless=e=>!!e.lost&&lost(e,'L')&&lost(e,'R'),legsOf=e=>mechOf(e).lw?2-legsLost(e):0;
 // what can come off it next: arms, then legs, and its head only at the very end
 function nextOff(e){const has=L=>L.filter(s=>!lost(e,s)),a=has(['R','L']);if(a.length)return a;const l=mechOf(e).lw?has(['r','l']):[];return l.length?l:e.hp<e.mx*.25?has(['H']):[]}

@@ -141,7 +141,7 @@ function cast(k){const p=S.p,r=rk(k),s=SKILLS[k];if(!r||p.over||locked()||rip||c
 const HEART={reach:70,keep:1.5,wait:45};let heartT=0; // how far off you can take it (pixels), how long a press is remembered, how long the giant lies there for you (both in seconds)
 const heartOf=()=>S.props.find(o=>o.k==='core'&&!o.done),heartBy=()=>{const o=heartOf();return o&&hypot(o.x-S.p.x,o.y-S.p.y)<HEART.reach?o:undefined};
 const near=()=>heartBy()||S.props.find(o=>!o.done&&!o.quiet&&o.q!=='dog'&&hypot(o.x-S.p.x,o.y-S.p.y)<24)||(S.zone===TOWN?someone():undefined);
-function use(){if(giantNow()?.st==='open'&&(!heartOf()||heartBy()&&(locked()||rip))){heartT=mine+HEART.keep;return}const o=near(),t=ripTarget();if(t){startRip(t);return}if(!o||S.p.over)return;
+function use(){if(giantNow()?.st==='open'&&(!heartOf()||heartBy()&&(locked()||rip))){heartT=mine+HEART.keep;return}const o=near(),t=ripTarget();if(t){startRip(t);return}if(!o&&!rip&&!S.p.over){const e=clenchBy();if(e)clench(e)}if(!o||S.p.over)return;
  if(o.k==='depot'){openPanel('shop');return}if(o.k==='talk'){speak(o.who);return}if(o.k==='sign'){readSign(o.id);return}if(o.k==='find'){takeFind(o);return}if(o.k==='ride'){snd('valve');leaveTown();return}
  if(o.k==='core'){const G=ownerOf({own:o.g});if(G){heartT=0;o.done=1;take({k:'pull',T:1.25,g:G.id});snd('servo');snd('growl')}return}
  if(o.k==='chest'){o.done=1;const l=S.p.lvl;for(let k=0;k<(o.vault?3:1);k++)dropItem(mkItem(l+(o.vault?1:0),o.vault?.3:.12),o.x,o.y);scrap(o.x,o.y,o.vault?40+l*6:12+l*2);if(o.vault)tapeUp();snd('chest');fx.puff(o.x,o.y,4)}
@@ -332,7 +332,7 @@ function bossStep(e,dt,d,to,pw,p=S.p){
  if(mad&&!e.mad){e.mad=1;fx.ring(e.x,e.y,70,'#ff4d3a');fx.shake(8);fx.puff(e.x,e.y,20);snd('growl');toast(f.name+' goes berserk','boss')}
  if(mad&&random()<dt*14)fx.smoke(e.x+rr(-10,10),e.y-10);
  if(e.st==='intro'){if(e.tm<0)rest(.3);return}
- if(e.st!=='daze')e.flat=0;if(e.st==='rest'&&e.hp<e.mx*(TORN[e.brk||0]??-1)){e.brk=(e.brk||0)+1;e.up=0;e.st='daze';e.tm=3;e.n=0;fx.blood(e.x,e.y,random()*6,50,24);fx.shake(7);snd('growl');{const s=ripPart(e);pullTip=toast(f.name+(s?` is torn open. Get in and pull its ${partName(e,s)} off`+btnTip('use').replace('  ',' '):' is torn open. Hit it while it is down'),'boss')}return}
+ if(e.st==='daze')e.dzT=S.time;else e.flat=e.rp=0;if(e.st==='rest'&&e.hp<e.mx*(TORN[e.brk||0]??-1)&&S.time-(e.dzT??-99)>GRIP.gap){e.brk=(e.brk||0)+1;e.up=0;e.st='daze';e.tm=3;e.n=0;fx.blood(e.x,e.y,random()*6,50,24);fx.shake(7);snd('growl');{const s=ripPart(e);pullTip=toast(f.name+(s?` is torn open. Get in and pull its ${partName(e,s)} off`+btnTip('use').replace('  ',' '):' is torn open. Hit it while it is down'),'boss')}return}
  if(e.st==='daze'&&e.k!=='foreman'){if(e.tm<0)rest(.3);return}
  if(FLESH[e.k]){chairStep(e,dt,d,to,pw,p,sp,mad,go,rest);return}
  if(armless(e)&&maimStep(e,dt,d,to,pw,sp,mad,go,rest))return;

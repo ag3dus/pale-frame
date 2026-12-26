@@ -43,7 +43,7 @@ const MINI={hp:4.6,dmg:1.12,scrap:5,wave:[150,105],brood:7}; // how much more hu
 function big(id,x,y,l){const m=MINIS[id],e=foe(m.k,x,y,l,'','g');e.mini=id;e.hp=e.mx=round(e.hp*MINI.hp);e.dir=PI/2;return e}
 const miniNow=()=>S.E.find(e=>e.mini&&!e.dead&&(e.st!=='idle'&&hypot(e.x-S.p.x,e.y-S.p.y)<260));
 // once a tick, while it is awake
-function miniStep(e,dt,d){const m=MINIS[e.mini];if(!e.met){e.met=1;card(m.n,m.line,2.4,true);snd('growl');scream(.6,0,1.4)}
+function miniStep(e,dt,d){const m=MINIS[e.mini];if(e.rp&&rip?.e!==e&&(e.rq=(e.rq||0)+dt)>GRIP.rest)e.rp=e.rq=0;if(!e.met){e.met=1;card(m.n,m.line,2.4,true);snd('growl');scream(.6,0,1.4)}
  if(m.trick==='brood'&&e.st==='walk'&&(e.lit=(e.lit??3)-dt)<0){e.lit=MINI.brood;if(S.E.filter(o=>o.brd===e.mini&&!o.dead).length<4)for(const s of[-1,1]){const a=e.dir+PI+s*.6,x=e.x+cos(a)*16,y=e.y+sin(a)*12;if(blocked(x,y,4))continue;const q=foe('tick',x,y,max(1,e.lvl-2));q.st='walk';q.brd=e.mini;S.E.push(q);fx.blood(x,y,a,6,4);snd('tear')}}
  if(m.trick==='rush'&&e.st==='rest'&&e.was==='run'){e.rn=(e.rn||0)+1;if(e.rn%3){e.st='aim';e.tm=.5;e.wait=.4}}
  if(m.trick==='again'&&FLESH[e.k]){if(e.st==='walk'&&e.was==='rest'&&(e.ag=(e.ag||0)+1)%2)e.wait=0}

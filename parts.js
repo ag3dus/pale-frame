@@ -104,23 +104,23 @@ function aimedPart(e){if(gpOn)return lockE===e&&lockS&&!lost(e,lockS)?lockS:null
  const side=(a,b)=>{const l=[a,b].filter(s=>!lost(e,s));return l.length?l.sort((p,q)=>abs(stump(e,p)[0]-e.x-x)-abs(stump(e,q)[0]-e.x-x))[0]:null};if(boss){const N=nextOff(e);return N[0]==='H'?'H':N.length?side(...(N[0]==='L'||N[0]==='R'?['L','R']:['l','r'])):null}return !lost(e,'H')&&onHead(e)?'H':up<o.ll*.85?side('l','r'):side('L','R')}
 const NEED={H:1.1,L:.6,R:.6,l:.6,r:.6}; // damage to one part, as a share of the hull, before it goes
 function wound(e,d,o){ // each part takes its own damage, apart from hull; blades take parts off clean, hammers just ruin them
- if(!LIMBS(e)||o.quiet)return;const boss=FOES[e.k].boss,t=d*(o.tear||.4)*(1+D.tear),left=(boss?nextOff(e).filter(s=>s!=='H'):['L','R','l','r',...(e.hp<e.mx*.5?['H']:[])]).filter(s=>!lost(e,s));let s=o.env||o.blast?null:o.part!==undefined?o.part:aimedPart(e);if(s&&(lost(e,s)||boss&&s==='H'))s=null;
+ if(!LIMBS(e)||o.quiet||clenched(e))return;const boss=FOES[e.k].boss,t=d*(o.tear||.4)*(1+D.tear),left=(boss?nextOff(e).filter(s=>s!=='H'):['L','R','l','r',...(e.hp<e.mx*.5?['H']:[])]).filter(s=>!lost(e,s));let s=o.env||o.blast?null:o.part!==undefined?o.part:aimedPart(e);if(s&&(lost(e,s)||boss&&s==='H'))s=null;
  if(!s){if(!e.lim||lost(e,e.lim))e.lim=left.length?pick(left):null;s=e.lim}if(!s)return;
  const w=e.pw||(e.pw={});w[s]=(w[s]||0)+t;if(w[s]>e.mx*(boss?.3:NEED[s])){w[s]=0;sever(e,s,(o.tear||0)<.8?'crush':'cut',o.from)}}
 function dropPart(e,slot,rar,a){if(!PARTS[slot][e.k])slot='arm';if(!PARTS[slot][e.k])return;S.items.push({k:'item',it:mkPart(slot,skin(e).replace('~g','~b'),e.lvl,rar),x:e.x,y:e.y,t:.55,vx:cos(a)*rr(40,80),vy:sin(a)*rr(30,60)})}
-function sever(e,s,how,from){if(lost(e,s))return;const[x,y]=stump(e,s);e.lost=(e.lost||'')+s;e.lim=null;pullTip?.remove?.();pullTip=null;e.bl=how==='rip'?3.2:2.4;e.bs=s;const boss=FOES[e.k].boss,a=from?atan2(e.y-from.y,e.x-from.x):random()*6.3,slot=slotOf(s);
+function sever(e,s,how,from){if(lost(e,s))return;const[x,y]=stump(e,s);e.lost=(e.lost||'')+s;e.lim=null;if(s!=='H'&&sturdy(e)){e.rp=(e.rp||0)+1;e.rq=0;if(e.rp===GRIP.most&&!e.dead)clench(e)}pullTip?.remove?.();pullTip=null;e.bl=how==='rip'?3.2:2.4;e.bs=s;const boss=FOES[e.k].boss,a=from?atan2(e.y-from.y,e.x-from.x):random()*6.3,slot=slotOf(s);
  fx.blood(x,e.y,a,how==='rip'?46:s==='H'?44:30,e.y-y);fx.blood(x,e.y,a+PI,10,e.y-y);snd('tear');fx.stop(.06);fx.punch(.03);if(!boss)e.stun=max(e.stun,slot==='leg'?.9:.5);
  if((how==='rip'||boss||how==='cut'&&random()<.4)&&!(boss&&slot==='leg'&&lost(e,'l')&&lost(e,'r')))dropPart(e,slot,boss?how==='rip'?3:2:min(3,(e.el?1:0)+(how==='rip'?1:0)+(random()<.18?1:0)),a);else fx.gib(x,e.y,e.y-y,slot,skin(e),a);
  if(s==='H'||how==='rip')fx.num(e.x,e.y-34,s==='H'?'Head off':'Ripped off','#e8b45a');S.p.torn=(S.p.torn||0)+1;job('limbs');
  if(s==='H'&&!boss){e.hp=0;if(!e.dead)kill(e,{from})}}
 let rip=null; // {e, s, t} while the hero has hold of a machine
 // what your hands would take off it right now: the part under the cursor, or else whatever is left. The prompt and the rip both ask here, so it is never offered when there is nothing to take
-const ripPart=e=>{const ok=s=>s&&!lost(e,s)&&(!FOES[e.k].boss||nextOff(e).includes(s));return[aimedPart(e),'R','L','H','l','r'].find(ok)||''};
+const ripPart=e=>{const ok=s=>s&&!lost(e,s)&&(FOES[e.k].boss?nextOff(e).includes(s):!e.mini||s!=='H'||e.hp<e.mx*.25)&&(s==='H'||!clenched(e));return[aimedPart(e),'R','L','H','l','r'].find(ok)||''};
 const partName=(e,s)=>s==='H'?'head':slotOf(s)==='leg'?man(e)?'leg':'back leg':man(e)?'arm':'front leg';
 const canRip=e=>!e.dead&&!(e.ally>0)&&LIMBS(e)&&e.st!=='under'&&e.st!=='idle'&&(FOES[e.k].boss?e.st==='daze':e.stun>0||e.hp<e.mx*.35)&&!!ripPart(e);
 const ripTarget=()=>{if(rip||cut||S.p.over||locked()||heartBy())return null;let b=null,m=1e9;for(const e of S.E){if(!canRip(e))continue;const d=hypot(e.x-S.p.x,e.y-S.p.y);if(d<FOES[e.k].r+26&&d<m){m=d;b=e}}return b};
 function startRip(e){const s=ripPart(e);if(!s)return;const a=atan2(S.p.y-e.y,S.p.x-e.x);rip={e,s,t:0,a};if(S.p.camo)uncloak();S.p.sw=-1;S.p.dash=0;snd('servo');snd('growl')}
 function ripStep(dt){const p=S.p,{e,s}=rip,f=FOES[e.k];rip.t+=dt*D.rip;p.inv_t=max(p.inv_t,.25);p.face=rip.a+PI;const R=f.r+9,tx=e.x+cos(rip.a)*R,ty=e.y+sin(rip.a)*R*.8;move(p,(tx-p.x)*min(1,dt*16),(ty-p.y)*min(1,dt*16),4.5);
  if(!rip.done){if(e.dead){rip=null;return}if(f.boss)e.tm=max(e.tm,.6);else e.stun=max(e.stun,.3);if(random()<dt*30){const[x,y]=stump(e,s);fx.blood(x,e.y,rip.a+rr(-1,1),2,e.y-y)}fx.shake(1.5+rip.t*4)}
- if(rip.t>.42&&!rip.done){rip.done=1;p.hp=min(D.hp,p.hp+D.hp*.04);p.pr=min(D.pr,p.pr+12);sever(e,s,'rip',p);if(f.boss&&s==='H'&&!e.dead){e.hp=0;kill(e,{from:p})}if(!e.dead)hurtFoe(e,e.mx*(f.boss?.07:.25),{from:p,kb:200,env:1});fx.shake(8);fx.kick(p.face+PI,6);p.vx+=cos(rip.a)*150;p.vy+=sin(rip.a)*150}
+ if(rip.t>.42&&!rip.done){rip.done=1;p.hp=min(D.hp,p.hp+D.hp*.04);p.pr=min(D.pr,p.pr+12);sever(e,s,'rip',p);if(f.boss&&s==='H'&&!e.dead){e.hp=0;kill(e,{from:p})}if(!e.dead)hurtFoe(e,e.mx*(f.boss?.07:e.mini?GRIP.hull:.25),{from:p,kb:200,env:1});fx.shake(8);fx.kick(p.face+PI,6);p.vx+=cos(rip.a)*150;p.vy+=sin(rip.a)*150}
  if(rip.t>.6)rip=null}
