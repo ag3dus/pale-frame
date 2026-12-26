@@ -30,13 +30,13 @@ const powNow=p=>D.dmg*D.skill*(p.pow||1);
 // Rapid: the longer you hold it the faster it comes, off one hand and then the other, both held out and steady
 function rapidStep(p,dt){const R=RULES.rapid;if(!sparking())return;p.spool=min(1,(p.spool||0)+dt/R.up_);if(p.zt>0)return;want.bolt=0;if(p.sw>=0&&D.w.kind!=='gun')armsDown();const n=p.bn=(p.bn||0)+1,a=p.face,h=boltHand(n%2),t=inLine(R.range),far=1+floor(p.spool*2.4)+rank('longarc');
  p.bq=.5;p.zt=mix(R.every[0],R.every[1],p.spool);hold(p,'boltS',.24);snd('zip');fx.kick(a+PI,.5);
- if(t.e){chain(h,t.e,powNow(p)*(R.dmg+R.up*(p.sk.arc||1)),far,{part:t.part,kb:3,tick:1,nc:n%R.charge?1:0},.7);p.pr=min(D.pr,p.pr+R.gain);return}
+ if(t.e){chain(h,t.e,powNow(p)*(R.dmg+R.up*(rk('arc')||1)),far,{part:t.part,kb:3,tick:1,nc:n%R.charge?1:0},.7);p.pr=min(D.pr,p.pr+R.gain);return}
  bolts.push({P:[h,{x:t.x+rr(-4,4),y:t.y+rr(-4,4),g:1}],t:.13,w:.7,f:1});if(t.i!==undefined)hurtTile(t.i,t.j,.45,1);if(n%2)fx.sparks(t.x,t.y-6,a+PI,2);wet(t.x,t.y)}
 // Power: it gathers between your hands for as long as you hold it, and goes when you let go. gath = how much is in there
 function powerStep(p,dt){const P=RULES.power;if(p.zt>0)return;const g_=p.gath||0;if(sparking()||g_>0&&g_<P.least){want.bolt=0;if(p.sw>=0&&D.w.kind!=='gun')armsDown();if(!g_)snd('gather');p.gath=min(1,g_+dt/P.t);p.bw=1;hold(p,'boltP',.2);if(p.gath>=1&&g_<1){snd('full');fx.shake(1.2)}
   const f=freeHand(),a=handSpot(f??0),b=handSpot(f??-1),q=p.gath;if(random()<dt*(8+26*q)){const w=random()*6.3,m=f===null&&random()<.5;fx.arc(p.x+a[0],p.y+a[1],p.x+(m?b[0]:a[0]+cos(w)*(5+9*q)),p.y+(m?b[1]:a[1]+sin(w)*(5+7*q)),1)}return}
  if(!g_)return;p.gath=0;p.bw=0;p.zt=mix(.24,P.rest,g_);hold(p,'boltP',p.zt+.08);powerBolt(p,g_)}
-function powerBolt(p,q){const P=RULES.power,r=p.sk.arc||1,full=q>=1,R=mix(110,P.range,q),t=inLine(R),b=t.e?atan2(t.e.y-p.y,t.e.x-p.x):p.face,h=boltHand(2),d=powNow(p)*mix(P.dmg[0],P.dmg[1]+P.up*r,q**1.5),c=cos(b),s=sin(b),up=t.e?.hi?t.e:null;let len=0,left=full?3:0,hit=null;
+function powerBolt(p,q){const P=RULES.power,r=rk('arc')||1,full=q>=1,R=mix(110,P.range,q),t=inLine(R),b=t.e?atan2(t.e.y-p.y,t.e.x-p.x):p.face,h=boltHand(2),d=powNow(p)*mix(P.dmg[0],P.dmg[1]+P.up*r,q**1.5),c=cos(b),s=sin(b),up=t.e?.hi?t.e:null;let len=0,left=full?3:0,hit=null;
  if(!up)while(len<R){const i=floor((p.x+c*len)/T),j=floor((p.y+s*len)/T);if(solid(i,j)){const k=j*W+i;if(hit!==k){hit=k;hurtTile(i,j,full?6:1.5,1)}if(solid(i,j)||--left<0)break}len+=4}
  const l=up?[up]:S.E.filter(e=>{if(!mean(e))return false;const dx=e.x-p.x,dy=e.y-p.y,al=dx*c+dy*s;return al>0&&al<len+8&&abs(dy*c-dx*s)<FOES[e.k].r+(full?9:5)});if(t.e&&!l.includes(t.e))l.push(t.e);if(!full&&l.length>1){l.sort((x,y)=>gapTo(x,p)-gapTo(y,p));l.length=1+floor(q*2)}
  for(const e of l){hurtFoe(e,d*(e===t.e?1:.8),{from:p,sk:1,steam:1,heavy:q>.6?1:0,kb:mix(14,190,q),stun:full?.9:.35*q,tear:.5+.8*q,...(e===t.e?{part:t.part}:{})});if(full&&!e.dead)charge(e);if(onFloor(e))wet(e.x,e.y)}
@@ -73,15 +73,15 @@ Object.assign(DEV,{
  again(o,dt){if((o.t-=dt)>0)return true;const e=o.e,p=S.p;if(e.dead||!aimable(e))return false;const a=atan2(p.y-e.y,p.x-e.x)+PI+rr(-.5,.5),x=e.x+cos(a)*15,y=e.y+sin(a)*13;ghosts.push({x,y,t:.2,f:cos(a+PI)<0,d:facing(a+PI),n:floor(mine*24)%WALK});slit(e,a,16);hurtFoe(e,o.d,{from:{x,y},me:1,sk:1,echo:1,tear:.5});return false}});
 
 // ---- the Runner: three gears ----
-const momGear=()=>{const p=S.p,M=RULES.mom.at;return!isA('runner')?0:p.slip>0&&went('slip','red')?3:(p.mom||0)>=M[2]?3:p.mom>=M[1]?2:p.mom>=M[0]?1:0};
+const momGear=()=>{const p=S.p,k=1-tr('shift')/100,M=RULES.mom.at.map(a=>a*k);return!isA('runner')?0:p.slip>0&&went('slip','red')?3:(p.mom||0)>=M[2]?3:p.mom>=M[1]?2:p.mom>=M[0]?1:0};
 const shiftUp=n=>{const p=S.p;p.mom=min(1,(p.mom||0)+n)};
 const flow=()=>isA('runner')?.45+1.75*(S.p.mom||0):1; // speed is what charges a Runner
 function momStep(dt,m){const p=S.p,R=RULES.mom,was=p.gr||0;if(p.slip>0&&went('slip','red'))p.mom=1;else if(m>.2&&!(p.fx>0)&&!(p.kt>0)&&!(p.gd>0))shiftUp(dt/R.up*(p.run>0?1.7:1));else if(!(p.sw>=0)&&!doing&&!(p.dash>0))p.mom=max(0,(p.mom||0)-dt/R.down*(1-.25*rank('feet')));
- p.stT=max(0,(p.stT||0)-dt);const n=p.gr=momGear();if(n>was)snd('shift',n);if(n>2&&m>.2&&(p.tgT=(p.tgT||0)-dt)<=0){p.tgT=.06;fx.ghost(p)}
+ p.stT=max(0,(p.stT||0)-dt);const n=p.gr=momGear();if(n>was){snd('shift',n);if(n>2)overtaken()}if(n>2&&m>.2&&(p.tgT=(p.tgT||0)-dt)<=0){p.tgT=.06;fx.ghost(p)}
  if(p.dash>0&&n>1)for(const e of S.E)if(mean(e)&&gapTo(e,p)<FOES[e.k].r+9&&e.dby!==p.dashN){e.dby=p.dashN;hurtFoe(e,D.dmg*D.melK*(R.drive+.5*rank('driveby')),{from:p,sk:1,tear:1.2});slit(e,p.da,18);snd('hit')}
  if(p.back&&!(p.slip>0))takeBack()}
 // it swung, and you were already gone
-function cleanMiss(e){const p=S.p;if(!isA('runner')||p.missN===p.dashN||p.dash<PACE.roll.t-.22)return;p.missN=p.dashN;shiftUp(RULES.mom.miss);p.sta=min(D.sta,p.sta+PACE.roll.cost*D.roll);p.dw=0;fx.num(p.x,p.y-46,'Clean miss','#ffb27a');snd('draw_');fx.stop(.05);if(!still)fx.slow(.28);
+function cleanMiss(e){const p=S.p;if(!isA('runner')||p.missN===p.dashN||p.dash<PACE.roll.t-.22)return;p.missN=p.dashN;shiftUp(RULES.mom.miss);p.sta=min(D.sta,p.sta+PACE.roll.cost*D.roll);p.dw=0;if(tr('fly'))p.pr=min(D.pr,p.pr+tr('fly'));fx.num(p.x,p.y-46,'Clean miss','#ffb27a');snd('draw_');fx.stop(.05);if(!still)fx.slow(.28);
  if(FOES[e?.k]&&!e.dead){e.op=max(e.op||0,FOES[e.k].boss?1:1.4);if(!FOES[e.k].boss)e.stun=max(e.stun||0,.8)}}
 // back to where you were when it began
 function takeBack(){const p=S.p,b=p.back;p.back=null;if(!b||b.z!==S.zone)return;if(b.b===S.boss&&!blocked(b.x,b.y,4)){for(let k=0;k<9;k++)ghosts.push({x:mix(p.x,b.x,k/8),y:mix(p.y,b.y,k/8),t:.1+k*.025,f:cos(heroQ??p.face)<0,d:facing(heroQ??p.face),n:(24-k*2)%WALK});p.x=b.x;p.y=b.y;p.ux=p.uy=p.vx=p.vy=0}p.hp=max(p.hp,b.hp);p.inv_t=max(p.inv_t,.6);p.fx=0;fx.puff(p.x,p.y-8,5);snd('uncloak')}
@@ -140,7 +140,7 @@ const TAILS={mortar:{cluster(p,r){const b=S.booms[S.booms.length-1];b.split=b.d*
 function shellAfter(b){if(b.split)for(let k=0;k<5;k++){const a=k/5*6.283+.4,q=rr(28,42);S.booms.push({x:b.x+cos(a)*q,y:b.y+sin(a)*q*.85,sx:b.x,sy:b.y,t:.36+k*.05,t0:.36+k*.05,r:21,d:b.split,b:2,mine:1,sk:1})}if(b.live)cloud(b.x,b.y,34,5,b.live,0)}
 // a blow that found nothing because you were in the middle of a dodge
 function slipped(by){const p=S.p;if(p.ov>0&&went('over','calm')&&p.calmN!==p.dashN){p.calmN=p.dashN;p.ov+=1.5;fx.num(p.x,p.y-46,'Longer','#ffb35c')}cleanMiss(by)}
-const onCatch=()=>{const p=S.p;if(p.ov>0&&went('over','calm')){p.ov+=1.5;fx.num(p.x,p.y-46,'Longer','#ffb35c')}};
+const onCatch=()=>{const p=S.p;if(tr('pulse'))p.pr=min(D.pr,p.pr+tr('pulse'));if(p.ov>0&&went('over','calm')){p.ov+=1.5;fx.num(p.x,p.y-46,'Longer','#ffb35c')}};
 // the machine you hold in front of you
 let shieldE=null; // {e, t, d}
 const shielded=()=>!!shieldE&&!shieldE.e.dead;
@@ -150,14 +150,14 @@ const stuckIn=()=>devs().find(o=>o.k==='blade'&&o.in_&&!o.in_.dead);
 // a second press while the first is still going. true = that was all of it
 function pressAgain(k){const p=S.p;
  if(k==='haul'&&shieldE){throwIt();return true}
- if(k==='hurlblade'){const o=stuckIn();if(!o)return false;const e=o.in_,r=p.sk.hurlblade,R=FOES[e.k].r+13,a=atan2(e.y-p.y,e.x-p.x);let x=e.x-cos(a)*R,y=e.y-sin(a)*R;if(blocked(x,y,4.5)){x=p.x;y=p.y}for(let q=0;q<7;q++)ghosts.push({x:mix(p.x,x,q/7),y:mix(p.y,y,q/7),t:.1+q*.02,f:cos(a)<0,d:facing(a),n:q*2%WALK});p.x=x;p.y=y;p.ux=p.uy=0;p.inv_t=max(p.inv_t,.4);recall(1);take({k:'behind',T:.42,e,a,d:powNow(p)*(2+.45*r)});snd('dash');return true}
+ if(k==='hurlblade'){const o=stuckIn();if(!o)return false;const e=o.in_,r=rk('hurlblade'),R=FOES[e.k].r+13,a=atan2(e.y-p.y,e.x-p.x);let x=e.x-cos(a)*R,y=e.y-sin(a)*R;if(blocked(x,y,4.5)){x=p.x;y=p.y}for(let q=0;q<7;q++)ghosts.push({x:mix(p.x,x,q/7),y:mix(p.y,y,q/7),t:.1+q*.02,f:cos(a)<0,d:facing(a),n:q*2%WALK});p.x=x;p.y=y;p.ux=p.uy=0;p.inv_t=max(p.inv_t,.4);recall(1);take({k:'behind',T:.42,e,a,d:powNow(p)*(2+.45*r)});snd('dash');return true}
  const o=lures[0];if(k==='decoy'&&o){if(went(k,'rig')){o.t=0;return true}if(went(k,'trade')){if(o.trT>mine||blocked(o.x,o.y,4))return true;o.trT=mine+.4;const x=p.x,y=p.y;p.x=o.x;p.y=o.y;o.x=x;o.y=y;p.ux=p.uy=0;p.veil=max(p.veil||0,.5);p.inv_t=max(p.inv_t,.3);fx.puff(p.x,p.y-8,4);fx.puff(x,y-8,4);snd('cloak');return true}}
  return false}
 // what the four rules above need every tick, and on every hit
 function wayStep(dt){const p=S.p;shieldStep(dt);if(p.dig>0&&went('digin','back'))turnShots(p.x,p.y,19,D.dmg*2);if(p.camo&&went('camo','blink')&&(p.camoT=(p.camoT??1)-dt)<=0)uncloak()}
-function wayLanded(e,d,o,hand){const p=S.p;if(p.ov>0&&hand&&went('over','blood'))p.hp=min(D.hp,p.hp+D.hp*.015);if(e.hp<=0){if(p.dump>0&&went('dump','walk'))p.dump=min(3,p.dump+.5);if((o.un||p.amb>0)&&went('camo','blink')&&!p.camo){p.camo=1;p.camoT=2.4+.3*p.sk.camo;p.amb=0;hold(p,'cloak',.2);snd('cloak')}}}
+function wayLanded(e,d,o,hand){const p=S.p;if(p.ov>0&&hand&&went('over','blood'))p.hp=min(D.hp,p.hp+D.hp*.015);if(e.hp<=0){if(p.dump>0&&went('dump','walk'))p.dump=min(3,p.dump+.5);if((o.un||p.amb>0)&&went('camo','blink')&&!p.camo){p.camo=1;p.camoT=2.4+.3*rk('camo');p.amb=0;hold(p,'cloak',.2);snd('cloak')}}}
 // it hit you while you were dug in
-function payBlow(by){const p=S.p;if(!(p.dig>0)||!went('digin','back')||!FOES[by.k]||FOES[by.k].giant)return;hurtFoe(by,powNow(p)*(.8+.2*p.sk.digin),{from:p,sk:1,heavy:1,kb:150,stun:.6});snd('clank')}
+function payBlow(by){const p=S.p;if(!(p.dig>0)||!went('digin','back')||!FOES[by.k]||FOES[by.k].giant)return;hurtFoe(by,powNow(p)*(.8+.2*rk('digin')),{from:p,sk:1,heavy:1,kb:150,stun:.6});snd('clank')}
 
 Object.assign(FORKS,{
  lance:{nail(p,r,a,d){for(const q of[0,-.2,.2])spikeOut(p,a+q,d*(1.1+.28*r),150,2+r,{off:q,stun:1.2+.1*r,kb:10});fx.shake(5);fx.kick(a+PI,5);fx.stop(.05);snd('lance');p.vx-=cos(a)*110;p.vy-=sin(a)*110;hold(p,'palm',.3)},
@@ -205,4 +205,4 @@ wrap_(DEV,'chaff',(was,o,dt)=>{const r=was(o,dt);if(!r||o.u<1)return r;if(o.carr
 wrap_(DO,'whirl',(was,o,p,dt)=>{if(o.pull)for(const e of S.E)if(mean(e)&&!FOES[e.k].boss){const d=gapTo(e,p);if(d<88&&d>16){const a=atan2(p.y-e.y,p.x-e.x),v=95*dt/sqrt(max(.6,FOES[e.k].mass));move(e,cos(a)*v,sin(a)*v,FOES[e.k].r);if(random()<dt*6)fx.dust(e.x,e.y+3,1)}}if(o.wall)turnShots(p.x,p.y,36,D.dmg*1.4);was(o,p,dt)});
 wrap_(DO,'behind',(was,o,p,dt)=>{was(o,p,dt);const e=o.e;if(o.cut&&o.deep){o.deep=0;const s=!e.dead&&!FOES[e.k].boss&&LIMBS(e)&&['R','L'].find(q=>!lost(e,q));if(s){sever(e,s,'rip',p);fx.shake(7);fx.stop(.08)}}
  if(o.cut&&o.more>0&&o.t>.26&&e.dead){const q=seek(150);if(q){const m=o.more-1,d=o.d;p.casts=(p.casts||0)+1;CAST.behind(p,1,p.face,0);doing.d=d;doing.more=m}}});
-function dropAfter(x,y,a,R,d){const p=S.p,r=p.sk.drop||1;if(went('drop','fault'))devs().push({k:'fault',own:1,x,y,x0:x,y0:y,a,n:12,L:170+10*r,d:d*(1.7+.45*r),got:[]});if(went('drop','after'))devs().push({k:'shocks',own:1,x,y,R,n:2,t:.36,d:d*(2.3+.6*r)*.5})}
+function dropAfter(x,y,a,R,d){const p=S.p,r=rk('drop')||1;if(went('drop','fault'))devs().push({k:'fault',own:1,x,y,x0:x,y0:y,a,n:12,L:170+10*r,d:d*(1.7+.45*r),got:[]});if(went('drop','after'))devs().push({k:'shocks',own:1,x,y,R,n:2,t:.36,d:d*(2.3+.6*r)*.5})}

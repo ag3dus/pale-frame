@@ -128,3 +128,5 @@ body.pad #hud #pad{display:none}@media(pointer:coarse){body.pad #dock{bottom:max
 /* the two ways a skill can go */
 #pb .wh3{margin:14px 0 6px;font-size:14px;color:var(--soft)}.wys{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.wys button{display:block;text-align:left;padding:10px 12px;min-height:0;height:auto;background:var(--pit);line-height:1.25}.wys b{display:block;font-size:16px;margin-bottom:3px}.wys span{font-size:13px;color:var(--soft);display:block}.wys button:disabled{opacity:.55}.wys .go_{box-shadow:inset 0 0 0 2px var(--hot)}#panel .wys .on{background:var(--bone);outline:3px solid var(--ink);opacity:1}.nd.fork:after{content:'';position:absolute;top:6px;right:6px;width:10px;height:10px;background:var(--hot);transform:rotate(45deg)}
 #cls.gears .bar{position:relative}#cls.gears .bar:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0000 30%,#0b0c08 30% 31.5%,#0000 31.5% 62%,#0b0c08 62% 63.5%,#0000 63.5% 92%,#0b0c08 92% 93.5%,#0000 93.5%)}
+
+#pb .det p.for{color:var(--c,var(--soft));font-weight:600;margin:6px 0}.hd.top small{color:var(--soft)}

@@ -32,12 +32,14 @@ function mkYoke(lvl,rar){const it={id:++S.id,slot:'back',name:'Outrigger',rar,lv
 const hasYoke=()=>[...Object.values(S.p.eq),...S.p.inv].some(i=>i?.slot==='back');
 function mkItem(lvl,luck=0,force){
  if(force){const it={id:++S.id,slot:force.slot,type:force.type,name:force.name,rar:3,lvl,uniq:force.uniq,text:force.text,aff:[]};finish(it,2);return it}
- const r=random()-luck-(D.luck||0),rar=r<.05?3:r<.2?2:r<.52?1:0,slot=lvl>2&&random()<.06?'back':pick(['weapon','weapon','plating','boiler','module']),it={id:++S.id,slot,rar,lvl,aff:[]};
+ const r=random()-luck-(D.luck||0),rar=r<.05?3:r<.2?2:r<.52?1:0,slot=lvl>2&&random()<.06?'back':pick(['weapon','weapon','plating','boiler','module']);if(S.p.cls&&slot!=='back'&&random()<ISSUE.share)return mkIssue(S.p.cls,lvl,slot,slot==='module'?max(1,rar):rar);const it={id:++S.id,slot,rar,lvl,aff:[]};
  if(slot==='weapon'){it.type=pick(random()<.45?MELEE:GUNS);it.name=WEAPONS[it.type].name}else it.name=slot==='back'?'Outrigger':pick(BASES[slot]);
  if(slot==='module'&&!rar)it.rar=1;finish(it,RAR[it.rar].a);
- it.name=[['Worn','Yard','Spare'],['Machined','Certified','Trued'],['Prototype','Test-bed','Unlisted'],['Oda\'s','Night Shift','Last-Run']][it.rar][it.id%3]+' '+it.name;return it}
-function finish(it,n){const m=RAR[it.rar].m*pow(it.lvl)*rr(.94,1.08);it.val=round(it.slot==='weapon'?10*m:it.slot==='plating'?30*m:it.slot==='boiler'?(8+it.lvl*2)*RAR[it.rar].m:it.slot==='back'?min(60,18+8*it.rar+it.lvl):0);
- const ks=Object.keys(AFFIX).sort(()=>random()-.5).slice(0,n);it.aff=ks.map(k=>[k,ri(AFFIX[k][1],AFFIX[k][2])])}
+ it.name=grade(it);return it}
+const grade=it=>[['Worn','Yard','Spare'],['Machined','Certified','Trued'],['Prototype','Test-bed','Unlisted'],['Oda\'s','Night Shift','Last-Run']][it.rar][it.id%3]+' '+it.name;
+// from = the bonuses to pick out of, or any of them
+function finish(it,n,from){const m=RAR[it.rar].m*pow(it.lvl)*rr(.94,1.08);it.val=round(it.slot==='weapon'?10*m:it.slot==='plating'?30*m:it.slot==='boiler'?(8+it.lvl*2)*RAR[it.rar].m:it.slot==='back'?min(60,18+8*it.rar+it.lvl):0);
+ const ks=[...new Set((from?[...from]:Object.keys(AFFIX)).sort(()=>random()-.5))].slice(0,n);it.aff=ks.map(k=>[k,ri(AFFIX[k][1],AFFIX[k][2])])}
 const worth=it=>round((8+it.lvl*4)*(1+it.rar*1.1));
 function scrap(x,y,n){n=round(n*D.scrap);for(let k=0;k<min(n,8);k++)S.items.push({k:'scrap',n:ceil(n/min(n,8)),x:x+rr(-7,7),y:y+rr(-7,7)})}
 function dropItem(it,x,y){S.items.push({k:'item',it,x:x+rr(-10,10),y:y+rr(-10,10),t:.5})}
@@ -62,7 +64,7 @@ function mark(x,y,r,t,d,o={}){S.marks.push({x,y,r,t,t0:t,d,...o})}
 // by = the machine whose blow this is, if it can be parried
 // Rounds fly at chest height, so one can cross your chest or head while its shadow is a little behind your feet. It counts where you see it touch you
 const grazes=s=>{const p=S.p,g=parryOpen()?5:0,y=s.y-p.y;return abs(s.x-p.x)<s.r+3.5+g&&y>-11-g&&y<s.r+4+g};
-function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&doing?.k==='iai'&&doing.t<.44){parryBlow(by);p.pf=0;doing.t=.44;doing.hot=1;return'p'}if(by&&parryOpen()&&facingIt(by.x,by.y)){parryBlow(by);return'p'}if(!soft&&p.inv_t>0||dbg.god||unveil()){if(!soft&&by&&p.dash>0)slipped(by);return}d*=D.guard*rr(.9,1.1);const raw=d,blocked=!soft&&p.gd>0&&facingIt(fx_,fy)&&block(d,fx_,fy,by,blast);if(blocked)d*=blocked;d=braced(d);if(by)payBlow(by);p.hp-=d;if(d>0)p.tly=0;if(duel&&p.hp<1)p.hp=1;if(!soft){grudge(raw,d);if(p.camo)uncloak();if(isA('runner'))p.mom=(p.mom||0)*.5}
+function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&doing?.k==='iai'&&doing.t<.44){parryBlow(by);p.pf=0;doing.t=.44;doing.hot=1;return'p'}if(by&&parryOpen()&&facingIt(by.x,by.y)){parryBlow(by);return'p'}if(!soft&&p.inv_t>0||dbg.god||unveil()){if(!soft&&by&&p.dash>0)slipped(by);return}d*=D.guard*rr(.9,1.1);const raw=d,blocked=!soft&&p.gd>0&&facingIt(fx_,fy)&&block(d,fx_,fy,by,blast);if(blocked)d*=blocked;d=padded(braced(d));if(by)payBlow(by);if(!soft)answered(by,!!blocked);p.hp-=d;if(d>0)p.tly=0;if(duel&&p.hp<1)p.hp=1;if(!soft){grudge(raw,d);if(p.camo)uncloak();if(isA('runner'))p.mom=(p.mom||0)*.5}
  if(p.hp<=0&&p.back){takeBack();if(inFocus)focusing(false);if(p.hp>0)return}
  if(p.hp<=0&&rank('last')&&!(p.lst>0)){const r=rank('last');p.hp=round(D.hp*(.15+.05*r));p.lst=120-30*r;p.inv_t=1.4;fx.slow(.5);fx.ring(p.x,p.y,34,'#ff7a2e');fx.shake(8);snd('valve');toast("Dead Man's Switch. That one should have killed you",'boss')}
  const firm=D.uniq.belt&&p.sw>=0&&!soft||p.pw&&p.sw>POWER.poise&&p.sw<POWER.hit+.1||standsFirm(); // deep in a power attack nothing knocks you out of it
@@ -118,10 +120,10 @@ function wake(e,alone){e.st='walk';if(FLESH[e.k]&&S.zone===3&&once('flesh'))hear
 
 // ---- hero actions ----
 function target(R){let b=R,t=null;for(const e of S.E){if(!mean(e))continue;const d=hypot(e.x-S.p.x,e.y-S.p.y);if(hidden(e)&&d>32)continue;if(d<b&&(d<40||sees(S.p,e))){b=d;t=e}}return t}
-function dropLand(){const p=S.p,r=p.sk.drop||1,a=p.face,w_=wayOf('drop'),R=(38+3*r)*(w_==='fault'?.8:1),x=p.x+cos(a)*8,y=p.y+sin(a)*8,d=D.dmg*D.skill*(p.pow||1);dropAfter(x,y,a,R,d);fx.crater(x,y,R*.6);fx.ring(x,y,R,'#fff');fx.ring(x,y,R*.6,'#d8d2bb');fx.dust(x,y,26);fx.shake(10);fx.stop(.11);fx.punch(.05);snd('boom');snd('slam');circleTiles(x,y,R,4,1);for(const e of S.E)if(mean(e)&&gapTo(e,{x,y})<R+FOES[e.k].r)hurtFoe(e,d*(2.3+.6*r)*(w_==='fault'?.7:w_?.75:1),{from:p,sk:1,kb:190,stun:.9,heavy:1})}
+function dropLand(){const p=S.p,r=rk('drop')||1,a=p.face,w_=wayOf('drop'),R=(38+3*r)*(w_==='fault'?.8:1),x=p.x+cos(a)*8,y=p.y+sin(a)*8,d=D.dmg*D.skill*(p.pow||1);dropAfter(x,y,a,R,d);fx.crater(x,y,R*.6);fx.ring(x,y,R,'#fff');fx.ring(x,y,R*.6,'#d8d2bb');fx.dust(x,y,26);fx.shake(10);fx.stop(.11);fx.punch(.05);snd('boom');snd('slam');circleTiles(x,y,R,4,1);for(const e of S.E)if(mean(e)&&gapTo(e,{x,y})<R+FOES[e.k].r)hurtFoe(e,d*(2.3+.6*r)*(w_==='fault'?.7:w_?.75:1),{from:p,sk:1,kb:190,stun:.9,heavy:1})}
 // pointing at a machine aims at the machine, pointing at a block aims at the block, anywhere else aims at chest height
 function aimAngle(p){const L=aimLock();if(L?.tx!==undefined&&hypot(L.tx-p.x,L.e.y-p.y)>5)return atan2(L.e.y-p.y,L.tx-p.x);if(L&&L.tx===undefined&&hypot(L.e.x-p.x,L.e.y-p.y)>5){const m=meetAt(L.e,p.x,p.y,frontGun()?.w.v);return atan2(m[1]-p.y,m[0]-p.x)}const x=aim.x+cam.x,y=aim.y+cam.y,z=solid(floor(x/T),floor(y/T))?0:AIMZ;return atan2(y+z-p.y,x-p.x)}
-function cast(k){const p=S.p,r=p.sk[k]||0,s=SKILLS[k];if(!r||p.over||locked()||rip||cut)return false;if(k==='camo'&&p.camo){uncloak();return true}if(k==='digin'&&p.dig>0){p.dig=0;digOut(p);return true}if(k==='slip'&&p.slip>0&&p.back){focusing(false);return true}if(pressAgain(k))return true;if((p.cd[k]||0)>0)return false;
+function cast(k){const p=S.p,r=rk(k),s=SKILLS[k];if(!r||p.over||locked()||rip||cut)return false;if(k==='camo'&&p.camo){uncloak();return true}if(k==='digin'&&p.dig>0){p.dig=0;digOut(p);return true}if(k==='slip'&&p.slip>0&&p.back){focusing(false);return true}if(pressAgain(k))return true;if((p.cd[k]||0)>0)return false;
  const no=CANT[k]?.();if(no){if(!(p.noT>mine)){p.noT=mine+.6;fx.num(p.x,p.y-46,no,'#d8a08a');snd('empty')}return false}if(p.pr<costOf(k)){say('low');snd('empty');fx.low();return false}
  p.pr-=costOf(k);p.cd[k]=cdOf(k);p.casts=(p.casts||0)+1;if(p.camo&&!HUSH[k]){uncloak(1);p.amb=.5}if(p.dig>0&&(DO[k]||k==='drop')){p.dig=0;digOut(p)}const a=p.face,d=D.dmg*D.skill*(p.pow||1);
  const go_=FORKS[k]?.[wayOf(k)]||CAST[k];if(go_){go_(p,r,a,d);if(isA('mage')){p.bw=0;p.zt=max(p.zt||0,.34)}return true}
@@ -167,7 +169,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
   const busy=held||held2||p.sw>=0||rip||sparking(),aimR=max(60,sparking()?RULES.bolt.range:0,...D.arms.filter(A=>A.i<2&&(pressed(A)||armState(A.i).sw>=0)).map(A=>A.w.kind==='gun'?150:60));if(rip)mx=my=0;p.mA=m>.2?atan2(my,mx):null;
   if(p.sw>hitAt(p)-.26&&p.sw<.8&&D.w.kind!=='gun'||p.dash>0||doing&&!doing.free);else if(show)p.face=atan2(show.y-24-p.y,show.x-p.x);else if(aim.on)p.face=aimAngle(p);else{const t=busy||want.cast?target(want.cast?150:aimR):null;if(t)p.face=atan2(t.y-p.y,t.x-p.x);else if(m>.2)p.face=atan2(my,mx)}
   p.dw-=dt;p.inv_t-=dt;p.fx=(p.fx||0)-dt;p.ov=max(0,(p.ov||0)-dt);for(const k in p.cd)p.cd[k]-=dt;
-  p.pow=(p.ov?1.25+.05*(p.sk.over||0)+(went('over','blood')?.15:0):1)*zest();
+  p.pow=(p.ov?1.25+.05*rk('over')+(went('over','blood')?.15:0):1)*zest();
   p.pr=min(D.pr,p.pr+D.regen*flow()*dt);p.sr=(p.sr||0)-dt;if(p.sr<=0&&p.sw<0&&!(p.run>0))p.sta=min(D.sta,(p.sta??D.sta)+D.srg*(p.ov?1.5:1)*(p.gd>0?GUARD.regen:1)*dt);p.lnd=max(0,(p.lnd||0)-dt);p.gh=max(0,(p.gh||0)-dt);p.lst=max(0,(p.lst||0)-dt);focusStep(dt);classStep(dt,m);
   if(p.kt>0){const t0=p.kt;p.kt-=dt;const at_=u=>t0>PACE.kit*(1-u)&&p.kt<=PACE.kit*(1-u);if(at_(DOSE_IN)){p.kits--;p.hp=min(D.hp,p.hp+D.hp*.45);doseIn()}if(at_(DOSE_OUT))doseOut()}
   p.ct=max(0,(p.ct||0)-dt);p.cbt=(p.cbt||0)-dt;

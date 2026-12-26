@@ -11,11 +11,13 @@ const side=()=>want.hit>0&&want.side?want.side:down.l||!down.r?'l':'r';
 const opener=(p,k)=>opens()[p.prt>0?'ctr':p.lt>0||p.run>0?'dash':k];
 const leftString=(set=D.set)=>{const T=SETS[set],l=[];for(let k=(OPEN[set]||OPEN.any).l;k&&l.length<6;k=T[k].l)l.push(T[k]);return l}; // what holding the left button gives you
 // A click is judged against the moment the hit lands. Too early and it has to wait its turn. On the beat it flows straight on and hits harder. After a pause it counts as the other button.
+// how wide the beat is: a Metronome opens it up
+const beatOf=k=>BEAT[k]*(1+tr('metro')/100);
 function tapped(k){const p=S.p,m=moveNow(p);if(!p.mv||!m){if(p.dash>0)want.hit=max(want.hit||0,p.dash+.12);return}
  const c=p.tc,late=c>=BEAT.slow,go=(late?m.w||m[k==='r'?'l':'r']:m[k])||opens()[k];
  if(p.nx){if(!p.nq)p.nx=go;return} // one click per hit counts: mashing gets you nothing, but it can still change your mind
- if(c<-BEAT.early){p.nx=go;p.nq=0;p.heat=0}
- else if(c<=BEAT.clean){p.nx=go;p.nq=2;p.heat=min(BEAT.heat,(p.heat||0)+1);p.bf=.2;snd('beat',p.heat)}
+ if(c<-beatOf('early')){p.nx=go;p.nq=0;p.heat=0}
+ else if(c<=beatOf('clean')){p.nx=go;p.nq=2;p.heat=min(BEAT.heat,(p.heat||0)+1);p.bf=.2;snd('beat',p.heat)}
  else{p.nx=go;p.nq=1}}
 // a move starts: every melee arm gets its part of it
 function startMove(A,st,k,q){const p=S.p,bare=D.set==='fist',pw=k==='pow',m=pw?POWER:setNow()[k],w=A.w;
@@ -47,6 +49,6 @@ function chew(m,st,h,A){const p=S.p,B=st.blow,most=(m.ticks||0)+(A.w.ticks||0);i
 const inTime=p=>(p.cq===2?BEAT.bonus:1)*(1+BEAT.gain*(p.heat||0));
 // The beat, under your feet while a string is open. The mark runs along it: hit the bright part to flow straight on. The rust-coloured part is the pause.
 function beatBar(p){const m=p.mv&&moveNow(p);if(!m||p.tc>BEAT.end||p.mv==='smash'||p.mv==='pow')return 0;const w=26,x=round(p.x-w/2),y=round(p.y+10),a=-.24,b=BEAT.end,X=t=>round(clamp((t-a)/(b-a),0,1)*w),seg=(t0,t1,c)=>{const l=X(t0);box(c,x+l,y+1,max(1,X(t1)-l),1)},on=p.bf>0;
- box(INK,x-1,y,w+2,3);if(m.l){seg(-BEAT.early,BEAT.clean,on?'#fff':'#e9e6d8');seg(BEAT.clean,BEAT.slow,'#6d6b5c');seg(BEAT.slow,BEAT.end,'#b0702c')}
- else seg(-BEAT.early,BEAT.clean,on?'#fff':'#8a8776');box(p.nx?p.nq===2?'#fff':p.nq?'#d8d2bb':'#9c3f2c':'#fff',x+X(p.tc),y-1,1,5);
+ box(INK,x-1,y,w+2,3);if(m.l){seg(-beatOf('early'),beatOf('clean'),on?'#fff':'#e9e6d8');seg(beatOf('clean'),BEAT.slow,'#6d6b5c');seg(BEAT.slow,BEAT.end,'#b0702c')}
+ else seg(-beatOf('early'),beatOf('clean'),on?'#fff':'#8a8776');box(p.nx?p.nq===2?'#fff':p.nq?'#d8d2bb':'#9c3f2c':'#fff',x+X(p.tc),y-1,1,5);
  for(let i=0;i<(p.heat||0);i++)box('#ffb35c',x+i*3,y+4,2,1);return 2}

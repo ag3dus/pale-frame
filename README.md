@@ -111,6 +111,19 @@ From rank 2 on, a skill goes one of two ways, and each way changes what it does.
 | Behind You | And You: a kill takes you to the next one | Reach In: harder, and takes an arm off |
 | Chaff | Crossfire: machines inside hit each other | Carry It: the cloud follows you |
 
+### Gear made for a class
+
+Most of what drops, and everything on the shelf at a depot, is made for the class you play. Anyone can wear it, but its special line only works for that class. A piece can also add a rank to one of your skills.
+
+| Class | Plating | Battery | Module | Named weapon |
+| --- | --- | --- | --- | --- |
+| Gunner | Firing Jacket: less damage while a gun fires or reloads | Feed Cell: rounds that hit give energy | Fire Control: a perfect reload hits even harder | Last Word: the last round hits three times as hard |
+| Duelist | Fencing Coat: swings on the beat give stamina back | Pulse Cell: parries give energy | Metronome: a wider beat | Long Goodbye: finishers send the cut on ahead |
+| Juggernaut | Siege Plate: tougher the closer you are to scrap | Ballast Cell: blows give energy | Grudge Box: a bigger Payback | Doorstop: blocked blows go out through the floor |
+| Conductor | Grounded Coat: whoever hits you takes a bolt | Storm Cell: charges give energy | Coil Stack: charges hit harder and jump further | Tuning Fork: a hit charges everything close by |
+| Ghost | Felt Plate: less damage just after camo | Cold Cell: blindside hits give energy | Dead Key: harder blindside hits | Nobody: a kill puts you back in camo |
+| Runner | Race Shell: less damage for every gear | Flywheel: clean misses give energy | Shift Box: gears come sooner | Overtake: third gear cuts everything around you |
+
 ## Combos
 
 Every weapon works on the same system. Click as a hit lands and the next one flows out of it. Which button you click decides where the string goes, and the last hit of a string is a finisher with a name of its own. Early clicks wait their turn, and clicks on the beat hit harder and cost less stamina.
@@ -280,6 +293,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `town.js`, `folk.js`, `lore.js` | The Landing, the people on it with their quests, and every word they say |
 | `class.js` | The six classes: their rules and their skills |
 | `ways.js` | The two ways each skill can go, and the Runner's three gears |
+| `issue.js` | Gear made for a class: what it is, what it does, its pictures, what the depot stocks |
 | `rivals.js` | The five machines that match the classes |
 | `focus.js` | Focus mode and the two clocks it needs |
 | `fight.js`, `clash.js` | Parrying, attack warnings, weak spots, impact frames |
