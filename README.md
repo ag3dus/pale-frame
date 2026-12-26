@@ -183,6 +183,8 @@ The Long Row, in the third stage, is a drill head with thirteen numbered cars be
 
 The shock waves that giants send across the floor can be parried like a blow. The part that was caught runs back and hits whatever is in its way.
 
+The giants are drawn by the same rules as the machines of normal size: flat plates with a lit and a shaded side, slit lenses, and red muscle in every joint. Their weight shows in how they move. The hull of Gantry Two sinks towards a raised leg, the shoulders of The Choir rise with its arms, and the pieces of The Long Row lift in step with their legs.
+
 After a defeat a giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
 
 ## Music
