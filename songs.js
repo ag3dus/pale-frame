@@ -43,6 +43,7 @@ const VOX={g1:growl,g2:growl,g3:growl,g4:growl,g5:growl,
  // the two stages'
  low:(n,L)=>{const l=t=>min(1,t/.008,(L-t)/.02)*(1-.25*t/L);return[['tri',1,l,atKey(n)],['p50',.5,l,atKey(n),{lp:t=>300+600*Math.exp(-t/.1),q:3}],['p25',.24,t=>l(t)*(.55+.45*Math.exp(-t/.15)),atKey(n+12),{lp:t=>700+1200*Math.exp(-t/.12)}]]},
  stab:(n,L)=>{const l=t=>t<L-.02?1-.35*t/L:0;return[['p25',.55,l,atKey(n)],['p50',.34,l,t=>hz(n)*1.004,{lp:t=>1200+2600*Math.exp(-t/.05)}]]},
+ snarl:(n,L)=>{const l=t=>t<L-.02?1-.3*t/L:0,lp=t=>2500+6000*Math.exp(-t/.12);return[['p04',1,l,atKey(n),{lp}],['p12',.3,l,atKey(n+12),{lp}],['p12',.22,l,atKey(n+24),{lp}]]},
  chime:(n,L)=>{const l=t=>.18+.82*Math.exp(-t/.13);return[['p25',.5,t=>t>L-.02?0:l(t),atKey(n)],['p50',.26,t=>t>L-.02?0:l(t),t=>hz(n-12)*1.003]]},
  blip:n=>[['p12',.5,ebb(.05),atKey(n),{d:.12}],['p25',.22,ebb(.04),atKey(n-12),{d:.12}]],
  keys:n=>{const l=t=>t<.03?1:.8*Math.exp(-(t-.03)/.12);return[['p25',.6,l,atKey(n),{d:.36}],['p50',.3,l,t=>hz(n)*1.005,{d:.36}],['p12',.2,ebb(.04),atKey(n+12),{d:.1}]]},
@@ -69,8 +70,8 @@ const DIRT=(()=>{const say=[[0,14.5,'g1'],[16,14.5,'g2'],[32,12.5,'g3'],[48,6.5,
   break:{n:16,t:[plucks(.5),track('pad',.15,16,pads),track('hold',.2,16,[[192,36,60,1]]),track('rise',.16,16,[[192,0,62,1]])]},
   big:{n:16,t:[kick,snare,ride,round_,lead('lead'),plucks(.2)]},top:{n:16,t:[kick,snare,ride,round_,lead('lead'),lead('lead2'),plucks(.2)]}}}})();
 
-// ---- "big boss fight": the giants. 166 beats a minute, in A, with a floor that drops to D sharp ----
-const BIG=(()=>{const A=33,DS=27,tom=(s,bars)=>s.map(([q,n=49,x=1])=>[q,n,1,x]);
+// ---- "big boss fight": the giants. 166 beats a minute, in A, with a floor that drops to F ----
+const BIG=(()=>{const A=33,FL=29,tom=(s,bars)=>s.map(([q,n=49,x=1])=>[q,n,1,x]);
  const bass=(v,g,n)=>track(v,g,1,every(2,n,2,1)),toms=track('tom',.5,2,tom([[0],[6],[12],[14,50,.5],[16,50,.35],[20],[24],[28],[30,50,.5]])),toms2=track('tom',.5,2,tom([[2],[8],[10,50,.6],[16],[20],[24],[26,50,.6],[28]]));
  const clap=track('clap',.26,1,hitsOf('..x.......x.....')),hats=track('hat',.15,2,hitsOf('..6...3.x.x...x. x.6...x.x.6...x.')),four=track('knock',.55,1,hitsOf('x...x...x...x...')),eight=track('knock',.5,1,hitsOf('x.7.x.7.x.7.x.7.')),crack=track('crack',.3,1,hitsOf('....x.......x...'));
  const quart=track('ride',.13,1,hitsOf('x...x...x...x...')),tick=track('ride',.17,1,hitsOf('x.x.x.x.x.x.x.x.')),air=track('air',.13,4,[[0,57,32,1],[32,52,32,1],[0,52,32,.6],[32,57,32,.6]]);
@@ -80,8 +81,8 @@ const BIG=(()=>{const A=33,DS=27,tom=(s,bars)=>s.map(([q,n=49,x=1])=>[q,n,1,x]);
   // the notes a fight can call for. Each mood is the part it starts with, and whether it can't wait for the beat
   moods:{wait:['drone'],p0:['toms',1],p1:['theme',1],p2:['riffd',1],down:['fall'],open:['last',1],gone:['end',1]},parts:{
   drone:{n:8,t:[bass('thud',.42,A),air]},toms:{n:16,t:[bass('thrum',.36,A),toms,clap,hats]},turn:{n:2,t:[bass('thrum',.36,A),toms,clap,hats,track('rise',.16,2,[[0,0,32,1]])]},
-  low:{n:8,t:[bass('thrum',.32,A),four,quart,slow]},theme:{n:8,t:[bass('thrum',.36,DS),four,crack,quart,fast]},theme2:{n:8,t:[bass('thrum',.36,DS),toms2,crack,hats,fast]},
-  riffd:{n:4,t:[bass('thrum',.36,DS),four,crack,quart,riffd]},riff:{n:12,t:[bass('thrum',.36,A),four,crack,quart,riff]},edge:{n:4,t:[bass('thrum',.36,DS),four,crack,quart,riffd,track('rise',.16,4,[[0,0,64,1]])]},peak:{n:16,t:[bass('thrum',.36,A),eight,crack,tick,riff]},
+  low:{n:8,t:[bass('thrum',.32,A),four,quart,slow]},theme:{n:8,t:[bass('thrum',.36,FL),four,crack,quart,fast]},theme2:{n:8,t:[bass('thrum',.36,FL),toms2,crack,hats,fast]},
+  riffd:{n:4,t:[bass('thrum',.36,FL),four,crack,quart,riffd]},riff:{n:12,t:[bass('thrum',.36,A),four,crack,quart,riff]},edge:{n:4,t:[bass('thrum',.36,FL),four,crack,quart,riffd,track('rise',.16,4,[[0,0,64,1]])]},peak:{n:16,t:[bass('thrum',.36,A),eight,crack,tick,riff]},
   fall:{n:4,t:[bass('thud',.42,A),four,fast]},last:{n:8,t:[bass('thud',.42,A),slow,air]},end:{n:4,t:[]}}}})();
 // ---- "aikms": the village. 178 beats a minute that feel like 89. F, G, A minor, C, in rounds of sixteen bars, and no tune at all, only broken octaves that walk over it ----
 const AIKMS=(()=>{const CH=[[0,4,'F3 F4 A3 A4','A3 C4 E4',29],[4,4,'G3 G4 B3 B4','B3 D4 E4',31],[8,4,'A3 A4 C4 C5','C4 E4 A4',33],[12,3,'C4 C5 E4 E5','C4 E4 G4',36],[15,1,'E3 E4 G3 G4','B3 E4 G4',28]]; // first bar, bars, the walk, the chord, the bass
@@ -89,7 +90,7 @@ const AIKMS=(()=>{const CH=[[0,4,'F3 F4 A3 A4','A3 C4 E4',29],[4,4,'G3 G4 B3 B4'
  const walk=track('round',.5,16,bars_((s,w)=>w.map((n,i)=>[s+i*4,n,4,i%2?.42:1]))),bell=track('bell',.24,2,[[0,64,8,1]]),bell2=track('bell',.2,2,[[0,64,8,.8],[4,67,8,1]]);
  const mist=g=>track('mist',g*2.3,16,CH.flatMap(([b,n,,c])=>c.split(' ').map(w=>[b*16,keyNo(w),n*16,1]))),bass=track('floor_',.42,16,CH.map(([b,n,,,r])=>[b*16,r,n*16-1,1]));
  const between=(g,up)=>track('round',g*2,16,bars_((s,w,c,r,i)=>[[s+2,w[1]+up,2,.8],[s+6,w[3],2,i%2?1:.6],[s+10,c[2],2,.9],[s+14,w[3]+up,2,.7]])); // the eighths that fall between the quarters
- const tops=[69,71,72,74,71],low=[64,62,64,67,64],eighths=(v,g,top,all)=>track(v,g*2,16,CH.flatMap(([b,n,,c],k)=>Array.from({length:n*8},(_,i)=>[b*16+i*2,top[k],2,i%4?i%2?.7:.85:1]).concat(all?Array.from({length:n*8},(_,i)=>c.split(' ').slice(0,2).map(w=>[b*16+i*2,keyNo(w),2,i%2?.34:.5])).flat():[])));
+ const tops=[69,71,72,74,74],low=[64,62,64,67,67],eighths=(v,g,top,all)=>track(v,g*2,16,CH.flatMap(([b,n,,c],k)=>Array.from({length:n*8},(_,i)=>[b*16+i*2,top[k],2,i%4?i%2?.7:.85:1]).concat(all?Array.from({length:n*8},(_,i)=>c.split(' ').slice(0,2).map(w=>[b*16+i*2,keyNo(w),2,i%2?.34:.5])).flat():[])));
  const hats=track('hat',.2,1,hitsOf('x.x.x.x.x.x.x.x.')),kick=track('kick',.5,1,hitsOf('x...............')),clap=track('clap',.3,1,hitsOf('........x.......'));
  const start=track('kick',.5,4,hitsOf('................ ................ x.......x......7 x.......x.....76')),clap2=track('clap',.24,4,hitsOf('........x....... ........x....... ........x....... ........x.......')),half=track('floor_',.42,16,bars_((s,w,c,r)=>[[s+8,r,8,1]]));
  const held=track('floor_',.42,16,CH.flatMap(([b,n,,,r])=>n>1?[[b*16,r,31,1]]:[]).concat([[240,28,15,1]]));
@@ -100,7 +101,7 @@ const AIKMS=(()=>{const CH=[[0,4,'F3 F4 A3 A4','A3 C4 E4',29],[4,4,'G3 G4 B3 B4'
 // fight = what an encounter calls for, by how bad it is. keep = how many bars a round has: these parts lie on top of each other, so one takes over from the next without missing a step
 const EVILEY=(()=>{const sub=track('low',.5,4,[[0,26,15.5,1],[16,33,15.5,1],[32,32,15.5,1],[48,30,8,1],[56,29,7.5,1]]),kick=track('kick',.52,1,hitsOf('x...4...x...4...')),snare=track('snare',.56,1,hitsOf('....x.......x...'));
  const hats=track('hat',.38,1,hitsOf('..x...x...x.....')),open=track('open',.24,1,hitsOf('..............x.')),busy=track('hat',.32,1,hitsOf('7.xx7xx.xxxxxx..')),open2=track('open',.22,1,hitsOf('.7.....x......x.'));
- const CH=['D3 F#3 A3 D4','E3 A3 C#4 E4','D#3 G#3 C4 D#4','F#3 A#3 C#4','F3 A3 C4 F4'],stab=track('stab',.23,4,Array.from({length:16},(_,i)=>CH[i<12?i>>2:i<14?3:4].split(' ').map(w=>[i*4,keyNo(w),2.5,1])).flat());
+ const CH=[26,33,32,30,29],stab=track('snarl',.62,4,Array.from({length:16},(_,i)=>[i*4,CH[i<12?i>>2:i<14?3:4],2.1,1])); // the bass itself, torn open on every beat. It sounds like a chord because all its overtones are up, none of them is a note of its own
  const tune=[0,1,2,3].flatMap(b=>[[0,91,1,.7],[1,89,4.5,.9],[6,91,1.5,1],[8,93,2,1],[11,86,1.5,1],[13,89,2.5,.9]].map(([s,n,L,x])=>[b*16+s,n,L,x])),mel=[track('chime',.36,4,tune),track('chime',.08,4,again(tune,3,1,64))];
  const fall=[1,.85,1,.9,.85,.95,1,.85,.7,.65,.5,.42,.6,.5,.4,.3],high=track('blip',.42,4,[81,80,84,83].flatMap((n,b)=>fall.map((x,i)=>[b*16+i,b===3&&i>11?84:n,1,b===3&&i>11?x*1.5:x])));
  return{bpm:97,first:'calm',keep:4,fight:['calm','stabs','tune','full'],next:{calm:'calm',stabs:'tune',tune:'full',full:'tune'},parts:{
