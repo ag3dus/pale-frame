@@ -405,8 +405,10 @@ function size(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const s=max(1,
 // the page: only the part you know, as large as it fits, with the names of the places you have been in
 function bigMap(cv){let x0=W,x1=0,y0=H,y1=0;for(let i=0;i<W*H;i++)if(S.seen[i]){const x=i%W,y=floor(i/W);x0=min(x0,x);x1=max(x1,x);y0=min(y0,y);y1=max(y1,y)}
  for(const o of S.props)if(o.vault&&!o.done&&o.x/T<x1+14&&o.x/T>x0-14){y0=min(y0,floor(o.y/T)-9);y1=max(y1,floor(o.y/T)+9);x1=max(x1,min(W-1,floor(o.x/T)+9))}
- const small=innerWidth<560,tall=small?1:.5;x0-=2;x1+=3;y0-=2;y1+=3;let w=max(small?44:70,x1-x0),h=max(w*(small?.6:.34),y1-y0);w=max(w,h/tall);x0-=(w-(x1-x0))/2;y0-=(h-(y1-y0))/2;const s=min(26,1960/w);cv.width=round(w*s);cv.height=round(h*s);const c=cv.getContext('2d');drawMap(c,s,-x0,-y0,1);
- const Z=small?5:3;for(const q of S.beats||[])if(q.met){const p=glyphPic(q.n,'#e6e0cc'),X=clamp(round((q.x+q.w/2-x0)*s-p.width*Z/2),4,max(4,cv.width-p.width*Z-4)),Y=clamp(round((q.y-y0)*s-p.height*Z-6),4,cv.height-p.height*Z-4);c.fillStyle='rgba(11,12,8,.72)';c.fillRect(X-6,Y-4,p.width*Z+12,p.height*Z+8);c.drawImage(p,X,Y,p.width*Z,p.height*Z)}}
+ const small=innerWidth<560,tall=small?1:.5;x0-=2;x1+=3;y0-=2;y1+=3;let w=max(small?44:70,x1-x0),h=max(w*(small?.6:.34),y1-y0);w=max(w,h/tall);x0-=(w-(x1-x0))/2;y0-=(h-(y1-y0))/2;const few=min(innerWidth,innerHeight)<560,dpr=min(4,devicePixelRatio||1),k=few?min(($('pb').clientWidth-28)/w,(innerHeight-(small?215:165))/h):0,s=few?k*dpr:min(26,1960/w);cv.width=round(w*s);cv.height=round(h*s);if(few){cv.style.width=round(w*k)+'px';cv.style.maxHeight='none'} // on a phone: one dot of the picture is one dot of the screen
+ const c=cv.getContext('2d');drawMap(c,s,-x0,-y0,1);
+ // names never lie on each other: above the place, else under it, else in the middle of it
+ const Z=few?max(1,round(1.15*dpr)):3,laid=[];for(const q of S.beats||[])if(q.met){const p=glyphPic(q.n,'#e6e0cc'),X=clamp(round((q.x+q.w/2-x0)*s-p.width*Z/2),4,max(4,cv.width-p.width*Z-4)),hi=p.height*Z,Y=[(q.y-y0)*s-hi-6,(q.y+q.h-y0)*s+6,(q.y+q.h/2-y0)*s-hi/2].map(y=>clamp(round(y),4,cv.height-hi-4)).find(y=>!laid.some(r=>X-8<r[2]&&X+p.width*Z+8>r[0]&&y-6<r[3]&&y+hi+6>r[1]));if(Y===undefined)continue;laid.push([X,Y,X+p.width*Z,Y+hi]);c.fillStyle='rgba(11,12,8,.72)';c.fillRect(X-6,Y-4,p.width*Z+12,p.height*Z+8);c.drawImage(p,X,Y,p.width*Z,p.height*Z)}}
 let mapOld=true;
 const mapBase=mk(W,H);
 function drawMap(c,s,x0,y0,full){const Z=ZONES[S.zone],F=full?max(5,round(s*.42)):3,b=mapBase.getContext('2d');

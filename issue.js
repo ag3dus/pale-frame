@@ -58,7 +58,9 @@ function stockUp(){const c=S.p.cls||'',O=S.shops||(S.shops={});if(S.shop&&S.shop
  const F=FIT[c],guns=F.w.filter(w=>GUNS.includes(w)),hands=F.w.filter(w=>MELEE.includes(w)),W_=l=>{const it=mkIssue(c,S.p.lvl,'weapon',R());if(l.length&&!it.uniq&&!l.includes(it.type)){it.type=pick(l);it.name=grade({...it,name:WEAPONS[it.type].name})}return it};
  S.shop=[W_(c==='blade'||c==='mage'?hands:guns),hasYoke()?W_(hands):mkYoke(l,1),mkIssue(c,l,'plating',R()),mkIssue(c,l,'boiler',R()),mkIssue(c,l,'module',max(1,R())),aPart(F.from,l)]}
 // a limb off the kind of machine that fights the way you do
-function aPart(from,l){const s=pick(['arm','arm','head','body','leg']),L=from.filter(k=>PARTS[s][k]);return mkPart(s,pick(L.length?L:Object.keys(PARTS[s]).slice(0,4))+pick(['','','~s','~b']),l,ri(0,1))}
+function aPart(from,l){const s=pick(['arm','arm','head','body','leg']),L=from.filter(k=>PARTS[s][k]);const k=pick(L.length?L:Object.keys(PARTS[s]).slice(0,4)),z=pick(['','','~s','~b']);return mkPart(s,MECH[k+z]?k+z:k,l,ri(0,1))}
+// a boss comes in one size. The depot used to sell light and heavy parts of one, and nothing could draw them: old saves may still hold some
+function mendParts(o,n=0){if(!o||typeof o!=='object'||n>6)return;if(typeof o.from==='string'&&PARTS[o.slot]&&!MECH[o.from]&&MECH[baseOf(o.from)]){o.from=baseOf(o.from);o.name=PARTS[o.slot][o.from]?.name||o.name}for(const k in o)mendParts(o[k],n+1)}
 
 // ---- what the pieces do. Each of these is asked at the moment it matters ----
 // on what is left of a blow
