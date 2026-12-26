@@ -207,7 +207,7 @@ The goal of a stage is to reach the yellow door at its far end and beat what is 
 | --- | --- | --- |
 | Relay Yards | An open rail yard with freight cars, containers and signal houses | The Cut: a narrow pass with rails down the middle and a train that still runs. Step into a niche when the rails glow red |
 | Generator Halls | Rooms full of turbines and transformers, with flooded floors and glass control rooms | The Turbine Gallery, where the lamps go out and something uses the dark. The Spillway, where cables keep falling into the water |
-| The Shaft | Caves cut by a boring machine, with lava, conveyor belts and growth on the rock | The Burn, a lava lake that throws rock. The Sorting Line, belts that end under hammers. Bad Ground, where the roof comes down |
+| The Shaft | Caves cut by a boring machine, with lava, conveyor belts and growth on the rock | The Burn, a lava lake that throws rock. The Sorting Line, belts that end under four-column presses. The shadow on the belt and the lamps warn before each stroke, and a press goes down with the crusher behind it. Bad Ground, where the roof comes down |
 
 What there is to find:
 

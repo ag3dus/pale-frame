@@ -83,7 +83,7 @@ const sheltered=p=>S.rooms.find(r=>r.k==='depot'&&inRoom(r,p.x/T,p.y/T));
 function campStep(p){const r=sheltered(p);if(!r)return null;const i=S.rooms.indexOf(r);if(i!==(S.camp||0)){S.camp=i;snd('valve');toast('Shelter. You come back here now','up');save()}return r}
 
 // ---- what happens where ----
-const ROUTE={cut:[9,13],dark:21,spill:[4.6,1.2,2.6],burn:2.1,sort:1.9,fall:.62}; // seconds: between trains in the cut, without light, between cables (and warning, and how long the water stays live), between eruptions, between strokes, between rocks
+const ROUTE={cut:[9,13],dark:21,spill:[4.6,1.2,2.6],burn:2.1,sort:2.6,fall:.62}; // seconds: between trains in the cut, without light, between cables (and warning, and how long the water stays live), between eruptions, between strokes, between rocks
 const beatAt=p=>(S.beats||[]).filter(b=>inRoom(b,p.x/T,p.y/T)).sort((a,b)=>a.w*a.h-b.w*b.h)[0]; // the smallest one, where two share ground
 let gloom=0; // how dark the lamps are right now, 0 to 1
 const lampDim=l=>gloom>0&&S.dark&&inRoom(S.beats[S.dark.b],l.x/T,l.y/T)?1-gloom:1;
@@ -99,11 +99,46 @@ function routeStep(dt){if(S.zone===TOWN||!S.beats)return;const p=S.p,b=p.over?un
  else if(ev==='spill'){const [every,warn_,live]=ROUTE.spill;b.t=(b.t??every)-dt;if(b.t<=warn_&&!b.c){for(let g=0;g<40&&!b.c;g++){const X=floor(x)+ri(-7,7),Y=floor(y)+ri(-5,5);if(inRoom(b,X,Y)&&flAt(X,Y)===FL.WATER&&!solid(X,Y))b.c=[X,Y]}snd('cue');say('spill')}
    if(b.c){const[X,Y]=b.c,q=[X*T+8,Y*T+8];if(random()<dt*40)fx.arc(q[0]+rr(-7,7),q[1]-rr(50,80),q[0]+rr(-10,10),q[1]-rr(4,20));if(b.t<=0){electrify(X,Y,live);snd('snap');fx.shake(3);for(let k=0;k<6;k++)fx.arc(q[0],q[1]-70,q[0]+rr(-20,20),q[1]);b.c=null}}if(b.t<=0)b.t=every}
  else if(ev==='burn'){if((b.t=(b.t??1)-dt)<0){b.t=ROUTE.burn*rr(.7,1.3);say('burn');for(let g=0;g<30;g++){const X=floor(x)+ri(-7,7),Y=floor(y)+ri(-5,5);if(flAt(X,Y)!==FL.LAVA)continue;const a=random()*6.3,d=random()<.55?rr(4,18):rr(20,60),tx=p.x+(p.ux||0)*.6+cos(a)*d,ty=p.y+(p.uy||0)*.6+sin(a)*d*.8;mark(tx,ty,15,1.25,FOES.kettle.dmg*pow(pw)*1.1,{b:1,arc:1,sx:X*T+8,sy:Y*T+4,hot:1});fx.sparks(X*T+8,Y*T+6,-PI/2,14);snd('thump');break}}}
- else if(ev==='sort'){b.t=(b.t??1)-dt;if(b.t<0){b.t=ROUTE.sort;say('sort');for(const[X,Y]of hammers(b)){fx.dust(X,Y+4,7);fx.shake(1.8);snd('slam');for(const o of[p,...S.E]){const me=o===p;if(!me&&(o.dead||!onFloor(o)))continue;if(abs(o.x-X)<17&&abs(o.y-Y)<15){if(me){if(!(p.dash>0))hurtHero(D.hp*.24,X,Y,0,0,1)}else hurtFoe(o,o.mx*.5,{env:1,blast:1,heavy:1,tear:.9,stun:.8,from:{x:X,y:Y}})}}}}}
  else if(ev==='fall'){if((b.t=(b.t??.4)-dt)<0){b.t=ROUTE.fall*rr(.6,1.4);say('fall');const a=random()*6.3,d=random()<.5?rr(0,14):rr(18,66);const X=p.x+(p.ux||0)*.9+cos(a)*d,Y=p.y+(p.uy||0)*.9+sin(a)*d*.8;if(inRoom(b,X/T,Y/T)&&!sheltered({x:X,y:Y}))mark(X,Y,14,1.05,FOES.kettle.dmg*pow(pw)*1.1,{b:1,arc:1,sx:X,sy:Y-150})}}}
-// where the hammers of a sorting line come down
-const hammers=b=>S.st.filter(s=>s.k==='crusher'&&!s.gone&&inRoom(b,s.x,s.y)&&solid(s.x+1,s.y)).map(s=>[(s.x<b.x+5?s.x+4:s.x-1)*T+8,(s.y+1)*T]);
-function drawHammers(){const b=S.zone!==TOWN&&beatAt(S.p);if(b?.ev!=='sort'||!(b.t<.8))return;const u=1-b.t/.8;for(const[X,Y]of hammers(b)){g.globalAlpha=.16+.3*u;g.fillStyle='#d8442a';g.fillRect(X-15,Y-13,30,26);g.globalAlpha=.9;g.strokeStyle='#f0b23c';g.lineWidth=1;g.strokeRect(round(X-15*u)+.5,round(Y-13*u)+.5,round(30*u),round(26*u))}g.globalAlpha=1}
+// ---- the presses of a sorting line: a block of steel on four columns over the end of the belt. Its shadow on the belt is the warning, what is under it when it lands is flat ----
+// up = how high it hangs, down = seconds it stays on the belt, lift = seconds to get back up, warn = seconds of blinking lamps, drop = seconds it falls
+const PRESS={up:34,down:.42,lift:.95,warn:.8,drop:.14,half:17,lo:-15,hi:14};
+const hammers=b=>S.st.filter(s=>s.k==='crusher'&&!s.gone&&inRoom(b,s.x,s.y)&&solid(s.x+1,s.y)).map(s=>{const q=s.x<b.x+5?1:-1;return[q>0?(s.x+3)*T+22:s.x*T-22,(s.y+1)*T,q]});
+const sorting=()=>S.zone!==TOWN&&S.beats?S.beats.find(b=>b.ev==='sort'):null;
+function pressUp(b){const a=ROUTE.sort-b.t,h=PRESS.up,t=b.t;if(a<PRESS.down)return a<.07?0:a<.13?1.5:0;if(a<PRESS.down+PRESS.lift){const u=(a-PRESS.down)/PRESS.lift;return h*u*u*(3-2*u)}if(t<PRESS.drop){const u=1-t/PRESS.drop;return(h+4)*(1-u*u)}return t<.5?h+4*min(1,(.5-t)/.18):h}
+function pressStep(dt){const b=sorting(),p=S.p;if(!b||p.over)return;const H=hammers(b),here=beatAt(p)===b;
+ // the machine that carries it is gone: the whole press comes down in pieces
+ for(const s of S.st)if(s.k==='crusher'&&inRoom(b,s.x,s.y)){const up=!s.gone&&solid(s.x+1,s.y);if(up)s.pr=1;else if(s.pr){s.pr=0;const q=s.x<b.x+5?1:-1;pressBurst(q>0?(s.x+3)*T+22:s.x*T-22,(s.y+1)*T)}}
+ if(!H.length||!H.some(([X,Y])=>hypot(X-p.x,Y-p.y)<420))return;
+ b.t=(b.t??1)-dt;if(b.wet>0)b.wet-=dt;
+ if(b.t<0){b.t+=ROUTE.sort;if(here)say('sort');for(const[X,Y,q]of H){const d=hypot(X-p.x,Y-p.y);fx.dust(X-17,Y+10,5);fx.dust(X+17,Y+10,5);fx.sparks(X-16,Y+13,PI,5);fx.sparks(X+16,Y+13,0,5);if(d<240){fx.shake(d<110?3:1.2);snd('slam')}if(!here)continue;
+   for(const o of[p,...S.E]){const me=o===p;if(!me&&(o.dead||!onFloor(o)||FOES[o.k].giant||FOES[o.k].piece)||abs(o.x-X)>=PRESS.half||o.y-Y<=PRESS.lo||o.y-Y>=PRESS.hi)continue;if(me&&p.dash>0)continue;
+    b.wet=7;for(const s of[-1,1])fx.blood(X+s*15,Y+8,s>0?0:PI,me?7:16,4);if(!me)fx.pool(X,Y+4,13);me?hurtHero(D.hp*.24,X,Y,0,0,1):hurtFoe(o,o.mx*.5,{env:1,blast:1,heavy:1,tear:.9,stun:.8,from:{x:X,y:Y}});fx.kick(PI/2,4)}}}
+ const h=pressUp(b);for(const[X,Y,q]of H)for(const o of[p,...S.E]){const me=o===p;if(!me&&(o.dead||!onFloor(o)||FOES[o.k].giant||FOES[o.k].piece))continue;const r=me?4.5:FOES[o.k].r,x=o.x-X,y=o.y-Y;if(abs(x)>40||abs(y)>40)continue;
+  if(h<14&&abs(x)<PRESS.half+r*.5&&y>PRESS.lo&&y<PRESS.hi)move(o,q*230*dt,0,r); // nobody stands where the block is
+  else for(const i of[-20,20])for(const j of[-16,18]){const u=x-i,v=y-j,d=hypot(u,v),R=r+2.5;if(d<R&&d>.01)move(o,u/d*(R-d),v/d*(R-d),r)}}}
+// Its pictures. In all of them the middle of the bottom edge is a spot on the floor
+const pressP={};
+function pressPic(k){if(pressP[k])return pressP[k];const[w,h]={ram:[36,45],wet:[36,45],back:[48,56],front:[50,92]}[k],im=mk(w,h),q=im.getContext('2d'),b=(c,x,y,w,h)=>{q.fillStyle=c;q.fillRect(x,y,w,h)},I=CK.iron,Z=CK.steel,haz=(x,y,w,h)=>{for(let i=0;i<w;i++)for(let j=0;j<h;j++)b((i+j)%8<4?'#b08c3c':'#1c1b16',x+i,y+j,1,1)},
+  post=(x,y,l)=>{b(INK,x-1,y,7,l);b(Z[0],x,y,5,l);b(Z[1],x,y,2,l);b(Z[2],x+4,y,1,l);b(INK,x-2,y+l-5,9,5);b(I[1],x-1,y+l-4,7,1);b(I[0],x-1,y+l-3,7,2)};
+ if(k==='ram'||k==='wet'){b(INK,0,0,36,45);b(Z[1],1,1,34,25);b(Z[0],2,2,33,24);for(let j=0;j<24;j++)b(Z[3],35-min(33,j+4),2+j,min(33,j+4),1);for(const[x,y]of[[4,5],[29,5],[4,20],[29,20]]){b(INK,x,y,3,3);b(Z[1],x,y,2,1)}b(INK,12,7,12,12);b(I[1],13,8,10,10);b(I[0],14,9,9,9);
+  b(I[1],1,26,34,1);b(I[0],1,27,34,17);for(let j=0;j<17;j++)b(I[3],35-min(34,j*1.4+6|0),27+j,min(34,j*1.4+6|0),1);b(I[2],1,34,34,1);for(const x of[5,29]){b(INK,x,29,2,2)}haz(1,37,34,5);b(I[2],1,42,34,2);
+  if(k==='wet')for(let i=0;i<34;i++){const l=rnd(i>>1,3,5)*9|0;b(BLOOD[i%3?1:2],1+i,44-l,1,l);if(l>5)b(BLOOD[0],1+i,43-l,1,2)}}
+ else if(k==='back'){post(1,0,56);post(42,0,56)}
+ else{post(2,30,62);post(43,30,62);const Q=CK.dark;b(INK,0,0,50,40);b(Q[1],1,1,48,27);b(Q[0],2,2,47,26);for(let j=0;j<26;j++)b(Q[3],49-min(46,j*1.5+5|0),2+j,min(46,j*1.5+5|0),1);b(INK,14,5,22,18);b(Q[1],15,6,20,16);b(Q[0],16,7,19,15);b(Q[2],22,12,13,10);b(INK,20,9,10,9);b(Z[0],21,10,8,2);b(Z[3],21,12,8,5);
+  for(const x of[5,41])for(const y of[5,20]){b(INK,x,y,4,4);b(Z[0],x,y,3,1)}b(I[1],1,28,48,1);b(I[0],1,29,48,10);for(let j=0;j<9;j++)b(I[3],49-min(48,j*3+8),30+j,min(48,j*3+8),1);haz(9,32,32,4);for(const x of[3,43]){b(INK,x-1,31,6,6);b('#5a1f16',x,32,4,4)}b('#7a4630',12,38,2,2);b('#7a4630',30,26,5,2)}
+ return pressP[k]=im}
+const nearView=(x,y)=>x>cam.x-70&&x<cam.x+VW+70&&y>cam.y-90&&y<cam.y+VH+90;
+const underPress=(X,Y)=>{const p=S.p;return p.y<Y+20&&p.y>Y-62&&abs(p.x-X)<32};
+// on the belt, before anybody stands on it: the two striped rails and the shadow of the block, smaller and darker the lower it hangs
+function drawHammers(){const b=sorting();if(!b)return;
+ for(const s of S.st)if(s.k==='crusher'&&!s.gone&&nearView(s.x*T,s.y*T)&&inRoom(b,s.x,s.y)&&[0,1,2].every(i=>solid(s.x+i,s.y))){const x=s.x*T+4,y=s.y*T+3,c=still?0:clock*16%5;box('#0f100d',x,y,40,14);for(const r of[0,1])for(let i=-1;i<9;i++){const l=max(0,round(i*5+(r?5-c:c))),e=min(40,round(i*5+(r?5-c:c))+3);if(e>l){box(CK.steel[0],x+l,y+2+r*6,e-l,4);box(CK.steel[1],x+l,y+2+r*6,e-l,1)}}}
+ const u=1-min(1,pressUp(b)/PRESS.up);for(const[X,Y]of hammers(b)){if(!nearView(X,Y))continue;for(const y of[-17,14])for(let i=-18;i<18;i++)for(let j=0;j<3;j++)box((i+j+36)%8<4?'#a08038':'#1c1b16',X+i,Y+y+j,1,1);const e=round(3*(1-u));g.globalAlpha=.34+.4*u;box('#08080a',X-17-e,Y-14-e*.6,34+e*2,27+e);g.globalAlpha=.3+.3*u;box('#08080a',X-13,Y-11,26,21);g.globalAlpha=1}}
+function pressLayer(L){const b=sorting();if(!b)return;const h=pressUp(b),t=b.t,j=t<.5&&t>PRESS.drop&&!still?round(sin(clock*70)*.7):0;for(const[X,Y]of hammers(b)){if(!nearView(X,Y-30)||!S.seen[(Y/T|0)*W+(X/T|0)])continue;const v=underPress(X,Y),put=(k,base,up,dx=0)=>{const im=pressPic(k);if(v)g.globalAlpha=k==='back'?1:.45;lit(X,base,()=>g.drawImage(im,X-im.width/2+dx,base-up-im.height),0,28,96,null,3);g.globalAlpha=1};
+  L.push([Y-15,()=>put('back',Y-14,0)],[Y+12,()=>{put(b.wet>0?'wet':'ram',Y+13,h,j)}],[Y+21,()=>put('front',Y+21,0)])}}
+// its two lamps shine through the dark, faster and faster until it falls
+function pressLamps(){const b=sorting();if(!b||!beatAt(S.p))return;const t=b.t,on=t<PRESS.warn&&(still||t<PRESS.drop||sin((PRESS.warn-t)**1.6*46)>-.1);if(!on)return;for(const[X,Y]of hammers(b)){if(!nearView(X,Y-30)||!S.seen[(Y/T|0)*W+(X/T|0)])continue;for(const x of[-22,18]){box('#ff5a34',X+x,Y-39,4,4);box('#ffd9a8',X+x+1,Y-38,2,2);g.globalAlpha=.12;disk(X+x+2,Y-37,7,'#ff5a34');disk(X+x+2,Y-37,12,'#ff5a34');g.globalAlpha=1}}}
+function pressBurst(X,Y){for(const[k,up,base]of[['front',0,21],['ram',PRESS.up,13]]){const im=pressPic(k),d=pixels(im).data,w=im.width,h=im.height;for(let j=0;j<h;j+=3)for(let i=0;i<w;i+=3){const o=(j*w+i)*4;if(d[o+3]<200)continue;crumb(X-w/2+i,Y+base-up-h+j,Y+base-rr(0,20),rr(-70,70),rr(-45,45),rr(20,150),pale(d[o],d[o+1],d[o+2]),3)}}fx.dust(X,Y,16);fx.shake(3);snd('slam');snd('creak')}
 // the nearest spot to stand on
 function nearTo(x,y,r=6){for(let d=0;d<90;d+=11)for(let k=0;k<8;k++){const X=x+cos(k*.785)*d,Y=y+sin(k*.785)*d;if(!blocked(X,Y,r)&&flAt(floor(X/T),floor(Y/T))!==FL.LAVA)return[X,Y];if(!d)break}return null}
 

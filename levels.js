@@ -119,7 +119,7 @@ function layShaft(M){levelKit(M);const open=new Uint8Array(W*H),CV=FL.CAVE,
  [1,3,4].forEach((i,k)=>M.find(k<2?'keep':'chest',round(c(i)[0])+2,round(c(i)[1])+2));
  // SETPIECE. The sorting line: every belt runs into a crusher
  const S_=M.box('hall',sort_.x,sort_.y,sort_.w,sort_.h,'sort',FL.ROOM,STEEL);M.beat('set','The Sorting Line',sort_.x,sort_.y,sort_.w,sort_.h,{ev:'sort'});M.pave(sort_.x,sort_.y+6,1,3,FL.ROOM);M.pave(sort_.x+12,sort_.y,4,1,FL.ROOM);M.hold(sort_.x,sort_.y+6,3,3);M.hold(sort_.x+11,sort_.y,6,4);M.lane([[sort_.x-3,sort_.y+7],[sort_.x+1,sort_.y+7]],3,CV);
- for(const[y,f]of[[3,0],[6,1],[9,0]]){const l=f?4:2;M.floor(sort_.x+l,sort_.y+y,sort_.w-7,2,FL.BELT+f);M.put('crusher',f?sort_.x+1:sort_.x+sort_.w-4,sort_.y+y)}M.wallLamps(S_,3);M.find('keep',sort_.x+23,sort_.y+12);M.find('chest',sort_.x+2,sort_.y+12);
+ for(const[y,f]of[[3,0],[6,1],[9,0]]){const l=f?4:2;M.floor(sort_.x+l,sort_.y+y,sort_.w-6,2,FL.BELT+f);M.put('crusher',f?sort_.x+1:sort_.x+sort_.w-4,sort_.y+y)}M.wallLamps(S_,3);M.find('keep',sort_.x+23,sort_.y+12);M.find('chest',sort_.x+2,sort_.y+12);
  M.shelter(s2,[[3,8,4,1],[3,0,4,1]]);
  // the nest
  M.beat('arena','The Nest',Ar.x,Ar.y,aw,28);const A=M.add('arena',Ar.x+1,Ar.y+1,aw-2,26,'nest');nestIn(M,A,6);M.find('cache',Ar.x+floor(aw/2),Ar.y+12);M.find('plate',Ar.x+5,Ar.y+13);for(const[x,y]of[[Ar.x+8,8],[Ar.x+aw-8,9]])M.mast(x,y);

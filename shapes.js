@@ -239,8 +239,8 @@ function shaper(B){const{dot,row}=B;
 const INKY=Array(4).fill('#171815'),DISC=[.5,.86,1,1,1,.86,.5],flat3=r=>[r[0],r[0],r[1],r[2]];
 const CHESTS={
  crop:{f:[1,1,.92,.58],d(B,c){const{x,y,w,h,z,D,J,TR}=c,q=w*.22;B.R(x-w*.28,y,w*.56,z,TR||J,{clean:1});for(const i of[-1,1])for(let j=0;j<h*.5;j++)B.dot(x-.5+i*(q*(1-j/h)),y+z+1+j,D[1]);B.R(x-q*.6,y+h*.62,q*1.2,z,D,{clean:1})}},
- // a leather apron, from the chest to over the hips, on two straps
- apron:{f:[.92,1,1,.96,.9],d(B,c){const{x,y,w,h,z,H,TR}=c,L=TR||RAMP.rust;for(const s of[-1,1])B.R(x+s*w*.26-z*.5,y,z,h*.4,[L[2],L[2],L[3],L[3]],{clean:1});B.F(x,y+h*.34,w*.84,H-h*.34+2.4*z,[.78,1,1,1.04],L,{clean:1});B.R(x-w*.2,y+h*.7,w*.4,z>1?2:1,[L[3],L[3],L[3],L[3]],{clean:1})}},
+ // mended so often that most of it is patch: two plates side by side, one a little lower, with the weld between them
+ patched:{f:[.94,1.06,1.04,.9,.72],d(B,c){const{x,y,w,h,z,A,D}=c;B.R(x-w*.4,y+z,w*.36,h*.52,[A[0],A[1],A[2],A[2]],{clean:1});B.R(x+w*.06,y+1.8*z,w*.34,h*.56,[A[1],A[2],A[2],D[2]],{clean:1});for(let j=z;j<h*.76;j+=z)B.R(x-z*.5+(floor(j/z)&1?z*.4:0),y+j,z,z,flat3(RAMP.dark),{clean:1});B.R(x-w*.3,y+h*.74,w*.6,1,[D[3],D[3],D[3],D[3]],{clean:1})}},
  // a belt of rounds, corner to corner
  bandolier:{f:[.8,1,.98,.84,.68],d(B,c){const{x,y,w,h,z}=c,n=round(w);for(let i=0;i<n;i++)for(let j=0;j<2*z+(z>1?1:0);j++)B.dot(x-w/2+i,y+j+i*(h-2*z)/n,floor(i/z)%2?RAMP.joint[2]:j<z?RAMP.haz[0]:RAMP.haz[1])}},
  // the front of a plough
@@ -252,8 +252,8 @@ const CHESTS={
  gorget:{f:[1,1.02,.9,.68,.42],d(B,c){const{x,y,w,h,z,A,D}=c;B.R(x-w*.36,y-2*z,w*.72,2.6*z,A,{clean:1});B.R(x-w*.36,y+z*.6,w*.72,1,D,{clean:1});for(let j=2*z;j<h;j++){B.dot(x-.5,y+j,A[0]);B.dot(x+.5,y+j,D[2])}},bk(B,c){const{x,y,w,z,A}=c;B.R(x-w*.36,y-2*z,w*.72,2.6*z,A,{clean:1})}},
  // wasp waist, laced up the middle
  corset:{f:[1,.88,.6,.46,.54],d(B,c){const{x,y,w,h,z}=c;for(let j=0;j<h;j++){const k=floor(j/z)%4,i=k<2?k:3-k;for(const s of[-1,1])B.dot(x-.5+s*i*z*.9,y+j,RAMP.red[k===1?0:1])}}},
- // one big round intake
- intake:{f:[.82,1,.98,.74,.46],d(B,c){const{x,y,w,h,z,A,eye}=c,d=max(4,round(min(w*.58,h*.8)));B.F(x,y+h*.06,d+2*z,d+1.4*z,DISC,flat3(A),{clean:1});B.F(x,y+h*.06+z*.7,d,d,DISC,INKY,{clean:1});B.R(x-z*.5,y+h*.06+d*.5,z,z,[eye,eye,eye,eye],{clean:1})}},
+ // a keel: two plates that meet in a ridge and sweep back
+ keel:{f:[.84,1.04,.96,.66,.38],d(B,c){const{x,y,w,h,z,A,D}=c;for(const s of[-1,1])for(const[o,q]of[[0,0],[3,1]])for(let i=0;i<w*.4;i++){const Y=o*z+z+i*.72;if(Y<h*.9-i*.2)for(let j=0;j<z;j++){B.dot(x-.5+s*(i+z*.6),y+Y+j,D[3]);if(!q)B.dot(x-.5+s*(i+z*.6),y+Y-1,A[0])}}for(let j=0;j<h*.9;j++)B.dot(x-.5,y+j,A[0])}},
  // a stiff ruff round the neck and a sash
  ruff:{f:[.62,.9,.84,.64,.46],d(B,c){const{x,y,w,h,z,TR}=c;for(let i=0;i<w*.62;i++)for(let j=0;j<1.6*z;j++)B.dot(x-w*.3+i*.96,y+h*.24+i*.62*h/w+j,(TR||RAMP.red)[j?2:1]);CHESTS.ruff.bk(B,c)},bk(B,c){const{x,y,w,z,A}=c;for(let i=0;i<w*1.1;i++){const u=abs(i/(w*1.1-1)-.5)*2;for(let j=0;j<2.6*z;j++)B.dot(x-w*.55+i,y-2.4*z+u*2*z+j,floor(i/z)%2?A[2]:A[0])}}},
  // a collar as high as the jaw, open in front
@@ -262,8 +262,8 @@ const CHESTS={
  hollow:{f:[1,.94,.86,.86,.96],r:'flesh',d(B,c){const{x,y,w,h,z,A,D}=c;for(const s of[-1,1])B.R(s<0?x-w*.5:x+w*.24,y,w*.27,h,s<0?A:D,{clean:1});for(let j=0;j<h+z;j+=2*z)B.R(x-z*.75,y+j,1.5*z,z,RAMP.bone,{clean:1})}},
  // a cask with two iron hoops
  cask:{f:[.94,1.1,1.16,1.12,.96],d(B,c){const{x,y,w,h,z}=c;for(const v of[.18,.68])B.R(x-w*.54,y+h*v,w*1.08,1.3*z,RAMP.dark,{clean:1})}},
- // a column that glows in the colour of its eye
- column:{f:[.9,1,1,.96,.86],d(B,c){const{x,y,w,h,z,A,eye}=c,v=max(4,round(w*.4));B.R(x-v/2-z*.5,y,v+z,h,[A[0],A[0],A[2],A[2]],{clean:1});B.R(x-v/2,y,v,h,INKY,{clean:1});for(let j=z*.5;j<h-z*.5;j+=2*z)B.R(x-v/2+z*.5,y+j,v-z,z,[eye,eye,eye,eye],{clean:1})}},
+ // a breastbone of plate, and a cable down each side of it
+ column:{f:[.92,1.02,.98,.84,.66],d(B,c){const{x,y,w,h,z,A,D}=c,v=max(3,round(w*.34));for(const s of[-1,1])B.R(x+s*(v/2+z*.9)-z*.5,y+z,z,h*.84,[RAMP.joint[1],RAMP.joint[1],RAMP.joint[2],RAMP.joint[2]],{clean:1});B.F(x,y,v,h*.94,[1,1,1,.8,.5],A,{clean:1});B.R(x-v*.5,y+h*.34,v,1,[D[2],D[2],D[2],D[2]],{clean:1})}},
  // rags wound round it and a scarf with one end hanging
  shroud:{f:[.9,.98,.88,.76,.64],d(B,c){const{x,y,w,h,z,D,H,TR}=c,L=TR||RAMP.rust;for(const o of[2,4.6])for(let i=-w*.42;i<w*.42;i++){const Y=o*z+(i+w/2)*.42;if(Y<h-.5)B.dot(x+i,y+Y,D[2])}B.R(x-w*.52,y-z,w*1.04,2*z,L,{clean:1});B.R(x+w*.12,y+z,2.2*z,H+z,L,{clean:1})},bk(B,c){const{x,y,w,z,TR}=c;B.R(x-w*.52,y-z,w*1.04,2*z,TR||RAMP.rust,{clean:1})}},
  // two swollen segments and a row of eyes
@@ -278,8 +278,8 @@ const CHESTS={
  grille:{f:[1.02,1.08,1.08,1.02,.9],d(B,c){const{x,y,w,h,z,A}=c,v=round(w*.7),u=round(h*.66);B.R(x-v/2-z*.6,y+z*.4,v+1.2*z,u+1.2*z,flat3(RAMP.haz),{clean:1});B.R(x-v/2,y+z,v,u,INKY,{clean:1});for(let i=z;i<v-z*.5;i+=2*z)B.R(x-v/2+i,y+z,z>1?1.4:1,u,[A[0],A[0],A[0],A[1]],{clean:1})}},
  // narrow, with a stole that hangs to the knees
  stole:{f:[.74,.9,.78,.6,.5],d(B,c){const{x,y,w,h,z,H,TR}=c;for(const s of[-1,1]){const L=H+(s<0?6:4.4)*z,X=x+s*w*.2-w*.14;B.R(X,y,w*.28,L,TR||RAMP.pale,{clean:1});B.R(X,y+L-2*z,w*.28,z,RAMP.haz,{clean:1})}},bk(B,c){const{x,y,w,z,TR}=c;B.R(x-w*.34,y-z*.6,w*.68,1.8*z,TR||RAMP.pale,{clean:1})}},
- // a window you could put your head through
- port:{f:[.9,1.08,1.12,1.08,.88],d(B,c){const{x,y,w,h,z,eye}=c,d=max(5,round(min(w*.62,h*.84)));B.F(x,y+h*.08,d+z,d+z,DISC,flat3(RAMP.steel),{clean:1});B.F(x,y+h*.08+z,d-z,d-z,DISC,[eye,eye,eye,eye],{clean:1});B.F(x+z*.4,y+h*.08+z*1.6,d-2*z,d-2*z,DISC,INKY,{clean:1})}},
+ // a hull: two heavy belts of plate, bolted over a third
+ hull:{f:[.9,1.1,1.14,1.08,.86],d(B,c){const{x,y,w,h,z,A,D}=c;B.F(x,y+h*.1,w*.78,h*.4,[.86,1,1,.94],A,{clean:1});B.R(x-w*.46,y+h*.56,w*.92,z*.8,[D[3],D[3],D[3],D[3]],{clean:1});B.F(x,y+h*.62,w*.62,h*.3,[1,1,.8],A,{clean:1});for(const s of[-1,1])for(const u of[.2,.38])B.R(x+s*w*.3-z*.5,y+h*u,z,z,[D[3],D[3],D[3],D[3]],{clean:1})}},
  // plain ones, for the people on the Landing
  vest:{f:[.72,1,.94,.78,.6],d(B,c){const{x,y,w,h,z,D,A,J}=c;B.R(x-w*.14,y,w*.28,2*z,J,{clean:1});for(const i of[-1,1]){for(let j=1;j<h-1;j++)B.dot(x-.5+i*w*(.36-.12*j/h),y+j,D[2]);B.dot(x-.5+i*w*.33,y+h*.42,A[0])}B.R(x-w*.14,y+h*.6,w*.28,1,D,{clean:1})}},
  smooth:{f:[.8,1,.96,.76,.54],d(B,c){const{x,y,w,h,z,D,J}=c;B.R(x-w*.12,y,w*.24,z,J,{clean:1});for(let j=0;j<h*.6;j++)B.dot(x+w*.3-j*.7,y+z+j,D[1])}},
@@ -352,8 +352,8 @@ const PADS={
  dart(B,{x,y,w,h,s,C,z,TR}){const a=s>0?x:x+w;B.S(a,y+h*.4,a+s*(w+5*z),y-3*z,h+z,1,C,{clean:1});B.S(a+s*w*.5,y+h*.4,a+s*(w+3*z),y-z*.8,1,1,TR||deep(C),{clean:1})},
  // three long feathers of plate
  feathers(B,{x,y,w,h,s,C,z,TR}){const X=x+w/2-s*z;for(const[a,b,r]of[[s*3.6,8,2],[s*6,4.4,1],[s*6.6,-.6,0]])B.S(X,y+z,X+a*z,y+b*z,2.8*z,1.4*z,r?C:TR||C,{clean:1});B.R(x+z*.4,y-z*.6,w-z*.8,2.4*z,C,{clean:1})},
- // the head of an axe
- axe(B,{x,y,w,h,s,C,z,TR}){B.C(round(s>0?x:x-2.6*z),round(w+2.6*z),s,[y+z,y+z*.4,y-3.6*z],[y+h-z*.4,y+h,y+h+4*z],C);const X=s>0?x+w+1.8*z:x-2.6*z;B.R(X,y-2.8*z,z,h+6*z,TR||[RAMP.steel[0],RAMP.steel[0],RAMP.steel[0],RAMP.steel[1]],{clean:1})},
+ // two square plates, the upper one over the lower, heavy enough to pull the shoulders down
+ mantle(B,{x,y,w,h,s,C,z,TR}){const X=s>0?x-z*.4:x-1.8*z,W=w+2.2*z;B.C(round(s>0?x+z*.2:x-1.2*z),round(W-z),s,[y+z,y+1.6*z],[y+h+4.6*z,y+h+3.4*z],deep(C),{clean:1});B.C(round(X),round(W),s,[y-1.4*z,y-.6*z,y+.6*z],[y+h+1.6*z,y+h+1.8*z,y+h+z],C);B.R(X+(s>0?z*.4:z*.6),y+h+.2*z,W-z,1,TR||deep(C),{clean:1})},
  // a horn that turns up
  horn(B,{x,y,w,h,s,C,z,TR}){const X=x+w/2;B.R(x,y,w,h,C,{c:s<0?[z,0,z,0]:[0,z,0,z]});B.S(X+s*z,y+h*.3,X+s*5*z,y-1.6*z,3*z,2.4*z,RAMP.bone,{clean:1});B.S(X+s*5*z,y-1.6*z,X+s*3.6*z,y-7*z,2.4*z,1,RAMP.bone,{clean:1});B.R(x,y+h*.6,w,1,TR||deep(C),{clean:1})},
  // a tower with teeth on top
