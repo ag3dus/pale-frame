@@ -186,9 +186,9 @@ function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsO
  if(p.gd>0){const k=max(0,p.gh||0)/GUARD.jolt,q=H_.guard;return['guard',{...q,g:[q.g[0]-4*k,q.g[1],q.g[2]+k],...(F?{l:[q.l[0]-4*k,q.l[1],q.l[2]+k]}:{}),ln:q.ln-3*k,cr:q.cr+k,brace:1},.08]}
  if(p.jump>0){const j=1-p.jump/JUMP;return['drop',down_(j<.55?mix(.3,.8,j/.55):mix(.8,1,((j-.55)/.45)**2)),.08]}
  if(F&&p.sw>=0&&FIST[p.mv])return['f'+p.fn,punchAt(poseOf(p.mv),whenOf(p.sw,hitAt(p))),p.cq===2?.05:.08];
- if(p.sw>=0)return gun?['gun',{...levelled(w.built?armAim(w,p.sw,1,armUp(1)):gunPose(w,p.sw),gunUp[0],dir,mirrored(heroQ),w.built),l:p.ct>0&&BOLTC(p)?castPose(p)[1].l:stowed(1)?null:undefined},.06]:['s'+(p.fn||0),keyAt(swingOf(p,A),whenOf(p.sw,hitAt(p))),p.pw?.16:p.cq===2?.08:.1];
+ if(p.sw>=0)return gun?['gun',{...levelled(w.built?armAim(w,p.sw,1,armUp(1)):gunPose(w,p.sw),gunUp[0],dir,mirrored(heroQ),w.built),l:p.ct>0&&BOLTC(p)?castPose(p,dir)[1].l:stowed(1)?null:undefined},.06]:['s'+(p.fn||0),keyAt(swingOf(p,A),whenOf(p.sw,hitAt(p))),p.pw?.16:p.cq===2?.08:.1];
  if(p.fx>0)return['hurt',HOLDS.hurt,.05];
- if(p.ct>0)return castPose(p);
+ if(p.ct>0)return castPose(p,dir);
  if(p.kt>0){const v=curveAt(DOSE,DOSES,doseU(p));return['kit',{g:[-2,9,-11],d:unit([-.55,.5,-.66]),l:[v[0],v[1],v[2]],tw:v[3],ln:v[4],cr:v[5],ft:[v[6],v[7],v[8],v[9]]},.07]}
  if(p.lnd>0)return['drop',down_(1+(1-p.lnd/LAND)*.8),0];
  if(gun)return['gun',{...levelled(w.built?armAim(w,-1,1,armUp(0)):gunPose(w,-1),gunUp[0],dir,mirrored(heroQ),w.built),ft:null,tw:0,ln:0,cr:0},.12];

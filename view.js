@@ -155,7 +155,7 @@ function handPoses(p,V,P,X,sy,ws,fL){const H=[],dir=V.dir,W_=MECH.hero.W/RS,act=
   resting=(i,A,st)=>{const s=i&1?-1:1,[h0,d0]=restOf(dir,s,tw,fL,W_,A),[v0,d1,e]=reach(i,'c',h0,d0,.2),[v,d,e3]=grown(A,v0,d1),a=aimOf(V,d),q=see3(V,e,1);H[i]=behind(i,v,{a:a[0],k:a[1],e:[q[0],q[1]],type:A.type==='claw'?'fist':A.w.built&&F?'':A.type,calm:1,A,st},e3);if(H[i].type==='fist')H[i].a=atan2(H[i].y-H[i].E[1],H[i].x-H[i].E[0])};
  const F=handsOnly(),mv=p.sw>=0&&FIST[p.mv],hot_=i=>!!(P.hot&&mv&&(mv.arm===(i?'L':'R')||mv.arm==='both')),fist=(i,v)=>{const o=openHand(p,i),h=arm(i,v,{type:cut?'claw':o?'palm':'fist',hot:o?p.ct>0||!!doing:hot_(i),up:o===2});h.a=atan2(h.y-h.E[1],h.x-h.E[0]);h.zw=h.z;h.calm=!!P.legs&&!(p.cbt>0)&&!p.mv;h.dim=dir!==2&&P.legs&&fL*(i?1:-1)*V.M*(dir===1?-1:1)<-.3;return h};
  for(const A of D.arms){const i=A.i,st=armState(i),gun=A.w.kind==='gun',out=i<2||!onShow&&st.act>0&&(i===front||!D.arms.some(B=>B.i===front));
-  if(!i&&F){H[0]=Object.assign(fist(0,P.g),{A,st});continue}
+  if(!i&&(F||A.type==='claw'&&isA('mage')&&openHand(p,0))){H[0]=Object.assign(fist(0,P.g),{A,st});continue}
   // bare hands: the second pair hangs behind the first until a blow calls for it
   if(F&&i>1&&!gun&&!onShow){if(!mv||!joins(mv,i)){resting(i,A,st);continue}const s=i&1?-1:1,K=punchAt(poseOf(p.mv),max(0,whenOf(p.sw,hitAt(p))-.05)),[h1]=reach(i,'b'+p.fn,beside(i&1?K.l:K.g,s),[1,0,0],.11),to=unit([h1[0]+3.4,h1[1]-s*W_,h1[2]-1.6]),[h_,d_,e3]=grown(A,h1,to),a=aimOf(V,d_);
    const h=H[i]=behind(i,h_,{a:a[0],k:a[1],type:A.w.built?A.type:'fist',hot:!!P.hot,...(A.w.built?{A,st}:{})},e3);if(h.type==='fist')h.a=atan2(h.y-h.E[1],h.x-h.E[0]);continue}

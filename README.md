@@ -48,14 +48,17 @@ Plug one in or pair it, then press any button on it. The game shows the button n
 | Shoot, the other half of your combos, or a Conductor's lightning | RT | R2 |
 | Power attack or Flashover | Hold RB and RT | Hold R1 and R2 |
 | Parry, and keep holding to guard | LB | L1 |
-| Dodge, and keep holding to sprint | B | Circle |
+| Dodge | B | Circle |
+| Sprint: once to start, again to stop | Press the left stick | Press the left stick |
 | Rip a part off, talk, read, use | A | Cross |
 | Dose | X | Square |
 | Slice a nearly dead machine, otherwise reload | Y | Triangle |
 | Skills 1 to 5 | LT with X, Y, A, RB, RT | L2 with Square, Triangle, Cross, R1, R2 |
-| Focus | Press the left stick | Press the left stick |
+| Focus | LT with B | L2 with Circle |
 | Put every weapon away, or take them out again | D-pad down | D-pad down |
 | Gear, map, menu | D-pad up, View, Menu | D-pad up, Create, Options |
+
+A sprint also ends when you let go of the left stick, attack, block, take a dose or run out of stamina. A dodge does not end it, and a Runner keeps sprinting through swings.
 
 While you slice, flick the right stick and the cut goes that way. The left stick moves the point it goes through.
 
@@ -70,7 +73,7 @@ You pick a class when you start a new game, and you can change it for free at an
 | Gunner | Ranged | Hot Reload: hit the bright mark on the reload bar for a stronger magazine | Spike Driver, Empty the Mag, Sentry, Shell Mortar |
 | Duelist | Melee | Fury: landing blows makes you faster and stronger until you stop | Through Cut, Let Go, Meat Grinder, Berserk |
 | Juggernaut | Tank | Payback: what you block goes into your next hit | Drop Hammer, Bull Rush, Haul, Dig In |
-| Conductor | Tech mage | Charge: holding right click throws lightning at no cost. Every bolt leaves a charge, and the third one in a machine sets them all off. A hit with your hands or a weapon does it early and returns energy | Arc on right click, Thunderhead, Discharge, Magnet, Rewire |
+| Conductor | Tech mage | Charge: holding right click throws lightning at no cost. Every bolt leaves a charge, and the third one in a machine sets them all off. A hit with your hands or a weapon does it early and returns energy. With a weapon in one hand, all of it comes out of the free one | Arc on right click, Thunderhead, Discharge, Magnet, Rewire |
 | Ghost | Stealth | Blindside: more damage from behind or unseen | Active Camo, Stand-in, Behind You, Chaff |
 | Runner | Speedster | Momentum: the longer you keep moving, the faster and harder you hit | Skip, Pinball, Burn Line, Overclock |
 
