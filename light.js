@@ -77,7 +77,7 @@ function towerNew(on){towerOn=on&&!bare?1:0;if(towerOn)blank(towerC,towerG)}
 const asOne=L=>L.map(([y,f])=>[y,()=>{tall=1;try{f()}finally{tall=0}}]);
 function towerPut(im,sx,sy,w,h,x,y){if(!towerOn||g.canvas!==scene)return;const M=g.getTransform();towerG.setTransform(1,0,0,1,M.e,M.f);towerG.globalCompositeOperation=tall?'source-over':'destination-out';towerG.globalAlpha=g.globalAlpha;towerG.drawImage(im,sx,sy,w,h,x,y,w,h)}
 // draw only inside a shape: a giant half out of the ground
-function within(path,f){g.save();g.clip(path);const M=g.getTransform(),on=[...(towerOn?[towerG]:[]),...(fine?[plateG]:[])];for(const q of on){q.save();q.setTransform(1,0,0,1,M.e,M.f);q.clip(path);if(q===plateG)q.setTransform(1,0,0,1,0,0)}try{f()}finally{g.restore();for(const q of on)q.restore()}}
+function within(path,f){g.save();g.clip(path);if(towerOn){const M=g.getTransform();towerG.save();towerG.setTransform(1,0,0,1,M.e,M.f);towerG.clip(path)}try{f()}finally{g.restore();if(towerOn)towerG.restore()}}
 const hung=near=>near.filter(([l])=>l.x>HW.x0-20&&l.x<HW.x1+20&&l.y>HW.y0-40&&l.y<HW.y1+20);
 // the soft layer is painted at half size and every third frame. Only the outline has to be exact
 const BRIM=16;let softN=0,softX=1e9,softY=0;

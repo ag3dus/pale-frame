@@ -82,14 +82,18 @@ class Pen{
  stroke(){astray++}strokeRect(){astray++}fillText(){astray++}
 }
 class Leaf{
- constructor(w,h,desk_=0){this.w=0;this.h=0;this.kind=desk_;this.pen=null;this.tw=null;this.size(w,h)}
- size(w,h){this.w=max(0,w|0);this.h=max(0,h|0);this.px=new Uint32Array(this.w*this.h);this.im=null;this.tw=null;this.l=this.t=0;this.r=this.w;this.b=this.h;this.pen?.reset()}
+ constructor(w,h,desk_=0){this.w=0;this.h=0;this.ver=0;this.cuts=null;this.kind=desk_;this.pen=null;this.tw=null;this.size(w,h)}
+ size(w,h){this.w=max(0,w|0);this.h=max(0,h|0);this.px=new Uint32Array(this.w*this.h);this.im=null;this.tw=null;this.cuts=null;this.ver++;this.l=this.t=0;this.r=this.w;this.b=this.h;this.pen?.reset()}
  get width(){return this.w}set width(v){this.size(v,this.h)}
  get height(){return this.h}set height(v){this.size(this.w,v)}
  getContext(){return this.pen||(this.pen=new Pen(this))}
- mark(l,t,r,b){if(l<this.l)this.l=l;if(t<this.t)this.t=t;if(r>this.r)this.r=r;if(b>this.b)this.b=b}
+ mark(l,t,r,b){this.ver++;if(l<this.l)this.l=l;if(t<this.t)this.t=t;if(r>this.r)this.r=r;if(b>this.b)this.b=b}
  // the copy a real canvas can draw from. Only what changed since the last time is sent over
- out(){const n=max(1,this.w),m=max(1,this.h);if(!this.tw){this.tw=sheet(n,m,this.kind);this.im=new ImageData(this.px.length?new Uint8ClampedArray(this.px.buffer):new Uint8ClampedArray(4),n,m)}
+ dots(){return this.im||(this.im=new ImageData(this.px.length?new Uint8ClampedArray(this.px.buffer):new Uint8ClampedArray(4),max(1,this.w),max(1,this.h)))}
+ // a desk is big and changes for every machine: when only a corner of it is wanted, that corner goes over on a small sheet
+ cut(x,y,w,h){const n=w<=64&&h<=96?0:w<=128&&h<=128?1:-1;if(n<0)return null;const c=this.cuts||(this.cuts=[null,null]),k=x+','+y+','+w+','+h+','+this.ver,q=c[n]||(c[n]={im:sheet(n?128:64,n?128:96,2),k:''});if(q.k!==k){q.k=k;q.im.getContext('2d',SOFT).putImageData(this.dots(),-x,-y,x,y,w,h)}return q.im}
+ out(){const n=max(1,this.w),m=max(1,this.h);if(!this.tw){this.tw=sheet(n,m,this.kind);this.dots();this.l=this.t=0;this.r=this.w;this.b=this.h}
   if(this.r>this.l&&this.b>this.t){this.tw.getContext('2d',SOFT).putImageData(this.im,0,0,this.l,this.t,this.r-this.l,this.b-this.t)}this.l=this.w;this.t=this.h;this.r=this.b=0;return this.tw}
 }
-for(const C of[self.CanvasRenderingContext2D,self.OffscreenCanvasRenderingContext2D])if(C){const d=C.prototype.drawImage;C.prototype.drawImage=function(im,...a){return d.call(this,im instanceof Leaf?im.out():im,...a)}}
+for(const C of[self.CanvasRenderingContext2D,self.OffscreenCanvasRenderingContext2D])if(C){const d=C.prototype.drawImage;C.prototype.drawImage=function(im,...a){if(!(im instanceof Leaf))return d.call(this,im,...a);
+ if(im.kind===2&&a.length===8&&a[2]===a[6]&&a[3]===a[7]&&a[0]>=0&&a[1]>=0&&a.every((v,i)=>i>3||v===floor(v))){const c=im.cut(a[0],a[1],a[2],a[3]);if(c)return d.call(this,c,0,0,a[2],a[3],a[4],a[5],a[6],a[7])}return d.call(this,im.out(),...a)}}

@@ -104,8 +104,8 @@ const hipX=o=>o.tw*.17+o.lw*.5,footX=(o,z,P)=>P.ph>=0?(o.lw+z)/2+(o.low?.12*o.tw
 // PAD = rows under the sole line, so a foot can step towards you. base = the height to line a sprite up by
 const PAD=9,base=im=>im.base||im.height;
 const c32=inkNo; // a color as one number, looked up once
-function painter(w,h,bs){const px=Array(w*h).fill(null);let part=0;
- let mir=null;const mirror=v=>mir=v,dot=(x,y,c)=>{x=round(x);y=round(y);if(mir!==null)x=mir-x;if(x>=0&&y>=0&&x<w&&y<h)px[y*w+x]=c};
+function painter(w,h,bs){let px=Array(w*h).fill(null),px2=null,part=0,L_=w,T_=h,R_=-1,B_=-1; // L_ to B_ = the box that has paint in it
+ let mir=null;const mirror=v=>mir=v,dot=(x,y,c)=>{x=round(x);y=round(y);if(mir!==null)x=mir-x;if(x>=0&&y>=0&&x<w&&y<h){px[y*w+x]=c;if(x<L_)L_=x;if(x>R_)R_=x;if(y<T_)T_=y;if(y>B_)B_=y}};
  // one armour plate, row by row: L and Q hold where each row starts and ends. The shade line runs corner to corner
  const fill=(y,L,Q,r,o={})=>{part++;const H=L.length;let x=1e9,e_=-1e9;for(let j=0;j<H;j++){x=min(x,L[j]);e_=max(e_,Q[j])}const W=e_-x+1;
   for(let j=0;j<H;j++)for(let i=L[j]-x;i<=Q[j]-x;i++){const l=i===L[j]-x,e=i===Q[j]-x,up=j===0||i<L[j-1]-x||i>Q[j-1]-x,dn=j===H-1||i<L[j+1]-x||i>Q[j+1]-x;
@@ -116,9 +116,11 @@ function painter(w,h,bs){const px=Array(w*h).fill(null);let part=0;
  const R=(x,y,W,H,r,o={})=>{x=round(x);y=round(y);W=round(W);H=round(H);const[a,b,c,d]=(o.c||[0,0,0,0]).map(round),L=[],Q=[];for(let j=0;j<H;j++){L.push(x+max(0,a-j,c-(H-1-j)));Q.push(x+W-1-max(0,b-j,d-(H-1-j)))}fill(y,L,Q,r,o)};
  // a tapered plate between two joints, at any angle
  const S=(x0,y0,x1,y1,w0,w1,r,o={})=>{part++;const dx=x1-x0,dy=y1-y0,V_=abs(dy)>=abs(dx),n=max(1,round(V_?abs(dy):abs(dx)));for(let j=0;j<=n;j++){const t=j/n,wf=w0+(w1-w0)*t,X=x0+dx*t,Y=y0+dy*t,a=round((V_?X:Y)-wf/2),w=max(1,round((V_?X:Y)+wf/2)-a);for(let i=0;i<w;i++){let k=w<2?r[1]:i===0?r[0]:i===w-1?r[2]:r[1];if(!o.clean){if(j===0&&i<w-1)k=r[0];if(j===n)k=i===w-1?r[3]:r[2];if(j&&rnd(i+part*7,j,part)<.03)k=RUST[(i+j)%3]}V_?dot(a+i,Y,k):dot(X,a+i,k)}}};
- const done=(white)=>{const c=mk(w,h),q=c.getContext('2d'),im=q.createImageData(w,h),D_=new Uint32Array(im.data.buffer),wh=c32('#e9e6d8'),ln=white?wh:c32(LINE),on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&px[j*w+i];for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=px[j*w+i];if(v)D_[j*w+i]=white?wh:c32(v);else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)||on(i-1,j-1)||on(i+1,j-1)||on(i-1,j+1)||on(i+1,j+1))D_[j*w+i]=ln}q.putImageData(im,0,0);c.base=bs||h;return c};
+ const done=(white)=>{const c=mk(w,h),q=c.getContext('2d'),im=q.createImageData(w,h),D_=new Uint32Array(im.data.buffer),wh=c32('#e9e6d8'),ln=white?wh:c32(LINE),on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&px[j*w+i];for(let j=max(0,T_-1);j<=min(h-1,B_+1);j++)for(let i=max(0,L_-1);i<=min(w-1,R_+1);i++){const v=px[j*w+i];if(v)D_[j*w+i]=white?wh:c32(v);else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)||on(i-1,j-1)||on(i+1,j-1)||on(i-1,j+1)||on(i+1,j+1))D_[j*w+i]=ln}q.putImageData(im,0,0);c.base=bs||h;return c};
  // draw one part on its own, then lay it over the rest with a dark edge, so two limbs that cross stay two limbs
- const over=fn=>{const old=px.slice();px.fill(null);fn();const nu=px.slice(),on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&nu[j*w+i];for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=j*w+i;px[n]=nu[n]||(old[n]&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1))?LINE:old[n])}};
+ const over=fn=>{const old=px,b=[L_,T_,R_,B_],nu=px=px2||Array(w*h).fill(null);px2=null;L_=w;T_=h;R_=B_=-1;fn();const on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&nu[j*w+i],l=max(0,L_-1),r=min(w-1,R_+1),t=max(0,T_-1),e=min(h-1,B_+1);
+  for(let j=t;j<=e;j++)for(let i=l;i<=r;i++){const n=j*w+i;if(nu[n])old[n]=nu[n];else if(old[n]&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)))old[n]=LINE}
+  for(let j=t;j<=e;j++)nu.fill(null,j*w+l,j*w+r+1);px=old;px2=nu;L_=min(L_,b[0]);T_=min(T_,b[1]);R_=max(R_,b[2]);B_=max(B_,b[3])};
  return{dot,R,S,fill,done,over,mirror}}
 // dir: 0 front, 1 back, 2 three-quarter (facing right)
 // look: the head can turn on its own. f = to the front, b = away, r / l = right / left. only = draw just the head, the body, the legs or one leg, for pictures of loose parts

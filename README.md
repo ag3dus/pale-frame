@@ -66,8 +66,6 @@ While you slice, flick the right stick and the cut goes that way. The left stick
 
 Touch controls appear on phones and tablets.
 
-The Menu page has a Graphics switch. 8-bit is the original look, 16-bit draws the same game with more detail. The browser remembers the choice.
-
 ## Classes
 
 You pick a class when you start a new game, and you can change it for free at any depot. Each has a rule of its own, four skills of its own, and starts in its own parts. The fifth skill slot takes a skill from any other class.
@@ -313,7 +311,6 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `rig.js` | The machines' joints, blows, and the floor warning that shows where a blow will pass |
 | `beasts.js` | The four-legged machines, the scouts and the flyers, and their gaits |
 | `light.js`, `shade.js`, `relief.js` | Lamps, fog of war, shadows, and per-pixel lighting of the machines and of the stage (on the graphics chip, through WebGL) |
-| `fine.js` | The 16-bit picture: twice as many pixels, rounded shapes, more shades, seams, rivets and wear (on the graphics chip, through WebGL), and the 8-bit/16-bit switch |
 | `cut.js` | Slow-motion slicing |
 | `sound.js`, `modem.js` | Synthesized sound effects, the machines' modem screams, and the dial-up voices of the people (every letter is sent as five bits of two-tone chatter) |
 | `songs.js`, `music.js` | The songs as written notes, and the player that moves between them in time |

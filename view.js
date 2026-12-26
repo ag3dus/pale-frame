@@ -10,7 +10,22 @@ const onChip=(w,h)=>sheet(w,h,meddled?1:0),mk=(w,h)=>new Leaf(w,h),desk=(w,h)=>n
 const cv=$('cv'),out=(meddled&&cv.transferControlToOffscreen?cv.transferControlToOffscreen():cv).getContext('2d'),scene=onChip(10,10),g0=scene.getContext('2d'),dk=onChip(10,10),dg=dk.getContext('2d');let g=g0;
 let VW=352,VH=208,K=1,cam={x:0,y:0},clock=0;
 // chunk = 8x8 tiles, painted only when it changes and is on screen
-const C=8,CW=ceil(W/C),CH=ceil(H/C),chunks=Array(CW*CH).fill(null),bumps=Array(CW*CH).fill(null),dirty=new Set,junk=onChip(W*T,H*T),jg=junk.getContext('2d'),litter=onChip(W*T,H*T),bitG=litter.getContext('2d'); // junk = blood and cracks on the floor, litter = the pieces lying on top of it
+const C=8,CW=ceil(W/C),CH=ceil(H/C),chunks=Array(CW*CH).fill(null),bumps=Array(CW*CH).fill(null),dirty=new Set;
+// What falls on the floor stays there, all over the stage. It is kept in squares as big as a chunk, and only those exist that have something on them:
+// one sheet for a whole stage would be copied in full on the graphics chip for every drop of blood. It takes the few pen strokes the game needs, in world dots
+class Floor{
+ constructor(){this.t=Array(CW*CH).fill(null);this.globalAlpha=1;this.fillStyle='#000000';this.at=[0,0,0];this.old=[]}
+ save(){this.old.push([this.globalAlpha,this.at])}
+ restore(){[this.globalAlpha,this.at]=this.old.pop()}
+ translate(x,y){this.at=[this.at[0]+x,this.at[1]+y,this.at[2]]}
+ rotate(a){this.at=[this.at[0],this.at[1],this.at[2]+a]}
+ each(l,t,r,b,f,make=1){const s=C*T;for(let j=max(0,floor(t/s));j<=min(CH-1,floor((b-.01)/s));j++)for(let i=max(0,floor(l/s));i<=min(CW-1,floor((r-.01)/s));i++){const n=j*CW+i,c=this.t[n]||(make?this.t[n]=onChip(s,s).getContext('2d'):null);if(!c)continue;c.setTransform(1,0,0,1,-i*s,-j*s);f(c)}}
+ fillRect(x,y,w,h){this.each(x,y,x+w,y+h,c=>{c.globalAlpha=this.globalAlpha;c.fillStyle=this.fillStyle;c.fillRect(x,y,w,h)})}
+ clearRect(x,y,w,h){if(w>=W*T&&h>=H*T)this.t.fill(null);else this.each(x,y,x+w,y+h,c=>c.clearRect(x,y,w,h),0)}
+ drawImage(im,x,y){const[X,Y,a]=this.at,R=1+max(hypot(x,y),hypot(x+im.width,y),hypot(x,y+im.height),hypot(x+im.width,y+im.height));this.each(X-R,Y-R,X+R,Y+R,c=>{c.globalAlpha=this.globalAlpha;c.imageSmoothingEnabled=false;c.translate(X,Y);c.rotate(a);c.drawImage(im,x,y)})}
+ show(g,l,t,w,h){const s=C*T;for(let j=max(0,floor(t/s));j<=min(CH-1,floor((t+h)/s));j++)for(let i=max(0,floor(l/s));i<=min(CW-1,floor((l+w)/s));i++){const c=this.t[j*CW+i];if(c)g.drawImage(c.canvas,i*s,j*s)}}
+}
+const jg=new Floor,bitG=new Floor; // jg = blood and cracks on the floor, bitG = the pieces lying on top of it
 const rnd=(x,y,n)=>{let h=(x*374761393+y*668265263+n*982451653)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 const dirtyT=new Set;function redraw(x,y){for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++)if(i>=0&&j>=0&&i<W&&j<H)dirtyT.add(j*W+i);mapOld=true;losOld=true}
 function allDirty(){for(const l of lamps)l.path=null;losOld=true;for(let i=0;i<CW*CH;i++)dirty.add(i);mapOld=true}
@@ -359,7 +374,7 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
  const vis=(x,y,m=40)=>x>ox-m&&y>oy-m&&x<ox+VW+m&&y<oy+VH+m;
  g.setTransform(1,0,0,1,0,0);g.fillStyle=INK;g.fillRect(0,0,VW,VH);g.translate(-ox,-oy);
  patchTiles();for(let j=max(0,floor(oy/T/C));j<=min(CH-1,floor((oy+VH)/T/C));j++)for(let i=max(0,floor(ox/T/C));i<=min(CW-1,floor((ox+VW)/T/C));i++){const n=j*CW+i;if(dirty.has(n)||!chunks[n]){drawChunk(n);dirty.delete(n)}g.drawImage(chunks[n],i*C*T,j*C*T)}paintAhead(ox,oy);
- const sx=clamp(ox,0,W*T-1),sy=clamp(oy,0,H*T-1),sw=min(VW,W*T-sx),sh=min(VH,H*T-sy);g.drawImage(junk,sx,sy,sw,sh,sx,sy,sw,sh);g.drawImage(litter,sx,sy,sw,sh,sx,sy,sw,sh);
+ jg.show(g,ox,oy,VW,VH);bitG.show(g,ox,oy,VW,VH);
  flashT=flashT.filter(f=>{if(solid(f.x,f.y)){g.globalAlpha=.6;box('#fff',f.x*T,f.y*T,16,16);g.globalAlpha=1}return(f.t-=dt)>0});drawGround(ox,oy);drawTrain(g,0);drawDoor(g,0);if(!cut)relief(ox,oy);const big=cut?null:giantNow();if(S.pit&&!cut)choirPit();if(big){GIANTS[big.k].floor(big);drawQuakes()}drawDevFloor();
  for(const m of S.marks){if(m.toss)continue;const u=1-m.t/m.t0;g.globalAlpha=.28;disk(m.x,m.y,m.r*u,m.p?'#a08a55':'#a83c25');g.globalAlpha=1;circ(m.x,m.y,m.r,m.p?'#e6cf95':'#e0602f',1);if(m.zap&&!still)for(let k=0;k<2+u*7;k++){const a=random()*6.3,r=m.r*(random()<.6?1:random());box(k&1?'#fff1df':'#ffb27a',m.x+cos(a)*r,m.y+sin(a)*r*.96,random()<.3?2:1,1)}if(m.arc){const x=m.sx+(m.x-m.sx)*u,y=m.sy+(m.y-m.sy)*u-sin(u*PI)*60;if(m.meat)lumpPut(x,y,m.t*7);else{box(INK,x-5,y-5,10,10);box('#8b897b',x-4,y-4,8,8);box('#b8662f',x-4,y-1,8,2)}}}
  for(const r of S.rooms)if(r.k!=='depot'&&r.k!=='vault'&&S.zone!==TOWN)for(let n=0;n<2;n++){const a=rnd(r.x,r.y,n),x=(r.x+2+floor(a*(r.w-4)))*T+8,y=(r.y+2+floor(rnd(r.y,r.x,n+4)*(r.h-4)))*T+8;if(vis(x,y,50)&&!solid(floor(x/T),floor(y/T)))husk(['welder','riveter','bulwark'][floor(a*97)%3],x,y,a)}
@@ -373,7 +388,7 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
  ghosts=ghosts.filter(q=>{g.globalAlpha=max(0,q.t*1.6);{const m=mech('hero',q.d,'r'+q.n,1);blit(m,q.x-m.width/2,q.y+6-base(m),q.f&&q.d===2)};g.globalAlpha=1;return(q.t-=rt)>0});
  const haze=low=>q=>{if(!!q.lo!==low)return true;q.t+=dt/q.l;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.96**f60;q.vy*=.97**f60;if(q.t>0&&vis(q.x,q.y)){g.globalAlpha=max(0,.5*(1-q.t));disk(q.x,q.y,q.r*(1+q.t*1.4),q.c);g.globalAlpha=1}return q.t<1};
  puffs=puffs.filter(haze(true)); // dust lies on the ground, behind everybody's legs
- const L=S.E.filter(e=>!e.dead&&!FOES[e.k].giant&&!FOES[e.k].piece&&vis(e.x,e.y,FOES[e.k].boss?90:40)&&shown(e)&&!(cut&&cut.e===e)).map(e=>[e.y+(FOES[e.k].fly?30:0),()=>drawFoe(e)]);towerNew(big||S.hulk&&!cut);standNew();plateNew();hazeBehind();if(big)L.push(...asOne(GIANTS[big.k].layers(big)));if(!cut)hulkLayer(L);if(!cut)L.push([p.y,drawHero]);for(const w of wrecks)if(inView(w.x,w.y))L.push([w.y-1,()=>drawWreck(w)]);for(const s of S.st||[])if(TALL[s.k]&&vis((s.x+1)*T,(s.y+1)*T,120)&&stillUp(s)&&S.seen[s.y*W+s.x])L.push([(s.y+BUILT[s.k].h)*T-5,()=>drawTall(s)]);for(const f of S.falls||[])L.push([f.y+1,()=>drawFall(f)]);if(!cut)devLayer(L,vis);townLayer(L,vis);for(const q of L.sort((a,b)=>a[0]-b[0]))try{q[1]()}catch(e){g=scene.getContext('2d');g.setTransform(1,0,0,1,-ox,-oy);g.globalAlpha=1;later(e)}drawWires(vis);townSky(vis);
+ const L=S.E.filter(e=>!e.dead&&!FOES[e.k].giant&&!FOES[e.k].piece&&vis(e.x,e.y,FOES[e.k].boss?90:40)&&shown(e)&&!(cut&&cut.e===e)).map(e=>[e.y+(FOES[e.k].fly?30:0),()=>drawFoe(e)]);towerNew(big||S.hulk&&!cut);standNew();hazeBehind();if(big)L.push(...asOne(GIANTS[big.k].layers(big)));if(!cut)hulkLayer(L);if(!cut)L.push([p.y,drawHero]);for(const w of wrecks)if(inView(w.x,w.y))L.push([w.y-1,()=>drawWreck(w)]);for(const s of S.st||[])if(TALL[s.k]&&vis((s.x+1)*T,(s.y+1)*T,120)&&standing(s)&&S.seen[s.y*W+s.x])L.push([(s.y+BUILT[s.k].h)*T-5,()=>drawTall(s)]);for(const f of S.falls||[])L.push([f.y+1,()=>drawFall(f)]);if(!cut)devLayer(L,vis);townLayer(L,vis);for(const q of L.sort((a,b)=>a[0]-b[0]))try{q[1]()}catch(e){g=scene.getContext('2d');g.setTransform(1,0,0,1,-ox,-oy);g.globalAlpha=1;later(e)}drawWires(vis);townSky(vis);
  if(cut){g.globalAlpha=min(.8,(cut.T-cut.t)*5);g.fillStyle='#0c1419';g.fillRect(ox,oy,VW,VH);g.globalAlpha=1;shadow(cut.e.x,cut.e.y+4,20);(p.y>cut.e.y?[drawCut,drawHero]:[drawHero,drawCut]).forEach(q=>q())}
  for(const b of S.booms)if(b.sx!==undefined){const u=1-b.t/b.t0,x=b.sx+(b.x-b.sx)*u,y=b.sy+(b.y-b.sy)*u-sin(u*PI)*40-(b.z||0)*u;if(!b.z)circ(b.x,b.y,b.r,'#fff');box(INK,x-4,y-4,8,9);box('#83a3a6',x-3,y-3,6,7);box('#fff',x-2,y-3,2,6)}else if(b.t>0)disk(b.x,b.y,7,'#e8dcc0');
  if(!foc)drawShots();
@@ -394,13 +409,13 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
  g.setTransform(1,0,0,1,0,0);
  if(bars>0){const h=round(VH*.085*outQ(bars));box('#060705',0,0,VW,h);box('#060705',0,VH-h,VW,h)}
  if(hurtT>0){hurtT-=rt;g.globalAlpha=max(0,hurtT*2);g.fillStyle='#ff3a2a';g.fillRect(0,0,VW,4);g.fillRect(0,VH-4,VW,4);g.fillRect(0,0,4,VH);g.fillRect(VW-4,0,4,VH);g.globalAlpha=1}
- out.imageSmoothingEnabled=false;const flat=impact&&!cut?impPic(ox,oy,cutDt):null,zz=flat?0:zoom+(cut?cut.z:0);{const q=zz*VW*K/2,r=zz*VH*K/2;out.drawImage(flat||fineOf(ox,oy)||scene,-q,-r,VW*K+q*2,VH*K+r*2)}
+ out.imageSmoothingEnabled=false;const flat=impact&&!cut?impPic(ox,oy,cutDt):null,zz=flat?0:zoom+(cut?cut.z:0);{const q=zz*VW*K/2,r=zz*VH*K/2;out.drawImage(flat||scene,-q,-r,VW*K+q*2,VH*K+r*2)}
  out.textAlign='center';out.lineJoin='round';if(!flat)drawNums(rt,ox,oy,zz);drawDebug(ox,oy,zz);
 }
 // something very big is in the room: the camera takes a few steps back
 let farOut=1,bars=0; // bars = how far the black ones above and below are in
 function stepBack(v){const w=VW,h=VH,x=cam.x+w/2,y=cam.y+h/2;farOut=v;size();cam={x:x-VW/2,y:y-VH/2};aim.x*=VW/w;aim.y*=VH/h}
-function size(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const s=max(1,min(w/(w<560?205:340),h/(w<560?300:205))/farOut),d=devicePixelRatio||1;VW=ceil(w/s);VH=ceil(h/s);K=max(1,ceil(s*d));if(fine&&K%FS)K+=FS-K%FS;for(const c of[scene,dk,fogc]){c.width=VW;c.height=VH}out.canvas.width=VW*K;out.canvas.height=VH*K;if(S)cam={x:S.p.x-VW/2,y:S.p.y-VH/2}}
+function size(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const s=max(1,min(w/(w<560?205:340),h/(w<560?300:205))/farOut),d=devicePixelRatio||1;VW=ceil(w/s);VH=ceil(h/s);K=max(1,ceil(s*d));for(const c of[scene,dk,fogc]){c.width=VW;c.height=VH}out.canvas.width=VW*K;out.canvas.height=VH*K;if(S)cam={x:S.p.x-VW/2,y:S.p.y-VH/2}}
 // ---- map ----
 // the page: only the part you know, as large as it fits, with the names of the places you have been in
 function bigMap(cv){let x0=W,x1=0,y0=H,y1=0;for(let i=0;i<W*H;i++)if(S.seen[i]){const x=i%W,y=floor(i/W);x0=min(x0,x);x1=max(x1,x);y0=min(y0,y);y1=max(y1,y)}

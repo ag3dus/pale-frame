@@ -1,6 +1,6 @@
 // ===== SHADING: every machine is drawn on its own small layer, then each pixel is lit from the lamps, blasts and sparks around it =====
 // The outline splits a machine into plates. Each plate is treated as a rounded surface, so one side catches the light and the other falls dark.
-const LW=230,LH=190,LX=115,LY=150,lay=desk(LW,LH),lg=lay.getContext('2d'),nX=new Float32Array(LW*LH),nY=new Float32Array(LW*LH),mask=new Uint8Array(LW*LH),runH=new Uint32Array(LW*LH),INKN_=0x101615; // the outline colour, as the canvas stores it
+const LW=230,LH=190,LX=115,LY=150,lay=desk(LW,LH),lg=lay.getContext('2d'),nX=new Float32Array(LW*LH),nY=new Float32Array(LW*LH),mask=new Uint8Array(LW*LH),INKN_=0x101615; // the outline colour, as the canvas stores it
 const GLOWS=new Set;for(const k in MECH)for(const c of[MECH[k].eye,coreOf(MECH[k].eye),...(MECH[k].bl?RAMP[MECH[k].bl].slice(0,2):[])])if(c)GLOWS.add(parseInt(c.slice(1),16));
 // your eye makes its own light and your joints can glow, whatever colour you gave them
 const GLOW0=[...GLOWS];function ownLight(eye,jnt){const n=c=>parseInt(c.slice(1),16);GLOWS.clear();for(const v of GLOW0)GLOWS.add(v);if(eye)for(const c of eye.slice(0,2))GLOWS.add(n(c));JOINTED.clear();for(const v of JOINT0)JOINTED.add(v);if(jnt)for(const c of jnt.slice(0,3))JOINTED.add(n(c))}
@@ -41,19 +41,24 @@ const disk2=(x,y,r)=>{g.fillStyle=INK;const h=max(1,round(r*.36));for(let j=-h;j
 // bright plate under a strong lamp rolls off towards white and keeps its shape
 const TONE=Uint8ClampedArray.from({length:512},(_,v)=>v<168?v:168+76*(1-Math.exp((168-v)/95)));
 let veil=1; // how solid the next thing is
-function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g;let x0=max(0,LX-R),x1=min(LW,LX+R),y0=max(0,LY-H_),y1=min(LH,LY+D_),w=x1-x0,h=y1-y0;
- lg.setTransform(1,0,0,1,0,0);lg.globalAlpha=1;lg.clearRect(0,0,LW,LH);lg.imageSmoothingEnabled=false;lg.translate(LX-x,LY-y);g=lg;castW=[];try{draw()}finally{g=G}
+// A machine is painted, measured and lit right in the layer's own memory. used = the box the last one painted in: only that has to be wiped for the next
+const layP=lay.px,LIT=new Float64Array(28);let used=[0,0,0,0];
+function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g,[ul,ut,ur,ub]=used;let x0=max(0,LX-R),x1=min(LW,LX+R),y0=max(0,LY-H_),y1=min(LH,LY+D_),w=x1-x0,h=y1-y0;const even=x0+y0;
+ for(let j=ut;j<ub;j++)layP.fill(0,j*LW+ul,j*LW+ur);const old=[lay.l,lay.t,lay.r,lay.b];lay.l=LW;lay.t=LH;lay.r=lay.b=0;
+ Object.assign(lg,{l:0,t:0,r:LW,bt:LH,hole:null});lg.setTransform(1,0,0,1,0,0);lg.globalAlpha=1;lg.imageSmoothingEnabled=false;lg.translate(LX-x,LY-y);g=lg;castW=[];try{draw()}finally{g=G}
+ used=lay.r>lay.l&&lay.b>lay.t?[lay.l,lay.t,lay.r,lay.b]:[0,0,0,0];lay.mark(...old);if(ur>ul)lay.mark(ul,ut,ur,ub);
  if(bare){G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);if(self)takeEcho(x0,y0,w,h,x,y);return}
  // only the box that has paint in it gets lit and casts a shadow: most of the layer is empty
- const im=lg.getImageData(x0,y0,w,h),d=im.data,px=new Uint32Array(d.buffer),N=w,X0=x0,Y0=y0;let l=w,r=-1,t=-1,b=-1;
- for(let j=0;j<h;j++){const o=j*N;let i=0;while(i<w&&!px[o+i])i++;if(i===w)continue;if(t<0)t=j;b=j;if(i<l)l=i;let k=w-1;while(k>r&&!px[o+k])k--;if(k>r)r=k}if(t<0)return;x0+=l;y0+=t;w=r-l+1;h=b-t+1;x1=x0+w;y1=y0+h;
+ const px=layP,N=LW,X0=max(x0,used[0]),X1=min(x1,used[2]),Y0=max(y0,used[1]),Y1=min(y1,used[3]);let l=X1,r=-1,t=-1,b=-1;
+ for(let j=Y0;j<Y1;j++){const o=j*N;let i=X0;while(i<X1&&!px[o+i])i++;if(i===X1)continue;if(t<0)t=j;b=j;if(i<l)l=i;let k=X1-1;while(k>r&&!px[o+k])k--;if(k>r)r=k}if(t<0)return;x0=l;y0=t;w=r-l+1;h=b-t+1;x1=x0+w;y1=y0+h;
  G.save();if(c?.beast)beastShadow(x,y,c.beast.im,c.v,c.air||0,c.gy);else if(c?.v)throwCast(G,x,y,c,x0,y0,w,h);const ls=lightsFor(x,(c?.ly??y)-14,self),nl=ls.length;
  // which pixels are plate, and which way each one faces: across its own stretch of plate, side to side and top to bottom
- for(let j=t;j<=b;j++)for(let i=l,s=-1,o=j*N;i<=r+1;i++){const v=i<=r?px[o+i]:0,on=v>>>24>200&&(v&0xffffff)!==INKN_;if(i<=r)mask[o+i]=on?1:0;if(on){if(s<0)s=i}else if(s>=0){const n=i-s,m=min(1,.45+n*.09);if(n<2)nX[o+s]=0;else for(let k=s;k<i;k++)nX[o+k]=((k-s)/(n-1)*2-1)*m;if(fine)for(let k=s;k<i;k++)runH[o+k]=(min(255,k-s))|min(15,n)<<20;s=-1}}
- for(let i=l;i<=r;i++)for(let j=t,s=-1;j<=b+1;j++){if(j<=b&&mask[j*N+i]){if(s<0)s=j}else if(s>=0){const n=j-s,m=min(.8,.35+n*.05);if(n<2)nY[s*N+i]=0;else for(let k=s;k<j;k++)nY[k*N+i]=((k-s)/(n-1)*2-1)*m;if(fine)for(let k=s;k<j;k++)runH[k*N+i]|=min(255,k-s)<<8|min(15,n)<<16;s=-1}}
- for(let j=t;j<=b;j++)for(let i=l;i<=r;i++){const n=j*N+i;if(!mask[n])continue;const q=n*4,a=d[q],b=d[q+1],c=d[q+2],id=a<<16|b<<8|c;if(GLOWS.has(id))continue;if(a>222&&b>220&&c>205)continue; // hit flashes and lenses make their own light
-  if(self&&surge>0&&JOINTED.has(id)){const k=min(1,surge*2.2);d[q]=mix(a,232,k);d[q+1]=mix(b,56,k);d[q+2]=mix(c,38,k);if(surge>.12)continue}
-  const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8)),di=(i+j)&1?.18:-.18;let R_=.56,G_=.575,B_=.61;for(let u=0;u<nl;u++){const l=ls[u],k=nx*l.x+ny*l.y+nz*l.z;if(k<=.04)continue;const v=fine?min(1.7,k*l.i*1.15)+.08:ceil(min(1.7,k*l.i*1.15)*5+di)/5;R_+=v*l.c[0]*.62;G_+=v*l.c[1]*.62;B_+=v*l.c[2]*.62} // five steps of light, with a dithered edge
+ for(let j=t;j<=b;j++)for(let i=l,s=-1,o=j*N;i<=r+1;i++){const v=i<=r?px[o+i]:0,on=v>>>24>200&&(v&0xffffff)!==INKN_;if(i<=r)mask[o+i]=on?1:0;if(on){if(s<0)s=i}else if(s>=0){const n=i-s,m=min(1,.45+n*.09);if(n<2)nX[o+s]=0;else for(let k=s;k<i;k++)nX[o+k]=((k-s)/(n-1)*2-1)*m;s=-1}}
+ for(let i=l;i<=r;i++)for(let j=t,s=-1;j<=b+1;j++){if(j<=b&&mask[j*N+i]){if(s<0)s=j}else if(s>=0){const n=j-s,m=min(.8,.35+n*.05);if(n<2)nY[s*N+i]=0;else for(let k=s;k<j;k++)nY[k*N+i]=((k-s)/(n-1)*2-1)*m;s=-1}}
+ for(let u=0;u<nl;u++){const q=ls[u],k=u*7;LIT[k]=q.x;LIT[k+1]=q.y;LIT[k+2]=q.z;LIT[k+3]=q.i*1.15;LIT[k+4]=q.c[0]*.62;LIT[k+5]=q.c[1]*.62;LIT[k+6]=q.c[2]*.62}
+ const glow=self&&surge>0,e7=nl*7;for(let j=t;j<=b;j++)for(let i=l,n=j*N+l;i<=r;i++,n++){if(!mask[n])continue;const v=px[n],a=v&255,b=v>>8&255,c=v>>16&255,id=a<<16|b<<8|c;if(GLOWS.has(id))continue;if(a>222&&b>220&&c>205)continue; // hit flashes and lenses make their own light
+  let A=a,B=b,C_=c;if(glow&&JOINTED.has(id)){const k=min(1,surge*2.2);A=round(mix(a,232,k));B=round(mix(b,56,k));C_=round(mix(c,38,k));if(surge>.12){px[n]=(v&0xff000000|C_<<16|B<<8|A)>>>0;continue}}
+  const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8)),di=(i+j-even)&1?.18:-.18;let R_=.56,G_=.575,B_=.61;for(let q=0;q<e7;q+=7){const k=nx*LIT[q]+ny*LIT[q+1]+nz*LIT[q+2];if(k<=.04)continue;const v=ceil(min(1.7,k*LIT[q+3])*5+di)/5;R_+=v*LIT[q+4];G_+=v*LIT[q+5];B_+=v*LIT[q+6]} // five steps of light, with a dithered edge
   const up=max(0,38-(a*R_*.3+b*G_*.59+c*B_*.11)); // plate never sinks to the black of its own outline, or a dark leg is gone in a dark room
-  d[q]=TONE[a*min(1.75,R_)+up|0];d[q+1]=TONE[b*min(1.75,G_)+up|0];d[q+2]=TONE[c*min(1.75,B_)+up|0]}
- lg.setTransform(1,0,0,1,0,0);lg.putImageData(im,X0,Y0,l,t,w,h);if(veil<1)G.globalAlpha=veil;G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore();if(towerOn)towerPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0);if(fine)platePut(px,N,l,r,t,b,x0,y0,w,h,x-LX+x0,y-LY+y0);if(!tall)standPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,x,y,veil);if(self)takeEcho(x0,y0,w,h,x,y)}
+  px[n]=(v&0xff000000|TONE[c*min(1.75,B_)+up|0]<<16|TONE[b*min(1.75,G_)+up|0]<<8|TONE[a*min(1.75,R_)+up|0])>>>0}
+ lay.ver++;if(veil<1)G.globalAlpha=veil;G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore();if(towerOn)towerPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0);if(!tall)standPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,x,y,veil);if(self)takeEcho(x0,y0,w,h,x,y)}

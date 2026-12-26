@@ -112,13 +112,13 @@ const shopPick=k=>[[SHOPS[k][0],()=>{stopTalk();openPanel(SHOPS[k][1])}],['Leave
 
 // ---- faces for the talk box, out of the same renderer ----
 const SHOTS={},FACEPX=28;
-function portrait(c,k){const N=FACEPX;c.width=c.height=N;const x=c.getContext('2d');x.imageSmoothingEnabled=false;if(SHOTS[k]){showPic(c,SHOTS[k]);return}
+function portrait(c,k){const N=FACEPX;c.width=c.height=N;const x=c.getContext('2d');x.imageSmoothingEnabled=false;if(SHOTS[k]){x.drawImage(SHOTS[k],0,0);return}
  const z=mk(N,N),q=z.getContext('2d'),b=(col,a,b_,w,h)=>{q.fillStyle=col;q.fillRect(a,b_,w,h)};q.imageSmoothingEnabled=false;b('#25261e',0,0,N,N);for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(rnd(i,j,5)<.1+j/N*.16)b('#1d1e17',i,j,1,1);
  if(k==='oda'){b(INK,1,6,26,20);b(CK.slate[0],2,7,24,18);b(CK.slate[1],2,7,24,1);b(CK.slate[2],2,23,24,2);b('#0f1a19',4,10,12,8);b('#2f5f5c',5,11,10,6);for(let i=0;i<10;i++)b('#b9e4dc',5+i,14+round(sin(i*1.3)*2),1,1);for(let j=0;j<4;j++)b(INK,18,10+j*2,6,1);for(const[i,c_]of[[0,'#f0a24a'],[1,'#7fe0c8'],[2,'#e04a2c']])b(c_,18+i*2+i%2,18,1,2);for(const X of[5,10]){b(INK,X,19,4,4);b(CK.bone[0],X+1,20,2,2)}b(INK,21,0,1,6);b(CK.steel[1],22,0,1,6)}
  else{const s=SPOTS[k],e=person(k,s.u,s.v,k==='corrin'?.5:FRONT),X=round(e.x),Y=round(e.y),M=man(e),G=g,R=(M?foeNow:beastNow)(e),r=FOES[e.k].r-1;R.seen=undefined;(M?foeNow:beastNow)(e);const off=desk(140,140),o=off.getContext('2d');o.imageSmoothingEnabled=false;o.translate(70-X,100-Y);
   g=o;try{lit(X,Y,()=>M?foeBody(e,X,Y+r,R,0,false):beastBody(e,X,Y+r,R,0,false),0,60,80,null,30)}finally{g=G}
   const h=R.head||[0,-34],D_=o.getImageData(0,0,140,140),d=D_.data;let sum=0,n_=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>200&&d[i]+d[i+1]+d[i+2]>60){sum+=d[i]+d[i+1]+d[i+2];n_++}const up=clamp(330/(sum/(n_||1)),1,2.1);if(up>1.03){for(let i=0;i<d.length;i+=4)for(let c_=0;c_<3;c_++)if(d[i+3]>200)d[i+c_]=min(255,d[i+c_]*up);o.putImageData(D_,0,0)}q.drawImage(off,-round(70+h[0]*(M?.7:.8)-N/2),-round(100+r+h[1]-(M?9:12)))}
- SHOTS[k]=z;showPic(c,z)}
+ SHOTS[k]=z;x.drawImage(z,0,0)}
 // somebody has something new for you
 const bubble=e=>{const o=mechOf(e);signOver(e.k,e.x,e.y-(o.b?34:o.h+4),e.br)};
 function signOver(k,x,y,b=0){if(chat||!DEALS[k])return;const n=news(k),c=n?wordTag(DEALS[k].sign):glyphPic(DEALS[k].sign,busy(k)?'#cfc6a8':'#8f8a76');g.drawImage(c,round(x-c.width/2),round(y-c.height+2+(n&&!still?sin(clock*3+b)*1.4:0)))}

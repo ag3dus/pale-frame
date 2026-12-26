@@ -25,7 +25,7 @@ function bared(f){const p=S.p,F=p.fist,H=p.hp,Q=p.pr;p.fist=1;stats();try{f()}fi
 function lkBox(){const y=chestAt[1]-3,i=lkArm||1,s=(i&1?-1:1)*(i>2?-1:1),o=MECH.hero.W;if(lkAt==='all')return[11,5,52,64];const[x,t]={head:[37,y-23],body:[37,y-5],legs:[37,37],arm:[37+s*(o+(i>2?5:2)),y-6],pad:[37+s*(o+1),y-14]}[lkAt];return[round(x-14),round(t),28,28]}
 const lkId=k=>lkAt+lkArm+JSON.stringify([lkWith(k),SLOTKEYS.map(n=>S.p.eq[n]?.from||0),!!S.p.eq.back,Object.keys(DYES).map(n=>S.p[n]||0)]);
 const SLOTKEYS=['head','body','legs','arm1','arm2','arm3','arm4'];
-const lkCopy=(c,im)=>showPic(c,im);
+const lkCopy=(c,im)=>{c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0)};
 function lkTile([c,k,id]){const p=S.p,was=p.look,d=rigDir,z=mk(4,4);const A0=D.arms;p.look=lkWith(k);rigFit(p.eq);rigDir=lkArm>2?2:0;if(lkAt!=='all'&&lkArm<3)D.arms=A0.filter(A=>A.i<2);try{rigPic(z,1,lkBox)}finally{D.arms=A0;rigDir=d;p.look=was;rigFit(p.eq)}if(lkPics.size>150)lkPics.delete(lkPics.keys().next().value);lkPics.set(id,z);lkCopy(c,z)}
 // it walks on the spot and turns round by itself. A click turns it by hand
 function lkLoop(t){if(panel!=='look'||!$('lkc')){lkRun=0;return}lkRun=requestAnimationFrame(lkLoop);
