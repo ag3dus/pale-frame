@@ -118,7 +118,7 @@ let rip=null; // {e, s, t} while the hero has hold of a machine
 const ripPart=e=>{const ok=s=>s&&!lost(e,s)&&(!FOES[e.k].boss||nextOff(e).includes(s));return[aimedPart(e),'R','L','H','l','r'].find(ok)||''};
 const partName=(e,s)=>s==='H'?'head':slotOf(s)==='leg'?man(e)?'leg':'back leg':man(e)?'arm':'front leg';
 const canRip=e=>!e.dead&&!(e.ally>0)&&LIMBS(e)&&e.st!=='under'&&e.st!=='idle'&&(FOES[e.k].boss?e.st==='daze':e.stun>0||e.hp<e.mx*.35)&&!!ripPart(e);
-const ripTarget=()=>{if(rip||cut||S.p.over||locked())return null;let b=null,m=1e9;for(const e of S.E){if(!canRip(e))continue;const d=hypot(e.x-S.p.x,e.y-S.p.y);if(d<FOES[e.k].r+26&&d<m){m=d;b=e}}return b};
+const ripTarget=()=>{if(rip||cut||S.p.over||locked()||heartBy())return null;let b=null,m=1e9;for(const e of S.E){if(!canRip(e))continue;const d=hypot(e.x-S.p.x,e.y-S.p.y);if(d<FOES[e.k].r+26&&d<m){m=d;b=e}}return b};
 function startRip(e){const s=ripPart(e);if(!s)return;const a=atan2(S.p.y-e.y,S.p.x-e.x);rip={e,s,t:0,a};if(S.p.camo)uncloak();S.p.sw=-1;S.p.dash=0;snd('servo');snd('growl')}
 function ripStep(dt){const p=S.p,{e,s}=rip,f=FOES[e.k];rip.t+=dt*D.rip;p.inv_t=max(p.inv_t,.25);p.face=rip.a+PI;const R=f.r+9,tx=e.x+cos(rip.a)*R,ty=e.y+sin(rip.a)*R*.8;move(p,(tx-p.x)*min(1,dt*16),(ty-p.y)*min(1,dt*16),4.5);
  if(!rip.done){if(e.dead){rip=null;return}if(f.boss)e.tm=max(e.tm,.6);else e.stun=max(e.stun,.3);if(random()<dt*30){const[x,y]=stump(e,s);fx.blood(x,e.y,rip.a+rr(-1,1),2,e.y-y)}fx.shake(1.5+rip.t*4)}

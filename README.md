@@ -10,6 +10,8 @@ Progress is saved in the browser, on the device you play on.
 
 ## Controls
 
+Every key, mouse button and controller button can be changed on the Controls page (Menu, then Controls). The tables show how they are set at the start.
+
 | Action | Mouse and keyboard |
 | --- | --- |
 | Move | WASD or arrow keys |
@@ -31,11 +33,11 @@ Progress is saved in the browser, on the device you play on.
 | Put every weapon away, or take them out again | X |
 | Skills | 1 to 5 |
 | Gear, moves, levels, map, menu | I, B, K, M, Esc |
-| Debug mode | ` |
+| Debug mode, and put its panel away without switching anything off | ` |
 
 ### Controller
 
-Plug one in or pair it, then press any button on it. The game shows the button names of Xbox, PlayStation and Nintendo controllers, and it switches back as soon as you touch the mouse or the keyboard. Rumble can be turned off on the menu page.
+Plug one in or pair it, then press any button on it. The game shows the button names of Xbox, PlayStation and Nintendo controllers, and it switches back as soon as you touch the mouse or the keyboard. Rumble can be turned off on the menu page. On the Controls page every button can be moved and the two sticks can be swapped.
 
 | Action | Xbox | PlayStation |
 | --- | --- | --- |
@@ -118,7 +120,7 @@ The boss of a stage is not the last thing in its hall. When one falls, something
 - The corners around a section show what is being aimed at. They turn orange while that section is open and hits count for more: the head while it hangs low, and a leg that is still stuck in the floor after a stomp.
 - A leg that is destroyed comes off and brings the whole machine down for a few seconds. With two legs left it crawls, with none it throws itself across the hall, so each fight changes with the order in which it is taken apart.
 - Stomps send a shock across the floor that has to be dodged. The swinging hook and the bite can be parried, and three parries knock it off balance.
-- At zero health the chest falls open. Pressing E at the core ends the fight.
+- At zero health the chest falls open. It lies there until you take the core out with E, and the key is shown over it.
 
 The Choir, in the second stage, climbs out of a pit in the floor of the hall and stays in it from the waist down:
 
@@ -133,6 +135,8 @@ The Long Row, in the third stage, is a drill head with thirteen numbered cars be
 - It charges with a run-up, dives under the floor and comes up where the cracks appear, and closes a ring around the player. The way out of the ring is a dodge through the cars.
 - The windows light up one after another before the cars fire, in the same order.
 - After each of these it lies still for a second or two with the cutter open. Hits on the head count for the most then.
+
+The shock waves that giants send across the floor can be parried like a blow. The part that was caught runs back and hits whatever is in its way.
 
 After a defeat a giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
 
@@ -243,6 +247,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `sound.js`, `modem.js` | Synthesized sound effects, the machines' modem screams, and the dial-up voices of the people (every letter is sent as five bits of two-tone chatter) |
 | `songs.js`, `music.js` | The songs as written notes, and the player that moves between them in time |
 | `ui.js`, `title.js`, `font.js` | Menus, the title screen, the pixel font of the damage numbers |
+| `binds.js` | What every key and button does, and the page where that can be changed |
 | `pad.js` | Controllers: the buttons, locking on, menus, slicing with the sticks, rumble |
 | `guise.js` | How the mech looks apart from what it wears, and the page that changes it |
 | `main.js`, `debug.js` | Input, the main loop, saving, debug tools |

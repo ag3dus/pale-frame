@@ -271,6 +271,11 @@ function scrub(x,y,R){for(let j=floor((y-R)/T);j<=(y+R)/T;j++)for(let i=floor((x
 const inkCut=im=>{const c=mk(im.width,im.height),x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=INK;x.fillRect(0,0,c.width,c.height);return c};
 function layDown(q){const d=inkCut(q.im);bitG.imageSmoothingEnabled=false;for(const[im,a,b,o]of[[d,-1,0,.8],[d,1,0,.8],[d,0,-1,.8],[d,0,1.4,.9],[q.im,0,0,1]]){bitG.save();bitG.globalAlpha=o;bitG.translate(round(q.x)+a,round(q.y)+b);bitG.rotate(q.r);bitG.drawImage(im,-im.width/2,-im.height/2);bitG.restore()}}
 function drawBearing(x,y,a,L){g.globalAlpha=.7;for(let d=16;d<L;d+=9)box('#c9b68a',x+cos(a)*d,y+sin(a)*d,2,1);g.globalAlpha=1} // where the guns are about to sweep
+// the key to press, over the heart of a giant that lies open
+function heartSign(){const o=heartOf();if(!o||doing)return;const c=TOUCH&&!gpOn?null:glyphPic(tiny('use'),'#ffb45a'),x=round(o.x),y=round(o.y-SIGN.up+(still?0:sin(clock*5)*1.6)),w=c&&c.width>2?c.width+5:0;
+ if(w){box(INK,x-w/2-1,y-15,w+2,16);box('#e8b45a',x-w/2,y-14,w,14);box('#17140e',x-w/2+1,y-13,w-2,12);g.drawImage(c,round(x-c.width/2),y-11)}
+ for(let k=0;k<5;k++){box(INK,x-6+k,y+2+k,13-k*2,2)}for(let k=0;k<4;k++)box('#e8b45a',x-4+k,y+2+k,9-k*2,1)}
+const SIGN={up:60};
 function drawProp(o){const x=o.x,y=o.y,b=sin(clock*3)*1.2;
  if(o.quiet)return;
   if(o.k==='depot'){shadow(x,y+7,34);box(INK,x-17,y-16,34,24);box('#a5a28f',x-16,y-15,32,14);box('#6f7065',x-16,y-1,32,8);box('#b8662f',x-16,y-3,32,2);box(INK,x-12,y-13,14,8);box('#8fb08a',x-11,y-12,floor(4+(clock*3)%8),1);box('#8fb08a',x-11,y-10,8,1);box('#8fb08a',x-11,y-8,5,1);box('#4f6d71',x+6,y-12,6,8);box('#b9cdca',x+7,y-12,2,8);box('#4c4e45',x-10,y+2,20,2)}
@@ -382,7 +387,7 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
  if(!cut&&!dbg.see){drawLight(ox,oy)}if(foc||inFocus){drawFocus(rt,ox,oy);if(foc)drawShots()}if(!cut){drawFoil(vis);drawTies();drawBolts(rt)}drawWakes(rt);drawGlints();if(!cut&&!chat&&!paused){if(big)pieceMark();drawMark()}doorLights();townTop(vis);if(!cut)drawClashes(cutDt);if(!cut&&!S.p.over)drawGuard(p,p.y-GUNZ+3);flashL=flashL.filter(q=>(q.t-=dt)>0);
  puffs=puffs.filter(haze(false));
  arcs=arcs.filter(q=>{const P=q.P;for(const[w,col,al]of q.own?[[3,volt().edge,.5],[1,volt().core,1]]:[[3,'#5f97c4',.45],[1,'#e4f3ff',1]]){g.globalAlpha=al;for(let k=2;k<P.length;k+=2){const dx=P[k]-P[k-2],dy=P[k+1]-P[k-1],n=max(1,ceil(max(abs(dx),abs(dy))));for(let u=0;u<n;u++)box(col,P[k-2]+dx*u/n-(w-1)/2,P[k-1]+dy*u/n-(w-1)/2,w,w)}}g.globalAlpha=1;return(q.t-=dt)>0});
- if(!cut&&!dbg.see&&S.zone!==TOWN)drawFog(ox,oy);if(S.boss===1&&!cut&&!paused&&!show)pointAt(ox,oy);
+ if(!cut&&!dbg.see&&S.zone!==TOWN)drawFog(ox,oy);if(S.boss===1&&!cut&&!paused&&!show)pointAt(ox,oy);if(!cut)heartSign();
  if(!still){for(let i=0;i<46;i++){const x=((i*97.3+clock*(9+i%7*3)-ox*(.6+i%3*.2))%(VW+20)+VW+20)%(VW+20)-10,y=((i*53.9+clock*(6+i%5*4)-oy*(.6+i%3*.2))%(VH+20)+VH+20)%(VH+20)-10;g.setTransform(1,0,0,1,0,0);g.globalAlpha=.2+i%4*.09;box(i%3?'#b5b09c':'#6f6a5a',x+sin(clock+i)*3,y,1+(i%5===0),1);g.globalAlpha=1}}
  g.setTransform(1,0,0,1,0,0);
  if(bars>0){const h=round(VH*.085*outQ(bars));box('#060705',0,0,VW,h);box('#060705',0,VH-h,VW,h)}

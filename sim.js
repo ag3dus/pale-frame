@@ -70,7 +70,7 @@ function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&pa
  if(!soft||(p.sf||0)<S.time){p.sf=S.time+.3;fx.hurt()}if(p.hp<=0){p.hp=0;p.over=1;fx.bits(p.x,p.y,['#7b7e75','#565950'],24);fx.blood(p.x,p.y,random()*6,70,14);fx.pool(p.x,p.y+4,13);fx.shake(9);snd('boom');if(random()<.5)scream();const lost=floor(p.scrap*.1);p.scrap-=lost;setTimeout(()=>S&&S.p===p&&onDeath(lost),1100)}}
 // does this round touch it? A section of a giant has a height as well: a round at your chest goes under a hull that stands up
 const struck=(s,e)=>{if(!FOES[e.k].piece)return mean(e)&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1;if(!aimable(e))return false;const[w,a,b]=e.box,z=s.z??GUNZ;return abs(s.x-e.x)<w+s.r-2&&abs(s.y-e.y)<(FOES[e.k].foot?.[1]||0)+9&&-z>a-3&&-z<b+3};
-function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.ally>0&&(o.from===S.p||o.me)||FOES[e.k].giant)return 0;const f=FOES[e.k],d0=d;
+function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.lie>0||e.ally>0&&(o.from===S.p||o.me)||FOES[e.k].giant)return 0;const f=FOES[e.k],d0=d;
  const Wd=o.from&&!o.env&&!o.sky?wardOf(e):null;if(Wd&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))<Wd.arc){const x=e.x+cos(e.dir)*10,y=e.y+sin(e.dir)*10;e.sh=(S.time<e.shT?e.sh:0)+(o.heavy||o.fin?9:o.from===S.p?1:.5);e.shT=S.time+Wd.mend;
   if(e.sh>=Wd.hits){e.sh=0;if(e.k==='bastion')slabOff(e);e.stun=max(e.stun,Wd.open*(e.el?.75:1));e.vx+=cos(e.dir+PI)*90;e.vy+=sin(e.dir+PI)*90;fx.bits(x,y-8,['#a3a59b','#fff','#6d7069'],14);fx.sparks(x,y-14,e.dir,10);fx.stop(.05);fx.shake(3.5);fx.num(e.x,e.y-34,'Shield down','#ffd9a0');snd('smash')} // knocked aside: this blow goes all the way in
   else{d*=1-Wd.soak;fx.bits(x,y,['#a3a59b','#fff'],3+e.sh*2|0);snd('clank');o={...o,tear:.1}}}
@@ -130,10 +130,13 @@ function cast(k){const p=S.p,r=p.sk[k]||0,s=SKILLS[k];if(!r||p.over||locked()||r
  if(k==='mortar'){const L=aimLock(),H=L?.e.hi&&gapTo(L.e,p)<150?L.e:0,t=H?{x:L.tx??H.x,y:H.y}:gpOn&&gpMark?.e?gpMark.e:aim.on?{x:aim.x+cam.x,y:aim.y+cam.y+4}:target(150)||{x:p.x+cos(a)*70,y:p.y+sin(a)*70},q=min(150,hypot(t.x-p.x,t.y-p.y)),b=atan2(t.y-p.y,t.x-p.x);S.booms.push({x:p.x+cos(b)*q,y:p.y+sin(b)*q,sx:p.x,sy:p.y,t:.55,t0:.55,r:38+2*r,d:d*(2.8+.7*r),b:5,mine:1,sk:1,...(H?{z:H.z}:{})});snd('thump');fx.kick(b+PI,3);p.ct=p.cT=.25;p.ck='';p.vx-=cos(b)*70;p.vy-=sin(b)*70}
  if(k==='over'){p.ov=5+r;p.ct=p.cT=.34;p.ck='roar';fx.ring(p.x,p.y,30,'#ff7a2e');fx.puff(p.x,p.y,8);snd('growl')}
  return true}
-const near=()=>S.props.find(o=>!o.done&&!o.quiet&&o.q!=='dog'&&hypot(o.x-S.p.x,o.y-S.p.y)<24)||(S.zone===TOWN?someone():undefined);
-function use(){const o=near(),t=ripTarget();if(t){startRip(t);return}if(!o||S.p.over)return;
+// The heart of a giant that lies open comes before everything else E could do, and from further away. Pressed while you are still in the middle of something, it happens as soon as you are free
+const HEART={reach:70,keep:1.5,wait:45};let heartT=0; // how far off you can take it (pixels), how long a press is remembered, how long the giant lies there for you (both in seconds)
+const heartOf=()=>S.props.find(o=>o.k==='core'&&!o.done),heartBy=()=>{const o=heartOf();return o&&hypot(o.x-S.p.x,o.y-S.p.y)<HEART.reach?o:undefined};
+const near=()=>heartBy()||S.props.find(o=>!o.done&&!o.quiet&&o.q!=='dog'&&hypot(o.x-S.p.x,o.y-S.p.y)<24)||(S.zone===TOWN?someone():undefined);
+function use(){if(giantNow()?.st==='open'&&(!heartOf()||heartBy()&&(locked()||rip))){heartT=mine+HEART.keep;return}const o=near(),t=ripTarget();if(t){startRip(t);return}if(!o||S.p.over)return;
  if(o.k==='depot'){openPanel('shop');return}if(o.k==='talk'){speak(o.who);return}if(o.k==='sign'){readSign(o.id);return}if(o.k==='find'){takeFind(o);return}if(o.k==='ride'){snd('valve');leaveTown();return}
- if(o.k==='core'){const G=ownerOf({own:o.g});if(G&&!locked()){o.done=1;take({k:'pull',T:1.25,g:G.id});snd('servo');snd('growl')}return}
+ if(o.k==='core'){const G=ownerOf({own:o.g});if(G){heartT=0;o.done=1;take({k:'pull',T:1.25,g:G.id});snd('servo');snd('growl')}return}
  if(o.k==='chest'){o.done=1;const l=S.p.lvl;for(let k=0;k<(o.vault?3:1);k++)dropItem(mkItem(l+(o.vault?1:0),o.vault?.3:.12),o.x,o.y);scrap(o.x,o.y,o.vault?40+l*6:12+l*2);if(o.vault)tapeUp();snd('chest');fx.puff(o.x,o.y,4)}
  if(o.k==='valve'){o.done=1;S.valves++;snd('valve');fx.shake(5);fx.puff(o.x,o.y,14);const l=S.tier*12+S.zone*4+3;
   for(let k=0;k<4+S.zone;k++){const a=k*1.6+random(),d=rr(50,80);let x=o.x+cos(a)*d,y=o.y+sin(a)*d;if(blocked(x,y,5)){x=o.x+cos(a)*24;y=o.y+sin(a)*24}if(!blocked(x,y,5)){const e=foe(pick(Object.keys(ZONES[S.zone].foes).filter(k=>k!=='breacher')),x,y,l);e.st='walk';e.wait=1;S.E.push(e);fx.puff(x,y,5)}}
@@ -141,7 +144,7 @@ function use(){const o=near(),t=ripTarget();if(t){startRip(t);return}if(!o||S.p.
  if(o.k==='lift'){S.next=S.zone<2?{z:S.zone+1}:{z:0,up:1};toTown()}}
 function kit(){const p=S.p;if(p.over||p.kt>0||p.sw>=0||p.dash>0)return;if(p.kits<1||p.hp>=D.hp){fx.num(p.x,p.y-46,p.kits<1?'No doses left':'Hull is full','#d8a08a');snd('empty');return}p.kt=PACE.kit;snd('mag');snd('servo')} // takes a moment, and a hit stops it
 function respawn(){const p=S.p,m=mid(S.rooms[0]);Object.assign(p,{x:m.x,y:m.y+14,over:0,hp:D.hp,pr:D.pr,kits:D.kits,inv_t:1.5,vx:0,vy:0,dash:0,sw:-1,ov:0,jump:0,fx:0,ct:0,cb:0,rl:0,par:0,pg:0,pf:0,gd:0,run:0,lnd:0,pw:0,mv:'',nx:'',tc:9,fs:0,heat:0,ar:{}});rip=null;cut=null;recall();classOff();S.shots=[];S.marks=[];S.clouds=[];S.booms=[];S.E.forEach(e=>{if(e.st!=='idle'&&!FOES[e.k].boss){e.st='idle';e.stun=0}});
- if(S.boss===1){const big=!!giantNow();if(big){S.boss=3;S.trg=(S.trg||0)+1}else{S.boss=0;S.tries=(S.tries||0)+1}S.E=S.E.filter(e=>!FOES[e.k].boss&&!e.add);S.props=S.props.filter(o=>o.k!=='core');quakes=[];arenaReset()}if(S.boss===3)S.gw=PAUSE.back;save()}
+ if(S.boss===1){const big=!!giantNow();if(big){S.boss=3;S.trg=(S.trg||0)+1}else{S.boss=0;S.tries=(S.tries||0)+1}S.E=S.E.filter(e=>!FOES[e.k].boss&&!e.add);S.props=S.props.filter(o=>o.k!=='core');quakes=[];backs=[];arenaReset()}if(S.boss===3)S.gw=PAUSE.back;save()}
 
 // ===== STEP =====
 let pathT=0;
@@ -178,7 +181,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
   p.pg=max(0,(p.pg||0)-dt);p.pf=max(0,(p.pf||0)-dt);want.par=max(0,(want.par===1?.42:want.par||0)-dt*(midSwing?.6:1));if(want.par&&parry())want.par=0;
   guardStep(m);sprintStep(m,dt);
   if(want.cast){if(locked()||rip){if((want.ct=(want.ct||.7)-dt)<=0)want.cast=want.ct=0}else{const k=want.cast;want.cast=want.ct=0;cast(k)}}
-  if(want.use){use();want.use=0;if(S.p!==p||S.p.over)return}
+  if(heartT>mine&&!locked()&&!rip&&heartBy())want.use=1;if(want.use){use();want.use=0;if(S.p!==p||S.p.over)return}
   if(want.kit){if(want.kit===1)want.kit=1.9;if((p.sw>=0||p.dash>0||p.kt>0||rip||locked())&&(want.kit-=dt)>1);else{want.kit=0;kit()}}
   if(want.load||want.hot){for(const A of D.arms){const st=armState(A.i);if(st.rl>0)hotReload(st,A);else if(want.load)reload(st,A)}want.load=want.hot=0}
   if(isA('mage'))boltStep(p,dt);

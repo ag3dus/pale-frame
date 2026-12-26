@@ -84,7 +84,7 @@ tally(G,dt){if(G.q.length&&(G.qt-=dt)<=0){G.qt=G.qf;const i=G.q.shift();G.qn++;i
 step(G,dt,pw,p=S.p){const me=S.p,sp=[1,1.12,1.25][G.ph],c=G.ch[0];G.tm-=dt*sp;G.wait-=dt*sp;G.open=max(0,G.open-dt);G.at+=dt*(G.st==='enter'&&S.trg?HURRY:1);for(const h of G.hl)h.t+=dt;G.hl=G.hl.filter(h=>h.t<7);
  this[G.st](G,dt,pw,{p,sp,c,d:hypot(p.x-c.x,p.y-c.y)});if(G.st!=='enter'&&G.st!=='open')this.strays(G,dt,pw,p,sp);this.tally(G,dt);this.place(G);if(G.dead)return;
  // you can't stand inside it. A dash goes over and through
- if(!me.over&&!(me.dash>0)&&!(me.jump>0)&&!(doing?.k==='pull'))for(let i=0;i<=LR.n;i++){if(!G.on[i])continue;const[x,y,z]=G.P[i];if(z<-10||z>26)continue;const r=i?21:29,a=(me.x-x)/r,b=(me.y-y)/(r*.86),q=hypot(a,b);if(q<1&&q>.01)move(me,a/q*(1-q)*r*.45,b/q*(1-q)*r*.4,4.5)}
+ if(!me.over&&!(me.dash>0)&&!(me.jump>0)&&!(doing?.k==='pull'))for(let i=0;i<=(G.st==='open'?0:LR.n);i++){if(!G.on[i])continue;const[x,y,z]=G.P[i];if(z<-10||z>26)continue;const r=i?21:29,a=(me.x-x)/r,b=(me.y-y)/(r*.86),q=hypot(a,b);if(q<1&&q>.01)move(me,a/q*(1-q)*r*.45,b/q*(1-q)*r*.4,4.5)}
  for(let i=0;i<=LR.n;i++)if(G.on[i]&&G.P[i][2]<-14&&G.st!=='enter'&&random()<dt*5)fx.dust(G.P[i][0]+rr(-9,9),G.P[i][1]+rr(-6,6),1);
  if(G.hp<G.mx*.5&&random()<dt*6){const i=floor(random()*(LR.n+1));if(G.on[i]&&G.P[i][2]>-8)fx.smoke(G.P[i][0],G.P[i][1]-G.P[i][2]-34)}
  for(const q of G.ch){const i=q.lead?q.ids[q.ids.length-1]:q.ids[0];if(i&&(q.lead?q.ids.length<LR.n:1)&&random()<dt*5&&G.P[i][2]>-8)fx.blood(G.P[i][0],G.P[i][1],random()*6.3,1,16)}},

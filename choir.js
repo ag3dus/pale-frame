@@ -31,7 +31,8 @@ function choirBody(d,open,lamps,blow=0){const M=CHO,dk=RAMP.soot,st=RAMP.steel,f
  if(d>0)for(let i=0;i<22;i++){const y=-62-rnd(i,6,22)*50,x=(i%2?1:-1)*(35+rnd(i,5,22)*(y>-76?10:y>-92?20:27));box(LINE,x-1,y-1,5,4);box(fl[i%3],x,y,3,2)}
  if(d>1)for(const[a,b,c,e]of[[-60,-100,-42,-76],[-42,-76,-50,-62],[44,-112,58,-88],[58,-88,46,-70],[-12,-112,-20,-90],[-20,-90,-9,-74]])strokeOf(a,b,c,e,LINE)}
 // what the windows look out of
-function choirHeart(x,y,lamps,blow){const u=still?.6:.55+.45*sin(clock*3.1)*sin(clock*1.3),k=clamp(blow+u*.5,0,1),fl=RAMP.flesh;x=round(x);y=round(y);for(const[a,b]of[[-24,-18],[24,-16],[-25,12],[25,14],[-8,-30],[9,-30],[-10,28],[12,28]])cord(x,y,x+a,y+b,3,a>0?fl:RAMP.soot,4);
+// lamps under zero = somebody took it: only the ends of its cords are left
+function choirHeart(x,y,lamps,blow){if(lamps<0){x=round(x);y=round(y);for(const[u,v]of[[-24,-18],[24,-16],[-25,12],[25,14],[-8,-30],[9,-30],[-10,28],[12,28]])cord(x+u*.62,y+v*.62+3,x+u,y+v,3,u>0?RAMP.flesh:RAMP.soot,2);return}const u=still?.6:.55+.45*sin(clock*3.1)*sin(clock*1.3),k=clamp(blow+u*.5,0,1),fl=RAMP.flesh;x=round(x);y=round(y);for(const[a,b]of[[-24,-18],[24,-16],[-25,12],[25,14],[-8,-30],[9,-30],[-10,28],[12,28]])cord(x,y,x+a,y+b,3,a>0?fl:RAMP.soot,4);
  slabOf([[x-15,y-17],[x-5,y-23],[x+6,y-23],[x+15,y-16],[x+17,y+6],[x+9,y+20],[x-8,y+20],[x-17,y+7]],fl,{s:88});slabOf([[x-9,y-13],[x+9,y-13],[x+10,y+9],[x-10,y+9]],[AMBER[0],k>.5?AMBER[1]:'#c9853a',AMBER[2],AMBER[3]]);
  for(let i=0;i<20;i++){const X=x-7+(i%5)*3.4,Y=y-10+floor(i/5)*4.6;box(i<lamps/2?'#6b3517':'#2b1a10',X,Y,2,3)}for(const a of[-9,0,9])strokeOf(x+a,y-14,x+a,y+10,LINE)}
 // the head: tall, narrow, one slot to look out of and a row of reeds to sing through. Its neck joint is at 0, 0
@@ -281,7 +282,7 @@ layers(G){const L=[],P=this.look(G),X=P.x+P.lean,Y=P.y,h=P.h,E={};for(const e of
 draw(G){for(const q of this.layers(G).sort((a,b)=>a[0]-b[0]))q[1]()},
 secs(G){const E=partsOf(G),s=(k,i)=>{const e=E.find(e=>e.k===k&&e.part===i);return!e?'x':S.time-(e.hc??-9)<.16?'h':''+(e.crk||0)};return'Hands '+s('chand',0)+s('chand',1)+'|Arms '+s('cfore',0)+s('cfore',1)},
 // the last voice stops. What is left of it stays where it fell, half out of its hole
-burst(G){const x=G.x+G.lean,y=G.y;S.hulk={...JSON.parse(JSON.stringify(G)),id:-1,st:'gone',hulk:1,ph:2,h:CHR.low-8,hd:[G.fs*46,37,1],jaw:.5,eye:0,doors:1,blow:0,lamps:0,gl:0,lv:null};voices('end');
+burst(G){const x=G.x+G.lean,y=G.y;S.hulk={...JSON.parse(JSON.stringify(G)),id:-1,st:'gone',hulk:1,ph:2,h:CHR.low-8,hd:[G.fs*46,37,1],jaw:.5,eye:0,doors:1,blow:0,lamps:-1,gl:0,lv:null};voices('end');
  for(let k=0;k<9;k++){const a=rr(.2,2.9);gibs.push({x:x+rr(-60,60),y:y+rr(20,40),z:rr(20,90),im:choBit(k),vx:cos(a)*rr(60,150),vy:sin(a)*rr(30,90),vz:rr(90,190),r:random()*6,vr:rr(-12,12),bit:1})}for(let k=0;k<9;k++)fx.blast(x+rr(-70,70),y-rr(-10,80),rr(14,28));fx.blood(x,y+34,PI/2,160,40);fx.pool(x,y+52,40);G.y+=70}});
 const shelf=[];let shelfN=0;
 // everything behind the broken edge: what stands in the hole is cut off along it

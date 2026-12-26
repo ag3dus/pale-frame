@@ -5,7 +5,7 @@ function parry(){const p=S.p;if(p.over||rip||cut||locked()||p.dash>0||p.par>0||p
  if(p.sw>=0&&D.w.kind!=='gun'&&p.sw>hitAt(p)-.2&&p.sw<.78)return false; // committed to a swing
  p.sw=-1;p.cbt=0;p.kt=0;p.pf=0;p.gd=0;p.lnd=0;p.par=PARRY.t;spend(PARRY.cost);snd('guard');return true}
 // ---- guard: keep holding after the parry and the weapon stays up. It eats most of a blow and pays for it in stamina ----
-const guardHeld=()=>!!(key.par||btns&4);
+const guardHeld=()=>!!key.par;
 function guardStep(){const p=S.p,on=guardHeld()&&!p.over;if(!on){p.gd=0;return}
  if(p.par>0&&PARRY.t-p.par>=D.par){p.par=0;p.gd=1} // the parry window is over: it becomes a guard
  else if(!p.gd&&!want.par&&!(p.par>0)&&!(p.pf>0)&&!(p.sw>=0)&&!(p.dash>0)&&!(p.fx>0)&&!locked()&&!(p.kt>0)&&!(p.ct>0)&&!rip&&!cut&&fresh())p.gd=1}

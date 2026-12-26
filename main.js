@@ -3,7 +3,7 @@ const SAVE='drysteam-1';
 // 'blow' is the swing under way and points back at you, 'dev' is what your skills have left standing around. Neither belongs in the save
 const frozen=()=>JSON.stringify(S,(k,v)=>k==='blow'||k==='dev'?undefined:v);
 function save(){if(!S)return;try{localStorage.setItem(SAVE,frozen())}catch(e){console.warn('could not save',e)}}
-function load(d){if(!d||d.v!==1||!d.t||d.t.length!==W*H)return false;S=d;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);if(S.zone===TOWN){const{x,y}=S.p;buildTown();S.p.x=x;S.p.y=y;penIn=false}if(S.p.over){S.p.over=0;stats();respawn()}rip=cut=null;classOff();if(S.p.cls==='mage'&&!S.p.sk.storm){S.p.sk.storm=1;S.gift4='New: your lightning is on the right button now. Key 1 calls a storm'}if(!S.yoke)giveYoke();if(!S.guise){S.guise=1;S.gift6='New on the Landing: Ansel changes how you look, every shape and every color'}unsteam();emptyBuilt();if(!S.p.up)newLevels();stats();if(!S.bio)refit();if(!S.sword)handSword();if(!S.story)S.gift3='New: people live down here. Any depot takes you to the Landing';return true}
+function load(d){if(!d||d.v!==1||!d.t||d.t.length!==W*H)return false;S=d;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);if(S.zone===TOWN){const{x,y}=S.p;buildTown();S.p.x=x;S.p.y=y;penIn=false}if(S.p.over){S.p.over=0;stats();respawn()}rip=cut=null;classOff();if(S.p.cls==='mage'&&!S.p.sk.storm){S.p.sk.storm=1;S.gift4='New: hold '+btnOf('shot')+' for lightning. '+capped(askFor('sk1'))+' calls a storm'}if(!S.yoke)giveYoke();if(!S.guise){S.guise=1;S.gift6='New on the Landing: Ansel changes how you look, every shape and every color'}unsteam();emptyBuilt();if(!S.p.up)newLevels();stats();if(!S.bio)refit();if(!S.sword)handSword();if(!S.story)S.gift3='New: people live down here. Any depot takes you to the Landing';return true}
 // saves from before stat points: skills stay as they are, every other point comes back to spend again
 function newLevels(){const p=S.p,n=LEVEL.points*(p.lvl-1);p.st={};p.up={};p.pa=null;p.sp=n;p.pts=max(0,p.lvl-Object.values(p.sk).reduce((a,b)=>a+b,0));if(n)S.gift2=`Levels give stat points now. You have ${n} saved up${TOUCH&&!gpOn?'':'. Press '+btnOf('pts')}`}
 // the steam theme is gone: rename gear in older saves
@@ -30,37 +30,41 @@ const askClass=()=>{if(S.p.cls||S.clsAsk)return;S.clsAsk=1;picking=true;openPane
 $('cont').onclick=()=>{if(S||load(stored()))begin();else{newGame();begin()}askClass()};
 $('new').onclick=()=>{if((S||stored())&&$('new').textContent==='New game'){$('new').textContent='Erase save and start over?';return}newGame();save();begin();askClass()};
 
-const KEYS={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'},PK={KeyI:'gear',Tab:'gear',KeyB:'moves',KeyK:'skills',KeyM:'map',Escape:'menu'};
-// Every key that is down right now, by where it sits on the keyboard. What you are doing is worked out from the whole set each time it changes, so letting go of one key never cancels another,
-// and a direction you are still holding when a menu or a talk ends counts again at once. A star marks a thumb on the glass
-const heldK=new Set,isDown=(...c)=>c.some(k=>heldK.has(k))?1:0,RUNK=['Space','ShiftLeft','ShiftRight','*run','*prun'],GUARDK=['KeyC','KeyV','*par','*ppar'];
-function keysNow(){for(const k of'udlr')key[k]=0;if(!paused)for(const c in KEYS)if(heldK.has(c))key[KEYS[c]]=1;key.run=paused?0:isDown(...RUNK);key.par=paused?0:isDown(...GUARDK)}
+// Every key and mouse button that is down right now, by where it sits. What you are doing is worked out from the whole set each time it changes, so letting go of one never cancels another,
+// and a direction you are still holding when a menu or a talk ends counts again at once. A star marks a thumb on the glass or on a controller. What each one does is in binds.js
+const heldK=new Set,isDown=(...c)=>c.some(k=>heldK.has(k)),holdOf=a=>bound[a].some(k=>heldK.has(k));
+function keysNow(){for(const a in DIRS)key[DIRS[a]]=!paused&&holdOf(a)?1:0;key.run=!paused&&(holdOf('run')||holdOf('dash')||isDown('*run','*prun'))?1:0;key.par=!paused&&(holdOf('par')||isDown('*par','*ppar'))?1:0}
 // the window lost the keyboard: whatever is let go of now, nobody will tell the game
 function dropKeys(){for(const k of heldK)if(k[0]!=='*')heldK.delete(k);keysNow()}
 // some keyboards forget to say that Shift came up
 const shifted=e=>{if(e.shiftKey===false&&isDown('ShiftLeft','ShiftRight')&&!e.code?.startsWith('Shift')){heldK.delete('ShiftLeft');heldK.delete('ShiftRight');keysNow()}};
-let tabbed=false; // was this page opened with Tab?
-addEventListener('keydown',e=>{const c=e.code;if(asleep()&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(Escape|Shift|CapsLock|F\d+)$/.test(e.key)){e.preventDefault();rouse(1);return}if($('title').classList.contains('on')||e.metaKey)return;shifted(e);if(KEYS[c]||!e.repeat&&(RUNK.includes(c)||GUARDK.includes(c))){heldK.add(c);keysNow()}if(e.key==='Alt'&&!paused)e.preventDefault();if(e.ctrlKey||e.altKey)return;
- if(cut&&!panel){if(c==='KeyJ'&&!e.repeat)chop();else if(!e.repeat&&['KeyF','KeyE','Escape','Enter'].includes(c))cut.t=0;e.preventDefault();return}
+// Tab, Space and Enter also move around a page and press what is on it. So they only close one if they opened it and nothing on it is picked
+const SOFTK=['Tab','Space','Enter','NumpadEnter'];let softly='';
+// what happens the moment you press something. Walking, sprinting, guarding and swinging go on for as long as it is held: heldK and holds know about that
+function doAct(a,c){if(a==='hit'||a==='shot'){if(c[0]!=='M'&&ACTS[a].k.includes(c))aim.on=0;press(a==='hit'?'l':'r',1,c)}else if(a==='fist')drawFists();else if(/^sk\d$/.test(a))useSlot(a[2]-1);else if(!DIRS[a]&&a!=='run')want[a]=1}
+const turnTo=k=>{panel=k;sel=null;slotOn='';render()};
+addEventListener('keydown',e=>{const c=e.code,a=doOf[c],pg=PAGES[a];if(asleep()&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(Escape|Shift|CapsLock|F\d+)$/.test(e.key)){e.preventDefault();rouse(1);return}if($('title').classList.contains('on')||e.metaKey)return;shifted(e);if(STAY.includes(a)&&(!e.repeat||DIRS[a])){heldK.add(c);keysNow()}if(e.key==='Alt'&&!paused)e.preventDefault();if(e.ctrlKey||e.altKey)return;
+ if(cut&&!panel){if(!e.repeat){if(a==='hit')chop();else if(a==='cut'||a==='use'||c==='Escape'||c==='Enter')cut.t=0}e.preventDefault();return}
  if(chat){talkKey(e);return}
- if(panel){if(c==='Escape'||PK[c]===panel&&(c!=='Tab'||tabbed&&!$('panel').querySelector(':focus-visible'))||c==='KeyE'&&panel==='shop'){e.preventDefault();closePanel()}else if(PK[c]&&c!=='Tab'){panel=PK[c];sel=null;slotOn='';render()}return}
- if(c==='Backquote'){e.preventDefault();if(!e.repeat)dbgToggle();return}
- if(PK[c]){e.preventDefault();openPanel(PK[c]);tabbed=c==='Tab';return}
- if(KEYS[c]){if(aim.on&&performance.now()-aim.t>5000)aim.on=0}
- else if(e.repeat){if(c==='Space')e.preventDefault();return}
- else if(c==='KeyJ'){aim.on=0;if(!e.repeat)press('l',1,'key')}else if(c==='Space')want.dash=1;else if(c==='KeyQ')want.kit=1;else if(c==='KeyE')want.use=1;else if(c==='KeyC'||c==='KeyV')want.par=1;else if(c==='ShiftLeft'||c==='ShiftRight');else if(c==='KeyF')want.cut=1;else if(c==='KeyR')want.load=1;else if(c==='KeyX')drawFists();else if(c==='KeyZ')want.foc=1;else if(c==='KeyL'){aim.on=0;if(!e.repeat)press('r',1,'key')}
- else if(/^Digit[1-5]$/.test(c))useSlot(c[5]-1);else return;e.preventDefault()});
-addEventListener('keyup',e=>{heldK.delete(e.code);shifted(e);if(e.key==='Meta')dropKeys();keysNow();if(e.code==='KeyJ')press('l',0,'key');if(e.code==='KeyL')press('r',0,'key')}); // a Mac says nothing about keys that come up while Command is down
+ if(panel){const soft=SOFTK.includes(c),ok=!soft||softly===c&&!$('panel').querySelector(':focus-visible');if(c==='Escape'||ok&&(pg===panel||a==='use'&&panel==='shop')){e.preventDefault();closePanel()}else if(pg&&!soft)turnTo(pg);return}
+ if(c==='Backquote'){e.preventDefault();if(!e.repeat)dbgKey();return}
+ if(pg||c==='Escape'){e.preventDefault();openPanel(pg||'menu');softly=SOFTK.includes(c)?c:'';return}
+ if(!a)return;if(DIRS[a]){if(aim.on&&performance.now()-aim.t>5000)aim.on=0}else if(!e.repeat)doAct(a,c);e.preventDefault()});
+const letUp=c=>{heldK.delete(c);keysNow();press('l',0,c);press('r',0,c)};
+addEventListener('keyup',e=>{heldK.delete(e.code);shifted(e);if(e.key==='Meta')dropKeys();letUp(e.code)}); // a Mac says nothing about keys that come up while Command is down
 const point=e=>{if(gpOn)return;aim.x=e.clientX/innerWidth*VW;aim.y=e.clientY/innerHeight*VH;aim.on=1;aim.t=performance.now()};
 // Left button swings every melee weapon, right button fires every gun, whichever hand holds them. Carry only one kind and both buttons use it.
 // Every way of pressing (the mouse, a key, a thumb, a controller) signs in and out under its own name. What that means is worked out again every frame, so a button that is up can never keep swinging.
 const down={l:0,r:0},holds={l:new Set,r:new Set};
 function grip(){down.l=holds.l.size;down.r=holds.r.size;const has=g=>!!D.arms&&D.arms.some(A=>(A.w.kind==='gun')===g),m=has(false),g=has(true);held=!!(down.l&&m||down.r&&!g&&!(S&&isA('mage')));held2=!!(down.r&&g||down.l&&!m);return{m,g}}
-function press(k,on,by='mouse'){on?holds[k].add(by):holds[k].delete(by);const{m,g}=grip();if(!on||!D.w)return;if(k==='r'&&isA('mage')){want.bolt=.35;if(g)want.shot=.35;return}if(k==='r'?g:!m){want.shot=.35;want.hot=1}else{want.hit=.35;want.tap=want.side=k}}
+function press(k,on,by){on?holds[k].add(by):holds[k].delete(by);const{m,g}=grip();if(!on||!D.w)return;if(k==='r'&&isA('mage')){want.bolt=.35;if(g)want.shot=.35;return}if(k==='r'?g:!m){want.shot=.35;want.hot=1}else{want.hit=.35;want.tap=want.side=k}}
 function letGo(){holds.l.clear();holds.r.clear();grip()}
 // A browser only says "pointer down" for the first mouse button. Press or let go of another one while it is held and all you get is a move, and not every browser sends that, so read the whole set from every mouse event there is.
 let btns=0;
-function buttons(e){if(e.pointerType!==undefined&&e.pointerType!=='mouse'||e.sourceCapabilities?.firesTouchEvents||e.buttons===btns)return;const on=e.buttons&~btns,off=btns&~e.buttons;btns=e.buttons;if(off&1)press('l',0);if(off&2)press('r',0);if(e.target!==cv||paused||cut||chat)return;if(on&1)press('l',1);if(on&2)press('r',1);if(on&4)want.par=1}
+const MBIT=[0,2,1,3,4]; // the browser counts the held buttons in another order than the pressed one
+function mouseIn(c,e){const a=doOf[c],pg=PAGES[a],left=c==='Mouse0';if(!a||asking||$('title').classList.contains('on'))return;if(panel){if(pg&&!left)pg===panel?closePanel():turnTo(pg);return}if(e.target!==cv||paused)return;
+ if(cut){if(!left){if(a==='hit')chop();else if(a==='cut'||a==='use')cut.t=0}return}if(chat)return;if(pg){openPanel(pg);return}if(STAY.includes(a)){heldK.add(c);keysNow()}doAct(a,c)}
+function buttons(e){if(e.pointerType!==undefined&&e.pointerType!=='mouse'||e.sourceCapabilities?.firesTouchEvents||e.buttons===btns)return;const on=e.buttons&~btns,off=btns&~e.buttons;btns=e.buttons;for(const[i,b]of MBIT.entries())if(off>>i&1)letUp('Mouse'+b);for(const[i,b]of MBIT.entries())if(on>>i&1)mouseIn('Mouse'+b,e)}
 for(const t of['pointerdown','pointermove','pointerup','pointercancel','pointerover','mousedown','mousemove','mouseup','mouseover'])addEventListener(t,buttons,true);
 cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||cut)point(e);if(cut)cutMove(e)});
 cv.addEventListener('pointerdown',e=>{if(paused)return;if(chat){e.preventDefault();onward();return}if(e.pointerType!=='mouse')e.preventDefault();document.activeElement?.blur?.();window.focus();if(cut){point(e);if(!e.button)cutDown(e);return}if(e.pointerType!=='mouse'){aim.on=0;return}point(e)});cv.addEventListener('mousedown',e=>e.preventDefault());

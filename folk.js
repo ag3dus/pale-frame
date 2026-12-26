@@ -154,7 +154,7 @@ function drawFind(o,x,y){if(o.q==='fuse'){shadow(x,y+6,16);box(INK,x-7,y-8,14,15
 const pup=()=>S.E.find(e=>e.dog);
 function fetchDog(x,y){const e=foe('hound',x,y,max(1,S.p.lvl),0,'biscuit');Object.assign(e,{dog:1,ally:1e9,st:'walk',hp:e.mx*3,mx:e.mx*3});S.E.push(e);return e}
 function foundDog(e){const o=e.shy,t=tale();o.done=1;t.got.dog=1;folk=folk.filter(q=>q!==e);fetchDog(e.x,e.y);fx.ring(e.x,e.y,18,'#e8b45a');snd('level');toast('He has decided about you','up')}
-// he never dies. He lies down, and gets up again
+// he never dies. He lies down, nothing touches him there, and he gets up again
 function dogDown(e){e.hp=1;e.stun=16;e.lie=16;fx.num(e.x,e.y-20,'Down','#d8a08a')}
 function dogIn(){S.E=S.E.filter(e=>!e.dog);const t=tale();if(S.zone!==TOWN&&(t.dog||t.got.dog))fetchDog(S.p.x-16,S.p.y+6)}
 // the list on the right. In a stage: what you can still find here. On the Landing: everything somebody waits for
@@ -173,6 +173,6 @@ function backHome(){const b=folk.find(q=>q.k==='brandt'),s=SPOTS.brandt;if(b){Ob
 // nothing swings and nothing fires while somebody talks to you, or anywhere on the Landing outside the pen
 let shushT=0;
 function hold_(){if(!chat&&!truce())return;if(!chat&&(held||held2||want.hit||want.shot||want.cast||sparking())&&mine>shushT){shushT=mine+1.6;fx.num(S.p.x,S.p.y-46,'Not in here','#d8a08a')}want.bolt=want.hit=want.shot=want.cast=want.cut=want.load=want.hot=want.par=0;held=held2=false;key.par=0;if(chat)want.dash=want.kit=want.use=0}
-function talkKey(e){const c=e.code,B=[...$('talk').querySelectorAll('.row button')],i=B.indexOf(document.activeElement);if(KEYS[c]&&!B.length){e.preventDefault();return}e.preventDefault();if(e.repeat)return;
- if(c==='Escape')stopTalk();else if(B.length&&(KEYS[c]||c==='Tab'))B[(i+(['u','l'].includes(KEYS[c])||e.shiftKey?-1:1)+B.length)%B.length].focus();else if(['KeyE','Space','Enter','NumpadEnter'].includes(c))B.length?(B[i]||B[0]).click():onward();else if(/^Digit[1-4]$/.test(c)&&B[c[5]-1])B[c[5]-1].click()}
+function talkKey(e){const c=e.code,a=doOf[c],way=DIRS[a],B=[...$('talk').querySelectorAll('.row button')],i=B.indexOf(document.activeElement);if(way&&!B.length){e.preventDefault();return}e.preventDefault();if(e.repeat)return;
+ if(c==='Escape')stopTalk();else if(B.length&&(way||c==='Tab'))B[(i+(['u','l'].includes(way)||e.shiftKey?-1:1)+B.length)%B.length].focus();else if(a==='use'||['Space','Enter','NumpadEnter'].includes(c))B.length?(B[i]||B[0]).click():onward();else if(/^Digit[1-4]$/.test(c)&&B[c[5]-1])B[c[5]-1].click()}
 $('talk').onclick=onward;

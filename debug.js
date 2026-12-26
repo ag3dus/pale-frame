@@ -5,10 +5,15 @@ const DSAVE='drysteam-1-before-debug';     // your save as it was before you tur
 function dbgErr(m,st){const l=dbg.errs[dbg.errs.length-1];if(l&&l.m===m)l.n++;else{dbg.errs.push({m,st:String(st||'').split('\n').slice(0,6).join('\n'),n:1,at:S?round(S.time):0});if(dbg.errs.length>12)dbg.errs.shift()}if(dbg.on)dbgList()}
 addEventListener('error',e=>e.message&&dbgErr(e.message,e.error?.stack));addEventListener('unhandledrejection',e=>dbgErr(String(e.reason?.message||e.reason),e.reason?.stack));
 const DTOG={god:"Can't be hurt",free:'Endless stamina, energy and ammo',kill:'One hit kills',freeze:'Freeze the machines',boxes:'Show hitboxes and states',see:'No darkness or fog',imp:'Impact frames on every parry'};
-function dbgToggle(on=!dbg.on){if(on&&!S)return;dbg.on=on?1:0;if(on){if(!S.cheat)try{localStorage.setItem(DSAVE,JSON.stringify(S))}catch{}dbgBuild()}else Object.assign(dbg,{god:0,free:0,kill:0,freeze:0,boxes:0,see:0,imp:0,speed:1});$('dbg').classList.toggle('on',!!on);document.body.classList.toggle('dbg',!!on)}
+// The key puts the panel away and brings it back. What you ticked stays ticked, and a small tag says so. Only Off, or putting it away with nothing ticked, ends debug mode
+const DTAG={god:"can't be hurt",free:'endless energy and ammo',kill:'one hit kills',freeze:'machines frozen',boxes:'hitboxes',see:'no darkness',imp:'impact frames'};
+const dbgKept=()=>[...Object.keys(DTAG).filter(k=>dbg[k]).map(k=>DTAG[k]),...dbg.speed!==1?[dbg.speed+'x speed']:[]];
+function dbgAway(v){dbg.away=v?1:0;$('dbg').classList.toggle('away',!!v);document.body.classList.toggle('dbg',!v);if(v){$('dtag').textContent='Debug: '+dbgKept().join(', ');$('dtag').title='Open the debug panel'}}
+function dbgKey(){if(!dbg.on)dbgToggle(true);else if(dbg.away)dbgAway(0);else if(dbgKept().length)dbgAway(1);else dbgToggle(false)}
+function dbgToggle(on=!dbg.on){if(on&&!S)return;dbg.on=on?1:0;if(on){if(!S.cheat)try{localStorage.setItem(DSAVE,JSON.stringify(S))}catch{}dbgBuild()}else Object.assign(dbg,{god:0,free:0,kill:0,freeze:0,boxes:0,see:0,imp:0,speed:1});dbg.away=0;$('dbg').classList.remove('away');$('dbg').classList.toggle('on',!!on);document.body.classList.toggle('dbg',!!on)}
 const dbgOpts=(l,f)=>l.map(k=>`<option value="${k}">${f(k)}</option>`).join('');
 function dbgBuild(){const foes=Object.keys(FOES).filter(k=>!FOES[k].post&&!FOES[k].piece),gear=[...Object.keys(WEAPONS).filter(k=>k!=='claw'&&k!=='fist'&&!WEAPONS[k].built).map(k=>'weapon:'+k),'back:outrigger',...Object.keys(PARTS).flatMap(s=>Object.keys(PARTS[s]).map(k=>s+':'+k))];
- $('dbg').innerHTML=`<header><b>Debug</b><span id="dst"></span><button data-d="fold" aria-label="Fold the debug panel">Fold</button><button data-d="off" aria-label="Turn debug mode off">Off</button></header>
+ $('dbg').innerHTML=`<button id="dtag"></button><header><b>Debug</b><span id="dst"></span><button data-d="fold" aria-label="Fold the debug panel">Fold</button><button data-d="off" aria-label="Turn debug mode off">Off</button></header>
  <pre id="dinf"></pre>
  <div class="dt">${Object.entries(DTOG).map(([k,v])=>`<label><input type="checkbox" data-t="${k}" ${dbg[k]?'checked':''}>${v}</label>`).join('')}</div>
  <label class="dr">Game speed<select id="dspd">${[[.1,'Tenth'],[.25,'Quarter'],[.5,'Half'],[1,'Normal'],[2,'Double']].map(([v,n])=>`<option value="${v}" ${v===dbg.speed?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -19,7 +24,7 @@ function dbgBuild(){const foes=Object.keys(FOES).filter(k=>!FOES[k].post&&!FOES[
  <div id="derr"></div>
  <div class="dg"><button data-d="report">Copy a report</button><button data-d="undo">Undo it all</button></div><small id="dmsg">Undo puts your save back to before debug mode.</small>`;
  $('dbg').querySelectorAll('[data-t]').forEach(q=>q.onchange=()=>{dbg[q.dataset.t]=q.checked?1:0;if(q.checked&&!['boxes','see','imp'].includes(q.dataset.t))S.cheat=1;q.blur()});
- $('dspd').onchange=e=>{dbg.speed=+e.target.value;e.target.blur()};for(const i of['dfoe','dgear','dzone'])$(i).onchange=e=>e.target.blur();
+ $('dtag').onclick=e=>{dbgAway(0);e.currentTarget.blur()};$('dspd').onchange=e=>{dbg.speed=+e.target.value;e.target.blur()};for(const i of['dfoe','dgear','dzone'])$(i).onchange=e=>e.target.blur();
  $('dbg').querySelectorAll('[data-d]').forEach(q=>q.onclick=()=>{dbgDo(q.dataset.d);q.blur()});dbgList()}
 function dbgList(){const n=dbg.errs.reduce((a,e)=>a+e.n,0);if($('derr'))$('derr').innerHTML=n?`<b>${n} error${n>1?'s':''}</b>`:'No errors';if(n)for(const e of dbg.errs.slice(-3)){const d=document.createElement('p');d.textContent=`${e.m}${e.n>1?' x'+e.n:''}`;$('derr').append(d)}}
 // somewhere clear near the hero to put things

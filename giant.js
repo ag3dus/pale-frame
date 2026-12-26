@@ -102,16 +102,32 @@ function sectionHurt(e,d,o){const G=ownerOf(e),K=SECT[e.k];if(!G||G.st==='open')
  if(s>(e.crk||0)&&e.hp>0&&K.hp<1){e.crk=s;GIANTS[G.k].crack?.(G,e)}
  if(e.hp<=0&&!e.dead){e.dead=1;G.hp-=G.mx*(K.bust||0);GIANTS[G.k].bust(G,e,o)}
  if(G.hp<=0)giantOpens(G)}
-// nothing left in it. It comes down for good and its chest falls open
-function giantOpens(G){G.hp=0;G.st='open';G.tm=9;G.n=0;G.open=1;S.shots=S.shots.filter(s=>!s.foe);S.marks=[];quakes=[];GIANTS[G.k].opens(G);fx.slow(1);fx.stop(.2);fx.shake(12);fx.punch(.06);snd('boom');scream(.5,1,2)}
+// nothing left in it. It comes down for good, its chest falls open, and it lies there until you take its heart (HEART in sim.js)
+function giantOpens(G){G.hp=0;G.st='open';G.tm=8.5;G.lay=0;heartT=0;G.n=0;G.open=1;S.shots=S.shots.filter(s=>!s.foe);S.marks=[];quakes=[];backs=[];GIANTS[G.k].opens(G);fx.slow(1);fx.stop(.2);fx.shake(12);fx.punch(.06);snd('boom');scream(.5,1,2)}
 function giantDies(G){const p=S.p,x=G.x,y=G.y;S.props=S.props.filter(o=>o.k!=='core');GIANTS[G.k].burst(G);for(const e of partsOf(G))e.dead=1;kill(G,{from:p})}
-function giantStep(G,dt,pw){G.gl=(G.gl||0)-dt;G.vx=G.vy=0;gOld=[G.id,GIANTS[G.k].vec(G)];quakeStep(dt);if(!G.dead&&!dbg.freeze)GIANTS[G.k].step(G,dt,pw,quarry(G))}
-// a shock that runs out across the floor. Dodge through it, or be off the ground
-let quakes=[],gOld=null;
+function giantStep(G,dt,pw){G.gl=(G.gl||0)-dt;G.vx=G.vy=0;gOld=[G.id,GIANTS[G.k].vec(G)];quakeStep(dt);if(G.st==='open'&&(G.lay=(G.lay||0)+dt)<HEART.wait)G.tm=max(G.tm,1.5);if(!G.dead&&(!dbg.freeze||G.st==='open'))GIANTS[G.k].step(G,dt,pw,quarry(G))}
+// A shock that runs out across the floor. Dodge through it, be off the ground, or parry it: that breaks a hole in it, and the piece you caught runs back to where it came from (backs)
+let quakes=[],backs=[],gOld=null;
+const HITBACK={v:1.7,far:300,w:.6,giant:4,small:4}; // how much faster it goes back, how far, how wide to each side, and what it does to a giant and to anything else
 const quake=(x,y,v,R,d)=>quakes.push({x,y,r:14,v,R,d,hit:0});
-function quakeStep(dt){const p=S.p;quakes=quakes.filter(q=>{q.r+=q.v*dt;const D_=hypot(p.x-q.x,(p.y-q.y)/.8);if(!q.hit&&!p.over&&abs(D_-q.r)<8){if(p.dash>0||p.jump>0||p.inv_t>.3)q.hit=1;else{q.hit=1;hurtHero(q.d*(1-.4*q.r/q.R),q.x,q.y,0,null,1)}}
- if(random()<dt*70){const a=random()*6.3,x=q.x+cos(a)*q.r,y=q.y+sin(a)*q.r*.8;if(!solid(floor(x/T),floor(y/T))&&!(S.pit&&y<pitY()+lipOf(x)+2))parts.push({x,y,z:1,vx:cos(a)*30,vy:sin(a)*24,vz:rr(40,90),c:pick(ZONES[S.zone].rock),s:random()<.4?3:2})}return q.r<q.R})}
-function drawQuakes(){for(const q of quakes){const u=q.r/q.R,n=ceil(q.r*.9);for(let i=0;i<n;i++){const a=i/n*PI*2+q.x,b=rnd(i,7,q.x|0),x=q.x+cos(a)*q.r,y=q.y+sin(a)*q.r*.8,h=(2+b*6)*(1-u*.7);if(solid(floor(x/T),floor(y/T))||S.pit&&y<pitY()+lipOf(x)+2)continue;g.globalAlpha=.9*(1-u*u);box(INK,x-2,y-h-1,5,h+3);box(b<.5?ZONES[S.zone].rock[1]:'#b9b19a',x-1,y-h,3,h);g.globalAlpha=1}}}
+// the way from one spot on the floor to another. The floor is seen at an angle, so a wave is flatter than it is wide
+const along_=(x,y,X,Y)=>[hypot(X-x,(Y-y)/.8),atan2((Y-y)/.8,X-x)];
+function quakeStep(dt){const p=S.p;quakes=quakes.filter(q=>{q.r+=q.v*dt;const[D_,a]=along_(q.x,q.y,p.x,p.y),t=(D_-8-q.r)/q.v;
+  if(!q.hit&&!q.cue&&!p.over&&t>0&&t<CUE.lead&&D_<q.R){q.cue=CUE.lead;q.ca=a;snd('cue')}if(q.cue>0)q.cue=max(.001,q.cue-dt);
+  if(!q.hit&&!p.over&&abs(D_-q.r)<8){q.hit=1;if(p.dash>0||p.jump>0||p.inv_t>.3);else if(parryOpen()&&facingIt(q.x,q.y))sendBack(q,a);else hurtHero(q.d*(1-.4*q.r/q.R),q.x,q.y,0,null,1)}
+  if(random()<dt*70)churnUp(q,random()*6.3);return q.r<q.R});
+ backs=backs.filter(q=>{q.r+=q.v*dt;for(let k=0;k<3;k++)if(random()<dt*40)churnUp(q,q.a+rr(-q.w,q.w));backHits(q);return q.r<q.R&&q.w>.05})}
+// what a wave throws up as it goes
+function churnUp(q,a){if(inGap(q,a))return;const x=q.x+cos(a)*q.r,y=q.y+sin(a)*q.r*.8;if(!solid(floor(x/T),floor(y/T))&&!(S.pit&&y<pitY()+lipOf(x)+2))parts.push({x,y,z:1,vx:cos(a)*30,vy:sin(a)*24,vz:rr(40,90),c:pick(ZONES[S.zone].rock),s:random()<.4?3:2})}
+const inGap=(q,a)=>q.w?abs(angDiff(a,q.a))>q.w:q.ga!==undefined&&abs(angDiff(a,q.ga))<HITBACK.w*.9;
+function sendBack(q,a){const p=S.p;caught(q.x,q.y,null,'blow');q.ga=a;q.cue=0;fx.num(p.x,p.y-46,'Sent back','#e9e6d8');backs.push({x:p.x,y:p.y,r:10,v:q.v*HITBACK.v,R:HITBACK.far,a:a+PI,w:HITBACK.w,got:[]});fx.dust(p.x,p.y+4,8)}
+// it hits each thing it runs into once, and stops at the first piece of a giant. What stands on the floor comes first, what hangs above it only if nothing does
+function backHits(q){const p=S.p,on=e=>{if(!aimable(e)||q.got.includes(e.id)||FOES[e.k].giant)return false;const[d,a]=along_(q.x,q.y,e.x,e.y);return d-(FOES[e.k].foot?.[0]||FOES[e.k].r)<q.r&&d+20>q.r&&abs(angDiff(a,q.a))<q.w+.12},l=S.E.filter(on);if(!l.length)return;
+ for(const e of l)if(!FOES[e.k].piece){q.got.push(e.id);hurtFoe(e,D.dmg*(p.pow||1)*(FOES[e.k].boss?HITBACK.giant:HITBACK.small),{from:p,sk:1,kb:120,stun:.5})}
+ const o=l.filter(e=>FOES[e.k].piece).sort((a,b)=>!!a.hi-!!b.hi||gapTo(a,p)-gapTo(b,p))[0];if(o){hurtFoe(o,D.dmg*(p.pow||1)*HITBACK.giant,{from:p,sk:1,stun:.3});fx.shake(5);fx.stop(.05);fx.dust(o.x,o.y+4,10);fx.sparks(o.x,o.y-8,-PI/2,8);snd('slam');q.w=0}}
+function drawQuakes(){for(const q of quakes)drawWave(q,(1-(q.r/q.R)**2)*.9,ZONES[S.zone].rock[1],'#b9b19a');for(const q of backs)drawWave(q,1-(q.r/q.R)**3,'#d9a45c','#ffeec2');
+ for(const q of quakes)if(q.cue>.001&&!q.hit)glints.push([q.x+cos(q.ca)*q.r,q.y+sin(q.ca)*q.r*.8-6,q.cue,1])}
+function drawWave(q,al,c1,c2){const u=q.r/q.R,n=ceil(q.r*.9);for(let i=0;i<n;i++){const a=i/n*PI*2+q.x;if(inGap(q,a))continue;const b=rnd(i,7,q.x|0),x=q.x+cos(a)*q.r,y=q.y+sin(a)*q.r*.8,h=(2+b*6)*(1-u*.7);if(solid(floor(x/T),floor(y/T))||S.pit&&y<pitY()+lipOf(x)+2)continue;g.globalAlpha=al;box(INK,x-2,y-h-1,5,h+3);box(b<.5?c1:c2,x-1,y-h,3,h);g.globalAlpha=1}}
 // corners round the piece you aim at. They burn while a hit there counts for more
 function pieceMark(){const L=paused||cut||rip||S.p.over?null:aimLock(),e=L?.e;if(!e||!FOES[e.k].piece)return;const G=ownerOf(e);if(!G||G.st==='open'||G.st==='enter')return;const hot=e.stuck||SECT[e.k].tag&&G.open>0,[w,a,b]=e.box,x=round(e.x),W_=w+(hot?2+(floor(clock*7)&1):3),y0=round(e.y+a)-1,y1=round(e.y+b)+1,c=hot?'#ff9a4a':'#d9c9a0';
  for(const i of[-1,1])for(const j of[0,1]){const X=x+i*W_,Y=j?y1:y0,s=j?-1:1;box(INK,X-(i>0?4:1),Y-1,6,3);box(INK,X-1,Y-(j?4:1),3,6);box(c,X-(i>0?3:0),Y,4,1);box(c,X,Y-(j?3:0),1,4)}}
@@ -234,7 +250,7 @@ hop(G,dt,pw,{p,sp}){const K=GAN.hop;if(G.n===0){this.pose(G,dt,GAN.low-2,[0,32,8
   if(G.h<GAN.low+17&&!(G.bt>S.time)){G.at_=[clamp(S.p.x,G.x-50,G.x+50),clamp(S.p.y,G.y-14,G.y+20)];const r=swat(G,p,pw,q=>inOval(q,G.x,G.y+6,54,28));if(r){G.bt=S.time+.7;if(r==='p')return}}
   if(G.up>=1){G.up=0;G.left--;fx.dust(G.x-30,G.y+12,8);fx.dust(G.x+30,G.y+12,8);fx.shake(5);snd('slam');circleTiles(G.x-24,G.y+4,20,99);circleTiles(G.x+24,G.y+4,20,99);fx.blood(G.x+rr(-40,40),G.y+6,random()*6,6,8);G.ba+=clamp(angDiff(atan2(p.y-G.y,p.x-G.x),G.ba),-.8,.8);if(G.left<=0){G.n=2;G.tm=K.lie;G.open=K.lie}}return}
  this.pose(G,dt,GAN.low,this.floorCab(G,p),.3+.2*sin(G.at*5));if(G.tm<=0)this.calm(G)},
-// health is gone: it lies there open until you take out what drives it, or it bleeds dry
+// health is gone: it lies there open until you take out what drives it, or, long after, it bleeds dry
 open(G,dt,pw,{p}){if(G.h>GAN.low+.5&&!G.dn){G.h=max(GAN.low,G.h-G.vh*dt);G.vh+=dt*420;if(G.h<=GAN.low){G.dn=1;this.flat(G,0,{rx:1,ry:1},0,G.tm)}}else{G.dn=1;this.pose(G,dt,GAN.low,[(G.fs||1)*36,30,5],.6)}G.open=1;G.eye=max(0,.4+.4*sin(G.at*17)-max(0,6-G.tm)*.1);G.hk=[0,10,0];
  if(G.tm<8&&!G.core){G.core=1;S.props.push({k:'core',x:G.x,y:G.y+34,g:G.id});hear(RADIO.core,6)}if(random()<dt*5){const x=G.x+rr(-50,50),y=G.y-rr(0,50);fx.sparks(x,y,-PI/2,5);if(random()<.3){fx.blast(x,y,9);snd('crack')}}if(random()<dt*24)fx.blood(G.x+rr(-26,26),G.y+4,PI/2+rr(-1,1),2,G.h+20);
  if(!(doing?.k==='pull')&&G.tm<=0)giantDies(G)},
