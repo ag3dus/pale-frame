@@ -35,14 +35,14 @@ const MECH={
  mule:{sz:1,tw:12,th:9,ll:15,lw:4,W:8,sw:6,sh:4,al:13,aw:3,fw:5,main:'tan',jt:'dark',eye:'#f0a24a',bl:'orange',arm:'ram',hd:'mule',ch:'saddle',wst:'full',hp:'box',pd:'crate',fa:'crate',lg:'hoofed',pack:'load',b:{kind:'mule',z:12,L:15,w:4,lie:5,room:[60,60,18],long:14}},
  foreman:{sz:4,w:96,h:78,tw:26,th:17,ll:26,lw:8,W:17,sw:16,sh:8,al:29,aw:6,fw:11,hw:11,hh:12,main:'matte',jt:'haz',eye:'#e0532e',low:1,pack:'stacks',arm:'ram',slit:1,big:1,hd:'foreman',ch:'grille',wst:'full',hp:'skirt',pd:'stack',fa:'piston',lg:'ram'},
  governor:{sz:3,w:92,h:84,tw:18,th:15,ll:24,lw:0,W:13,sw:12,sh:6,al:30,aw:4,fw:7,hw:10,hh:15,main:'pearl',jt:'joint',eye:'#e04a2c',pack:'nimbus',arm:'gun',slit:3,big:1,hd:'governor',ch:'stole',wst:'cord',hp:'coat',pd:'wings',fa:'lances',lg:'slim'},
- deepwell:{sz:4,w:106,h:80,tw:30,th:19,ll:24,lw:9,W:20,sw:18,sh:9,al:29,aw:7,fw:11,hw:13,hh:13,main:'rust',jt:'pale',eye:'#e8862e',low:1,pack:'derrick',arm:'drill',slit:2,big:1,hg:2,hr:'matte',hd:'deepwell',ch:'hull',wst:'full',hp:'skirt',pd:'cone',fa:'auger',lg:'wheel'}};
+ deepwell:{sz:4,w:106,h:80,tw:30,th:19,ll:24,lw:9,W:20,sw:18,sh:9,al:29,aw:7,fw:11,hw:13,hh:13,main:'rust',jt:'pale',eye:'#e8862e',low:1,pack:'derrick',arm:'drill',slit:2,big:1,hr:'steel',hd:'deepwell',hb:'deepbit',ch:'hull',wst:'full',hp:'skirt',pd:'cone',fa:'auger',lg:'wheel'}};
 // a Burster wears no plate: the joint lies open, a small cap on a ball, held to the chest by a band of muscle
 PADS.none=(B,{x,y,w,h,s,C,z})=>{const d=max(3,round(w*.8))+z,X=x+w/2;B.R(s>0?X-d*.5-2*z:X-d*.5,y+h*.3,d+2*z,2*z,RAMP.flesh,{clean:1});B.F(X,y-z*.4,d,d,[.6,1,1,.7],C);B.dot(X,y+d*.55,RAMP.joint[2])};
 // what you were issued, as a machine of its own, so it comes in three builds like the rest
 MECH.own={...MECH.hero,ch:'crop',wst:'one',hp:'belt',pd:'wedge',fa:'plain',lg:'plain'};
 // how big a picture a body needs, and how big its head is
 const coreOf=(C=>c=>C[c]||(C[c]=shadesOf(c)[0]))({}); // the bright spot in an eye: the eye's own color, a little lighter
-const roomFor=o=>{if(!o.big){const f=faceOf(o.hd,o.gr);o.hw=f.w;o.hh=f.h;o.h=o.ll+o.th+o.hh+8;o.w=2*(o.W+o.sw+7)}else{const f=faceOf(o.hd,o.hg);o.hw=f.w;o.hh=f.h}return o};
+const roomFor=o=>{if(!o.big){const f=faceOf(o.hd,o.gr);o.hw=f.w;o.hh=f.h;o.h=o.ll+o.th+o.hh+8;o.w=2*(o.W+o.sw+7)}else{const f=faceOf(o.hb||o.hd,o.hg);o.hw=f.w;o.hh=f.h}return o};
 for(const k in MECH)roomFor(MECH[k]);
 // Every kind comes off the line in three builds: ~s is a light one, ~b a heavy one. The parts you take off it are as light or as heavy as it was
 const BUILD={s:{k:.86,sz:-1,n:'Light',hp:.8,spd:1.12,dmg:.9,str:.93,rt:1.08},b:{k:1.17,sz:1,n:'Heavy',hp:1.3,spd:.9,dmg:1.12,str:1.1,rt:.93},g:{k:1.42,sz:2,n:'Huge',hp:1.3,spd:.86,dmg:1.12,str:1.1,rt:.93}}; // ~g: only the ones with a name are this big
@@ -167,11 +167,12 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   const low=DG?()=>{const Q=[mix_(kx,fx_,.6),gy-DG[1]+K*DG[0]],a=()=>shin(N,Q,c),b=()=>{S(...Q,...E,max(2,w-1),max(1,w-2),JJ,{clean:1});R(Q[0]-w/2,Q[1]-z*.5,w,z*2,A_,{clean:1})};s_>0?(b(),a()):(a(),b())}:()=>shin(N,E,c);
   const on=()=>bolted(H,N,DG?[mix_(kx,fx_,.6),gy-DG[1]+K*DG[0]]:E,A_);if(shinNear){thigh(H,N,A_);low();foot();on();knee(N,A_,JJ)}else{foot();low();thigh(H,N,A_);on();knee(N,A_,JJ)}};
  // the head. A boss has its own; everything else wears one from shapes.js
- const head=(x,sd)=>{const w=o.hw,h=o.hh,A=RAMP[o.hr||o.main],e=o.eye,y=top-h-z+1+(o.low?round(h*.4):0);
+ const head=(x,sd)=>{const w=o.hw,h=o.hh,A=RAMP[o.hr||o.main],e=o.eye,long=LONGNOSE[big&&o.hb||o.hd]||[0,0],y=top-h-z+1+(o.low?round(h*.4):0);
   R(x+w/2-z,y+h-1,2*z,2*z+1,M,{clean:1});dot(x+w/2-z,y+h,J[0]);
   if(lost.includes('H')){dot(x+w/2-z,y+h-2,RAMP.bone[0]);dot(x+w/2,y+h-2,BLOOD[2]);dot(x+w/2-1,y+h-1,BLOOD[0]);return}
   const view=look?look==='b'?1:look==='f'?0:2:dir;
-  const a=faceOf(o.hd,big?o.hg:o.gr),C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':e,E:off?'#2c2620':hot?'#fff':coreOf(e),k:K0[3],t:(TR||A)[0],j:J[1],o:LINE,b:RAMP.bone[0],m:M[1]};a.v[view].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(x+i,y+j,C[r[i]])})};
+  const a=faceOf(big&&o.hb||o.hd,big?o.hg:o.gr),C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':e,E:off?'#2c2620':hot?'#fff':coreOf(e),k:K0[3],t:(TR||A)[0],j:J[1],o:LINE,b:RAMP.bone[0],m:M[1]};const V=a.v[view],dn=round(h*long[0]),end=view===1?h*(1-long[1]):h;if(long[1]&&view!==1)V.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')for(const[p,q]of[[1,0],[-1,0],[0,1]])if((V[j+q]?.[i+p]||'.')==='.')dot(x+i+p,y+j+q+dn,LINE)}); // what hangs over the chest keeps its own dark edge
+  V.forEach((r,j)=>{if(j>=end)return;for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(x+i,y+j+dn,C[r[i]])})};
  const skirt=()=>{if(o.lw)return;for(let i=-3;i<=3;i++){const L=6+round(rnd(i+9,1,5)*11);for(let j=0;j<L;j++)for(let u=0;u<(i&1?2:1);u++)dot(cx+u+i*2.6+sin(j*.5+i+P.ph*12+cr)*1.3,hip+1+j,j%5===4?RAMP.bone[1]:M[(i&1?1:2)-(u?0:1)+(j>L*.7?1:0)])}R(cx-6,hip-1,12,3,M)};
  { // dir 2 is a three-quarter turn: same build, head and hatch swung right, far side foreshortened, legs striding
   const q0=dir===1?-1:1,TW=P.tw,K=TW===undefined?0:TW+(tq?CHEST:0),SH=TW===undefined?null:shoulders(dir,TW,o.W),shut=!!SH&&tq&&(K<.2||K>2.9),sg=SH?tq?clamp((1.571-K)/.72,-1.6,2.4)*o.tw*.14:-sin(TW)*o.tw*.34:tq?o.tw*.14:-round(s*.8*z)*(dir===1?-1:1),cw=SH?o.tw-round((tq?1-sin(clamp(K,0,PI)):1-cos(TW))*o.tw*.3):o.tw; // SH = shoulders set by a pose, shut = the chest faces away, cw = how wide it looks

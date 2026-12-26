@@ -150,8 +150,8 @@ const FOREARMS={
  backblade(p,{r,w,z,A}){p(-1.05,.4,z,3*z,A('steel'),w/2+2.6*z,0,w/2);p(.1,1,w,max(2,w-z),r)},
  // a teardrop, all elbow
  runner(p,{r,w,z}){p(-.62,-.06,z,w+z,r,1.4*z,0,.4*z);p(-.1,1,w+1.6*z,max(2,w-2*z),r,.4*z);p(.1,.6,z,z,deep(r),.4*z,1)},
- // a wide sleeve that hangs down past the hand
- sleeve(p,{r,w,z,A}){p(.1,1,max(2,w-z),max(2,w-z),r);p(.02,1.9,2*z,3.6*z,r,w/2+.4*z,0,w/2+1.4*z);p(1.7,1.9,3.4*z,3.6*z,A('red'),w/2+1.3*z,1)},
+ // a sleeve in one piece that opens towards the hand, and the hand comes out of the middle of it
+ sleeve(p,{r,w,z}){p(.04,.42,w,w+.6*z,r);p(.42,1.1,w+.6*z,w+4*z,r,0,0,.5*z)},
  // bare to the wrist, and there an iron with the end of its chain
  shackle(p,{r,w,z,A}){p(.04,.7,max(2,w-z),max(2,w-z),A('flesh'));p(.08,.24,w,w,r);p(.58,.98,w+2.4*z,w+2.4*z,A('steel'));p(.74,.82,w+2.4*z,w+2.4*z,A('dark'),0,1);p(.98,1.7,z,z,A('steel'),w/2+1.4*z)},
  // a hook that bends round the outside of it
