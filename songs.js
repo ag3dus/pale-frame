@@ -11,8 +11,8 @@ const track=(v,g,bars,...l)=>{const at={};for(const q of l.flat())(at[q[0]]||(at
 // ---- the voices. Each is a few layers: [wave, loudness, its level over time, its pitch over time, extras] ----
 // waves: p12 p25 p50 are pulses, tri is a triangle of 16 levels, n16 n9 n5 are noise at that many kilohertz, z9 z4 is noise that repeats every 93 steps and rings like sheet metal
 const ebb=(k,a=1)=>t=>a*Math.exp(-t/k),evenly=()=>1,atKey=n=>()=>hz(n);
-// step, note, how many steps it takes to slide there. The second voice has its own row, a third above most of the time but not always the same third: E over C, and G held on while the first drops to F and E
-const LEAD178=[[0,74],[2,77,6],[18,76,7],[48,74,6],[64,72,5],[88,79,10],[112,81,5],[160,79,8],[192,77,8],[224,76,8]],OVER178=[[0,77],[2,80,6],[18,79,7],[48,77,6],[64,76,5],[88,82,10],[112,84,5],[160,82,8],[192,79,8]];
+// step, note, how many steps it takes to slide there. The second voice has its own row, a third above in the key all the way, but G is held on while the first drops to F and E. Its first long note is a G sharp in the track. Against the D and the A below it that jars on a chip, so here it is the A of the chord
+const LEAD178=[[0,74],[2,77,6],[18,76,7],[48,74,6],[64,72,5],[88,79,10],[112,81,5],[160,79,8],[192,77,8],[224,76,8]],OVER178=[[0,77],[2,81,6],[18,79,7],[48,77,6],[64,76,5],[88,82,10],[112,84,5],[160,82,8],[192,79,8]];
 const leadAt=(s,row=LEAD178)=>{let v=row[0][1];for(const[a,n,k]of row)if(s>=a)v=k?v+(n-v)*min(1,(s-a)/k):n;return v};
 const MOUTH={g1:[560,520,0],g2:[310,235,-.6],g3:[620,250,-2],g4:[235,205,-1.5],g5:[480,390,-2]};  // what the big voice in the title track says: where its mouth is at the start and the end of a note, and how far it sinks
 const growl=(n,L,k)=>{const[a,b,d]=MOUTH[k],f=hz(n),y=t=>2**(d*max(0,(t/L-.6)/.4)**2/12),lp=t=>a*(b/a)**min(1,t/L);
