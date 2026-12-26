@@ -225,7 +225,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `beasts.js` | The four-legged machines, the scouts and the flyers, and their gaits |
 | `light.js`, `shade.js`, `relief.js` | Lamps, fog of war, shadows, and per-pixel lighting of the machines and of the stage (on the graphics chip, through WebGL) |
 | `cut.js` | Slow-motion slicing |
-| `sound.js`, `modem.js` | Synthesized sound effects and the machines' modem screams |
+| `sound.js`, `modem.js` | Synthesized sound effects, the machines' modem screams, and the dial-up voices of the people (every letter is sent as five bits of two-tone chatter) |
 | `songs.js`, `music.js` | The songs as written notes, and the player that moves between them in time |
 | `ui.js`, `title.js`, `font.js` | Menus, the title screen, the pixel font of the damage numbers |
 | `pad.js` | Controllers: the buttons, locking on, menus, slicing with the sticks, rumble |

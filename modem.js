@@ -81,5 +81,37 @@ function severed(i,v,o=bus,t=ac.currentTime){const lo=rung(i),up=rung(i+1),d=rr(
  else for(let q=t;q<k-.02;){const l=min(k-q,c.beat(q,rr(.03,.055)));c.osc('sine',rung(i+floor(random()*2))*2,.55,q,q+l);c.osc('sine',rung(i+3+floor(random()*2))*2,.5,q,q+l);q+=l+c.beat(q,.012)}
  c.hiss(clamp(lo*5,2600,6200),1,.55,t,k);
  const g=c.vol(.75,k,end),m=ac.createGain();c.osc('sine',lo*2,0,k,end,g);c.osc('square',lo,.24,k,end);m.gain.value=.2;m.connect(g.gain);c.osc('square',15*c.sp,0,k,end,m);let s=-1;for(let q=k+rr(.04,.08);q<end-.03;q+=rr(.05,.1)){g.gain.setValueAtTime(.75*s,q);s=-s}}
+// ---- how the people talk: the words really go down the line ----
+// Every letter is five bits, the way a teletype sent it, as two-tone chatter at roughly 300 baud, the speed of the first home modems. So each word has its own sound, and the same word comes round again.
+// What makes it a voice: a mouth that opens for the vowels, a throat that buzzes under the tone, hiss for S and F, dialling tones for K, P and T, and a pitch that falls at the end of a sentence and climbs for a question.
+// Both tones are steps of the song that is playing, so nobody talks out of tune
+// at = how high (steps of the scale), cps = letters a second, deep = how far under the tone the throat sits, air = hiss, buzz = how rough, sing = how far the pitch wanders, dial = how much of it is dialling, big = size of the mouth, v = loudness
+const MOUTHS={mags:{at:7,cps:46,deep:6,air:.5,buzz:.55,sing:1,dial:.5,big:1,v:1},ansel:{at:5,cps:38,deep:6,air:.8,buzz:.35,sing:1.6,dial:.3,big:.92,v:1.05},tove:{at:9,cps:34,deep:7,air:1.1,buzz:.2,sing:.7,dial:.2,big:1.12,v:1.05},halden:{at:6,cps:36,deep:8,air:.4,buzz:.6,sing:.6,dial:1,big:.85,v:1},brandt:{at:4,cps:40,deep:7,air:.3,buzz:.85,sing:.6,dial:.4,big:.8,v:1.1},
+ pim:{at:11,cps:56,deep:7,air:.5,buzz:.25,sing:2.2,dial:.8,big:1.35,v:.75},esk:{at:8,cps:42,deep:9,air:1.4,buzz:.3,sing:1.5,dial:.3,big:1.05,v:.95},corrin:{at:2,cps:30,deep:6,air:.35,buzz:1,sing:.5,dial:.25,big:.66,v:1.2},oda:{at:9,cps:36,deep:8,air:1.7,buzz:.15,sing:1,dial:.6,big:1.1,v:.9}};
+const VOWEL={a:[760,1250],e:[520,1850],i:[340,2250],o:[520,900],u:[380,1050],y:[360,2050]},HISS={s:4300,z:3900,f:3300,h:1500,c:3600,x:4000,v:2600,j:3000,g:1700},KNOCK={t:0,k:1,p:2,d:3,b:4,q:5,c:6,x:7,g:8};
+let gabO=null;
+// one word as samples. at = steps up or down from where this person usually sits, to = where it ends up
+function mumble(M,word,at,to,cps=M.cps,sr=ac.sampleRate){const w=word.toLowerCase().replace(/[^a-z0-9]/g,''),n=w.length;if(!n)return null;const L=1/cps,N=ceil(sr*(n*L+.03)),x=new Float32Array(N),l1=[0,0,0,0];let p=0,p2=0,gl=0,f1=600,f2=1500,e=0,hz_=0,lp=0,hp=0,knock=null;
+ const R=rung,S=[0,1,2].map(i=>[R(round(M.at+at+(to-at)*i/2)),R(round(M.at+at+(to-at)*i/2)+1)]),nz=()=>random()*2-1;
+ for(let i=0;i<N;i++){const t=i/sr,k=min(n-1,floor(t/L)),c=w[k],u=t/L-k,code=c.charCodeAt(0)&31,bit=code>>floor(min(.999,u)*5)&1,q=S[min(2,floor(k/n*3))],f=q[bit],V=VOWEL[c],K=KNOCK[c],H=HISS[c];
+  if(V){f1+=(V[0]*M.big-f1)*.0035;f2+=(V[1]*M.big-f2)*.0035}
+  // how open the mouth is right now: wide on a vowel, nearly shut for a knock, half for the rest
+  const open=t>n*L?0:V?1:K!==undefined?(u<.45?.04:.4):H?.3:.55;e+=(open-e)*(open>e?.012:.006);
+  p+=f/sr;p2+=f*2/sr;gl+=q[0]/M.deep/sr;const pulse=Math.exp(-(gl%1)*(3+4*M.buzz)),thr=1-M.buzz*.75+M.buzz*1.5*pulse;
+  let s=((p%1<.5?.5:-.5)+sin(2*PI*p2)*.45)*e*thr;
+  if(H&&t<n*L){const a=nz();hp+=(a-hp)*min(.9,H/sr*3.2);s+=(a-hp)*.7*M.air*sin(PI*min(1,u))}
+  if(K!==undefined&&t<n*L){if(u<.45){}else{const z=Math.exp(-(u-.45)*7);s+=(sin(2*PI*DTMF[0][K%4]*M.big*t)+sin(2*PI*DTMF[1][K%3]*M.big*t))*.42*M.dial*z+nz()*.4*z*z}}
+  // the mouth: two hollows that move with the vowel, and some of the plain line beside them
+  const G1=2*sin(PI*min(f1,sr/7)/sr),G2=2*sin(PI*min(f2,sr/7)/sr);l1[0]+=G1*l1[1];l1[1]+=G1*(s-l1[0]-.32*l1[1]);l1[2]+=G2*l1[3];l1[3]+=G2*(s-l1[2]-.22*l1[3]);
+  let y=l1[1]*.55+l1[3]*.6+s*.4;y=round(Math.tanh(y*1.3)*9)/9;lp+=(y-lp)*.56;hz_+=(lp-hz_)*.045;x[i]=(lp-hz_)*min(1,i/(sr*.002),(N-i)/(sr*.006))}
+ return x}
+// a person picks up: the short answer tone, flipped twice, that a modem gives before it talks
+function pickUp(M){const sr=ac.sampleRate,N=floor(sr*.17),x=new Float32Array(N),f=rung(M.at+5);for(let i=0;i<N;i++){const t=i/sr;x[i]=sin(2*PI*f*t)*(floor(t/.055)&1?-1:1)*(.8+.2*sin(2*PI*15*t))*.5*min(1,t/.004,(N-i)/(sr*.01))}return x}
+function gab(x,v){if(!x||!ac||mute||ac.state!=='running')return;const t=ac.currentTime;if(!gabO){gabO=ac.createGain();gabO.connect(mixer(1,.22))}gabO.gain.cancelScheduledValues(t);gabO.gain.setValueAtTime(1,t);
+ const b=ac.createBuffer(1,x.length,ac.sampleRate),s=ac.createBufferSource(),g=ac.createGain();b.copyToChannel(x,0);s.buffer=b;g.gain.value=v;s.connect(g);g.connect(gabO);s.start(t)}
+// cut off in the middle of a word
+function hangUp(){if(!gabO)return;const o=gabO,t=ac.currentTime;gabO=null;o.gain.cancelScheduledValues(t);o.gain.setValueAtTime(o.gain.value,t);o.gain.linearRampToValueAtTime(0,t+.012);setTimeout(()=>o.disconnect(),500)}
+// which way the pitch goes in the word that starts at letter i of a line. It is a different reading every time
+function tune_(t,i,n,M){const a=max(t.lastIndexOf('.',i-1),t.lastIndexOf('?',i-1),t.lastIndexOf('!',i-1))+1,q=t.slice(i).search(/[.?!]/),b=q<0?t.length:i+q,u=(i-a)/max(1,b-a),last=i+n>=b,c=t[b],w=rr(-1,1)*M.sing;return c==='?'?[w-u,last?3:w]:c==='!'?[1.5+w,last?-1:1+w]:[1.6*(1-u)-.8+w,last?-2.4:1.2*(1-u)-1+w]}
 // play one. New takes are made as they are needed, one at a time, and after that they come round in no order
 function crackle(k,v,o=bus,t=ac.currentTime,rate=1){const K=RIBBON[k],l=ribbons[k]||(ribbons[k]=[]);let b;if(l.length<K.n)l.push(b=ribbon(K));else{do b=pick(l);while(b===K.last);}K.last=b;const s=ac.createBufferSource(),a=ac.createGain();s.buffer=b;s.playbackRate.value=rr(.93,1.09)*rate;a.gain.value=v*rr(.88,1.08);s.connect(a);a.connect(o);s.start(t)}

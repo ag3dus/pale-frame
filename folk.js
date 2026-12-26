@@ -25,7 +25,7 @@ const SIGNAT={pipe:[41,3.7],note:[19,3.6],card:[27,3.6],car:[38,12.6]};
 const spot=(u,v)=>({x:(TX0+u)*T,y:(TY0+v)*T});
 let folk=[];
 const person=(k,u,v,d)=>({...foe(k,(TX0+u)*T,(TY0+v)*T,1,0,''),folk:1,st:'walk',dir:d,d0:d,br:rnd(u,v,3)*4,w:rr(2,6),n:0});
-function folkIn(){folk=[];mites=[];duel=null;chat=null;$('talk').classList.remove('on');$('hud').classList.remove('talking');const t=tale();
+function folkIn(){airT=null;hangUp();folk=[];mites=[];duel=null;chat=null;$('talk').classList.remove('on');$('hud').classList.remove('talking');const t=tale();
  if(S.zone===TOWN){for(const k in SPOTS){const s=SPOTS[k];if(WORN[k])folk.push(person(k,s.u,s.v,s.d))}if(t.open)folk.find(e=>e.k==='brandt').st='idle';mitesIn();if(t.dog||t.got.dog){const e=person('biscuit',5.6,8.4,0);e.pet=1;folk.push(e)}}
  else for(const o of S.props)if(o.q==='dog'&&!o.done){const e=person('biscuit',o.x/T-TX0,o.y/T-TY0,FRONT);e.shy=o;folk.push(e)}}
 // every tick of the world: they walk to where they were going, turn to whoever is talking to them, and nobody walks through anybody
@@ -73,21 +73,29 @@ const labelOf=o=>o.k==='core'?'Take it out':o.k==='talk'?(o.who==='oda'?'Listen 
 
 // ---- the talk box. One line at a time, whatever they have to say, then what they want ----
 let chat=null; // {k: who, e: their machine, L: lines, i: which one, n: letters shown so far, end: what happens after, pick: buttons, at: where to look}
-const VOICE={mags:210,ansel:150,tove:330,halden:180,brandt:120,pim:520,esk:270,corrin:98,oda:390};
-function speak(k){const e=folk.find(q=>q.k===k),s=SPOTS[k];letGo();cardT=0;$('card').classList.remove('on');chat={k,e,L:[],i:0,n:0,at:e?[e.x,e.y-16]:Object.values(spot(s.u,s.v))};$('talk').classList.add('on');$('hud').classList.add('talking');$('talk').classList.remove('plain');portrait($('tkf'),k);next(1)}
+function speak(k){airT=null;hangUp();const e=folk.find(q=>q.k===k),s=SPOTS[k];letGo();cardT=0;$('card').classList.remove('on');chat={k,e,L:[],i:0,n:0,at:e?[e.x,e.y-16]:Object.values(spot(s.u,s.v))};$('talk').classList.add('on');$('hud').classList.add('talking');$('talk').classList.remove('plain');portrait($('tkf'),k);if(ac&&MOUTHS[k])gab(pickUp(MOUTHS[k]),.05*MOUTHS[k].v);next(1);chat.wait=.2}
 // their name, their place, and what they are for. That line stays up the whole time
 const whoIs=()=>{if(chat.k)$('talk').querySelector('h3').innerHTML=`${FOLK[chat.k].name}<small>${FOLK[chat.k].post}</small><span>${jobOf(chat.k)}</span>`};
 function readSign(id){const at_=SIGNAT[id]?Object.values(spot(...SIGNAT[id])):[S.p.x,S.p.y-20];letGo();chat={k:'',L:[],i:0,n:0,at:at_};$('talk').classList.add('on','plain');$('hud').classList.add('talking');$('talk').querySelector('h3').innerHTML='';if(id==='dog')snd('beat');tell_(SIGNS[id](tale()),stopTalk)}
 // L = lines, or [title, page]. end = what to do when the last one has been read
 function tell_(L,end,pick){Object.assign(chat,{L,i:0,n:0,end,pick:pick||null,z:-1});whoIs();showLine()}
 const lineOf=()=>{const q=chat.L[chat.i];return Array.isArray(q)?q[1]:q};
-function showLine(){const q=chat.L[chat.i],T_=$('talk');T_.querySelector('h4').textContent=Array.isArray(q)?q[0]:'';T_.classList.toggle('page',Array.isArray(q));T_.querySelector('.row').innerHTML='';T_.classList.remove('full');chat.n=0;chat.z=-1;typeOut()}
+function showLine(){const q=chat.L[chat.i],T_=$('talk');T_.querySelector('h4').textContent=Array.isArray(q)?q[0]:'';T_.classList.toggle('page',Array.isArray(q));T_.querySelector('.row').innerHTML='';T_.classList.remove('full');chat.n=0;chat.z=-1;chat.wait=0;typeOut()}
 function typeOut(){const t=lineOf(),n=floor(chat.n);if(n===chat.z)return;chat.z=n;const p=$('talk').querySelector('p');p.innerHTML='<span></span><span class="h"></span>';p.firstChild.textContent=t.slice(0,n);p.lastChild.textContent=t.slice(n)}
-function talkStep(dt){if(!chat)return;const t=lineOf();if(chat.n<t.length){const a=floor(chat.n/4);chat.n=min(t.length,chat.n+dt*(chat.L[chat.i][0]?.length>1?95:62));if(VOICE[chat.k]&&floor(chat.n/4)!==a&&/[a-z]/i.test(t[floor(chat.n)-1]||''))snd('blip',VOICE[chat.k]*(1+(t.charCodeAt(floor(chat.n)-1)%5-2)*.045));typeOut();if(chat.n>=t.length)lineDone()}}
+// The letters come out at the speed this person talks, with a breath at every comma and stop, and each word is heard as its first letter lands
+// q = whoever is talking: n = letters out so far, wait = seconds of silence left
+function talkOn(q,t,M,dt,cps,v){if(q.wait>0){q.wait-=dt;return}const a=ceil(q.n);q.n=min(t.length,q.n+dt*cps);
+ for(let i=a;i<q.n;i++){const c=t[i],o=t[i-1]||' ';if(M&&ac&&!mute&&/[a-z0-9]/i.test(c)&&!/[a-z0-9']/i.test(o)){const w=t.slice(i).match(/^[a-z0-9']+/i)[0];gab(mumble(M,w,...tune_(t,i,w.length,M),cps),v*M.v)}
+  if(c===' '&&/[.?!,:]/.test(o)){q.n=i+.01;q.wait=/[,:]/.test(o)?.1:.24;break}}}
+function talkStep(dt){if(airT&&!chat){talkOn(airT,airT.t,MOUTHS.oda,dt,40,.045);if(airT.n>=airT.t.length)airT=null}
+ if(!chat)return;const t=lineOf(),M=MOUTHS[chat.k];if(chat.n>=t.length)return;talkOn(chat,t,M,dt,(M?.cps||62)*(chat.L[chat.i][0]?.length>1?1.5:1),.07);typeOut();if(chat.n>=t.length)lineDone()}
+// Oda on the radio: heard for the first sentence or two, and after that only read
+let airT=null;
+function onAir_(t){t=t.replace(/<[^>]*>/g,'');const m=t.slice(30).search(/[.?!]/);hangUp();airT={t:m<0?t:t.slice(0,min(120,31+m)),n:0,wait:.15};if(ac)gab(pickUp(MOUTHS.oda),.025)}
 function lineDone(){const T_=$('talk');T_.classList.add('full');if(chat.i===chat.L.length-1&&chat.pick){const r=T_.querySelector('.row');r.innerHTML=chat.pick.map(([l],i)=>`<button class="${i?'':'go'}">${l}</button>`).join('');[...r.children].forEach((b,i)=>b.onclick=e=>{e.stopPropagation();chat?.pick?.[i][1]()});if(!TOUCH||gpOn)r.firstChild.focus()}}
 // a click, a tap, E, space or enter
-function onward(){if(!chat)return;const t=lineOf();if(chat.n<t.length){chat.n=t.length;typeOut();lineDone();return}if(chat.i<chat.L.length-1){chat.i++;showLine();return}if(chat.pick)return;const f=chat.end;chat.end=null;f?f():stopTalk()}
-function stopTalk(){if(!chat)return;chat=null;$('talk').classList.remove('on');$('hud').classList.remove('talking');document.activeElement?.blur?.();want.use=want.dash=0;save()}
+function onward(){if(!chat)return;const t=lineOf();if(chat.n<t.length){chat.n=t.length;hangUp();typeOut();lineDone();return}hangUp();if(chat.i<chat.L.length-1){chat.i++;showLine();return}if(chat.pick)return;const f=chat.end;chat.end=null;f?f():stopTalk()}
+function stopTalk(){if(!chat)return;chat=null;hangUp();$('talk').classList.remove('on');$('hud').classList.remove('talking');document.activeElement?.blur?.();want.use=want.dash=0;save()}
 // what they say next. first = you have only just walked up
 function next(first){const t=tale(),k=chat.k,s=unread(k),more=()=>next();
  if(s){t.said[s[0]]=1;if(s[0]==='h5'&&!t.q.spar?.step)return tell_(s[2],()=>{t.q.spar={step:1};pay('spar',0,'Brandt left this for you: ');more()});return tell_(s[2],more)}

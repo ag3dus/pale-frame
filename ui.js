@@ -67,7 +67,7 @@ function levelUp(l){const p=S.p,d=document.createElement('div');d.className='lvl
 const many=(n,w)=>`${n} ${w} point${n===1?'':'s'}`,owed=p=>[p.sp&&many(p.sp,'stat'),p.pts&&many(p.pts,'skill')].filter(Boolean).join(' and ')+' to spend';
 let radioQ=[]; // what comes after the line that is on
 // then = let the line that is on finish first. On a small screen every line waits until the name of the stage is gone
-function hear(t,s=8,then){if(then&&radioT>0||cardT>0&&innerWidth<900){radioQ.push([t,s]);if(radioQ.length>2)radioQ.shift();return}$('radio').innerHTML=padWords(t);$('radio').style.display='block';radioT=s}
+function hear(t,s=8,then){if(then&&radioT>0||cardT>0&&innerWidth<900){radioQ.push([t,s]);if(radioQ.length>2)radioQ.shift();return}$('radio').innerHTML=padWords(t);$('radio').style.display='block';radioT=s;onAir_(t)}
 function say(k,force){if(!force&&S.said[k])return;S.said[k]=1;hear(RADIO[k])}
 function card(h,p,t=3,low){$('card').classList.toggle('low',!!low);$('card').querySelector('h2').textContent=h;$('card').querySelector('p').textContent=p;$('card').classList.add('on');cardT=t}
 const bossIntro=(f,again)=>card(f.name,again?'Still carrying the damage from last time.':f.line,f.giant?again?1.3:2.1:2.6,f.giant);
@@ -91,7 +91,7 @@ function hud(dt){const p=S.p;put('film',!!unveil(),v=>$('hud').classList.toggle(
  const Q_=questLines(),town=S.zone===TOWN,main=town?S.away?'Ride back when you are ready':'The lift goes on from here':S.cleared?'Take the lift in the arena':S.boss===3&&!S.trg?'Something is coming':S.gate?`Scrap ${FOES[ZONES[S.zone][S.boss===3||giantNow()?'giant':'boss']].name}`:`Throw breakers <b>${S.valves}\u00a0/\u00a0${VALVES}</b>`;
  const asks=Q_.slice(0,town?5:2).map(q=>`<div class="${q[0]===(town?0:2)?'hot':''}">${q[1]}${q[2]?` <b>${q[2]}</b>`:''}</div>`).join('');put('q',main+S.jobs.map(j=>j.n).join()+asks,()=>$('quest').innerHTML=`<div>${main}</div>`+asks+S.jobs.map(j=>`<div class="${j.done?'d':''}">${JOBS.find(q=>q.id===j.id).text} <b>${j.done?'done':j.n+'\u00a0/\u00a0'+j.need}</b></div>`).join(''));
  const B=S.E.find(e=>FOES[e.k].boss);put('bn',B?B.k:'',v=>{$('boss').style.display=v?'block':'none';if(v)$('boss').firstChild.textContent=FOES[v].name});if(B)put('bh',round(B.hp/B.mx*400),v=>$('boss').querySelector('b').style.width=v/4+'%');put('bs',B&&FOES[B.k].giant?GIANTS[B.k].secs(B):'',v=>{const q=$('boss').lastChild;q.style.display=v?'':'none';q.innerHTML=v&&v.split('|').map(t=>{const[a,b]=t.split(' ');return`<span>${a}${[...b].map(c=>`<i class="s${c}"></i>`).join('')}</span>`}).join('')});
- if(radioT>0&&(radioT-=dt)<=0)$('radio').style.display='none';if(cardT>0&&(cardT-=dt)<=0)$('card').classList.remove('on');if(radioT<=0&&radioQ.length&&!(cardT>0&&innerWidth<900))hear(...radioQ.shift());talkStep(dt)}
+ if(radioT>0&&(radioT-=dt)<=0){$('radio').style.display='none';airT=null}if(cardT>0&&(cardT-=dt)<=0)$('card').classList.remove('on');if(radioT<=0&&radioQ.length&&!(cardT>0&&innerWidth<900))hear(...radioQ.shift());talkStep(dt)}
 function miniMap(){const c=$('mm').getContext('2d'),s=3,w=168/s,h=112/s;drawMap(c,s,-clamp(S.p.x/T-w/2,-4,W-w+4),-clamp(S.p.y/T-h/2,-4,H-h+4))}
 
 // ---- panels ----
