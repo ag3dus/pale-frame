@@ -293,6 +293,8 @@ const POWER={time:2.1,hit:.6,dmg:3.4,reach:1.28,arc:.75,step:2,sta:2,demo:2.6,kb
 const GAIT={hold:.13,turn:.1,swap:.6}; // seconds: how long a machine is still seen walking after a step, how long it has to face another way before its body turns, and the least time between two changes of whose turn it is to attack
 const SHIELD={soak:.7,arc:.9,hits:3,mend:3.5,open:1.7,turn:.028},SLABS={soak:[0,.5,.7,.85,.85],arc:1.15,hits:4,mend:4,open:2.1,turn:.024}; // a Bastion's four plates: soak = how much of a blow they eat with that many left
 // The machines that fight the way your classes do. Seconds, pixels, and shares of a normal blow
+// The pen: he is as strong as you are on the day. t = seconds of your own damage he can take (bolt, gun = what lightning and guns come to next to a blade), hit = the share of your health a clean blow costs, brisk = how much of your speed he picks up
+const SPAR={t:24,bolt:3.4,gun:.55,hit:.16,brisk:[.9,1.3]};
 const RIVAL={
  // keeps this near and this far. cast = arm up for the first bolt, again = for the next, fuse = how long the circle is on the floor, lead = how far ahead of you each bolt aims (1 = where you will be). tie = the line it feeds the others through
  conductor:{near:76,far:146,cast:.62,again:.34,r:19,fuse:1.05,hit:1.3,lead:[0,1,.5],gap:[2.3,3.3],tie:{every:6.5,t:4.5,r:125,n:2,soak:.5,haste:1.25}},

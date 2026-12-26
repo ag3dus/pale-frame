@@ -244,7 +244,7 @@ Between stages the lift stops at the Landing, a small settlement of machines tha
 
 Everybody has a sign over their head that says what they do, the prompt says what they trade, and the map page lists them all.
 
-Their quests pay in skill points, stat points, gear that drops nowhere else, one more dose to carry and faster energy, and the place changes as you hand things in. The pen has two practice frames, and it is the only spot on the Landing where weapons come out.
+Their quests pay in skill points, stat points, gear that drops nowhere else, one more dose to carry and faster energy, and the place changes as you hand things in. The pen has two practice frames, and it is the only spot on the Landing where weapons come out. Brandt fights you there as often as you like, first one down to a quarter loses, and he is always about as strong as you are: his hull follows the damage you deal and his blows follow your health.
 
 ## Machines
 

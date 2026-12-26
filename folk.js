@@ -66,17 +66,17 @@ const REACH={talk:38,sign:22};
 function someone(){const p=S.p;let b=null,m=1;for(const k in SPOTS){const s=SPOTS[k],e=folk.find(q=>q.k===k);if(k==='brandt'&&tale().open)continue;if(!e&&k!=='oda')continue;const q=s.at?spot(...s.at):e,d=hypot(q.x-p.x,q.y-p.y)/REACH.talk;if(d<m){m=d;b={k:'talk',who:k}}}
  const L=Object.entries(SIGNAT);if(tale().open)L.push(['empty',[SPOTS.brandt.u,SPOTS.brandt.v+.9]]);for(const[id,at_]of L){const q=spot(...at_),d=hypot(q.x-p.x,(q.y-p.y)*1.4)/REACH.sign;if(d<m){m=d;b={k:'sign',id}}}if(!b){const e=folk.find(q=>q.pet);if(e&&hypot(e.x-p.x,e.y-p.y)<26&&p.wk===0)b={k:'sign',id:'dog'}}return b||undefined}
 // what they are for right now: the whole of it for the talk box and the map, one line for the button
-const busy=k=>{const id=asksOf(k)[0];return!id||left(id)>0&&!(id==='spar'&&tale().open)};
-const jobOf=k=>{const D_=DEALS[k],id=asksOf(k)[0];if(!id)return D_.job;if(!busy(k))return D_.rest;return`${D_.job} ${D_.deal[tale().q[id]?.step||0]}.${QUESTS[id].find==='dog'||id==='spar'?'':` You have ${inHand(id)}.`}`};
-const dealOf=k=>{const D_=DEALS[k],id=asksOf(k)[0];if(!busy(k))return'';return id&&ready(id)&&D_.hand?D_.hand:D_.deal[id?tale().q[id]?.step||0:0].split(':')[0]};
-const labelOf=o=>o.k==='core'?'Take it out':o.k==='talk'?(o.who==='oda'?'Listen to the set':'Talk to '+FOLK[o.who].name):o.k==='sign'?(o.id==='dog'?'Scratch the dog':'Look closer'):o.k==='find'?{fuse:'Take the fuses',tin:'Take the tin'}[o.q]||'':o.k==='ride'?S.away?'Ride back to '+ZONES[S.away.zone].name:S.next?.up||S.next&&!S.next.z?'Start a deeper shift':'Ride down to '+ZONES[S.next?.z??0].name:'';
+const busy=k=>{const id=asksOf(k)[0];if(k==='brandt')return true;return!id||left(id)>0&&!(id==='spar'&&tale().open)};
+const jobOf=k=>{const D_=DEALS[k],id=asksOf(k)[0];if(!id)return D_.job;if(!busy(k)||left(id)<1)return D_.rest;return`${D_.job} ${D_.deal[tale().q[id]?.step||0]}.${QUESTS[id].find==='dog'||id==='spar'?'':` You have ${inHand(id)}.`}`};
+const dealOf=k=>{const D_=DEALS[k],id=asksOf(k)[0];if(!busy(k)||id&&left(id)<1)return'';return id&&ready(id)&&D_.hand?D_.hand:D_.deal[id?tale().q[id]?.step||0:0].split(':')[0]};
+const labelOf=o=>o.k==='core'?'Take it out':o.k==='talk'?(o.who==='oda'?'Listen to the set':'Talk to '+FOLK[o.who].name):o.k==='sign'?(o.id==='dog'?'Scratch the dog':o.id==='empty'?'Step up to the empty frame':'Look closer'):o.k==='find'?{fuse:'Take the fuses',tin:'Take the tin'}[o.q]||'':o.k==='ride'?S.away?'Ride back to '+ZONES[S.away.zone].name:S.next?.up||S.next&&!S.next.z?'Start a deeper shift':'Ride down to '+ZONES[S.next?.z??0].name:'';
 
 // ---- the talk box. One line at a time, whatever they have to say, then what they want ----
 let chat=null; // {k: who, e: their machine, L: lines, i: which one, n: letters shown so far, end: what happens after, pick: buttons, at: where to look}
 function speak(k){airT=null;hangUp();const e=folk.find(q=>q.k===k),s=SPOTS[k];letGo();cardT=0;$('card').classList.remove('on');chat={k,e,L:[],i:0,n:0,at:e?[e.x,e.y-16]:Object.values(spot(s.u,s.v))};$('talk').classList.add('on');$('hud').classList.add('talking');$('talk').classList.remove('plain');portrait($('tkf'),k);if(ac&&MOUTHS[k])gab(pickUp(MOUTHS[k]),.05*MOUTHS[k].v);next(1);chat.wait=.2}
 // their name, their place, and what they are for. That line stays up the whole time
 const whoIs=()=>{if(chat.k)$('talk').querySelector('h3').innerHTML=`${FOLK[chat.k].name}<small>${FOLK[chat.k].post}</small><span>${jobOf(chat.k)}</span>`};
-function readSign(id){const at_=SIGNAT[id]?Object.values(spot(...SIGNAT[id])):[S.p.x,S.p.y-20];letGo();chat={k:'',L:[],i:0,n:0,at:at_};$('talk').classList.add('on','plain');$('hud').classList.add('talking');$('talk').querySelector('h3').innerHTML='';if(id==='dog')snd('beat');tell_(SIGNS[id](tale()),stopTalk)}
+function readSign(id){const at_=SIGNAT[id]?Object.values(spot(...SIGNAT[id])):[S.p.x,S.p.y-20];letGo();chat={k:'',L:[],i:0,n:0,at:at_};$('talk').classList.add('on','plain');$('hud').classList.add('talking');$('talk').querySelector('h3').innerHTML='';if(id==='dog')snd('beat');tell_(SIGNS[id](tale()),stopTalk,id==='empty'?penPick():null)}
 // L = lines, or [title, page]. end = what to do when the last one has been read
 function tell_(L,end,pick){Object.assign(chat,{L,i:0,n:0,end,pick:pick||null,z:-1});whoIs();showLine()}
 const lineOf=()=>{const q=chat.L[chat.i];return Array.isArray(q)?q[1]:q};
@@ -101,13 +101,13 @@ function next(first){const t=tale(),k=chat.k,s=unread(k),more=()=>next();
  if(s){t.said[s[0]]=1;if(s[0]==='h5'&&!t.q.spar?.step)return tell_(s[2],()=>{t.q.spar={step:1};pay('spar',0,'Brandt left this for you: ');more()});return tell_(s[2],more)}
  for(const id of asksOf(k)){const Q=QUESTS[id],q=t.q[id];
   if(id==='tapes'&&q&&inHand('tapes')>0){const T_=TAPES[t.played++];if(t.played>=TAPES.length)q.step=1;return tell_([T_],()=>{S.p.sp=(S.p.sp||0)+1;toast('+1 stat point','up');snd('level');more()})}
-  if(q&&ready(id)&&id!=='tapes'){const n=q.step++,m=Q.need[n];if(id==='tags')t.given+=m;if(id==='cores')t.lights=(t.lights||0)+m;return tell_(Q.done[n],()=>{pay(id,n);more()})}
+  if(q&&ready(id)&&id!=='tapes'){const n=q.step++,m=Q.need[n];if(id==='tags')t.given+=m;if(id==='cores')t.lights=(t.lights||0)+m;return tell_(Q.done[n],()=>{pay(id,n);const f=chat.then;chat.then=null;f?f():more()})}
   if(offered(id)){t.q[id]={step:0};return tell_(Q.ask,()=>{toast(`${FOLK[k].name}: ${DEALS[k].deal[0].split(':')[0]}`,'up');snd('gear');if(S.zone===TOWN&&Q.now){choose();return}more()})}}
- if(!first)return SHOPS[k]?tell_([SHOPS[k][2]],0,shopPick(k)):stopTalk();
+ if(!first)return SHOPS[k]?tell_([SHOPS[k][2]],0,shopPick(k)):k==='brandt'?choose():stopTalk();
  // nothing new. What they are waiting for, or whatever is on their mind
  const w=asksOf(k).find(id=>t.q[id]&&left(id)>0),F=t.said['n_'+k]=(t.said['n_'+k]??-1)+1;
  if(w&&(F%2===0||QUESTS[w].now))return tell_([QUESTS[w].wait],QUESTS[w].now?0:stopTalk,QUESTS[w].now?penPick():null);
- const I=FOLK[k].idle;tell_([I[(w?F>>1:F)%I.length]],stopTalk,SHOPS[k]?shopPick(k):null)}
+ const I=FOLK[k].idle;tell_([I[(w?F>>1:F)%I.length]],stopTalk,SHOPS[k]?shopPick(k):k==='brandt'?penPick():null)}
 const shopPick=k=>[[SHOPS[k][0],()=>{stopTalk();openPanel(SHOPS[k][1])}],['Leave',stopTalk]],penPick=()=>[[QUESTS.spar.now,startDuel],['Not now',stopTalk]],choose=()=>tell_([QUESTS.spar.wait],0,penPick());
 
 // ---- faces for the talk box, out of the same renderer ----
@@ -163,11 +163,17 @@ function questLines(){const t=tale(),out=S.zone!==TOWN,L=[];for(const id in t.q)
  return L.sort((a,b)=>a[0]-b[0])}
 
 // ---- down to a quarter ----
+// As often as you like, and always an even fight: he is measured against what you wear, know and hold at the moment you step in
 let duel=null; // {e, t}
-function startDuel(){stopTalk();const p=S.p,e=foe('headsman',spot(4,21.5).x,spot(4,21.5).y,max(1,p.lvl),0,'brandt');Object.assign(e,{st:'walk',wait:1.4,whole:1,dir:0});e.hp=e.mx=round(e.mx*2.2);S.E.push(e);folk=folk.filter(q=>q.k!=='brandt');Object.assign(p,spot(10.4,21.5));p.hp=D.hp;p.pr=D.pr;p.sta=D.sta;p.face=PI;cam={x:p.x-VW/2,y:p.y-VH/2};duel={e,t:0};penStep();card('Down to a quarter','First one down to a quarter of their health stops.',2.4);snd('growl')}
+const strength=()=>{const of=f=>D.arms.filter(f).reduce((n,A)=>n+armDps(A),0);return max(of(isMelee),of(A=>!isMelee(A))*SPAR.gun,isA('mage')?D.dmg*D.skill*SPAR.bolt:0)}; // nobody swings and shoots at once, and no gun lands every round
+const matched=()=>{const hp=round(max(60,strength()*SPAR.t));return{hp,mx:hp,bite:SPAR.hit*D.hp/(FOES.headsman.dmg*D.guard),brisk:clamp(D.spd/PACE.hero*D.rate**.5,...SPAR.brisk)}};
+function startDuel(){stopTalk();const p=S.p,t=tale(),n=t.bout=(t.bout||0)+1;Object.assign(p,spot(10.4,21.5));penStep();p.hp=D.hp;p.pr=D.pr;p.sta=D.sta;p.face=PI;const e=foe('headsman',spot(4,21.5).x,spot(4,21.5).y,max(1,p.lvl),0,'brandt');Object.assign(e,{st:'walk',wait:1.4,whole:1,dir:0},matched());S.E.push(e);folk=folk.filter(q=>q.k!=='brandt');cam={x:p.x-VW/2,y:p.y-VH/2};duel={e,t:0};card(n>1?`Round ${n}`:'Down to a quarter',n>1?`You have won ${t.bouts||0}.`:'First one down to a quarter of their health stops.',2.4);snd('growl')}
+const rematch=()=>[['Another round',startDuel],['Enough',()=>{stopTalk();backHome()}]];
 function duelStep(dt){if(!duel)return;const p=S.p,e=duel.e;duel.t+=dt;const won=e.hp<=e.mx*.25,lose=p.hp<=D.hp*.25;if(!won&&!lose){if(!inPen(p)){const c=spot(6.5,21.5);move(p,(c.x-p.x)*.1,(c.y-p.y)*.1,4.5)}return}
- S.E=S.E.filter(q=>q!==e);duel=null;S.shots=[];const b=person('brandt',e.x/T-TX0,e.y/T-TY0,FRONT);b.dir=atan2(p.y-e.y,p.x-e.x);folk.push(b);p.hp=D.hp;p.sw=-1;p.fx=0;fx.slow(.5);snd(won?'clash':'block');
- if(won)tale().got.spar=1;setTimeout(()=>{if(S.zone!==TOWN||S.p!==p)return;speak('brandt');if(!won)tell_(QUESTS.spar.lose,0,[['Again',startDuel],['Enough',()=>{stopTalk();backHome()}]]);else{const f=chat.end;chat.end=()=>{f?.();backHome()}}},won?900:600)}
+ S.E=S.E.filter(q=>q!==e);duel=null;S.shots=[];const b=person('brandt',e.x/T-TX0,e.y/T-TY0,FRONT),t=tale(),first=won&&!t.open&&!t.got.spar;b.dir=atan2(p.y-e.y,p.x-e.x);if(t.open)b.st='idle';folk.push(b);p.hp=D.hp;p.sw=-1;p.fx=0;fx.slow(.5);snd(won?'clash':'block');
+ if(won){t.got.spar=1;t.bouts=(t.bouts||0)+1}setTimeout(()=>{if(S.zone!==TOWN||S.p!==p||chat||duel)return;const L=QUESTS.spar[won?'win':'lose'],line=[L[(won?t.bouts:t.bout)%L.length]];
+  if(t.open){readSign('empty');tell_([won?'It lowers the blade. It waits.':'It stops with the edge a hand away from you. It always stops there.'],0,rematch());return}
+  const owed=first&&ready('spar');speak('brandt');if(owed)chat.then=()=>tell_(line,0,rematch());else tell_(line,0,rematch())},won?900:600)}
 function backHome(){const b=folk.find(q=>q.k==='brandt'),s=SPOTS.brandt;if(b){Object.assign(b,spot(s.u,s.v));b.dir=b.d0=s.d}}
 
 // nothing swings and nothing fires while somebody talks to you, or anywhere on the Landing outside the pen

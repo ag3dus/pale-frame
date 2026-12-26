@@ -40,7 +40,7 @@ function arenaReset(){S.arena.forEach((m,i)=>{const n=(AR.y+floor(i/AR.w))*W+AR.
 
 // sz: '' standard, 's' light, 'b' heavy
 // a number of its own for each stage. After the last stage it stays where it ended
-const byZone=l=>S.tier?l[l.length-1]:l[S.zone]??l[0],sting=e=>HARD.dmg*byZone(HARD.bite)*pow(e.lvl);
+const byZone=l=>S.tier?l[l.length-1]:l[S.zone]??l[0],sting=e=>e.bite||HARD.dmg*byZone(HARD.bite)*pow(e.lvl);
 function foe(k,x,y,lvl,elite,sz=dbg.size??(d=>d.boss||!MECH[k]||k==='kettle'?'':random()<(elite?.12:.22)?'s':random()<(elite?.45:.28)?'b':'')(FOES[k])){const d=FOES[k],m=(elite?3.2:1)*(BUILD[sz]?.hp||1)*(d.boss?1+.12*S.tier:1);const hp=round(d.hp*pow(lvl)*m*(d.giant?HARD.boss:d.boss?HARD.boss*byZone(HARD.chief):HARD.hp*byZone(HARD.ramp)));
  return{k,x,y,lvl,el:elite||'',sz,hp,mx:hp,st:'idle',tm:0,wait:rr(.4,1.6),dir:random()*6,vx:0,vy:0,fl:0,wk:0,stun:0}}
 

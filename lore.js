@@ -82,7 +82,8 @@ const QUESTS={
   done:[['There he is. There he is. Look at the state of you.','He had a red collar, before. I don\'t know why I said before.','He wants to go with you. He was never any good at wanting a thing quietly.']]},
  spar:{who:'brandt',name:'Down to a quarter',goal:'win once in the pen',need:[1],now:'Step into the pen',
   ask:['You swing as if somebody was chasing you. Come into the pen and do it slowly.','First one down to a quarter stops.'],
-  wait:'The pen is behind me. Bring something with an edge.',lose:['No. You looked at the blade. Look at the shoulder.'],
+  wait:'The pen is behind me. Bring something with an edge.',lose:['No. You looked at the blade. Look at the shoulder.','You were early. Early is worse than late.','Again. I have nowhere to be.','You breathe before you swing. I can hear it from here.'],
+  win:['Good. Once more, before I start to think about it.','That is a quarter. Neither of us had to fall over.','You are heavier than last time. So am I. It keeps things fair.','I counted that one. I count all of them.'],
   done:[['Good. You waited for the second one. Nobody waits for the second one.','Here. It is what I do instead of falling over.']]},
  tapes:{who:'oda',name:'Minutes',goal:'Board tapes from sealed rooms',need:[6],
   ask:['There are rooms out there with no doors on them. The Board liked its papers dry.','Bring me whatever you find and play it here. Not out loud in the yard.'],
@@ -95,7 +96,7 @@ const DEALS={
  ansel:{sign:'New look',job:'Changes how you look. Any shape and any color, for free. It never changes what a part does.',deal:['Any shape, any color']},
  tove:{sign:'Name tags',job:'Wants the name tags off marked machines, the ones that shine.',deal:['3 name tags for 1 skill point','4 name tags for a module: 30% more damage to marked machines','5 name tags for 3 stat points'],give:'Take the name tags to Tove',hand:'Hand over the name tags',rest:'The wall is full. There is nothing left to bring here.'},
  halden:{sign:'Lit cores',job:'Wants lit cores. Slice a nearly dead machine apart and cut through the light in it.',deal:['2 lit cores for a prototype part','4 lit cores for a module: half again as long to slice a machine apart','6 lit cores for 3 stat points'],give:'Take the lit cores to Halden',hand:'Hand over the lit cores',rest:'Has every core that was needed. There is nothing left to bring here.'},
- brandt:{sign:'Sparring',job:'Fights you in the pen. First one down to a quarter loses.',deal:['Win once for plating: a hit no longer stops your swing'],rest:'You won. There is nothing left to fight for here.'},
+ brandt:{sign:'Sparring',job:'Fights you in the pen as often as you like, and is always as strong as you are. First one down to a quarter loses.',deal:['Win once for plating: a hit no longer stops your swing'],rest:'Fights you in the pen as often as you like, and is always as strong as you are. First one down to a quarter loses.'},
  pim:{sign:'Fuses',job:'Wants fuse boxes, gray with a yellow stripe. They are in the far rooms of every stage.',deal:['3 fuse boxes and your energy comes back 15% faster'],give:'Take the fuse boxes to Pim',hand:'Hand over the fuse boxes',rest:'The lights are on, and your energy comes back 15% faster for good.'},
  esk:{sign:'Seed tins',job:'Wants flat tins with paper labels. They are in the far rooms of every stage.',deal:['3 seed tins and you carry one more dose'],give:'Take the seed tins to Esk',hand:'Hand over the seed tins',rest:'The beans are up, and you carry one more dose for good.'},
  corrin:{sign:'Lost hound',job:'Lost a hound out there. It hides in a far room. Stand next to it until it trusts you.',deal:['Find the hound and it fights for you'],give:'Tell Corrin the hound is found',hand:'Say that the hound is found',rest:'Has the hound back, and it fights for you.'},
@@ -119,7 +120,7 @@ const SIGNS={
  note:t=>['A Board notice behind glass. NOBODY IS LOST. EVERYBODY IS POSTED.','Under it, in chalk: then where is mine'],
  card:t=>['A ration card, nailed up. Week 52 of 52, stamped on both sides.','The back says thank you for your patience.'],
  car:t=>['Car four. It came in full and went out empty, eleven times. After that it stayed.','The seats are still bolted down. You would need a very steady hand to sit in one.'],
- empty:t=>['His machine is standing where he left it. The front of it is open.','There is a coat on the hook inside. It would fit on your finger.'],
+ empty:t=>['His machine is standing where he left it. The front of it is open.','There is a coat on the hook inside. It would fit on your finger.','When you step over the line, the blade still comes up.'],
  dog:t=>['He leans on your leg until you give up and scratch him behind the plate.']};
 // short lines over the radio, on top of the ones in data.js
 Object.assign(RADIO,{
