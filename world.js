@@ -31,7 +31,7 @@ function buildZone(){
  settleIn(M,z,E,spot,clearAt);
  Object.assign(S,{t,fl,hp:t.map(m=>m?MAT[m].hp:0),seen:Array(W*H).fill(0),rooms,E,props,items:[],gate:1,camp:0,beats:M.beats,dark:null,door:0,dgo:0,valves:0,boss:0,tries:0,trg:0,gw:0,cleared:0,arena:null,shop:null,said:{},st:M.st,lm:M.lm,train:M.line?{r:M.line.y,a:M.line.a,b:M.line.b,y:M.line.y*T+8,x:-999,d:1,v:0,t:rr(16,24),on:0}:null,falls:[],live:null,
   jobs:JOBS.filter(j=>j.id!=='vault'||v).sort(()=>random()-.5).slice(0,2).map(j=>({id:j.id,n:0,need:j.need,done:0}))});
- S.arena=arenaCopy();S.pit=0;S.hulk=null;quakes=[];backs=[];
+ S.arena=arenaCopy();S.pit=0;S.hulk=S.body=null;quakes=[];backs=[];
  const p=S.p;p.x=m0.x;p.y=m0.y+14;p.hp=1e9;p.pr=1e9;p.kits=D.kits;
  for(const k of['shots','clouds','marks','booms','jets'])S[k]=[];classOff();
 }

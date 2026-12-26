@@ -11,7 +11,7 @@ function newGame(){S={v:1,bio:1,sword:1,yoke:1,guise:1,id:10,tier:0,zone:0,time:
 const statN=k=>{const n=S.p.st?.[k]||0;return n<=LEVEL.soft?n:LEVEL.soft+(n-LEVEL.soft)/2},rank=k=>S.p.up?.[k]||0;
 function stats(){const p=S.p,s={},u={};for(const k in p.eq){const it=p.eq[k];if(!it)continue;for(const[a,v]of it.aff)s[a]=(s[a]||0)+v;if(it.uniq)u[it.uniq]=1}
  const g=k=>(s[k]||0)/100,L=p.lvl-1,w=p.eq.weapon,fr=frameOf(p.eq),q=k=>STATS[k].own*L+STATS[k].pt*statN(k); // q = what levels and points add to a stat
- D={uniq:u,hp:round((90+STATS.hp.own*p.lvl+(p.eq.plating?.val||0))*(1+g('hp')+STATS.hp.pt*statN('hp'))*(1+FRAMES.hp*fr)*(1+PLATE_UP*Object.keys(kept()).filter(k=>k.startsWith('plate')).length)),
+ D={uniq:u,hp:round((90+STATS.hp.own*p.lvl+(p.eq.plating?.val||0))*(1+g('hp')+STATS.hp.pt*statN('hp'))*(1+FRAMES.hp*fr)*(1+PLATE_UP*Object.keys(kept()).filter(k=>k.startsWith('plate')).length)*(1+(u.absorb?.01*(p.ate||0):0))),
   pr:round(100+(p.eq.boiler?.val||0)+q('en')),regen:5.5*(1+g('regen')+.01*L+.04*statN('en'))*(S.story?.bulbs?1.15:1),sta:round(PACE.sta.max+q('sta')),srg:PACE.sta.regen*(1+.01*L+.02*statN('sta')),
   might:(1+STATS.dmg.own*p.lvl)*(1+g('dmg')+STATS.dmg.pt*statN('dmg')),spd:PACE.hero*(1+g('spd')+q('spd'))*(1-FRAMES.spd*fr),frame:fr,rate:1+g('rate')+q('spd'),
   guard:(1-min(.4,g('guard')))*(1-STATS.def.own)**L*(1-STATS.def.pt)**statN('def'),crit:.05+g('crit')+q('crit'),spot:1+.03*statN('crit'),luck:.01*statN('luck'),scrap:1+g('scrap')+q('luck'),
@@ -104,6 +104,7 @@ function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!sp
  e.dead=1;const f=FOES[e.k],p=S.p;p.kills++;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],f.boss?70:9);fx.blood(e.x,e.y,o.from?atan2(e.y-o.from.y,e.x-o.from.x):random()*6,f.boss?160:26,12);fx.pool(e.x,e.y+f.r,f.boss?34:e.k==='tick'?6:12);if(NOLIMB[e.k]&&e.k!=='kettle'&&random()<.12)dropPart(e,pick(['arm','head','body','leg']),e.el?1:0,random()*6.3);snd('flesh');{const q=(p.ov?.04:0)+(rank('pump')?.02+.02*rank('pump'):0);if(q&&!p.over)p.hp=min(D.hp,p.hp+D.hp*q)}if(!split&&LIMBS(e)&&!f.boss&&random()<(e.el?.4:.09))dropPart(e,'body',min(3,(e.el?1:0)+(random()<.18?1:0)),random()*6.3);if(!split&&!f.giant)fx.wreck(e,o.from);fx.puff(e.x,e.y,f.boss?20:2);snd(f.boss?'boom':'wreck');if(man(e)&&(f.boss||cries()))scream(clamp(1.32-.033*mechOf(e).tw,.5,1.1),lost(e,'H')?0:1,f.boss?2:1,!!o.sliced);if(!f.boss)fx.shake(2);
  gainXp(f.xp*(f.boss?1:PACE.xp)*(1+.25*(e.lvl-1))*(e.el?3:1)*clamp(1-HARD.behind*(p.lvl-e.lvl),f.boss?.4:.08,1.25));if(o.env||o.steam)job('scald');if(e.el)job('elite');tallied(e);
  if(D.uniq.refund)p.pr=min(D.pr,p.pr+12);
+ if(D.uniq.absorb&&(p.ate||0)<30&&!e.ally){const h=D.hp;p.ate=(p.ate||0)+1;stats();p.hp+=D.hp-h;if(p.ate%5===0)fx.num(p.x,p.y-58,p.ate+'% more health','#b6e07a')}
  scrap(e.x,e.y,ri(2,5)*(e.el?4:1)*(1+e.lvl*.12));if(random()<.07)S.items.push({k:'heal',x:e.x,y:e.y});
  if(e.el||random()<(e.k==='tick'?.04:.13))dropItem(mkItem(e.lvl,e.el?.22:0),e.x,e.y);
  if(e.mini)miniDown(e);if(o.burst){fx.blood(e.x,e.y,random()*6.3,60,16);ring(e,8,92,f.dmg*sting(e)*.45,random());snd('tear');snd('wail')}
@@ -111,7 +112,7 @@ function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!sp
  if(f.boss){const more=!f.giant&&!!ZONES[S.zone].giant;S.boss=more?3:2;S.cleared=more?0:1;if(more){S.gw=PAUSE.first;S.trg=0;p.kits=max(p.kits,D.kits)}S.marks=[];S.shots=S.shots.filter(s=>!s.foe);S.E.forEach(q=>{if(q!==e&&!q.dead&&q.add){q.dead=1;fx.bits(q.x,q.y,['#cfd8d8','#ff9a4a'],12)}});
   dropItem(mkItem(e.lvl+1,0,UNIQ[e.k]),e.x,e.y);for(let k=0;k<2;k++)dropItem(mkItem(e.lvl+1,.35),e.x,e.y);if(e.k==='foreman'&&!hasYoke())dropItem(mkYoke(e.lvl+1,1),e.x,e.y);scrap(e.x,e.y,60+e.lvl*8);for(let k=0;k<3;k++)S.items.push({k:'heal',x:e.x+rr(-20,20),y:e.y+rr(-20,20)});
   fx.shake(12);fx.stop(.25);fx.slow(1.1);if(!more){setGate(0);const c=mid(AR);S.props.push({k:'lift',x:c.x,y:c.y});circleTiles(c.x,c.y,20,99)}
-  toast(f.name+' is scrap','boss');if(S.zone===3){S.won++;say('win',1)}save()}}
+  toast(f.name+' is scrap','boss');if(S.zone===3&&!more){S.won++;say('win',1)}save()}}
 function boom(b){const up=(b.z||0)>30;fx.blast(b.x,b.y-(up?b.z:0),b.r);snd('boom');circleTiles(b.x,b.y,b.r,b.b,b.mine);
  for(const e of S.E)if(!e.dead&&!(b.mine&&e.ally>0)&&(!e.box||!!e.hi===up)&&gapTo(e,b)<b.r+FOES[e.k].r)hurtFoe(e,b.env?b.d*D.env:b.d,{from:b,kb:190,heavy:1,env:b.env,blast:1,steam:1,stun:.4,tear:.7,me:b.mine,sk:b.sk});
  if(!b.mine&&hypot(S.p.x-b.x,S.p.y-b.y)<b.r)hurtHero(b.env?b.d*.55:b.d,b.x,b.y,0,0,1)}
@@ -147,7 +148,7 @@ function use(){if(giantNow()?.st==='open'&&(!heartOf()||heartBy()&&(locked()||ri
  if(o.k==='cache'){openCache(o);return}if(o.k==='keep'||o.k==='plate'){takeKeep(o);return}
  if(o.k==='lift'){S.next=S.zone<LAST_STAGE?{z:S.zone+1}:{z:0,up:1};toTown()}}
 function kit(){const p=S.p;if(p.over||p.kt>0||p.sw>=0||p.dash>0)return;if(p.kits<1||p.hp>=D.hp){fx.num(p.x,p.y-46,p.kits<1?'No doses left':'Hull is full','#d8a08a');snd('empty');return}p.kt=PACE.kit;snd('mag');snd('servo')} // takes a moment, and a hit stops it
-function respawn(){const p=S.p,m=mid(home());Object.assign(p,{x:m.x,y:m.y+14,over:0,hp:D.hp,pr:D.pr,kits:D.kits,inv_t:1.5,vx:0,vy:0,dash:0,sw:-1,ov:0,jump:0,fx:0,ct:0,cb:0,rl:0,par:0,pg:0,pf:0,gd:0,run:0,lnd:0,pw:0,mv:'',nx:'',tc:9,fs:0,heat:0,ar:{}});rip=null;cut=null;recall();classOff();S.shots=[];S.marks=[];S.clouds=[];S.booms=[];S.E.forEach(e=>{if(e.st!=='idle'&&!FOES[e.k].boss){e.st='idle';e.stun=0}});
+function respawn(){const p=S.p,m=mid(home());if(p.ate){p.ate=0;stats()}Object.assign(p,{x:m.x,y:m.y+14,over:0,hp:D.hp,pr:D.pr,kits:D.kits,inv_t:1.5,vx:0,vy:0,dash:0,sw:-1,ov:0,jump:0,fx:0,ct:0,cb:0,rl:0,par:0,pg:0,pf:0,gd:0,run:0,lnd:0,pw:0,mv:'',nx:'',tc:9,fs:0,heat:0,ar:{}});rip=null;cut=null;recall();classOff();S.shots=[];S.marks=[];S.clouds=[];S.booms=[];S.E.forEach(e=>{if(e.st!=='idle'&&!FOES[e.k].boss){e.st='idle';e.stun=0}});
  if(S.boss===1){const big=!!giantNow();if(big){S.boss=3;S.trg=(S.trg||0)+1}else{S.boss=0;S.tries=(S.tries||0)+1}S.E=S.E.filter(e=>!FOES[e.k].boss&&!e.add);S.props=S.props.filter(o=>o.k!=='core');quakes=[];backs=[];arenaReset()}if(S.boss===3)S.gw=PAUSE.back;save()}
 
 // ===== STEP =====

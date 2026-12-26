@@ -181,6 +181,15 @@ The Long Row, in the third stage, is a drill head with thirteen numbered cars be
 - The windows light up one after another before the cars fire, in the same order.
 - After each of these it lies still for a second or two with the cutter open. Hits on the head count for the most then.
 
+The Majority, in the fourth stage, comes over the wall of the hall after the Second Chair has fallen. It picks up what is left of that boss, puts it into its own chest, and the fight begins:
+
+- It walks on two legs and has two arms that do not match. The grown one slams, the armored one sweeps, and both arms and both legs have separate health and come off separately. A lost part brings it down for a few seconds with its chest open.
+- When its chest opens on its own, it pulls the player in and snaps shut. The way out is a dodge or a parry at the last moment.
+- With a third of its health gone, the arms of the boss it took in grow out of its back. They throw cars and come down one after another where the player stands.
+- With two thirds gone, the Second Chair itself lunges out of the chest.
+- It charges at a player who keeps away from it. A charge that ends in a wall leaves it lying there.
+- The head and what sits behind the ribs take the most damage while the chest is open.
+
 The shock waves that giants send across the floor can be parried like a blow. The part that was caught runs back and hits whatever is in its way.
 
 The giants are drawn by the same rules as the machines of normal size: flat plates with a lit and a shaded side, slit lenses, and red muscle in every joint. Their weight shows in how they move. The hull of Gantry Two sinks towards a raised leg, the shoulders of The Choir rise with its arms, and the pieces of The Long Row lift in step with their legs.
@@ -218,7 +227,7 @@ What there is to find:
 
 A shelter is a depot inside the stage. The last one entered is where the player returns after dying.
 
-The fourth stage, Concession Nine, is a city that nobody ever switched off. The player is taller than its houses. Buildings break in chunks, trams and cars can be crushed, and the people in the streets run. The machines there are different: something has grown out of their armor, and no two kinds are built alike. Seven kinds walk, crawl, or hang from the wires over the street, and each has its own moves, warnings, and parts that come off. Two of them cannot be parried and announce it in red. At the far end sits the Second Chair, which has seven moves on six arms. Damage to its open chest shuts it again, a charge into a wall leaves it stunned, and once its fists are gone it fights with its own weight.
+The fourth stage, Concession Nine, is a city that nobody ever switched off. The player is taller than its houses. Buildings break in chunks, trams and cars can be crushed, and the people in the streets run. The machines there are different: something has grown out of their armor, and no two kinds are built alike. Seven kinds walk, crawl, or hang from the wires over the street, and each has its own moves, warnings, and parts that come off. Two of them cannot be parried and announce it in red. At the far end sits the Second Chair, which has seven moves on six arms. Damage to its open chest shuts it again, a charge into a wall leaves it stunned, and once its fists are gone it fights with its own weight. What comes for it afterwards is described under [Giants](#giants).
 
 Some of what breaks can be used:
 
@@ -295,7 +304,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
 | `maim.js` | What a boss does once its arms and legs are off |
-| `giant.js`, `choir.js`, `row.js` | The giants: sections with their own health, their moves, and how they are drawn |
+| `giant.js`, `choir.js`, `row.js`, `major.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `town.js`, `folk.js`, `lore.js` | The Landing, the people on it with their quests, and every word they say |
 | `class.js` | The six classes: their rules and their skills |
 | `ways.js` | The two ways each skill can go, and the Runner's three gears |
