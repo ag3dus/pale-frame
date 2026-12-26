@@ -22,7 +22,7 @@ try{const q=document.permissionsPolicy||document.featurePolicy;if(q?.features?.(
 const gpNames=()=>GPADS[gpKind];
 // everything on the screen that names a button changes when you pick the controller up or put it down
 function gpWords(){const N=gpNames();bindTab='';document.body.classList.toggle('pad',gpOn);$('padl').innerHTML=[[N[0],'choose'],[N[1],'back'],[N[4]+' '+N[5],'other pages'],[capped(sticks(1)),'scroll']].map(([a,b])=>`<span><b>${a}</b> ${b}</span>`).join('');
- if(!S||!$('hud').classList.contains('on'))return;for(const k of['use','cutb','kn'])delete memo[k];buildBar();if(cut)cutWords();if(['menu','moves','skills','keys'].includes(panel))render()}
+ if(!S||!$('hud').classList.contains('on'))return;for(const k of['use','cutb','kn'])delete memo[k];buildBar();if(cut)cutWords();if(['menu','moves','skills','stats','help','keys'].includes(panel))render()}
 
 // ---- reading it ----
 // a stick at rest is never quite at zero, and never quite reaches the edge
@@ -106,20 +106,20 @@ const gpInV=q=>{const a=$('pb').getBoundingClientRect(),r=q.getBoundingClientRec
 const gpTo_=q=>{q.focus({preventScroll:true});q.scrollIntoView({block:'nearest',inline:'nearest'});gpRect=q.getBoundingClientRect()},gpCtr=r=>[(r.left+r.right)/2,(r.top+r.bottom)/2];
 function gpClose(l,r){const[x,y]=gpCtr(r);let b=null,m=1e9;for(const q of l){const[a,c]=gpCtr(q.getBoundingClientRect()),d=hypot(a-x,c-y);if(d<m){m=d;b=q}}return b}
 // where you start on a page, or carry on if what you were on is gone
-function gpHome(l){l=l.filter(gpInV);const f=$('pb').querySelector({look:'.lko.on',menu:'#mr',shop:'.it',gear:'.pack .tile',keys:'.kc'}[panel]||'button.go:not(:disabled)'),q=gpRect&&l.length?gpClose(l,gpRect):l.includes(f)?f:l[0];if(q)gpTo_(q);return q||null}
+function gpHome(l){l=l.filter(gpInV);const f=$('pb').querySelector({look:'.lko.on',menu:'#mr',shop:'.it',gear:'.pack .tile',keys:'.kc',skills:'.nd.sel,.fc.sel',stats:'[data-st]'}[panel]||'button.go:not(:disabled)'),q=gpRect&&l.length?gpClose(l,gpRect):l.includes(f)?f:l[0];if(q)gpTo_(q);return q||null}
 function gpGo([dx,dy],l,c){if(!c){$('pb').scrollTop+=dy*110;return}if(c.type==='range'&&dx){c.value=+c.value+dx;c.dispatchEvent(new Event('input',{bubbles:true}));return}
  const r=c.getBoundingClientRect(),[cx,cy]=gpCtr(r);let b=null,m=1e9;const far=dy>0?r.bottom+innerHeight*.45:r.top-innerHeight*.45;for(const q of l){if(q===c)continue;const s=q.getBoundingClientRect();if(dy&&!gpInV(q)&&(dy>0?s.top>far:s.bottom<far))continue;const[x,y]=gpCtr(s),f=(x-cx)*dx+(y-cy)*dy,gap=dx?dx>0?s.left-r.right:r.left-s.right:dy>0?s.top-r.bottom:r.top-s.bottom;if(f<3||gap<-.5*min(dx?r.width:r.height,dx?s.width:s.height))continue;
   const off=dx?max(0,s.top-r.bottom,r.top-s.bottom)*3+abs(y-cy)*.4:max(0,s.left-r.right,r.left-s.right)*3+abs(x-cx)*.4,n=max(0,gap)+off;if(n<m){m=n;b=q}}
  if(b){gpTo_(b);snd('blip',300)}else if(dy)$('pb').scrollTop+=dy*110}
-function gpPress(c){if(c.type==='range')return;const k=handle(c),r=c.getBoundingClientRect(),b=$('pb'),f=q=>{const e=b.querySelector(q);if(!e||e.disabled)return false;gpTo_(e);return true};c.click();if(!panel)return;gpRect=r;if(panel!=='gear'&&panel!=='shop')return;
+function gpPress(c){if(c.type==='range')return;const k=handle(c),r=c.getBoundingClientRect(),b=$('pb'),f=q=>{const e=b.querySelector(q);if(!e||e.disabled)return false;gpTo_(e);return true};c.click();if(!panel)return;gpRect=r;if(panel==='skills'&&(k.startsWith('[data-n=')||k.startsWith('[data-b5=')||k.startsWith('[data-cls='))){f('#buy')||f('#cgo');return}if(panel!=='gear'&&panel!=='shop')return;
  if(k.startsWith('[data-e=')&&sel){gpItem=k;gpTile=r;f('#deq')||f('#dby')||f('#duf')||f('#dsc')}
  else if(k.startsWith('[data-s=')&&slotOn){gpItem=k;gpTile=r;f('.pack .tile:not(.dim)')}
  else if(['#deq','#duf','#dsc','#dby'].includes(k)){sel=null;slotOn='';render();const l=[...b.querySelectorAll('.pack .tile,.shop .it')];if(gpTile&&l.length)gpTo_(gpClose(l,gpTile))}}
 // one step back: out of the thing you picked, or out of the menu
-function gpBack(){if((panel==='gear'||panel==='shop')&&(sel||slotOn)){sel=null;slotOn='';render();const q=gpItem&&$('pb').querySelector(gpItem);if(q)gpTo_(q)}else if(picking&&$('cback'))$('cback').click();else closePanel()}
+function gpBack(){if((panel==='gear'||panel==='shop')&&(sel||slotOn)){sel=null;slotOn='';render();const q=gpItem&&$('pb').querySelector(gpItem);if(q)gpTo_(q)}else if(picking&&$('cback'))$('cback').click();else if(panel==='skills'&&document.activeElement?.id==='buy'){const q=$('pb').querySelector('.nd.sel');if(q)gpTo_(q)}else if(tabOf(panel)==='menu'&&panel!=='menu')turnTo('menu');else closePanel()}
 function gpMenu(dt,hit,to){const b=$('pb'),tab=k=>{$('pt').querySelector(`[data-t="${k}"]`)?.click();gpRect=null;document.activeElement?.blur?.()};
  if(hit(1)){gpBack();return}if(hit(9)||hit(8)&&panel==='map'){closePanel();return}if(hit(8)||hit(17)){tab('map');return}
- if(hit(4)||hit(5)){const l=[...$('pt').querySelectorAll('[data-t]')].map(q=>q.dataset.t).filter(Boolean),i=l.indexOf(panel);tab(l[(i+(hit(5)?1:-1)+l.length)%l.length]);snd('gear');return}
+ if(hit(4)||hit(5)){const l=[...$('pt').querySelectorAll('[data-t]')].map(q=>q.dataset.t).filter(Boolean),i=l.indexOf(tabOf(panel));tab(l[(i+(hit(5)?1:-1)+l.length)%l.length]);snd('gear');return}
  if(gpR[2]>0){b.scrollTop+=gpR[1]*dt*1300;const s=b.querySelector('.lks');if(s)s.scrollLeft+=gpR[0]*dt*1100}
  const l=gpList();let c=l.includes(document.activeElement)&&gpInV(document.activeElement)?document.activeElement:null;if(!c&&l.length)c=gpHome(l);if(to)gpGo(to,l,c);else if(hit(0)&&c)gpPress(c)}
 

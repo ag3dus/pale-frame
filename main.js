@@ -49,7 +49,7 @@ const turnTo=k=>{panel=k;sel=null;slotOn='';render()};
 addEventListener('keydown',e=>{const c=e.code,a=doOf[c],pg=PAGES[a];if(asleep()&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/^(Escape|Shift|CapsLock|F\d+)$/.test(e.key)){e.preventDefault();rouse(1);return}if($('title').classList.contains('on')||e.metaKey)return;shifted(e);if(STAY.includes(a)&&(!e.repeat||DIRS[a])){heldK.add(c);keysNow()}if(e.key==='Alt'&&!paused)e.preventDefault();if(e.ctrlKey||e.altKey)return;
  if(cut&&!panel){if(!e.repeat){if(a==='hit')chop();else if(a==='cut'||a==='use'||c==='Escape'||c==='Enter')cut.t=0}e.preventDefault();return}
  if(chat){talkKey(e);return}
- if(panel){const soft=SOFTK.includes(c),ok=!soft||softly===c&&!$('panel').querySelector(':focus-visible');if(c==='Escape'||ok&&(pg===panel||a==='use'&&panel==='shop')){e.preventDefault();closePanel()}else if(pg&&!soft)turnTo(pg);return}
+ if(panel){const soft=SOFTK.includes(c),ok=!soft||softly===c&&!$('panel').querySelector(':focus-visible');if(c==='Escape'||ok&&(pg===panel||pg==='skills'&&panel==='stats'||a==='use'&&panel==='shop')){e.preventDefault();closePanel()}else if(pg&&!soft)turnTo(pg);return}
  if(c==='Backquote'){e.preventDefault();if(!e.repeat)dbgKey();return}
  if(pg||c==='Escape'){e.preventDefault();openPanel(pg||'menu');softly=SOFTK.includes(c)?c:'';return}
  if(!a)return;if(DIRS[a]){if(aim.on&&performance.now()-aim.t>5000)aim.on=0}else if(!e.repeat)doAct(a,c);e.preventDefault()});
@@ -65,7 +65,7 @@ function letGo(){holds.l.clear();holds.r.clear();grip()}
 // A browser only says "pointer down" for the first mouse button. Press or let go of another one while it is held and all you get is a move, and not every browser sends that, so read the whole set from every mouse event there is.
 let btns=0;
 const MBIT=[0,2,1,3,4]; // the browser counts the held buttons in another order than the pressed one
-function mouseIn(c,e){const a=doOf[c],pg=PAGES[a],left=c==='Mouse0';if(!a||asking||$('title').classList.contains('on'))return;if(panel){if(pg&&!left)pg===panel?closePanel():turnTo(pg);return}if(e.target!==cv||paused)return;
+function mouseIn(c,e){const a=doOf[c],pg=PAGES[a],left=c==='Mouse0';if(!a||asking||$('title').classList.contains('on'))return;if(panel){if(pg&&!left)pg===panel||pg==='skills'&&panel==='stats'?closePanel():turnTo(pg);return}if(e.target!==cv||paused)return;
  if(cut){if(!left){if(a==='hit')chop();else if(a==='cut'||a==='use')cut.t=0}return}if(chat)return;if(pg){openPanel(pg);return}if(STAY.includes(a)){heldK.add(c);keysNow()}doAct(a,c)}
 function buttons(e){if(e.pointerType!==undefined&&e.pointerType!=='mouse'||e.sourceCapabilities?.firesTouchEvents||e.buttons===btns)return;const on=e.buttons&~btns,off=btns&~e.buttons;btns=e.buttons;for(const[i,b]of MBIT.entries())if(off>>i&1)letUp('Mouse'+b);for(const[i,b]of MBIT.entries())if(on>>i&1)mouseIn('Mouse'+b,e)}
 for(const t of['pointerdown','pointermove','pointerup','pointercancel','pointerover','mousedown','mousemove','mouseup','mouseover'])addEventListener(t,buttons,true);

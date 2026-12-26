@@ -349,7 +349,7 @@ const RADIO={
  rip:'They bleed. Nobody signed off on that. If one is hurt or stunned, get your hands on it and pull. Arms still work after.',
  fist:'Bare hands, then. Hit again as each blow lands and the next one flows out of it. Left hand, right hand, your call.',
  bolt:'Power runs through those arms. Hold {shot} and it comes out by itself. Hold {hit} as well and it comes down from above.',
- combo:'Hit again right as a blow lands and the next one flows out of it. The other button takes it somewhere else. The Moves page has the list.',
+ combo:'Hit again right as a blow lands and the next one flows out of it. The other button takes it somewhere else. The Combos page has the list.',
  focus:'When they crowd you, breathe. {foc} slows everything down except you. Swing all you like while it lasts. It runs on your stamina, nothing else does.',
  cut:'That one is finished. Slow it down and take it apart properly. The lit core is worth having.',
  vault:'Survey has a sealed room with no door on your map. So go and make it one.',

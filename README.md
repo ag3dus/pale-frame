@@ -32,7 +32,7 @@ Every key, mouse button and controller button can be changed on the Controls pag
 | Reload | R |
 | Put every weapon away, or take them out again | X |
 | Skills | 1 to 5 |
-| Gear, moves, levels, map, menu | I, B, K, M, Esc |
+| Gear, combos, skills, map, menu | I, B, K, M, Esc |
 | Debug mode, and put its panel away without switching anything off | ` |
 
 ### Controller
@@ -261,7 +261,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `cut.js` | Slow-motion slicing |
 | `sound.js`, `modem.js` | Synthesized sound effects, the machines' modem screams, and the dial-up voices of the people (every letter is sent as five bits of two-tone chatter) |
 | `songs.js`, `music.js` | The songs as written notes, and the player that moves between them in time |
-| `ui.js`, `title.js`, `font.js` | Menus, the title screen, the pixel font of the damage numbers |
+| `ui.js`, `menu.js`, `title.js`, `font.js` | The screen during play, the menu pages, the title screen, the pixel font of the damage numbers |
 | `binds.js` | What every key and button does, and the page where that can be changed |
 | `pad.js` | Controllers: the buttons, locking on, menus, slicing with the sticks, rumble |
 | `guise.js` | How the mech looks apart from what it wears, and the page that changes it |

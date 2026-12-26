@@ -4,21 +4,21 @@
 // n = name, t = what it does, k = the keys you start with, b = the button you start with, np and tp = name and text on a controller where they differ
 const ACTS={
  up:{n:'Walk up',k:['KeyW','ArrowUp']},down:{n:'Walk down',k:['KeyS','ArrowDown']},left:{n:'Walk left',k:['KeyA','ArrowLeft']},right:{n:'Walk right',k:['KeyD','ArrowRight']},
- dash:{n:'Dodge',t:'Nothing can hit you through most of it. Keep holding to sprint',tp:'Nothing can hit you through most of it',k:['Space'],b:'b1'},
- run:{n:'Sprint',t:'It burns stamina',tp:'Once to start, again to stop. It also ends when you let go of the stick, attack, block or run out of stamina',k:['ShiftLeft','ShiftRight'],b:'b10'},
- hit:{n:'Melee',t:'With everything you carry that is not a gun. Hold to keep swinging',k:['Mouse0','KeyJ'],b:'b5'},
- shot:{n:'Shoot',t:'With every gun you carry. No guns? Then it is the other half of your combos. A Conductor throws lightning with it, for as long as you hold it',k:['Mouse2','KeyL'],b:'b7'},
- par:{n:'Parry and guard',t:'Catch a blow and the machine is thrown open. Catch a round or a wave and it flies back. Keep holding to guard: blocked hits cost stamina, and an empty bar breaks the guard',k:['KeyC','KeyV','Mouse1'],b:'b4'},
- foc:{n:'Focus',t:'Everything slows to a crawl except you. It burns stamina, and it ends when that runs out',k:['KeyZ'],b:'m1'},
- kit:{n:'Dose',t:'Gets you back on your feet. Takes a second, and a hit stops it',k:['KeyQ'],b:'b2'},
- use:{n:'Use',t:'Rip a part off a hurt or stunned machine. Also talk, read, lockers, depot, lift',k:['KeyE'],b:'b0'},
- cut:{n:'Slice',t:'Take a nearly dead machine apart in slow motion. Drag across it to cut',np:'Slice, or reload',tp:'Take a nearly dead machine apart. With none around it reloads, and a Gunner presses it again as the bar crosses the bright mark',k:['KeyF'],b:'b3'},
- load:{n:'Reload',t:'A Gunner presses it again as the bar crosses the bright mark',k:['KeyR']},
- fist:{n:'Bare hands',t:'Put your weapons away and use your fists, or take them out again',k:['KeyX'],b:'b13'},
+ dash:{n:'Dodge',t:'Keep holding to sprint',tp:'Nothing can hit you through most of it',k:['Space'],b:'b1'},
+ run:{n:'Sprint',tp:'Once to start, again to stop',k:['ShiftLeft','ShiftRight'],b:'b10'},
+ hit:{n:'Melee',t:'Hold to keep swinging',k:['Mouse0','KeyJ'],b:'b5'},
+ shot:{n:'Shoot',t:'Without a gun it is the other half of your combos',k:['Mouse2','KeyL'],b:'b7'},
+ par:{n:'Parry and guard',t:'Press to parry blows, rounds and waves. Hold to guard',k:['KeyC','KeyV','Mouse1'],b:'b4'},
+ foc:{n:'Focus',t:'Everything slows down except you',k:['KeyZ'],b:'m1'},
+ kit:{n:'Dose',t:'Repairs you. A hit stops it',k:['KeyQ'],b:'b2'},
+ use:{n:'Use',t:'Rip parts off, talk, open things',k:['KeyE'],b:'b0'},
+ cut:{n:'Slice',t:'Take a nearly dead machine apart',np:'Slice, or reload',tp:'It slices when a machine is nearly dead',k:['KeyF'],b:'b3'},
+ load:{n:'Reload',t:'Gunners press it again on the bright mark',k:['KeyR']},
+ fist:{n:'Bare hands',t:'Weapons away, or out again',k:['KeyX'],b:'b13'},
  lock:{n:'Lock on',t:'Or let go of it',b:'b11'},prev:{n:'Next machine, left',b:'b14'},next:{n:'Next machine, right',b:'b15'},
- mod:{n:'Skill button',t:'Hold it and the buttons listed with a plus do their second job',b:'b6'},
+ mod:{n:'Skill button',t:'Hold it for the buttons with a plus',b:'b6'},
  sk1:{n:'Skill 1',k:['Digit1'],b:'m2'},sk2:{n:'Skill 2',k:['Digit2'],b:'m3'},sk3:{n:'Skill 3',k:['Digit3'],b:'m0'},sk4:{n:'Skill 4',k:['Digit4'],b:'m5'},sk5:{n:'Skill 5',k:['Digit5'],b:'m7'},
- gear:{n:'Gear',k:['KeyI','Tab'],b:'b12'},moves:{n:'Moves',k:['KeyB']},pts:{n:'Level up',np:'Menu',tp:'With points to spend it opens the Level up page first',k:['KeyK'],b:'b9'},map:{n:'Map',k:['KeyM'],b:'b8'}};
+ gear:{n:'Gear',k:['KeyI','Tab'],b:'b12'},moves:{n:'Combos',k:['KeyB']},pts:{n:'Level up',np:'Menu',tp:'It goes to your skills when you have points',k:['KeyK'],b:'b9'},map:{n:'Map',k:['KeyM'],b:'b8'}};
 const DIRS={up:'u',down:'d',left:'l',right:'r'},PAGES={gear:'gear',moves:'moves',pts:'skills',map:'map'},
  STAY=['up','down','left','right','dash','run','par'], // these count for as long as they are held
  MAXKEYS=3,KSET='drysteam-1-keys';
@@ -95,11 +95,11 @@ function keysPage(b){const glassy=TOUCH&&!gpSeen,pad=!glassy&&(bindTab||(gpOn?'p
    const chips=pad?`<button class="kc" data-kb="${a}:0" aria-label="${n}: ${padName(padAt[a])}. Change it">${padName(padAt[a])}</button>`
     :bound[a].map((c,j)=>`<button class="kc" data-kb="${a}:${j}" aria-label="${n}: ${keyName(c)}. Change it">${capped(keyName(c))}</button>`).join('')+(bound[a].length<MAXKEYS?`<button class="kc ${bound[a].length?'add':'none'}" data-kb="${a}:${bound[a].length}" aria-label="${n}: add a key">${bound[a].length?'+':'No key'}</button>`:'');
    return`<div class="bd ${on?'hear':''}"><div><b>${n}</b>${t?`<p>${t}</p>`:''}</div><div class="ks">${on?`<kbd class="wt">${pad?'Waiting':'Press it now'}</kbd>`:chips}</div>${say_}</div>`},
-  part=(h,l)=>`<h3>${h}</h3>${l.map(a=>ACTS[a]?one(a):a).join('')}`,both=row('Power attack',`Melee and shoot together, held, when you carry no gun. Slow, and it hits more than three times as hard. A Conductor brings lightning down on the spot you aim at instead`,glassy?'':fixed('Hold both'));
+  part=(h,l)=>`<h3>${h}</h3>${l.map(a=>ACTS[a]?one(a):a).join('')}`,both=row('Power attack',`Both together, without a gun. Slow, three times as hard`,glassy?'':fixed('Hold both'));
  const skills=part('Skills',[...pad?['mod']:[],'sk1','sk2','sk3','sk4','sk5']),fight=l=>part('Fighting',l);
  b.innerHTML=glassy?`<h2>Controls</h2><p>The stick on the left moves you. Plug in a controller and you can change its buttons here.</p><div class="two"><div>${fight(['hit','shot',both,'par','dash','foc','cut','kit'])}</div><div>${part('Everything else',['use','run'])}${skills}</div></div>`
   :`<div class="hd top"><h2>Controls</h2><button data-dv="key" class="${pad?'':'on'}">Keyboard and mouse</button><button data-dv="pad" class="${pad?'on':''}">Controller</button></div>
-  <p>${pad?gpShut?'This page is not allowed to see a controller. The game at ag3dus.github.io/pale-frame is.':`${gpSeen?'':'Plug a controller in or pair it, then press any button on it. '}Pick what you want to change, then press the new button. In menus the buttons stay where they are: ${N[0]} to choose, ${N[1]} to go back.${gpOdd?' Yours reports its buttons in an order of its own. If one does the wrong thing, set it here.':''}`:'Click what you want to change, then press the new key or mouse button. Each one can have up to three.'}</p>
+  <p>${pad?gpShut?'This page is not allowed to see a controller. The game at ag3dus.github.io/pale-frame is.':`${gpSeen?'':'Plug a controller in or pair it, then press any button on it. '}Pick one, then press the new button. In menus, ${N[0]} chooses and ${N[1]} goes back.${gpOdd?' Yours reports its buttons in an order of its own. If one does the wrong thing, set it here.':''}`:'Click one, then press the new key or mouse button.'}</p>
   <div class="two"><div>${pad?part('Moving',[row(capped(sticks(0)),'Walk, as fast as you push it',''),row(capped(sticks(1)),'Aim. Leave it alone and you go for whatever is nearest','<button id="twist">Swap the sticks</button>'),'dash','run']):part('Moving',['up','down','left','right','dash','run'])}${skills}${part('Pages',[...pad?['gear','map','pts']:['gear','moves','pts','map',row('Menu','It also closes any page',fixed('Esc')),row('Debug mode','',fixed('` above Tab'))]])}</div>
   <div>${fight(['hit','shot',both,'par','foc','cut',...pad?[]:['load'],'use','kit','fist',...pad?['lock','prev','next']:[]])}${pad?`<h3>While you slice</h3><p>Flick the ${sticks(1)} and it cuts that way. The ${sticks(0)} moves the point it cuts through. ${btnOf_('hit')} cuts by itself, ${btnOf_('dash')} ends it.</p>`:''}<div class="row"><button id="bkall">${askSure===(pad?'pad':'key')?'Sure? Click again':pad?'Put the controller back to normal':'Put keyboard and mouse back to normal'}</button></div></div></div>`;
  b.querySelectorAll('[data-dv]').forEach(q=>q.onclick=()=>{bindTab=q.dataset.dv;asking=askSaid=null;askSure='';render()});
