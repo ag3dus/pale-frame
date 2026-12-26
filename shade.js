@@ -8,7 +8,7 @@ const JOINTED=new Set;for(const r of['joint','flesh',...Object.values(MECH).map(
 let studio=0;                            // a picture for a menu: one lamp in front, up and to the left, wherever you are
 let lampsNow=[];                         // lamps burning this frame, with their strength
 function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{const dx=lx-x,dy=ly-y,d=hypot(dx,dy);if(d>=r)return;const i=I*(1-d/r)**1.2;if(i<.05)return;const n=hypot(dx,dy*1.1,z*40)||1;L.push({x:dx/n,y:dy*1.1/n,z:z*40/n,i:i*a,w:i,c})};if(studio){add(x-30,y-26,400,.98,[1.03,1,.94],1);return L}
-  for(const[l,a]of lampsNow)if(hypot(l.x-x,l.y-y)<l.r&&(l.path||lampLight(l))&&l.path&&sc.isPointInPath(l.path,x,y))l.k==='sky'?add(l.x,l.y-8,l.r*1.15,.8,lampC(l).split(',').map(v=>v/200),1.1,a):add(l.x,l.y-14,l.r*1.15,1.5,lampC(l).split(',').map(v=>v/200),.45,a);
+  for(const[l,a]of lampsNow)if(hypot(l.x-x,l.y-y)<l.r&&(l.path||lampLight(l))&&l.path&&(tall||sc.isPointInPath(l.path,x,y)))l.k==='sky'?add(l.x,l.y-8,l.r*1.15,.8,lampC(l).split(',').map(v=>v/200),1.1,a):add(l.x,l.y-14,l.r*1.15,1.5,lampC(l).split(',').map(v=>v/200),.45,a);
  for(const b of blasts)add(b.x,b.y-8,b.r*3.6,2.4,[1.35,.95,.55]);
  for(const c of clashes)add(c.x,c.y,[70,110,170][c.n],2*clashLight(c),[1.3,1.02,.7],.35);
  for(const q of flashL)add(q.x,q.y,q.r*2.2,1.8,[1.3,1,.65]);
@@ -17,7 +17,7 @@ function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{const dx=lx
  for(const j of S.jets)add(j.x,j.y,70,1.5,[.7,1,1.4]);for(const c of S.clouds)add(c.x,c.y,c.r*1.8,.9,c.foe?[.7,1,1.4]:volt().light);
  for(const s of S.shots)add(s.x,s.y-GUNZ,34,.9,[1.3,.85,.5]);
  for(const o of S.props)if(!o.done)add(o.x,o.y-8,o.k==='depot'?80:46,.7,o.k==='valve'?[1.3,.5,.4]:[.8,1.1,.85]);
- if(!self){const p=S.p,a=abs(angDiff(atan2(y-p.y,x-p.x),p.face));add(p.x,p.y-12,a<.55?190:90,a<.55?1.25:.55,[1.02,1,.94],.4)}
+ if(!self){const p=S.p,a=abs(angDiff(atan2(y-p.y,x-p.x),p.face)),u=clamp((.8-a)/.45,0,1);add(p.x,p.y-12,90+100*u,.55+.7*u,[1.02,1,.94],.4)}
  return L.sort((a,b)=>b.w-a.w).slice(0,4)}
 // The shadow on the floor is the machine's own outline laid down away from the light, so it can't be in a different pose.
 // Seen from the front or back, one foot is nearer than the other: each leg's shadow starts at its own foot and joins the body's at the hip.
@@ -52,4 +52,4 @@ function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g;
   if(self&&surge>0&&JOINTED.has(id)){const k=min(1,surge*2.2);d[q]=mix(a,232,k);d[q+1]=mix(b,56,k);d[q+2]=mix(c,38,k);if(surge>.12)continue}
   const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8)),di=(i+j)&1?.18:-.18;let R_=.56,G_=.575,B_=.61;for(let u=0;u<nl;u++){const l=ls[u],k=nx*l.x+ny*l.y+nz*l.z;if(k<=.04)continue;const v=ceil(min(1.7,k*l.i*1.15)*5+di)/5;R_+=v*l.c[0]*.62;G_+=v*l.c[1]*.62;B_+=v*l.c[2]*.62} // five steps of light, with a dithered edge
   d[q]=min(255,a*min(1.75,R_));d[q+1]=min(255,b*min(1.75,G_));d[q+2]=min(255,c*min(1.75,B_))}
- lg.setTransform(1,0,0,1,0,0);lg.putImageData(im,X0,Y0,l,t,w,h);G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore();if(self)takeEcho(x0,y0,w,h,x,y)}
+ lg.setTransform(1,0,0,1,0,0);lg.putImageData(im,X0,Y0,l,t,w,h);G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore();if(towerOn)towerPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0);if(self)takeEcho(x0,y0,w,h,x,y)}

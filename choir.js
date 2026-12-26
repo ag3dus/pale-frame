@@ -61,7 +61,7 @@ function choirFore(E,W,m,q){const M=CHO,dk=RAMP.soot,st=RAMP.steel,fl=RAMP.flesh
 // what is left of an arm: at the wrist, or at the elbow
 function choirStump(x,y,a,r){const F=alongOf([x,y],[x+cos(a)*10,y+sin(a)*10]),fl=RAMP.flesh;for(let i=0;i<6;i++){const p=F.at(-2,(i-2.5)*r*.34),q=F.at(8+rnd(i,3,55)*10,(i-2.5)*r*.44);cord(...p,...q,3,i%2?fl:RAMP.steel,i%2?3:2)}for(let i=0;i<14;i++){const p=F.at(-3+rnd(i,4,55)*6,(rnd(i,5,55)-.5)*r*1.9);box(fl[i%3],p[0]-1,p[1]-1,3,3)}}
 // a shoulder, over the top of the arm
-function choirShoulder(m){const M=CHO,X=q=>q.map(([x,y])=>[x*m,y]);slabOf(X([[-24,-10],[2,-24],[27,-18],[37,-4],[31,12],[12,22],[-10,17],[-26,6]]),M,{s:97});slabOf(X([[-17,-9],[3,-19],[23,-14],[16,-4],[-10,2]]),[M[0],M[0],M[1],M[2]],{bare:1});slabOf(X([[20,-22],[31,-27],[35,-12],[27,-10]]),M,{s:98});strokeOf(-22*m,5,28*m,10,LINE);strokeOf(12*m,-20,16*m,20,LINE);for(const[x,y]of[[-16,-2],[6,-16],[24,3],[4,13]]){box(M[3],x*m-1,y,3,3);box(M[0],x*m-1,y,1,1)}for(let k=0;k<4;k++)strokeOf((-14+k*5)*m,14-k*.6,(-10+k*5)*m,7-k*.6,'#1b1d1d',2)}
+function choirShoulder(m){const M=CHO,X=q=>q.map(([x,y])=>[x*m,y]);slabOf(X([[-24,-10],[2,-24],[27,-18],[37,-4],[31,12],[12,22],[-10,17],[-26,6]]),M,{s:97});slabOf(X([[-17,-9],[3,-19],[23,-14],[16,-4],[-10,2]]),[M[0],M[0],M[1],M[2]],{bare:1});slabOf(X([[20,-22],[31,-27],[35,-12],[27,-10]]),M,{s:98});for(let k=0;k<4;k++)strokeOf((-14+k*5)*m,15-k*.4,(-10+k*5)*m,10-k*.2,'#1b1d1d',2);strokeOf(-22*m,5,28*m,10,LINE);strokeOf(12*m,-20,16*m,20,LINE);for(const[x,y]of[[-16,-2],[6,-16],[24,3],[4,13]]){box(M[3],x*m-1,y,3,3);box(M[0],x*m-1,y,1,1)}}
 // a hand. a = where the fingers point, c = how far they are curled, sp = how far spread, m = which one it is. Its wrist is at 0, 0
 function choirHand(a,c,sp,m,q=1){const M=CHO,dk=RAMP.soot,st=RAMP.steel,fl=RAMP.flesh,F=alongOf([0,0],[cos(a)*10,sin(a)*10]),seg=(A,b,L,w0,w1,r,s)=>{const B=[A[0]+cos(b)*L,A[1]+sin(b)*L],G=alongOf(A,B);slabOf([G.at(0,-w0),G.at(L,-w1),G.at(L,w1),G.at(0,w0)],r,{s});return B};
  const finger=(u,v,b,L,w,i)=>{let A=F.at(u,v);const l=[L*(1-c*.3),L*.82*(1-c*.62),L*.66*(1-c*.72)];const k1=A;A=seg(A,b,l[0],w,w-.4,dk,i);const k2=A;A=seg(A,b+c*.35*(v>0?-1:1)*0,l[1],w-.2,w-.8,dk,i+3);const k3=A;const t=[A[0]+cos(b)*l[2],A[1]+sin(b)*l[2]],G=alongOf(A,t);slabOf([G.at(0,-w+.6),G.at(l[2]*.55,-w+1),G.at(l[2]+2,-.6),G.at(l[2]+2,.6),G.at(l[2]*.55,w-1),G.at(0,w-.6)],st,{s:i+5});
@@ -255,15 +255,15 @@ floor(G){const P=this.look(G),L=G.lv;
   // current runs down it, thin at first, then all of it
   for(let k=0;k<(L.on?4:1+(u>.5));k++){let X=X0+rnd(s,k,f)*W_;g.globalAlpha=L.on?1:.35+.55*u;for(let y=y0;y<HW.y1;y+=5){X=clamp(X+(rnd(s*7+k,y,f)-.5)*11,X0+1,X0+W_-3);if(!L.on&&rnd(k,y>>4,f)>.3+.4*u)continue;if(L.on)box('#4fa3d8',X-1,y,4,6);box(k&1?'#cfeaf6':'#ffffff',X,y,L.on?2:1,6)}}
   g.globalAlpha=L.on?1:.5+.5*u;for(const X of[x+1,x+round(w)-3])for(let y=y0;y<HW.y1;y+=6)box(L.on?'#ffffff':'#8fd0ec',X,y,2,L.on?6:3+u*2);g.globalAlpha=1}}},
-layers(G){towerNew();const L=[],P=this.look(G),X=P.x+P.lean,Y=P.y,h=P.h,E={};for(const e of partsOf(G))E[e.k+e.part]=e;
+layers(G){const L=[],P=this.look(G),X=P.x+P.lean,Y=P.y,h=P.h,E={};for(const e of partsOf(G))E[e.k+e.part]=e;
  // Lighting a piece is what costs. So each one is kept on a shelf and lit again only when it has changed by most of a pixel (v = what its shape hangs on, in pixels), or every few frames for the lamps around it
  const mark=[G.on,G.hn,G.ph,G.lamps|0,G.hulk?1:0,G.st==='enter'?1:0].join(),blow=[P.blow*6];let nth=0;if(!bare)shelfN++;
  // one piece: x, y = where it stands, R wide to each side, U up, D_ down
  const piece=(e,x,y,R,U,D_,draw,veil_,v=[0])=>{const j=!still&&e?.fl>0?floor(clock*40)&1?1:-1:0;x=round(x);y=round(y);const a0=g.globalAlpha,me=S.p;if(veil_&&!me.over&&doing?.k!=='held'&&me.y<veil_&&abs(me.x-x)<R+4&&me.y>y-U+8&&me.y-40<y+D_)g.globalAlpha=.45;const n=nth++,k=mark+(e?.crk||0),K=shelf[n]||(shelf[n]={c:onChip(228,188),k:'',v:[]});R=min(114,ceil(R));U=min(149,ceil(U));D_=min(39,ceil(D_));
-  if(!bare&&!(e?.fl>0)&&K.k===k&&(shelfN+n)%(G.hulk?8:4)&&v.length===K.v.length&&!v.some((q,i)=>abs(q-K.v[i])>.7))g.drawImage(K.c,x-114,y-149);
+  if(!bare&&!(e?.fl>0)&&K.k===k&&(shelfN+n)%(G.hulk?8:4)&&v.length===K.v.length&&!v.some((q,i)=>abs(q-K.v[i])>.7)){g.drawImage(K.c,x-114,y-149);towerPut(K.c,0,0,228,188,x-114,y-149)}
   else{lit(x+j,y,()=>{if(j)g.translate(j,0);draw()},0,R,U,{ly:max(y,Y+30)},D_);if(!bare){const q=K.c.getContext('2d');q.clearRect(0,0,228,188);q.drawImage(lay,LX-R,LY-U,R*2,U+D_,114-R,149-U,R*2,U+D_);K.k=e?.fl>0?'':k;K.v=v}}
-  if(e?.fl>0&&!bare){g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.35;g.drawImage(lay,x+j-LX,y-LY);g.restore()}g.globalAlpha=a0;if(y-U<AR.y*T+20)towerAdd(x+j,y,K.c)},from=(x,y,f)=>()=>{g.translate(round(x),round(y));f()};
- const under=f=>{g.save();g.clip(lipPath());f();g.restore()},d=G.ph||0,B=[X,Y-h];
+  if(e?.fl>0&&!bare){g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.35;g.drawImage(lay,x+j-LX,y-LY);g.restore()}g.globalAlpha=a0},from=(x,y,f)=>()=>{g.translate(round(x),round(y));f()};
+ const under=f=>within(lipPath(),f),d=G.ph||0,B=[X,Y-h];
  L.push([Y-9,()=>under(()=>piece(null,X,Y-h-92,100,120,24,from(...B,()=>choirPipes(P.blow)),0,blow))]);
  L.push([Y,()=>under(()=>piece(E.cbody0,X,Y-h+4,76,146,16,from(...B,()=>choirBody(d,P.doors,G.lamps,P.blow)),0,[P.doors*30,(G.hr||0)*20,...blow]))]);
  for(const i of[0,1]){const m=armSide(i),[s,e,w]=this.joints(P,i).map(flat_),W=P.W[i],deep_=G.st==='enter'&&W[2]<0,wrap=deep_?under:f=>f();
@@ -283,13 +283,7 @@ secs(G){const E=partsOf(G),s=(k,i)=>{const e=E.find(e=>e.k===k&&e.part===i);retu
 // the last voice stops. What is left of it stays where it fell, half out of its hole
 burst(G){const x=G.x+G.lean,y=G.y;S.hulk={...JSON.parse(JSON.stringify(G)),id:-1,st:'gone',hulk:1,ph:2,h:CHR.low-8,hd:[G.fs*46,37,1],jaw:.5,eye:0,doors:1,blow:0,lamps:0,gl:0,lv:null};voices('end');
  for(let k=0;k<9;k++){const a=rr(.2,2.9);gibs.push({x:x+rr(-60,60),y:y+rr(20,40),z:rr(20,90),im:choBit(k),vx:cos(a)*rr(60,150),vy:sin(a)*rr(30,90),vz:rr(90,190),r:random()*6,vr:rr(-12,12),bit:1})}for(let k=0;k<9;k++)fx.blast(x+rr(-70,70),y-rr(-10,80),rr(14,28));fx.blood(x,y+34,PI/2,160,40);fx.pool(x,y+52,40);G.y+=70}});
-// It is taller than the hall. What stands above the wall is lifted out of the dark up there, along its own outline
 const shelf=[];let shelfN=0;
-const towerC=onChip(10,10),towerG=towerC.getContext('2d');let towerOn=0;
-function towerNew(){if(towerC.width!==VW||towerC.height!==VH){towerC.width=VW;towerC.height=VH}else{towerG.setTransform(1,0,0,1,0,0);towerG.clearRect(0,0,VW,VH)}towerOn=1}
-function towerAdd(x,y,c){const M=g.getTransform();towerG.setTransform(1,0,0,1,M.e,M.f);towerG.drawImage(c,x-114,y-149)}
-// the lamps on the wall do not reach past the top of it, so it gets some of its light back there: most near the edge
-function towerLight(ox,oy){if(!towerOn)return;const y1=(AR.y+1)*T;g.save();g.setTransform(1,0,0,1,0,0);for(const[a,b,k]of[[-6,0,.7],[-14,-6,.62],[-26,-14,.54],[-400,-26,.46]]){const t=max(0,round(y1+a-oy)),h=min(VH,round(y1+b-oy))-t;if(h>0){g.globalAlpha=k;g.drawImage(towerC,0,t,VW,h,0,t,VW,h)}}g.restore()}
 // everything behind the broken edge: what stands in the hole is cut off along it
 let lipShape=null;
 function lipPath(){if(lipShape)return lipShape;const q=lipShape=new Path2D,y0=pitY();q.moveTo(HW.x0-60,y0-500);q.lineTo(HW.x0-60,y0+lipOf(HW.x0)+1);for(let x=HW.x0;x<HW.x1;x++){const y=round(y0+lipOf(x))+1;q.lineTo(x,y);q.lineTo(x+1,y)}q.lineTo(HW.x1+60,y0+lipOf(HW.x1)+1);q.lineTo(HW.x1+60,y0-500);q.closePath();return q}
@@ -297,7 +291,7 @@ const choBit=k=>giantPic('cbit'+k%4,18,14,()=>slabOf([[[-8,-11],[3,-13],[8,-4],[
  slabBit=k=>giantPic('sbit'+k%3,34,24,()=>{const P=[[[-14,-16],[6,-21],[15,-9],[2,-2],[-12,-5]],[[-13,-9],[-2,-20],[13,-15],[11,-4],[-6,-2]],[[-15,-12],[-3,-17],[14,-13],[6,-3],[-9,-3]]][k%3];slabOf(P.map(([x,y])=>[x,y+2]),['#3f3f38','#33332d','#2a2a25','#1c1c18']);slabOf(P,['#8d8b7a','#6f6d60','#55534a','#3a3933'],{s:k+50})});
 // the hole is there for good once it is there: nobody walks into it
 function pitEdge(p){if(p.over||doing?.k==='held'||p.x<HW.x0-8||p.y>HW.y1)return;const y=pitY()+lipOf(clamp(p.x,HW.x0,HW.x1-1))+7;if(p.y<y&&p.y>HW.y0-20)move(p,0,min(y-p.y,7),4.5)}
-function hulkLayer(L){if(S.hulk)L.push(...GIANTS.choir.layers(S.hulk))}
+function hulkLayer(L){if(S.hulk)L.push(...asOne(GIANTS.choir.layers(S.hulk)))}
 // ---- its voice: a room full of people on one phone line. Every one is a reed of its own, a hair out of tune, and all of them go through the same two shapes of a mouth ----
 // at = seconds, v = how loud, n = how many voices, up = where the pitch ends, open = which mouth: 0 = "oo", 1 = "ah"
 const VOICES={rise:{at:2.1,v:.075,n:12,from:.5,up:1,open:[0,1],hold:.7},hum:{at:.5,v:.04,n:8,from:1,up:1,open:[0,0],hold:.4},hurt:{at:1.2,v:.075,n:10,from:1.12,up:.6,open:[1,.2],hold:.25},ring:{at:.72,v:.05,n:9,from:1,up:.97,open:[.8,1],hold:.45},end:{at:3.4,v:.07,n:12,from:1,up:.5,open:[1,0],hold:.9}};
