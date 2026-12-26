@@ -311,9 +311,11 @@ function foeStep(e,dt){if(FOES[e.k].post||FOES[e.k].piece){marksOn(e,dt);e.fl-=d
 
 // ===== BOSSES: each picks from a list of moves; under half health they speed up =====
 // a stream of rounds along one bearing. Cover stops it until the cover is gone
-function stream(e,a,pw){shot(e.x+cos(a)*14,e.y+sin(a)*14,a+rr(-.03,.03),230,pw,1,{life:1.2,ghost:.04,b:.5,r:3});fx.muzzle(e.x+cos(a)*20,e.y-GUNZ+sin(a)*20,a);snd('chain')}
+// a boss fires from its chest, not from its hips: the last round out is drawn from up there and comes down to where it really flies
+function fromChest(e,a,r=10){const y=mix(headBox(e).y,e.y,.42);fromTip(S.shots[S.shots.length-1],e.x+cos(a)*r,y+sin(a)*r*.6);return y}
+function stream(e,a,pw){shot(e.x+cos(a)*14,e.y+sin(a)*14,a+rr(-.03,.03),230,pw,1,{life:1.2,ghost:.04,b:.5,r:3});const y=fromChest(e,a,18);fx.muzzle(e.x+cos(a)*20,y+sin(a)*12,a);snd('chain')}
 const bearing=(e,a)=>ray(e.x+cos(a)*14,e.y+sin(a)*14,a,260)?.d??260;
-function ring(e,n,v,d,o=0){for(let k=0;k<n;k++)shot(e.x,e.y-2,k/n*PI*2+o,v,d,1,{life:2.4,ghost:.06,r:3})}
+function ring(e,n,v,d,o=0){for(let k=0;k<n;k++){shot(e.x,e.y-2,k/n*PI*2+o,v,d,1,{life:2.4,ghost:.06,r:3});if(FOES[e.k].boss)fromChest(e,k/n*PI*2+o)}}
 function adds(e,k,n){for(let i=0;i<n;i++){const a=i/n*6.28+random(),x=clamp(e.x+cos(a)*34,(AR.x+3)*T,(AR.x+AR.w-3)*T),y=clamp(e.y+sin(a)*34,(AR.y+3)*T,(AR.y+AR.h-3)*T);if(blocked(x,y,5))continue;const q=foe(k,x,y,e.lvl-1);q.st='walk';q.add=1;q.wait=1;S.E.push(q);fx.puff(x,y,4)}}
 // a boss blow lands with its mark, so the swing-through starts there
 const hitNow=e=>{e.sw=e.wu;e.sc=STROKE;e.fell=1};
@@ -360,7 +362,7 @@ function bossStep(e,dt,d,to,pw,p=S.p){
    else if(!e.lock){e.lock=1;e.x=clamp(e.x,(AR.x+3)*T,(AR.x+AR.w-3)*T);e.y=clamp(e.y,(AR.y+3)*T,(AR.y+AR.h-3)*T);e.tm=DIVE.aim/sp;mark(e.x,e.y,34,DIVE.aim/sp,pw*1.25,{b:9,p:1})}
    else if(e.tm<0){e.lock=0;e.dir=to;circleTiles(e.x,e.y,15,99);e.st='burst';e.tm=e.dt=DIVE.up/sp;e.hitT=.42;ring(e,--e.n>0?6:mad?12:8,e.n>0?75:80,pw*.75,random());fx.bits(e.x,e.y+8,ZONES[S.zone].rock,34);fx.dust(e.x,e.y+8,22);fx.shake(8);snd('smash')}}
   else if(e.st==='burst'){e.dir=to;if(e.tm<0){if(e.n>0){e.st='dive';e.tm=e.dt=DIVE.quick/sp;snd('servo')}else rest(DIVE.rest)}} // out in the open: hit it
-  else if(e.st==='fan'){if(e.n===0||e.tm<0){if(e.n++>=(mad?5:3)){rest(1);return}e.tm=.5/sp;for(let k=-2;k<=2;k++)shot(e.x,e.y-2,to+k*.28+(e.n%2?.14:0),105,pw*.95,1,{life:2.2,ghost:.06});e.hitT=.2;fx.kick(to+PI,2);snd('rivet')}}
+  else if(e.st==='fan'){if(e.n===0||e.tm<0){if(e.n++>=(mad?5:3)){rest(1);return}e.tm=.5/sp;for(let k=-2;k<=2;k++){const a=to+k*.28+(e.n%2?.14:0);shot(e.x,e.y-2,a,105,pw*.95,1,{life:2.2,ghost:.06});fromChest(e,a)}e.hitT=.2;fx.kick(to+PI,2);snd('rivet')}}
   else if(e.st==='rain'){if(e.n===0||e.tm<0){if(e.n++>=(mad?9:6)){rest(1);return}e.tm=.3;mark(p.x+rr(-30,30),p.y+rr(-30,30),24,.85,pw*.9,{b:4,arc:1,sx:e.x,sy:e.y-12});if(mad&&e.n===3)adds(e,'kettle',2)}}
   else if(e.st==='sweep'){if(!e.n){e.n=1;e.tm=3.4;e.bd=random()<.5?1:-1;e.ba=to-e.bd*1.1;snd('growl')}const on=e.tm<2.6;if(on)e.ba+=e.bd*dt*.85*sp;e.beams=[];const go_=on&&(e.gt=(e.gt||0)-dt)<0;if(go_)e.gt=.095;for(const o of mad?[0,PI]:[0]){const a=e.ba+o;if(!on)e.beams.push([a,bearing(e,a)]);if(go_)stream(e,a,pw)}if(e.tm<0)rest(1.4)}
  }
