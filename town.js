@@ -125,7 +125,7 @@ Object.assign(TALL,{
  post_:{w:26,h:50,t:9,r:0,d(b){const k=CK.wood,s=CK.steel;b(INK,11,2,5,48);b(k[0],12,3,3,46);b(k[1],12,3,1,46);b(k[3],14,14,1,35);b(INK,1,6,24,4);b(k[0],2,7,22,2);b(k[1],2,7,22,1);for(const x of[3,21]){b(INK,x-1,3,4,4);b(CK.bone[0],x,4,2,2)}b(s[1],11,22,5,1);b(s[1],11,36,5,1);b(INK,8,46,11,4);b(s[0],9,47,9,2);b('#8c7038',12,28,3,5);b('#5c4a24',12,30,3,1)}}});
 const topOf=(u,v)=>[(TX0+u+.5)*T,(TY0+v+1)*T-5-46],POSTS=[[16,13],[28,13],[16,23],[28,23]],STRINGS=[[0,1,15],[2,3,15],[0,2,3],[1,3,3]];
 const strung=(a,b,sag,step,f)=>{const n=max(1,ceil(hypot(b[0]-a[0],b[1]-a[1])/step));for(let i=0;i<=n;i++){const u=i/n;f(a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u+sin(u*PI)*sag,i,n)}};
-let bulbPic=null;const warmth=()=>bulbPic||(bulbPic=(c=>{const x=c.getContext('2d'),q=x.createRadialGradient(12,12,1,12,12,12);q.addColorStop(0,'rgba(246,215,154,.55)');q.addColorStop(.4,'rgba(224,165,82,.2)');q.addColorStop(1,'rgba(224,165,82,0)');x.fillStyle=q;x.fillRect(0,0,24,24);return c})(mk(24,24)));
+let bulbPic=null;const warmth=()=>bulbPic||(bulbPic=(c=>{const x=c.getContext('2d'),q=x.createRadialGradient(12,12,1,12,12,12);q.addColorStop(0,'rgba(246,215,154,.55)');q.addColorStop(.4,'rgba(224,165,82,.2)');q.addColorStop(1,'rgba(224,165,82,0)');x.fillStyle=q;x.fillRect(0,0,24,24);return c})(sheet(24,24)));
 // over everybody's head: Pim's wire and its sockets, and the washing
 const swing=(a,b,y)=>a[0]===b[0]?sin((y-a[1])/(b[1]-a[1])*PI)*(5+(still?0:sin(clock*.7)*1.2)):0;
 const strings=(vis,f)=>{for(const[i,j,sag]of STRINGS){const a=topOf(...POSTS[i]),b=topOf(...POSTS[j]);if(vis((a[0]+b[0])/2,(a[1]+b[1])/2,190))f(a,b,sag,i*3+j)}};

@@ -296,11 +296,11 @@ function palmArt(x,y,a,jt,up,hot){const f=up?-PI/2+clamp(cos(a),-1,1)*.45:a,c=co
  all(3,()=>LINE);box(LINE,x-3,y-3,6,6);all(1,d=>hot&&d>L-2?volt().core:jt[d>L-1?0:1]);box(jt[1],x-2,y-2,4,4);box(jt[0],x-2,y-2,3,1);if(up){const[X,Y]=q(0,c*cos(a)>=0?-3:3);box(LINE,X-1.5,Y-1.5,3,3);box(jt[1],X-.5,Y-.5,1,1)}}
 
 // ---- drawing ----
-const veilA=mk(150,130),va=veilA.getContext('2d'),veilB=mk(150,130),vb=veilB.getContext('2d'),nowhere=mk(1,1).getContext('2d');
+const veilA=onChip(150,130),va=veilA.getContext('2d'),veilB=onChip(150,130),vb=veilB.getContext('2d'),nowhere=mk(1,1).getContext('2d');
 let camK=0;
 // Bent light. paint() draws the machine (through lit), k = how much of it has gone, from the feet up. What is behind it shows through in strips that slide,
 // a little brighter than it should be, with a glassy edge: light on one side, dark on the other. see = how much of the machine itself is left. tall = where the sweep ends
-function cloak(x,y,k,paint,tint='#cfe6e4',see=.2,tall=50){if(k<=0)return paint();const G=g,W_=150,H_=130,ox=75,oy=104;x=round(x);y=round(y);const M=G.getTransform(),ln=y+10-round(k*tall);
+function cloak(x,y,k,paint,tint='#cfe6e4',see=.2,tall=50){if(k<=0||bare)return paint();const G=g,W_=150,H_=130,ox=75,oy=104;x=round(x);y=round(y);const M=G.getTransform(),ln=y+10-round(k*tall);
  if(k<1){G.save();G.beginPath();G.rect(x-120,y-170,240,ln-(y-170));G.clip();paint();G.restore()}else{g=nowhere;try{paint()}finally{g=G}}
  const t=still?0:clock,shape=c=>{c.globalCompositeOperation='destination-in';c.drawImage(lay,LX-ox,LY-oy,W_,H_,0,0,W_,H_)},rim=(dx,dy,col,al)=>{va.globalCompositeOperation='copy';va.drawImage(lay,LX-ox,LY-oy,W_,H_,0,0,W_,H_);va.globalCompositeOperation='destination-out';va.drawImage(lay,LX-ox,LY-oy,W_,H_,dx,dy,W_,H_);va.globalCompositeOperation='source-in';va.fillStyle=col;va.fillRect(0,0,W_,H_);G.globalAlpha=al;G.drawImage(veilA,x-ox,y-oy)};
  va.setTransform(1,0,0,1,0,0);va.globalCompositeOperation='copy';va.drawImage(scene,x-ox+M.e,y-oy+M.f,W_,H_,0,0,W_,H_);vb.globalCompositeOperation='source-over';vb.clearRect(0,0,W_,H_);

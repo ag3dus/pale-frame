@@ -1,15 +1,12 @@
 // ===== VIEW: sprites, tiles, effects, lighting. Reads S, never changes the rules =====
 const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---- pictures ----
-// Some privacy add-ons sit between a page and its canvases. They keep every canvas off the graphics chip, and whenever one is read they put specks on it and, a moment later, bring back what was on it before.
-// That undid everything the game had painted since. So: nothing that is ever shown gets read, only a copy on the side (pixels), and where such an add-on is at work the game paints on sheets it doesn't touch.
+// Everything the game draws for itself is a leaf (leaf.js): its pixels live in the game's own memory, so nothing ever has to be read back from the browser, which some browsers and add-ons answer with noise.
+// Real canvases are only for what goes to the screen. Some add-ons keep those off the graphics chip; the game then paints on sheets they don't touch (meddled).
 const SOFT={willReadFrequently:true},meddled=(()=>{try{return document.createElement('canvas').getContext('2d').getContextAttributes().willReadFrequently===true}catch{return false}})();
 const sheet=(w,h,apart)=>{if(apart)try{const c=new OffscreenCanvas(w,h);if(c.getContext('2d',apart===2?SOFT:undefined))return c}catch{}const c=document.createElement('canvas');c.width=w;c.height=h;if(apart===2)c.getContext('2d',SOFT);return c};
-// Small pictures get stacked on other small pictures long before anything reaches the screen, so they live in ordinary memory (mk). If they lived on the graphics chip, every machine built from them would have to be fetched back from there, every frame.
-// Only what is as big as the screen or the stage goes on the chip (onChip). desk = for pictures that get worked on pixel by pixel
-const onChip=(w,h)=>sheet(w,h,meddled?1:0),mk=(w,h)=>{const c=sheet(w,h);c.getContext('2d',SOFT);return c},desk=(w,h)=>sheet(w,h,2);
-let pad_=desk(128,128);
-function pixels(im,x=0,y=0,w=im.width,h=im.height){if(pad_.width<w||pad_.height<h)pad_=desk(max(pad_.width,w),max(pad_.height,h));const q=pad_.getContext('2d');q.clearRect(0,0,w,h);q.drawImage(im,x,y,w,h,0,0,w,h);return q.getImageData(0,0,w,h)}
+// onChip = as big as the screen or the stage, on the graphics chip. mk = a leaf. desk = a leaf that changes all the time
+const onChip=(w,h)=>sheet(w,h,meddled?1:0),mk=(w,h)=>new Leaf(w,h),desk=(w,h)=>new Leaf(w,h,2),pixels=(im,x=0,y=0,w=im.width,h=im.height)=>im.getContext().getImageData(x,y,w,h);
 const cv=$('cv'),out=(meddled&&cv.transferControlToOffscreen?cv.transferControlToOffscreen():cv).getContext('2d'),scene=onChip(10,10),g0=scene.getContext('2d'),dk=onChip(10,10),dg=dk.getContext('2d');let g=g0;
 let VW=352,VH=208,K=1,cam={x:0,y:0},clock=0;
 // chunk = 8x8 tiles, painted only when it changes and is on screen
@@ -196,7 +193,7 @@ let paceK=1;const tread=(x,k)=>{const n=WALK/2,i=floor(x/n),u=x/n-i,e=1+3*(1-k);
 function drawHero(){const p=S.p;if(p.over){shadow(p.x,p.y+3,22);husk('hero',p.x,p.y-2,.2);return}
  heroQ=quad(bodyFace(p),heroQ);const A=D.arms[0],w=A.w,rush=doing?.k==='rush'&&doing.t>.14,run=p.dash>0||p.run>0||rush,stride0=(rush||p.dash>0&&!p.wk?mine*(rush?27:24):p.wk*2.6)%WALK,moving=(rush||p.dash>0||p.wk>0&&!planted(p))&&!rip,pace_=paceK=run||!moving?1:mix(paceK,clamp(hypot(p.ux||0,p.uy||0)/max(1,D.spd)*1.1,0,1),min(1,cutDt*12)),shuffle=moving&&!run&&pace_<.9,stride=shuffle?tread(stride0,pace_):stride0,walk=floor(stride*2)/2,air=p.jump>0?sin((1-p.jump/JUMP)*PI)*26:doing?.k==='held'?doing.z:0,d0=facing(heroQ),ph=moving?stride/WALK:-1,ws=ph<0?0:cos(ph*PI*2-.3),fL=d0===2?ws:armSwing(ph,d0,1);
  // where the legs are when no attack is placing them
- const o=(levelGuns(p,heroQ),MECH.hero),G=pose((moving?run?'r':'w':'i')+(moving?walk:0)),leg=q=>gaitOf(o,1,G,d0,q),b=d0===1?-1:1,wl=leg(-b),ol=leg(b),P=posing(p,d0,fL*(run?1.3:1),shuffle?[wl.f*mix(.7,1,pace_),ol.f*mix(.7,1,pace_),wl.h*(d0===2?1:.7),ol.h*(d0===2?1:.7)]:moving?[wl.f,ol.f,wl.h,ol.h]:[d0===2?-1.5:0,d0===2?1.5:0,0,0],moving),R_=turning(heroQ,cut?clock:mine+between()),V=viewMe(heroQ,P.spin+mirrored(heroQ)*R_.left,R_.mu),dir=V.dir;heroLook=headTurn(p,V.q);
+ const o=(levelGuns(p,heroQ),MECH.hero),G=pose((moving?run?'r':'w':'i')+(moving?walk:0)),leg=q=>strideOf(o,1,G,d0,q),b=d0===1?-1:1,wl=leg(-b),ol=leg(b),P=posing(p,d0,fL*(run?1.3:1),shuffle?[wl.f*mix(.7,1,pace_),ol.f*mix(.7,1,pace_),wl.h*(d0===2?1:.7),ol.h*(d0===2?1:.7)]:moving?[wl.f,ol.f,wl.h,ol.h]:[d0===2?-1.5:0,d0===2?1.5:0,0,0],moving),R_=turning(heroQ,cut?clock:mine+between()),V=viewMe(heroQ,P.spin+mirrored(heroQ)*R_.left,R_.mu),dir=V.dir;heroLook=headTurn(p,V.q);
  P.hot=P.hot||p.sw>=0&&w.kind!=='gun'&&hotAt(p.sw,hitAt(p));
  const easy=P.legs&&abs(P.b[0]-V.r)+abs(P.b[1])+abs(P.b[2])<.2,ground=shuffle||moving&&!run&&dir!==2&&!easy,legs=moving&&!ground&&P.legs?(run?'r':'w')+walk:'',calm=!ground&&easy,fr=rip?(rip.done?'h2':'a'+min(3,floor(rip.t*8))):calm?legs||'i'+floor(clock*2.6)%4:(legs?legs+'/':'')+bodyCode(P,V,!!legs),z=skel('hero',dir,fr);
  if(p.wk&&!paused&&(walk===0||walk===6)&&heroStep!==walk){fx.dust(p.x,p.y+3,run?2:1);snd('step')}heroStep=walk;
@@ -319,7 +316,7 @@ function stepPools(dt){pools=pools.filter(q=>{q.t+=dt/1.8;const n=ceil(dt*q.r*9)
 function stepGibs(dt){gibs=gibs.filter(q=>{q.vz-=420*dt;q.z+=q.vz*dt;const nx=q.x+q.vx*dt,ny=q.y+q.vy*dt;if(!solid(floor(nx/T),floor(ny/T))){q.x=nx;q.y=ny}else q.vx=q.vy=0;q.r+=q.vr*dt;if(random()<dt*40)fx.blood(q.x,q.y,random()*6,1,max(1,q.z));
  if(q.z<=0){if(q.big&&!q.lay){q.lay=1;q.vr*=.3}if(q.vz<-70){q.z=0;q.vz*=-.35;q.vx*=.5;q.vy*=.5;q.vr*=.4;snd(q.bit?'chunk':'flesh');return true}layDown(q);scrub(q.x,q.y,20);if(!q.bit||q.big&&random()<.5)fx.pool(q.x,q.y+1,6);return false}return true})}
 const spinPic=(im,x,y,r)=>{g.save();g.translate(round(x),round(y));g.rotate(r);g.drawImage(im,-round(im.width/2),-round(im.height/2));g.restore()};
-const glow=(r=>{const c=mk(128,128),x=c.getContext('2d');for(let k=8;k>0;k--){x.fillStyle=`rgba(0,0,0,${.2+(8-k)*.01})`;x.beginPath();x.arc(64,64,k*8,0,7);x.fill()}return c})();
+const glow=(r=>{const c=sheet(128,128),x=c.getContext('2d');for(let k=8;k>0;k--){x.fillStyle=`rgba(0,0,0,${.2+(8-k)*.01})`;x.beginPath();x.arc(64,64,k*8,0,7);x.fill()}return c})();
 const light=(x,y,r,a=1)=>{x-=cam.x;y-=cam.y;if(x<-r||y<-r||x>VW+r||y>VH+r)return;dg.globalAlpha=a;dg.drawImage(glow,x-r,y-r,r*2,r*2)};
 // The rules tick 60 times a second and screens don't, so whatever moves is drawn part of the way between its last two ticks, on whole pixels.
 const was=new WeakMap,movers=()=>[S.p,...S.E,...folk,...S.shots,...S.items,...(S.dev||[]),...(S.train?.on?[S.train]:[])],eye={x:0,y:0};

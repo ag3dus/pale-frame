@@ -118,7 +118,7 @@ function cueMusic(part,hard){const m=song;if(!m?.d||!m.d.parts[part])return;if(!
 function handOver(k){const t=ac.currentTime,o=song,over=o&&o.k==='giant'&&S?.boss===2;let at=t+.05;if(over)cueMusic('end',1);if(o){if(!over)at=max(at,o.t+(4-o.step%4)%4*o.T);const end=over?t+3.2:at+(o.k==='title'?.5:1);o.gone=end;const g_=o.out.gain;g_.cancelScheduledValues(t);g_.setValueAtTime(1,over?t+1.4:t);g_.linearRampToValueAtTime(0,end);if(over)at=t+4}decks.push(song=newDeck(k,at));thumps=[]}
 // which song this place has
 const giantOn=()=>S.boss===3?S.gw<6.2&&inHall(S.p):S.boss===1&&!!giantNow();
-const HERE={0:'one',1:'two',2:'three',[TOWN]:'town'},songHere=()=>$('title').classList.contains('on')?'title':giantOn()?'giant':HERE[S.zone]||'one';
+const HERE={0:'one',1:'two',2:'three',3:'city',[TOWN]:'town'},songHere=()=>$('title').classList.contains('on')?'title':giantOn()?'giant':HERE[S.zone]||'one';
 // how the fight with a giant is going, for its music
 const DOWNED=new Set(['fell','lie','slump','daze','down']);
 function giantMood(){const G=giantNow();return!G?S.boss===3?'wait':'gone':G.st==='enter'&&!G.met?'wait':G.st==='open'?'open':DOWNED.has(G.st)?'down':'p'+min(2,G.ph||0)}

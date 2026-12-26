@@ -119,7 +119,7 @@ function foeAim(e,R,q,dt,s){const u=R.gu||(R.gu={on:0,a:0,kick:0}),on=e.st==='wi
 function foeNow(e){let R=rigOf.get(e);if(!R)rigOf.set(e,R={turn:{q:null},jo:0,jv:0,near:0,ht:0,op:0});const p=S.p,o=mechOf(e),f=FOES[e.k],z=o.big?2:1,now=S.time+since(),dt=R.seen===undefined?0:clamp(now-R.seen,0,.05),d=hypot(p.x-e.x,p.y-e.y),s=sliceT(e);R.seen=now;
  const q0=e.st==='idle'?PI/2:f.boss&&f.fly?sin(e.dir)<-.6?-PI/2:PI/2:faced(e),d0=facing(q0),runs=e.st==='run',moving=!!e.mv&&e.st!=='dead'&&!f.fly&&!!o.lw,wk=(e.pwk??e.wk)+(e.wk-(e.pwk??e.wk))*clamp(since()*60,0,1),walk=floor(((runs?wk*1.8:wk*2.6)%WALK+WALK)%WALK*2)/2%WALK,ph=moving?walk/WALK:-1,ws=ph<0?0:cos(ph*PI*2-.3),fwd=d0===2?ws:armSwing(ph,d0,1);
  R.near=e.st==='walk'&&!e.stun&&d<(R.near?92:70)?1:0;
- if(gunIn(e))foeAim(e,R,q0,dt,s);const[k,to,T]=foeWants(e,R,d0,fwd,s,d,runs),P0=fitted(o,to),G=pose(moving?(runs?'r':'w')+walk:'s'),leg=q=>gaitOf(o,z,G,d0,q),b=d0===1?-1:1,own=!!P0.ft&&!moving;
+ if(gunIn(e))foeAim(e,R,q0,dt,s);const[k,to,T]=foeWants(e,R,d0,fwd,s,d,runs),P0=fitted(o,to),G=pose(moving?(runs?'r':'w')+walk:'s'),leg=q=>strideOf(o,z,G,d0,q),b=d0===1?-1:1,own=!!P0.ft&&!moving;
  if(!own){const a=leg(-b),c=leg(b);P0.ft=moving?[a.f,c.f,a.h,c.h]:[d0===2?-1.5*z:0,d0===2?1.5*z:0,0,0]}
  const t={g:P0.g,l:P0.l,d:P0.d||[1,0,0],ld:P0.ld||[1,0,0],e:P0.e||square(P0.d||[1,0,0],[-.35,0,-1]),b:P0.b,ft:P0.ft,spin:P0.spin||0,tk:0},P={...glide(R,now,['low','ready'].includes(k)?k+d0:k,k,T,t,own?k:moving?'walk':'stand')};
  // a hit rocks it back on its heels, on top of whatever it was doing

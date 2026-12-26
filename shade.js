@@ -8,7 +8,7 @@ const JOINTED=new Set;for(const r of['joint','flesh',...Object.values(MECH).map(
 let studio=0;                            // a picture for a menu: one lamp in front, up and to the left, wherever you are
 let lampsNow=[];                         // lamps burning this frame, with their strength
 function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{const dx=lx-x,dy=ly-y,d=hypot(dx,dy);if(d>=r)return;const i=I*(1-d/r)**1.2;if(i<.05)return;const n=hypot(dx,dy*1.1,z*40)||1;L.push({x:dx/n,y:dy*1.1/n,z:z*40/n,i:i*a,w:i,c})};if(studio){add(x-30,y-26,400,.98,[1.03,1,.94],1);return L}
-  for(const[l,a]of lampsNow)if(hypot(l.x-x,l.y-y)<l.r&&(l.path||lampLight(l))&&l.path&&(tall||sc.isPointInPath(l.path,x,y)))l.k==='sky'?add(l.x,l.y-8,l.r*1.15,.8,lampC(l).split(',').map(v=>v/200),1.1,a):add(l.x,l.y-14,l.r*1.15,1.5,lampC(l).split(',').map(v=>v/200),.45,a);
+  for(const[l,a]of lampsNow)if(hypot(l.x-x,l.y-y)<l.r&&(l.path||lampLight(l))&&l.path&&(tall||lightOn(l.path,x,y)))l.k==='sky'?add(l.x,l.y-8,l.r*1.15,.8,lampC(l).split(',').map(v=>v/200),1.1,a):add(l.x,l.y-14,l.r*1.15,1.5,lampC(l).split(',').map(v=>v/200),.45,a);
  for(const b of blasts)add(b.x,b.y-8,b.r*3.6,2.4,[1.35,.95,.55]);
  for(const c of clashes)add(c.x,c.y,[70,110,170][c.n],2*clashLight(c),[1.3,1.02,.7],.35);
  for(const q of flashL)add(q.x,q.y,q.r*2.2,1.8,[1.3,1,.65]);
@@ -51,5 +51,6 @@ function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g;
  for(let j=t;j<=b;j++)for(let i=l;i<=r;i++){const n=j*N+i;if(!mask[n])continue;const q=n*4,a=d[q],b=d[q+1],c=d[q+2],id=a<<16|b<<8|c;if(GLOWS.has(id))continue;if(a>222&&b>220&&c>205)continue; // hit flashes and lenses make their own light
   if(self&&surge>0&&JOINTED.has(id)){const k=min(1,surge*2.2);d[q]=mix(a,232,k);d[q+1]=mix(b,56,k);d[q+2]=mix(c,38,k);if(surge>.12)continue}
   const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8)),di=(i+j)&1?.18:-.18;let R_=.56,G_=.575,B_=.61;for(let u=0;u<nl;u++){const l=ls[u],k=nx*l.x+ny*l.y+nz*l.z;if(k<=.04)continue;const v=ceil(min(1.7,k*l.i*1.15)*5+di)/5;R_+=v*l.c[0]*.62;G_+=v*l.c[1]*.62;B_+=v*l.c[2]*.62} // five steps of light, with a dithered edge
-  d[q]=min(255,a*min(1.75,R_));d[q+1]=min(255,b*min(1.75,G_));d[q+2]=min(255,c*min(1.75,B_))}
+  const up=max(0,38-(a*R_*.3+b*G_*.59+c*B_*.11)); // plate never sinks to the black of its own outline, or a dark leg is gone in a dark room
+  d[q]=min(255,a*min(1.75,R_)+up);d[q+1]=min(255,b*min(1.75,G_)+up);d[q+2]=min(255,c*min(1.75,B_)+up)}
  lg.setTransform(1,0,0,1,0,0);lg.putImageData(im,X0,Y0,l,t,w,h);G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore();if(towerOn)towerPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0);if(self)takeEcho(x0,y0,w,h,x,y)}

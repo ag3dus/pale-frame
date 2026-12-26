@@ -233,6 +233,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `fight.js`, `clash.js` | Parrying, attack warnings, weak spots, impact frames |
 | `guns.js`, `pics.js` | What every gun looks like, and the pictures of the gear in the menus |
 | `shapes.js`, `mechs.js` | Every head, chest, shoulder, hip and leg, and the bodies built from them |
+| `leaf.js` | The game's own picture memory. Everything the game draws for itself is kept here and only ever copied out to the screen, so privacy tools that tamper with canvas reads can't damage a picture. Nothing in the game calls `getImageData` on a browser canvas |
 | `pose.js`, `view.js` | Key poses for every swing, animation, and drawing |
 | `yoke.js` | The backpack that carries the second pair of arms |
 | `rig.js` | The machines' joints, blows, and the floor warning that shows where a blow will pass |

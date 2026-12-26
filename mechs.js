@@ -5,6 +5,9 @@ const BLOOD=['#8f1d1a','#6d1213','#a92a22','#4c0c0e'];
 const LINE='#151610',RUST=['#7b452c','#5e3422','#93583a'];
 const deep=r=>[r[1],r[2],r[3],r[3]];
 const midHex=(a,b)=>'#'+[1,3,5].map(i=>round((parseInt(a.slice(i,i+2),16)+parseInt(b.slice(i,i+2),16))/2).toString(16).padStart(2,'0')).join(''),half=r=>[midHex(r[0],r[1]),midHex(r[1],r[2]),midHex(r[2],r[3]),r[3]],mix_=(a,b,u)=>a+(b-a)*u;
+// Legs have to be seen against a dark floor and against each other, whatever paint they wear. The outline is 21 of 255 bright, so no plate on a leg gets near that. LEGLO = the least brightness of edge, plate, shade and deep,
+// for the nearer leg and for the one further away
+const LEGLO=[[104,72,54,44],[82,60,50,42]],LEGR=[new Map,new Map],legRamp=(r,far)=>{const M=LEGR[far];let v=M.get(r);if(!v)M.set(r,v=(far?half(r):r).map((c,i)=>{const n=parseInt(c.slice(1),16),q=[n>>16,n>>8&255,n&255],up=max(0,LEGLO[far][i]-(q[0]*.3+q[1]*.59+q[2]*.11));return'#'+q.map(k=>min(255,round(k+up)).toString(16).padStart(2,'0')).join('')}));return v},dusk=r=>legRamp(r,1);
 // W shoulder half-width, tw/th torso, ll/lw leg length and width, sw/sh shoulder plate, al/aw arm, fw = forearm, hw/hh head (taken from the picture of the head)
 // sz = how big a frame its parts want: -2 is the smallest, 0 yours, 4 a boss
 // main = plate, jt = joints and hands, bl = what glows in its weapon. arm = what an arm ends in, wp / wp2 = what it holds
@@ -78,22 +81,27 @@ const armSwing=(ph,dir,h)=>ph<0?0:cos(ph*PI*2-.3)*(h?1:-1)*(dir===1?-1:1); // +1
 const swingY=(k,dir,a=1)=>a*((dir===1?-3.1:3.1)*k-(k>0?2.1:.9)*k*k); // how that looks from the front (0) or behind (1)
 const RAD=PI/180,stepOf=(P,q)=>(P.ph*WALK+(q>0?WALK/2:0))%WALK;
 const TILT=.55; // the floor is seen from above and the machines from the front: one step towards you is this far down the screen
-function gaitOf(o,z,P,dir,q){
+// Seen from the side, two legs in one spot are one leg. So the legs that get drawn (gaitOf) are never closer than this, whatever the step or the pose: the one behind is held back, the one in front pushed on.
+// strideOf = the bare step, before that. hp = where the leg hangs from, left or right of the middle
+const GAP=1.6;
+function gaitOf(o,z,P,dir,q){const G=strideOf(o,z,P,dir,q);if(dir!==2)return G;const O=strideOf(o,z,P,2,-q),d=q*o.tw*.2+G.f-O.f,s=d>0||!d&&q>0?1:-1,p=max(0,o.lw*GAP*(P.amp>1?1.35:1)+z-abs(d))/2*s;G.f+=p*.35;G.hp=q*o.tw*.1+p*.65;return G}
+function strideOf(o,z,P,dir,q){
  if(P.ft){const i=(dir===1?q>0:q<0)?0:1,by_=abs(P.ft[0]-P.ft[1]),h=P.ft[i+2]+(dir===2&&by_<4&&P.ft[i+2]>.5&&P.ft[i+2]+i*.1>P.ft[3-i]?(4-by_)*z:0);let f=P.ft[i],out=P.cr*.35;const ft=h>0?f<3?-30:12:0,pit=h>.5?f<3?-1:1:0; // weapon side first
   // seen from the front or from behind a long stance is mostly a wide one: a leg that points straight away from you would shrink to a stub
   if(dir!==2){out=min(4.2*z,out+min(3.4*z,abs(f-P.ft[1-i])*.2))+min(5*z,h*.5);f*=(dir===1?-f:f)<0?.32:.55}return{f,h,ft,pit,out}}
  if(P.ph<0){const lead=dir===2?q:(q>0)===(dir===1)?-1:1;return{f:lead*(dir===2?1.5+P.cr*1.25:P.cr*.9)*(P.cr?1:z),h:0,ft:0,pit:0,out:P.cr*.55}}
  const T=STEP[P.amp>1?'r':'w'],i=stepOf(P,q),L=(o.ll-2*z)/2,th=step12(T.th,i),a=th*RAD,b=(th-step12(T.kn,i))*RAD,ft=step12(T.ft,i);
- const rk=P.amp>1&&dir!==2;return{f:L*(sin(a)+sin(b))*(rk?.62:1),h:step12(T.h,i)*o.ll*(rk?.74:1),ft,pit:ft>8?1:ft<-12?-1:0,out:0}}
+ const[kf,kh]=dir===2?[1,1]:P.amp>1?[.56,.54]:[.74,.7]; // from the front and from behind a full stride would leave the back leg half as long as the other: shorter steps, lower knees
+ return{f:L*(sin(a)+sin(b))*kf,h:step12(T.h,i)*o.ll*kh,ft,pit:ft>8?1:ft<-12?-1:0,out:0}}
 // where each foot stands: x across, g up the screen from the sole line, h off the floor. mid = the line the body stands over
 const feetC={};let feetN=0;
 function feetOf(k,dir,f,flip){const id=k+dir+f+(flip?1:0)+MECH[k].ll+'.'+MECH[k].tw;if(feetC[id])return feetC[id];if(++feetN>4000){feetN=0;for(const n in feetC)delete feetC[n]}const{o,z,P,by,cr,U,hip}=skel(k,dir,f),m=flip?-1:1;
- return feetC[id]={mid:0,hip:by-hip,w:o.lw,side:dir===2,legs:o.lw?[-1,1].map(q=>{const G=gaitOf(o,z,P,dir,q);return dir===2?{x:m*(q*o.tw*.1-U*.25+G.f),g:q>0?z:0,h:G.h}:{x:q*(footX(o,z,P)+G.out),g:(dir===1?1:-1)*G.f*TILT,h:G.h}}):[]}}
+ return feetC[id]={mid:0,hip:by-hip,w:o.lw,side:dir===2,legs:o.lw?[-1,1].map(q=>{const G=gaitOf(o,z,P,dir,q);return dir===2?{x:m*(G.hp-U*.25+G.f),g:q>0?z:0,h:G.h}:{x:q*(footX(o,z,P)+G.out),g:(dir===1?1:-1)*G.f*TILT,h:G.h}}):[]}}
 // from the front: hips this far apart, feet closer to the middle once it walks
-const hipX=o=>o.tw*.17+o.lw*.5,footX=(o,z,P)=>P.ph>=0?(o.lw+z)/2+(o.low?.12*o.tw:.4*z)+(P.amp>1?.9*z:0):o.tw*.2+o.lw*.6+.9*z;
+const hipX=o=>o.tw*.17+o.lw*.5,footX=(o,z,P)=>P.ph>=0?(o.lw+z)/2+(o.low?.12*o.tw:.8*z)+(P.amp>1?.9*z:0):o.tw*.2+o.lw*.6+.9*z;
 // PAD = rows under the sole line, so a foot can step towards you. base = the height to line a sprite up by
 const PAD=9,base=im=>im.base||im.height;
-const dab=desk(1,1),C32=new Map,c32=c=>{let v=C32.get(c);if(v===undefined){const q=dab.getContext('2d');q.clearRect(0,0,1,1);q.fillStyle=c;q.fillRect(0,0,1,1);C32.set(c,v=new Uint32Array(q.getImageData(0,0,1,1).data.buffer)[0])}return v}; // a color as one number, looked up once
+const c32=inkNo; // a color as one number, looked up once
 function painter(w,h,bs){const px=Array(w*h).fill(null);let part=0;
  let mir=null;const mirror=v=>mir=v,dot=(x,y,c)=>{x=round(x);y=round(y);if(mir!==null)x=mir-x;if(x>=0&&y>=0&&x<w&&y<h)px[y*w+x]=c};
  // one armour plate, row by row: L and Q hold where each row starts and ends. The shade line runs corner to corner
@@ -114,7 +122,7 @@ function painter(w,h,bs){const px=Array(w*h).fill(null);let part=0;
 // look: the head can turn on its own. f = to the front, b = away, r / l = right / left. only = draw just the head, the body, the legs or one leg, for pictures of loose parts
 // What it is made of is in shapes.js. The paint of each piece: hr head, cr chest and hips, lr and lj legs, pr[0] and pr[1] the shoulders. Left out, it is all in the main colour
 function buildMech(k,dir,f,white,off,lost='',look='',only=''){
- const{o,z,P,w:cw_,h:ch_,by,cr,U,hip,top,cx,tx,dip}=skel(k,dir,f),B=shaper(painter(cw_,ch_+PAD*z,ch_)),{dot,R,S,done,over,mirror}=B,A=RAMP[o.cr||o.main],J=RAMP[o.jt],LJ=RAMP[o.lj||o.jt],LA=RAMP[o.lr||o.main],K0=RAMP.joint,TR=o.tr?RAMP[o.tr]:null,F=TR||RAMP.flask,M=RAMP.flesh,wk=P.ph>=0,s=wk?cos(P.ph*PI*2-.3):0,hot=/[aghpq]/.test(f),ab=hip,eye=off?'#26271f':o.eye,tq=dir===2,show=n=>!only||only===n;
+ const{o,z,P,w:cw_,h:ch_,by,cr,U,hip,top,cx,tx,dip}=skel(k,dir,f),B=shaper(painter(cw_,ch_+PAD*z,ch_)),{dot,R,S,done,over,mirror}=B,A=RAMP[o.cr||o.main],J=RAMP[o.jt],LJ=RAMP[o.lj||o.jt],LA=legRamp(RAMP[o.lr||o.main],0),K0=RAMP.joint,TR=o.tr?RAMP[o.tr]:null,F=TR||RAMP.flask,M=RAMP.flesh,wk=P.ph>=0,s=wk?cos(P.ph*PI*2-.3):0,hot=/[aghpq]/.test(f),ab=hip,eye=off?'#26271f':o.eye,tq=dir===2,show=n=>!only||only===n;
  // f = how far the foot is ahead of the hip, h = height off the floor, pit = toes up (1), flat (0), heel up (-1)
  const run=P.amp>1,gait=q=>gaitOf(o,z,P,dir,q),big=z>1;
  const leg=(q,r1)=>{if(!o.lw)return;const w=o.lw,V=GAMS[o.lg||'plain'],[t0,t1]=V.t.map(n=>max(1,w+n*z)),[s0,s1]=V.s.map(n=>max(2,w+n*z-(big&&n===0?1:0))),G=gait(q),gy=by-2*z,far=tq&&q>0,s_=dir===1?-1:1,K=tq?0:s_*TILT,out=tq?0:q;
@@ -130,14 +138,14 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
       if(V.fin){const a=at_(.3),b=at_(.62);for(let n=0;n<=3*z;n++){const u=n/(3*z);dot(a[0]+(b[0]-a[0])*u-(tq?1:-out)*(w/2+1)*(1),a[1]+(b[1]-a[1])*u,A_[u<.4?0:2])}}}},
    knee=(N,A_,JJ)=>{const n=V.knee;R(N[0]-(w-1)/2,N[1]-z*.5,max(2,w-1),z+(big?1:0),JJ,{clean:1});if(dir===1&&n!=='gap')return;
     if(n==='round'){B.F(N[0]+(tq?z*.6:0),N[1]-z*1.4,w+z,3*z,[.7,1,.7],A_,{clean:1})}else if(n==='cap')R(N[0]-(w-1)/2+(tq?z*.8:0),N[1]-z,max(2,w-(tq?1:0)),2*z,[A_[0],A_[0],A_[1],A_[2]],{clean:1});else if(n==='spike'){const X=N[0]+(tq?w/2+.5:0);dot(X,N[1]-z,A_[0]);dot(X+(tq?1:0),N[1]-2*z,A_[0]);if(!tq)dot(X,N[1]-3*z,A_[0])}else if(n!=='gap')dot(tq?N[0]+w*.4:N[0]-.5,N[1]-z*.5,A_[0])};
-  if(tq){const A_=far?deep(r1):r1,JJ=far?deep(LJ):LJ,hx=cx+q*o.tw*.1-U*.25,fx_=hx+G.f,ay=gy-G.h-(far?z:0),kx=hx+kf,ky=gy-ku-(far?z*.5:0),H=[hx,hip],N=[kx,ky],E=[fx_,ay];
+  if(tq){const A_=far?dusk(r1):r1,JJ=far?dusk(LJ):LJ,hx=cx+G.hp-U*.25,fx_=hx+G.f,ay=gy-G.h-(far?z:0),kx=hx+kf,ky=gy-ku-(far?z*.5:0),H=[hx,hip],N=[kx,ky],E=[fx_,ay];
    thigh(H,N,A_);if(DG){const Q=[hx+DG[0],gy-DG[1]-(far?z:0)];shin(N,Q,A_);S(...Q,...E,max(2,w-1),max(1,w-2),JJ,{clean:1});R(Q[0]-w/2,Q[1]-z*.5,w,z*2,A_,{clean:1})}else shin(N,E,A_);knee(N,A_,JJ);
    const[T0,th,hl,tip]=SOLES[V.foot],T_=T0*(z>1?1.9:1),x=fx_-w/2,up=G.pit>0?1:0,dn=G.pit<0?1:0,yy=ay+z;
    R(fx_-(w-1)/2,ay,max(2,w-1),z,JJ,{clean:1}); // ankle
    R(x-hl*z,yy-(dn?z*.5:0)-(th-1)*z,w+hl*z,th*z,A_,{clean:1});if(tip==='h'&&!dn)R(x-hl*z,yy,z,z,JJ,{clean:1});
    R(x+w-z,yy+(dn?z*.5:0)-up*z*.8-(th-1)*z,T_+(dn?0:z*.5),th*z,A_,{clean:1});if(tip==='c')R(x+w+T_-z*1.5,yy+(dn?z*.5:0)-up*z*.8,z,z,RAMP.bone,{clean:1});return}
   // From the front or behind it is the same leg seen from a little above: whatever is nearer to you sits lower on the screen, and the far parts are darker.
-  const hp=hip+(q*dip>0?z:0),near=s_*G.f/o.ll,A_=near<-.16?deep(r1):near<.02?half(r1):r1,JJ=near<-.16?deep(LJ):LJ,hx=cx+U+q*(hipX(o)+(run?.5*z:0)),fx_=cx+q*(footX(o,z,P)+G.out),kx=mix_(hx,fx_,.5)+q*(P.cr*.35+(G.h>z?.5:.1))*z,ky=gy-ku+K*kf,ay=gy-G.h+K*G.f,shinNear=s_*(G.f-kf)>0,c=!shinNear&&G.h>z?deep(A_):A_,H=[hx,hp],N=[kx,ky],E=[fx_,ay];
+  const hp=hip+(q*dip>0?z:0),near=s_*G.f/o.ll,A_=near<.02?dusk(r1):r1,JJ=near<-.16?dusk(LJ):LJ,hx=cx+U+q*(hipX(o)+(run?.5*z:0)),fx_=cx+q*(footX(o,z,P)+G.out),kx=mix_(hx,fx_,.5)+q*(P.cr*.35+(G.h>z?.5:.1))*z,ky=gy-ku+K*kf,ay=gy-G.h+K*G.f,shinNear=s_*(G.f-kf)>0,c=!shinNear&&G.h>z?dusk(A_):A_,H=[hx,hp],N=[kx,ky],E=[fx_,ay];
   const foot=()=>{const a=G.ft*RAD,FL=o.ll*.2,y0=ay+z,toe=by-1-max(0,G.h+FL*sin(a))+K*(G.f+FL*cos(a)),W=w+z,n=V.foot;R(fx_-(w-1)/2,ay,max(2,w-1),z,JJ,{clean:1});
     if(dir===0){const m=max(z,round(toe-y0)+1);if(G.pit<0){R(fx_-w/2,y0,w,m,c,{clean:1,c:[0,0,z*.6,z*.6]})}else{const T=G.pit>0?half(A_):A_,t=big?4:2,W_=n==='point'||n==='heel'?w:n==='block'?W+z:W;R(fx_-W_/2,y0-(n==='block'?z*.5:0),W_,m,A_,{clean:1});
       if(n==='splay'||n==='claw')for(const i of[-1,0,1])R(fx_+i*(w*.5+z*.7)-z*.5,toe+(i?0:z*.5),z,z*(i?1:1),n==='claw'?RAMP.bone:T,{clean:1});

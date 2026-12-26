@@ -14,6 +14,9 @@ const ebb=(k,a=1)=>t=>a*Math.exp(-t/k),evenly=()=>1,atKey=n=>()=>hz(n);
 // step, note, how many steps it takes to slide there. The second voice has its own row, a third above in the key all the way, but G is held on while the first drops to F and E. Its first long note is a G sharp in the track. Against the D and the A below it that jars on a chip, so here it is the A of the chord
 const LEAD178=[[0,74],[2,77,6],[18,76,7],[48,74,6],[64,72,5],[88,79,10],[112,81,5],[160,79,8],[192,77,8],[224,76,8]],OVER178=[[0,77],[2,81,6],[18,79,7],[48,77,6],[64,76,5],[88,82,10],[112,84,5],[160,82,8],[192,79,8]];
 const leadAt=(s,row=LEAD178)=>{let v=row[0][1];for(const[a,n,k]of row)if(s>=a)v=k?v+(n-v)*min(1,(s-a)/k):n;return v};
+// the city: where its siren is on each step of two bars, and its lead: plain, with an answer, and over the F sharp
+const RAID=[[0,72],[.01,74,8],[8,77,6],[14,81,6],[20,74,7],[27,53,5]],CROON=[[[0,65],[.01,67,2],[6,68.6],[6.01,69,.6],[8,65,4],[12.2,64,.4],[14,65,.4]]];
+CROON[1]=[...CROON[0],[24,64],[24.01,62,2],[26,60.5,1.4],[27.6,62,.9]];CROON[1].more=1;CROON[2]=[[0,64],[.01,66,2],[6,68.6],[6.01,69,.6],[8,66,4],[12.2,64,.4],[14,66,.4]];
 const MOUTH={g1:[560,520,0],g2:[310,235,-.6],g3:[620,250,-2],g4:[235,205,-1.5],g5:[480,390,-2]};  // what the big voice in the title track says: where its mouth is at the start and the end of a note, and how far it sinks
 const growl=(n,L,k)=>{const[a,b,d]=MOUTH[k],f=hz(n),y=t=>2**(d*max(0,(t/L-.6)/.4)**2/12),lp=t=>a*(b/a)**min(1,t/L);
  return[['tri',1,evenly,t=>f*y(t)],['p50',.75,evenly,t=>f*2*y(t),{lp,q:13}],['p25',.5,evenly,t=>f*3.005*y(t),{lp,q:13}],['p12',.5,evenly,t=>f*3.99*y(t),{lp:t=>lp(t)*2.2,q:8}]]};
@@ -50,6 +53,12 @@ const VOX={g1:growl,g2:growl,g3:growl,g4:growl,g5:growl,
  glass:n=>[['p12',.42,ebb(.16),atKey(n),{d:.55}],['tri',.5,ebb(.24),atKey(n),{d:.7}]],
  boom:()=>[['tri',1,t=>t<.1?1:1-(t-.1)/.2,t=>42*(1+4*Math.exp(-t/.03)),{d:.3}],['n9',.4,evenly,,{d:.02}]],
  open:()=>[['n16',.75,ebb(.13),,{d:.3,hp:6500}]],
+ // the city's: a bass that leans into its next note, a tuned snare, two alarm notes that sag, a siren far off, and the line that never quite lands on a key
+ sagu:(n,L,k)=>VOX.sag(n,L,k),sagd:(n,L,k)=>VOX.sag(n,L,k),sag:(n,L,w)=>{const k=w==='sagu'?2:w==='sagd'?-1:0,l=t=>min(1,t/.008,(L-t)/.02)*(1-.2*t/L),f=t=>hz(n+k*max(0,(t/L-.35)/.65));return[['tri',1,l,f],['p50',.5,l,f,{lp:t=>360+700*Math.exp(-t/.1),q:3}],['p25',.24,t=>l(t)*(.5+.5*Math.exp(-t/.16)),t=>f(t)*2,{lp:t=>800+1300*Math.exp(-t/.12)}]]},
+ smack:()=>[['n9',.72,ebb(.08),,{d:.3}],['tri',.5,t=>min(1,t/.02)*Math.exp(-t/.11),atKey(69),{d:.32}],['p50',.34,ebb(.05),t=>262*(1-t*1.7),{d:.16}]],
+ alarm:(n,L)=>{const l=t=>min(1,t/.012,(L-t)/.02)*(1-.25*t/L),b=t=>2*(1-min(1,t/L/.92)),lp=()=>3400;return[['p50',.42,l,t=>hz(n+b(t)),{lp}],['p25',.42,l,t=>hz(n+7+b(t))*1.002,{lp}],['p12',.2,l,t=>hz(n+b(t))*.995]]},
+ raid:(n,L)=>{const f=t=>hz(leadAt(t*10,RAID)+n),l=t=>max(0,min(1,t/.2,(L-t)/.12));return[['p50',.4,l,t=>f(t)*1.007,{lp:()=>2100}],['p25',.4,l,t=>f(t)*.993,{lp:()=>2100}],['p25',.2,l,t=>f(t)*2.004,{lp:()=>2600}],['n5',.1,l,,{lp:t=>f(t)*2,q:6}]]},
+ croon1:(n,L,k)=>VOX.croon(n,L,k),croon2:(n,L,k)=>VOX.croon(n,L,k),croon:(n,L,k)=>{const R=CROON[+k[5]||0],f=t=>hz(leadAt(t*10,R)+n+(t%1.6>.95?.05*sin(t*36):0)),l=t=>{const s=t*10;return(s<2||s>=6&&s<16||R.more&&s>=24&&s<30)?1:0};return[['tri',.8,l,f],['p50',.36,l,t=>f(t)*1.0025,{lp:()=>2400}],['p25',.2,l,t=>f(t)*.9975]]},
  // the giant's: a bass that is struck on every eighth, the air over it, the theme in bare fifths, and the riff
  thrum:(n,L)=>{const l=t=>t<L*.78?1-.4*t/L:0;return[['tri',1,l,atKey(n)],['p25',.5,l,atKey(n)],['p12',.32,l,atKey(n+12)]]},
  thud:(n,L)=>{const l=t=>t<L*.78?1-.4*t/L:0,lp=()=>380;return[['tri',1,l,atKey(n)],['p25',.6,l,atKey(n),{lp,q:6}]]},
@@ -57,7 +66,7 @@ const VOX={g1:growl,g2:growl,g3:growl,g4:growl,g5:growl,
  theme:(n,L)=>{const l=t=>t>L-.03?.15:.42+.58*Math.exp(-t/.22);return[['p50',.5,l,atKey(n)],['p25',.42,l,t=>hz(n+7)*1.002],['p25',.36,l,t=>hz(n+12)*.998],['tri',.4,l,atKey(n-12)]]},
  far:(n,L)=>{const l=t=>min(1,t/.15)*(.5+.5*Math.exp(-t/.8));return[['p25',.4,l,atKey(n+12)],['p12',.34,l,t=>hz(n+19)*1.003],['p12',.3,l,t=>hz(n+24)*.997],['tri',.5,l,atKey(n)]]},
  riff:n=>{const l=t=>t<.034?1:.78*Math.exp(-(t-.034)/.13);return[['p25',.6,l,atKey(n),{d:.34}],['p50',.46,l,t=>hz(n+12)*1.002,{d:.34}],['p12',.2,ebb(.05),atKey(n+24),{d:.14}]]}};
-const DRUMS=new Set(['kick','knock','boom','snare','crack','clap','hat','ride','tom','crash','rise','open']); // everything else makes room when the kick lands
+const DRUMS=new Set(['kick','smack','knock','boom','snare','crack','clap','hat','ride','tom','crash','rise','open']); // everything else makes room when the kick lands
 
 // ---- "dirtbeat": the title. 178 beats a minute, D minor, in rounds of sixteen bars: eight on D, four on A sharp, four on C ----
 const DIRT=(()=>{const say=[[0,14.5,'g1'],[16,14.5,'g2'],[32,12.5,'g3'],[48,6.5,'g4'],[56,6.5,'g5']],talk=(...r)=>r.flatMap((up,i)=>say.map(([s,L,v])=>[i*64+s,26+up,L,1,v]));
@@ -114,4 +123,16 @@ const ANOTHER=(()=>{const halves=f=>[0,2,4,6,8,10,12,14].flatMap(b=>f(b*16,b<8?4
  const N=[[0,93],[8,92],[16,93],[24,95]],bells=track('glass',.5,2,N.flatMap(([s,n])=>[[s,n,2,1],[s+6,n,2,.55]])),steps=track('keys',.5,2,N.flatMap(([s,n])=>[[s+2,n-12,2,.8],[s+6,n-24,2,1]])),echo=track('keys',.16,2,N.flatMap(([s,n])=>[[s+5,n-12,2,.8],[(s+9)%32,n-24,2,1]]));
  return{bpm:166,vol:.88,first:'calm',keep:16,fight:['calm','lead','bells','steps'],next:{calm:'calm',lead:'bells',bells:'steps',steps:'bare',bare:'lead'},parts:{
   calm:{n:16,t:[bass,track('boom',.34,2,hitsOf('x.....x.......x. ....x...x...x...'))]},lead:{n:16,t:[bass,kick,clap,hats,...keys]},bells:{n:16,t:[bass,kick,clap,hats,off,bells]},steps:{n:16,t:[bass,kick,clap,hats,off,bells,steps,echo]},bare:{n:8,t:[bass,kick,clap]}}}})();
-const SONGS={title:DIRT,giant:BIG,town:AIKMS,two:EVILEY,three:ANOTHER};
+// ---- "rankupbeat_2": the city. 150 beats a minute on one low F. An alarm of two notes, a siren that takes two bars to go up and come down, and a line that slides ----
+const CITY=(()=>{const F1=29,low=(up,r=F1)=>[[0,r,8],[8,r,4],[12,r,4],[16,r,6],[22,r,4],[26,r,6,1,up],[32,r,8],[40,r,4],[44,r,4],[48,r,6],[54,r,6],[60,r,4]].map(([s,n,L,x=1,k='sag'])=>[s,n,L*.97,x,k]),bass=track('sag',.45,4,low('sagu')),bassd=track('sag',.45,4,low('sagd'));
+ const step=(r,s)=>[[0,8],[8,4],[12,4],[16,6],[22,4],[26,6]].map(([q,L])=>[s+q,r,L*.97,1]),bassT=track('sag',.45,16,[...step(31,0),...step(30,32),...[64,128,192].flatMap(s=>low('sagd').map(([q,...o])=>[q+s,...o]))]);
+ const kick=track('boom',.56,4,hitsOf('x...........x... x.....x......... x...........x... x.....x.....x...')),kick2=track('boom',.56,4,hitsOf('x...........x... ..x...x......... x...........x... ..x...x.....x...')),snare=track('smack',.52,1,hitsOf('........x.......')),hats=track('hat',.36,1,hitsOf('....x...546.x...')),off=track('hat',.2,2,hitsOf('..x...x...x...x. ..x...x...x..xx.'));
+ const horn=(bars,on)=>track('alarm',.16,bars,on.flatMap(b=>[[b*16+2,84,9,1],[b*16+12,84,6,.28]])),raid=track('raid',.2,2,[[0,0,32,1]]),pad=track('mist',.3,4,[[0,69,64,1],[0,64,64,.8],[0,60,64,.6]]);
+ const croon=(g,rows)=>track('croon',g,16,rows.map(([k,up],i)=>[i*32,up,32,1,k?'croon'+k:'croon'])),beeps=track('blip',.46,16,Array.from({length:64},(_,i)=>[i*4,i<8?77:i<16?76:74,1,i%2?.7:1]));
+ return{bpm:150,vol:1.02,first:'calm',keep:16,fight:['calm','alarm','croon','top'],next:{calm:'calm',alarm:'raid',raid:'alarm',croon:'top',top:'raid2',raid2:'croon'},parts:{
+  calm:{n:16,t:[bass,track('boom',.34,4,hitsOf('x...........x... x.....x......... x...........x... x.....x.....x...'))]},
+  alarm:{n:16,t:[bass,kick,snare,hats,horn(1,[0])]},raid:{n:8,t:[bassd,kick2,snare,hats,raid]},
+  croon:{n:16,t:[bassd,kick2,snare,hats,off,horn(4,[0,1,2]),croon(.34,[[0,0],[0,0],[1,0],[0,0],[0,12],[0,12],[1,12],[0,12]])]},
+  raid2:{n:8,t:[bass,kick2,snare,hats,off,raid,pad]},
+  top:{n:16,t:[bassT,kick2,snare,hats,off,horn(16,[4,5,6,8,9,10,12,13,14]),beeps,croon(.34,[[0,12],[2,12],[0,0],[0,0],[1,0],[0,0],[0,12],[1,12]])]}}}})();
+const SONGS={title:DIRT,giant:BIG,town:AIKMS,two:EVILEY,three:ANOTHER,city:CITY};
