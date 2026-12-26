@@ -16,6 +16,7 @@ let gpOn=false,gpSeen=false,gpShut=false, // on = the controller was the last th
  gpMode='',gpTo='',gpRep=0,gpRect=null,gpItem='',gpTile=null,gpMv=0,gpTold=false,
  lockE=null,lockS='',lockT=0,softE=null,gpMark=null, // the machine you are locked on to, the part of it you push at, the one the stick points at, and where that is
  gpRun=false,gpEase=0,gpRan=false,         // sprinting is switched on, how long the stick has been at rest, and whether you were really running a frame ago
+ gpFlick=false,                           // the right stick was pushed and has not come back yet
  gpShake=true,gpBuzz=0,gpBz=0;
 try{gpShake=localStorage.getItem(GSET)!=='0'}catch{}
 try{const q=document.permissionsPolicy||document.featurePolicy;if(q?.features?.().includes('gamepad')&&!q.allowsFeature('gamepad'))gpShut=true}catch{}
@@ -65,25 +66,28 @@ function gpPlay(dt,hit,on){const lt=on(6),n=lt?GSKILL.findIndex(hit):-1;put('lt'
  if(n>=0)useSlot(n);else if(!lt){if(hit(5))press('l',1,'pad');if(hit(7))press('r',1,'pad');if(hit(0))want.use=1;if(hit(2))want.kit=1;if(hit(3)){if(cutTarget())want.cut=1;else want.load=1}}
  if(hit(4))want.par=1;if(hit(1))want[lt?'foc':'dash']=1;if(hit(11))gpLock();if(hit(13))drawFists();if(hit(14))gpNext(-1);if(hit(15))gpNext(1);
  if(!panel){if(hit(12))openPanel('gear');else if(hit(8)||hit(17))openPanel('map');else if(hit(9))openPanel(S.p.sp||S.p.pts?'skills':'menu')}if(!panel)gpAim(dt)}
-const canLock=e=>mean(e)&&!hidden(e)&&e.st!=='intro'&&S.E.includes(e),gpFar=e=>hypot(e.x-S.p.x,e.y-S.p.y),gpSees=(e,R)=>{const d=gpFar(e);return canLock(e)&&d<R&&(FOES[e.k].boss?S.boss===1:shown(e))&&(d<40||sees(S.p,e))};
+const canLock=e=>aimable(e)&&!hidden(e)&&e.st!=='intro'&&S.E.includes(e),gpFar=e=>hypot(e.x-S.p.x,e.y-S.p.y),gpSees=(e,R)=>{const d=gpFar(e);return canLock(e)&&d<R&&(FOES[e.k].boss?S.boss===1:shown(e))&&(d<40||sees(S.p,e))};
 // the nearest one, and rather one in front of you than one behind
-function gpNear(R){const p=S.p;let b=null,m=1e9;for(const e of S.E){if(!gpSees(e,R))continue;const d=gpFar(e)*(1+.5*abs(angDiff(atan2(e.y-p.y,e.x-p.x),p.face))/PI);if(d<m){m=d;b=e}}return b}
+function gpNear(R){const p=S.p,up=!!frontGun()||isA('mage');let b=null,m=1e9;for(const e of S.E){if(!gpSees(e,R))continue;const d=gpFar(e)*(e.hi&&!up?2.5:1)*(1+.5*abs(angDiff(atan2(e.y-p.y,e.x-p.x),p.face))/PI);if(d<m){m=d;b=e}}return b}
 // the one a stick points at. The one you already had wins if it is close
 function gpSoft(x,y){const p=S.p,a=atan2(y,x);let b=null,m=1e9;for(const e of S.E){if(!gpSees(e,220))continue;const d=gpFar(e),q=abs(angDiff(atan2(e.y-p.y,e.x-p.x),a));if(q>max(.3,atan2(FOES[e.k].r+7,max(12,d))))continue;const n=q*120+d*.35-(e===softE?14:0);if(n<m){m=n;b=e}}return b}
 function gpLock(){if(lockE)lockE=null;else{lockE=softE||gpNear(240);lockT=0}snd('blip',lockE?620:380)}
 function gpNext(d){const l=S.E.filter(e=>gpSees(e,240)).sort((a,b)=>a.x-b.x),i=l.indexOf(lockE);if(!l.length)return;lockE=i<0?gpNear(240):l[(i+d+l.length)%l.length];lockT=0;snd('blip',620)}
 // the middle of a machine as it is drawn, and the parts of it you can go for
-const gpMid=e=>{const f=FOES[e.k],o=mechOf(e);if(!o)return[e.x,e.y-10];if(man(e))return[e.x,e.y+f.r+sinkOf(e)-liftOf(e)-o.ll-o.th*.55];const[,t,b]=beastBox(e);return[e.x,e.y+(t+b)/2]};
+const gpMid=e=>{if(e.box)return[clamp(S.p.x,e.x-(FOES[e.k].foot?.[0]||0),e.x+(FOES[e.k].foot?.[0]||0)),e.y+(e.box[1]+e.box[2])/2];const f=FOES[e.k],o=mechOf(e);if(!o)return[e.x,e.y-10];if(man(e))return[e.x,e.y+f.r+sinkOf(e)-liftOf(e)-o.ll-o.th*.55];const[,t,b]=beastBox(e);return[e.x,e.y+(t+b)/2]};
 const gpSpots=e=>!LIMBS(e)?[]:(FOES[e.k].boss?nextOff(e):['H','L','R','l','r'].filter(s=>!lost(e,s))).map(s=>{if(s==='H'){const h=headBox(e);return[s,h.x,h.y]}const[x,y]=stump(e,s);return[s,x,y+(!man(e)?4:slotOf(s)==='leg'?mechOf(e).ll*.45:1)]});
+// on one piece of a giant: the next one that way
+function gpSide(e,rx,ry,rm){const[X,Y]=gpMid(e),G=ownerOf(e);let b=null,m=-1e9;if(G)for(const q of partsOf(G)){if(q===e||!canLock(q))continue;const[x,y]=gpMid(q),d=hypot(x-X,y-Y)||1,k=((x-X)*rx+(y-Y)*ry)/d/rm,n=k*120-d*.4;if(k>.6&&n>m){m=n;b=q}}return b}
 function gpAim(dt){const p=S.p,[rx,ry,rm]=gpR,R=lockE&&gpFar(lockE);gpMark=null;
- if(lockE&&(!canLock(lockE)||R>290)){lockE=lockE.dead||!mean(lockE)?gpNear(170):null;lockT=0}if(lockE){if(R<40||sees(p,lockE))lockT=0;else if((lockT+=dt)>1.4)lockE=null}
+ if(lockE&&(!canLock(lockE)||R>290)){lockE=lockE.dead||!aimable(lockE)?gpNear(170):null;lockT=0}if(lockE){if(R<40||sees(p,lockE))lockT=0;else if((lockT+=dt)>1.4)lockE=null}
+ if(rm<.35)gpFlick=false;else if(lockE&&FOES[lockE.k].piece&&rm>.7&&!gpFlick){gpFlick=true;const q=gpSide(lockE,rx,ry,rm);if(q){lockE=q;lockT=0;snd('blip',620)}}
  softE=!lockE&&rm>.3?gpSoft(rx,ry):null;const e=lockE||softE;let x,y;lockS='';
  if(e){[x,y]=gpMid(e);if(lockE&&rm>.45){let m=.35;const[X,Y]=[x,y],k=man(e)?ry<-.64*rm?'H':ry>.64*rm?'leg':'arm':''; // up = the head, down = a leg, to a side = that arm
    for(const[s,a,b]of gpSpots(e)){let n=((a-X)*rx+(b-Y)*ry)/(hypot(a-X,b-Y)||1)/rm;if(n>.1&&k&&(s==='H'?s:slotOf(s))===k)n+=2;if(n>m){m=n;lockS=s;x=a;y=b}}}gpMark={e,x,y,s:lockS}}
  else if(rm>.3){const a=atan2(ry,rx),d=46+54*rm;x=p.x+cos(a)*d;y=p.y+sin(a)*d-AIMZ;if(solid(floor(x/T),floor(y/T))&&solid(floor(x/T),floor((y+AIMZ)/T)))y+=AIMZ;gpMark={x,y}}
  aim.on=gpMark?1:0;if(gpMark){aim.x=x-cam.x;aim.y=y-cam.y;aim.t=performance.now()}}
 // a small mark on what you aim at. A head gets its corners anyway
-function drawMark(){const m=gpMark;if(!gpOn||!m||m.s==='H'&&m.e.st!=='idle'||m.e&&!mean(m.e))return;const x=round(m.x),y=round(m.y),c=m.e&&m.e===lockE?'#ffb066':'#f3e7c4';
+function drawMark(){const m=gpMark;if(!gpOn||!m||m.s==='H'&&m.e.st!=='idle'||m.e&&!aimable(m.e))return;const x=round(m.x),y=round(m.y),c=m.e&&m.e===lockE?'#ffb066':'#f3e7c4';
  if(m.e&&m.e===lockE){box(INK,x-1,y-3,3,7);box(INK,x-2,y-2,5,5);box(INK,x-3,y-1,7,3);box(c,x-1,y-1,3,3);box(c,x,y-2,1,5);box(c,x-2,y,5,1)}
  else if(m.e){box(INK,x-1,y-2,3,5);box(INK,x-2,y-1,5,3);box(c,x,y-1,1,3);box(c,x-1,y,3,1)}
  else for(const[i,j]of[[0,-3],[0,3],[-3,0],[3,0]]){box(INK,x+i-1,y+j-1,3,3);box(c,x+i,y+j,1,1)}}

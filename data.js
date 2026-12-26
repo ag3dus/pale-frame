@@ -13,7 +13,7 @@ const ZONES=[
  {name:'Relay Yards',job:'The quiet end of the line. Nobody has swept the ash out in years.',amb:'#10151a',dark:.52,
   floor:['#4f5049','#53544c','#4a4b45'],joint:'#37382f',hi:'#5f6057',ground:['#45443b','#4c4a40','#3c3b33'],
   rock:['#6a675a','#817d6d','#434137'],panel:['#8f8d80','#a8a595','#55544a','#77756a'],accent:'#8f6d33',
-  foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2,hound:2,headsman:1,shade:1},boss:'foreman'},
+  foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2,hound:2,headsman:1,shade:1},boss:'foreman',giant:'gantry'},
  {name:'Generator Halls',job:'Where the power is made. Half the roof is down and it is still spinning.',amb:'#0f0b09',dark:.68,
   floor:['#50473d','#554b40','#4a4239'],joint:'#352e26',hi:'#61574a',ground:['#463c32','#4e4338','#3b332a'],
   rock:['#6e5c4a','#85705a','#42372c'],panel:['#87796a','#a0917f','#4d443a','#6f6457'],accent:'#96622f',
@@ -45,7 +45,10 @@ const FOES={
  mule:{name:'Mule',hp:64,dmg:17,spd:25,r:8,mass:3.2,xp:24,sight:190},
  foreman:{name:'Foreman 09',hp:620,dmg:19,spd:42,r:12,mass:30,xp:170,boss:1,line:'It was built to clear old walls. Nobody told it which ones were old.'},
  governor:{name:'The Governor',hp:760,dmg:11,spd:26,r:13,mass:30,xp:240,boss:1,fly:1,line:'It keeps the generators in step. You are a load it did not schedule.'},
- deepwell:{name:'Deepwell',hp:1080,dmg:11,spd:36,r:13,mass:40,xp:340,boss:1,line:'The drill that dug this place. It never got the order to stop.'}};
+ deepwell:{name:'Deepwell',hp:1080,dmg:11,spd:36,r:13,mass:40,xp:340,boss:1,line:'The drill that dug this place. It never got the order to stop.'},
+ // giants: what comes after the boss of a stage. The machine itself can't be hit, only its sections (piece). foot = half the floor a wide one covers. See giant.js
+ gantry:{name:'Gantry Two',hp:2100,dmg:17,spd:30,r:20,mass:99,xp:260,boss:1,giant:1,line:'Two sets of controls in the cab. Both seats are worn.'},
+ gleg:{name:'Leg',hp:1,dmg:0,spd:0,r:11,mass:99,xp:0,boss:1,piece:1},gcab:{name:'Cab',hp:1,dmg:0,spd:0,r:16,mass:99,xp:0,boss:1,piece:1,foot:[8,2]},ggun:{name:'Gun',hp:1,dmg:0,spd:0,r:10,mass:99,xp:0,boss:1,piece:1},ghull:{name:'Hull',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[42,8]}};
 const POUNCE={v:300,t:.34}; // how fast a Hound comes at you, and for how long
 const ELITE={fast:{name:'Overclocked',col:'#c97a35'},plated:{name:'Plated',col:'#8fa9ad'},volatile:{name:'Volatile',col:'#b5432f'}};
 
@@ -149,7 +152,8 @@ const AFFIX={dmg:['damage',6,14],crit:['critical chance',3,7],hp:['health',6,14]
 const UNIQ={
  foreman:{slot:'weapon',type:'hammer',name:"Foreman's Maul",uniq:'shrapnel',text:'Blocks you break throw shrapnel into nearby machines.'},
  governor:{slot:'boiler',name:'Governor Core',uniq:'refund',text:'Every kill returns 12 energy.'},
- deepwell:{slot:'module',name:'Arc Trail',uniq:'whiteout',text:'Dashing leaves live arcs behind you.'}};
+ deepwell:{slot:'module',name:'Arc Trail',uniq:'whiteout',text:'Dashing leaves live arcs behind you.'},
+ gantry:{slot:'plating',name:'Counterweight',uniq:'quake',text:'Slams and power attacks shake the floor and hurt everything around you.'}};
 
 // cls = the class it belongs to. Anyone can carry one skill of another class in slot 5
 const pc_=k=>round(k*100)+'%';
@@ -319,6 +323,8 @@ const RADIO={
  0:'Oda here. The Yards went quiet nine days ago and the machines kept working. Throw the three breakers to unlock the yellow bulkhead.',
  1:'Generator Halls. Governor is still up, and it is still governing. Mind the shields. They drop when the machine swings, and one heavy hit knocks them aside.',
  2:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',
+ gantry:'That was only the foreman. The thing it was foreman of has just started walking. Go for the legs.',
+ core:'It is down and it is open. Whatever is lit up in there, take it out by hand. Then come home.',
  pipe:'Live cables run in the walls. Cut one and stand by it: your battery fills, and they fry.',
  rip:'They bleed. Nobody signed off on that. If one is hurt or stunned, get your hands on it and pull. Arms still work after.',
  fist:'Bare hands, then. Click as each hit lands and the next one flows out of it. Left hand, right hand, your call.',

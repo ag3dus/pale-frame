@@ -151,8 +151,8 @@ const square=(d,w)=>{const k=d[0]*w[0]+d[1]*w[1]+d[2]*w[2],v=w.map((c,i)=>c-k*d[
 function edgeAt(p,A,st,t){const o=MECH.hero,Q=keyAt(D.arms[0].w.kind==='gun'?swingOf(p,A):swingOf(p,D.arms[0]),t),q=A.i?otherAt(st,A.i,t):Q,V=viewMe(quad(p.face,heroQ),Q.spin),z=skel('hero',V.dir,bodyCode({b:[Q.tw,Q.ln,Q.cr],ft:Q.ft},V,false)),[G_,N_]=A.w.built?stiffArm(V,Q.tw,o.W/RS,A.i,q.g,q.d):[q.g,q.d],d=see3(V,N_,1),h=see3(V,G_),e=see3(V,q.e,1);
  return[p.x+z.U*(V.dir===2?V.m:1)+h[0],p.y+10-z.h+z.top+h[1],atan2(d[1],d[0]),(TIP[A.type]||26)*clamp(hypot(d[0],d[1]),.22,1),A.w.scy?e:null]}
 // the body of a machine as it stands on the screen: half its width, its top and its feet
-const bodyBox=e=>{if(!man(e))return beastBox(e);const f=FOES[e.k],o=mechOf(e),z=f.fly?f.boss?10:15:0;return[max(5.5,o.W*.8),f.r-6-o.ll-o.th-o.hh+sinkOf(e)-z,f.r-1-z]};
-function cutsThrough(p,A,st,e,a,b){const[w,y0,y1]=bodyBox(e);if(hypot(e.x-p.x,e.y-p.y)>75)return false;for(let t=b;;t=max(a,t-.03)){const[x,y,A_,L,B]=edgeAt(p,A,st,t);const at_=(X,Y)=>abs(X-e.x)<w&&Y-e.y>y0&&Y-e.y<y1;for(let l=5;l<=L;l+=3)if(at_(x+cos(A_)*l,y+sin(A_)*l))return true;if(B)for(let l=3;l<=SCY[A.type].L;l+=3)if(at_(x+cos(A_)*L+B[0]*l,y+sin(A_)*L+B[1]*l))return true;if(t<=a)return false}}
+const bodyBox=e=>{if(e.box)return e.box;if(!man(e))return beastBox(e);const f=FOES[e.k],o=mechOf(e),z=f.fly?f.boss?10:15:0;return[max(5.5,o.W*.8),f.r-6-o.ll-o.th-o.hh+sinkOf(e)-z,f.r-1-z]};
+function cutsThrough(p,A,st,e,a,b){const[w,y0,y1]=bodyBox(e);if(gapTo(e,p)>75)return false;for(let t=b;;t=max(a,t-.03)){const[x,y,A_,L,B]=edgeAt(p,A,st,t);const at_=(X,Y)=>abs(X-e.x)<w&&Y-e.y>y0&&Y-e.y<y1;for(let l=5;l<=L;l+=3)if(at_(x+cos(A_)*l,y+sin(A_)*l))return true;if(B)for(let l=3;l<=SCY[A.type].L;l+=3)if(at_(x+cos(A_)*L+B[0]*l,y+sin(A_)*L+B[1]*l))return true;if(t<=a)return false}}
 const second=()=>D.arms.find(A=>A.i===1); // the weapon in your other hand, if it holds one
 const stowed=i=>!(armState(i).act>0)&&!(i===1&&second()); // is that hand free to help the main one?
 const risen=(w,u)=>ease((u-w.hit)*w.swing,-.006,.045); // how far the recoil has built up. It starts as the round leaves

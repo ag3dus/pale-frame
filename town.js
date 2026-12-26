@@ -101,7 +101,7 @@ const won=t=>Object.keys(t.beat).length;
 // everything that has happened, in one place. It is part of the save
 const tale=()=>S.story||(S.story={beat:{},slain:{},q:{},said:{},tags:[],given:0,cores:0,got:{},played:0,visits:0});
 function buildTown(){S.zone=TOWN;const M=mapKit();layTown(M);const{t,fl,rooms}=M,at_=(u,v)=>({x:(TX0+u)*T,y:(TY0+v)*T});
- Object.assign(S,{t,fl,hp:t.map(q=>q?Infinity:0),seen:Array(W*H).fill(0),rooms,E:[[3.6,20],[3.6,23.2]].map(([u,v])=>({...foe('post',at_(u,v).x,at_(u,v).y,1,0,''),dir:0})),props:[{k:'depot',quiet:1,...at_(11,6.4)},{k:'ride',...at_(6.3,9)}],items:[],gate:0,valves:0,boss:0,tries:0,cleared:0,arena:[],said:{},st:M.st,lm:M.lm,train:null,falls:[],live:null,jobs:[]});
+ Object.assign(S,{t,fl,hp:t.map(q=>q?Infinity:0),seen:Array(W*H).fill(0),rooms,E:[[3.6,20],[3.6,23.2]].map(([u,v])=>({...foe('post',at_(u,v).x,at_(u,v).y,1,0,''),dir:0})),props:[{k:'depot',quiet:1,...at_(11,6.4)},{k:'ride',...at_(6.3,9)}],items:[],gate:0,valves:0,boss:0,tries:0,trg:0,gw:0,cleared:0,arena:[],said:{},st:M.st,lm:M.lm,train:null,falls:[],live:null,jobs:[]});
  for(let v=0;v<27;v++)for(let u=0;u<46;u++)S.seen[(TY0+v)*W+TX0+u]=1;
  const p=S.p;Object.assign(p,at_(4,7.2));for(const k of['shots','clouds','marks','booms','jets'])S[k]=[];classOff()}
 
@@ -159,7 +159,7 @@ function reflect(x,y){const p=S.p,dx=p.x-x,dy=p.y-y;if(!glass||glassOf!==headOn|
 
 // ---- coming and going ----
 // what a stage is made of: put away while you are on the Landing, so you come back to the same holes in the same walls
-const STAGE=['zone','t','fl','hp','seen','rooms','E','props','items','gate','valves','boss','tries','cleared','arena','door','dgo','shop','said','st','lm','train','falls','live','jobs','hid'];
+const STAGE=['zone','t','fl','hp','seen','rooms','E','props','items','gate','valves','boss','tries','trg','gw','cleared','arena','door','dgo','shop','said','st','lm','train','falls','live','jobs','hid'];
 const inPen=p=>{const x=p.x/T-TX0,y=p.y/T-TY0;return x>2&&x<12&&y>18&&y<25};
 // weapons stay down past the line
 const truce=()=>S.zone===TOWN&&!inPen(S.p);

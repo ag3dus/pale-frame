@@ -26,14 +26,14 @@ function caught(x,y,e,kind){const p=S.p,a=atan2(y-p.y,x-p.x),n=impDue(kind)?2:ki
  fx.stop([.06,.12,.21][n]);if(n===2){fx.slow(kind==='break'?.6:.4);if(!still)impact={x:X,y:Y,a,e,t:0,im:null}}
  fx.punch([.02,.045,.1][n]);fx.kick(a+PI,[2,5,8][n]);if(n)fx.shake([0,3,7][n]);snd(['ping','parry','clash'][n]);return n}
 // a blow met by the guard
-function parryBlow(e){const p=S.p,f=FOES[e.k],a=atan2(e.y-p.y,e.x-p.x);e.rs=sideOn(e);const n=caught(e.x,e.y,e,f.boss&&(e.pos||0)+1>=PARRY.boss?'break':'blow'),v=f.boss?45:170/f.mass;e.vx+=cos(a)*v;e.vy+=sin(a)*v;e.hitT=0;e.cq=0;e.gl=0;e.rk=PARRY.reel;if(!f.boss)move(e,cos(a)*4,sin(a)*4,f.r,f.fly);move(p,-cos(a)*2,-sin(a)*2,4.5);
+function parryBlow(e){if(FOES[e.k].giant){const[x,y]=e.at_||[e.x,e.y];caught(x,y,e,(e.pos||0)+1>=PARRY.boss?'break':'blow');e.gl=0;GIANTS[e.k].parried(e);return}const p=S.p,f=FOES[e.k],a=atan2(e.y-p.y,e.x-p.x);e.rs=sideOn(e);const n=caught(e.x,e.y,e,f.boss&&(e.pos||0)+1>=PARRY.boss?'break':'blow'),v=f.boss?45:170/f.mass;e.vx+=cos(a)*v;e.vy+=sin(a)*v;e.hitT=0;e.cq=0;e.gl=0;e.rk=PARRY.reel;if(!f.boss)move(e,cos(a)*4,sin(a)*4,f.r,f.fly);move(p,-cos(a)*2,-sin(a)*2,4.5);
  if(!f.boss){e.stun=D.open/(e.el?1.5:1);e.op=e.stun+.3;e.st='walk';e.wait=max(e.wait,.7);fx.num(e.x,min(e.y,p.y)-38,'Parried','#e9e6d8');return}
  e.lock=0;e.aimed=0;e.n=0;e.pos=(e.pos||0)+1;if(e.pos>=PARRY.boss){e.pos=0;e.st='daze';e.tm=PARRY.daze;e.op=PARRY.daze;fx.shake(8);snd('growl');toast(f.name+' is off balance. Get in there','boss')}
  else{e.st='rest';e.tm=1.2;e.op=1;fx.num(e.x,e.y-52,`Parry ${e.pos} of ${PARRY.boss}`,'#e9e6d8')}}
 // a round met by the guard flies back at whoever is nearest its line
 function parryShot(s){const p=S.p;if(!parryOpen()||!facingIt(s.x-s.vx*.05,s.y-s.vy*.05))return false;const back=atan2(-s.vy,-s.vx);let a=back,m=.6,boss=0;
- for(const e of S.E){if(!mean(e)||e.st==='idle')continue;const t=atan2(e.y-p.y,e.x-p.x),q=abs(angDiff(t,back));if(q<m&&hypot(e.x-p.x,e.y-p.y)<280){m=q;a=t;boss=FOES[e.k].boss}}
- const at_=S.E.find(e=>!e.dead&&!FOES[e.k].boss&&abs(angDiff(atan2(e.y-p.y,e.x-p.x),a))<.01&&hypot(e.x-p.x,e.y-p.y)<150);caught(p.x+cos(back)*20,p.y+sin(back)*20,at_,'shot');Object.assign(s,{x:p.x+cos(a)*11,y:p.y+sin(a)*11,vx:cos(a)*330,vy:sin(a)*330,foe:0,life:1,d:D.dmg*(p.pow||1)*(boss?PARRY.shotBoss:PARRY.shot),kb:90,tear:.9,b:.5,pc:0,ghost:0,ty:'rifle',id:++shotId});return true}
+ let up=null;for(const e of S.E){if(!aimable(e)||e.st==='idle')continue;const t=atan2(e.y-p.y,e.x-p.x),q=abs(angDiff(t,back));if(q<m&&hypot(e.x-p.x,e.y-p.y)<280){m=q;a=t;boss=FOES[e.k].boss;up=e.box?e:null}}
+ const at_=S.E.find(e=>!e.dead&&!FOES[e.k].boss&&abs(angDiff(atan2(e.y-p.y,e.x-p.x),a))<.01&&hypot(e.x-p.x,e.y-p.y)<150);caught(p.x+cos(back)*20,p.y+sin(back)*20,at_,'shot');Object.assign(s,{x:p.x+cos(a)*11,y:p.y+sin(a)*11,vx:cos(a)*330,vy:sin(a)*330,foe:0,life:1,d:D.dmg*(p.pow||1)*(boss?PARRY.shotBoss:PARRY.shot),kb:90,tear:.9,b:.5,pc:0,ghost:0,ty:'rifle',id:++shotId});if(up)lockShot(s,{e:up,part:null,z:-(up.box[1]+up.box[2])/2,tx:up.x});else s.D=0;return true}
 
 // ---- warnings: every attack gives the same star, the same time before it lands. Pale = you can parry it. Red = get out of the way ----
 // which hand it swings with next: 0 right, 1 left, -1 when there is no blade left to swing
@@ -69,8 +69,9 @@ function headBox(e){const o=mechOf(e),f=FOES[e.k],h=rigOf.get(e)?.head,Y=e.y+f.r
 const onHead=(e,pad=2.5)=>{const b=headBox(e);return abs(aim.x+cam.x-b.x)<b.w/2+pad&&abs(aim.y+cam.y-b.y)<b.h/2+pad};
 const headAimed=e=>LIMBS(e)&&!lost(e,'H')&&(gpOn?lockE===e&&lockS==='H':!!aim.on&&!TOUCH&&onHead(e));
 // what the cursor is on: the machine, the part of it, and how high off the floor that spot is. You turn to that machine and your shots climb to exactly there
-function aimLock(){if(gpOn){const m=gpMark;return m?.e&&mean(m.e)?{e:m.e,head:m.s==='H',part:m.s||null,z:max(2,m.e.y-m.y)}:null}if(!aim.on||TOUCH)return null;const x=aim.x+cam.x,y=aim.y+cam.y;let b=null;
- for(const e of S.E){if(!mean(e)||abs(e.x-x)>44||y>e.y+30||y<e.y-120||!shown(e))continue;const f=FOES[e.k],o=mechOf(e),up=e.y+f.r+(o?sinkOf(e):0)-y-(f.fly?f.boss?10:15:0),head=headAimed(e);
+function aimLock(){if(gpOn){const m=gpMark;return m?.e&&aimable(m.e)?{e:m.e,head:m.s==='H',part:m.s||null,z:max(2,m.e.y-m.y),...(FOES[m.e.k].piece?{tx:m.x}:{})}:null}if(!aim.on||TOUCH)return null;const x=aim.x+cam.x,y=aim.y+cam.y;let b=null;
+ for(const e of S.E){if(FOES[e.k].piece){const q=e.box,n=PIECE[e.k]||0;if(aimable(e)&&abs(e.x-x)<q[0]+2&&y>e.y+q[1]-2&&y<e.y+q[2]+2&&(!b||n>(b.n||0)||n===b.n&&e.y>b.e.y))b={e,n,head:false,part:null,z:max(2,e.y-y),tx:clamp(x,e.x-q[0]+3,e.x+q[0]-3)};continue}
+  if(!mean(e)||abs(e.x-x)>44||y>e.y+30||y<e.y-120||!shown(e)||b?.n)continue;const f=FOES[e.k],o=mechOf(e),up=e.y+f.r+(o?sinkOf(e):0)-y-(f.fly?f.boss?10:15:0),head=headAimed(e);
   if(!head){if(man(e)){if(!(abs(e.x-x)<o.W+5&&up>-4&&up<o.ll+o.th+o.hh+8))continue}else{const[w,t,b_]=beastBox(e);if(abs(e.x-x)>w+3||y<e.y+t-3||y>e.y+b_+3)continue}}if(!b||head>b.head||head===b.head&&e.y>b.e.y)b={e,head,part:head?'H':LIMBS(e)?aimedPart(e):null,z:max(2,e.y-y)}}return b}
 // where a machine will be by the time a round of yours gets there. going = machine -> [x, y, how fast it moves in x, in y]
 const going=new WeakMap;
@@ -78,10 +79,10 @@ function pacing(dt){const k=min(1,dt*8);for(const e of S.E){const q=going.get(e)
 function meetAt(e,x,y,v){const q=going.get(e);if(!q||!v)return[e.x,e.y];const t=min(.5,hypot(e.x-x,e.y-y)/v),k=t*min(1,90/(hypot(q[2],q[3])||1));return[e.x+q[2]*k,e.y+q[3]*k]}
 const frontGun=()=>D.arms.find(A=>A.i<2&&A.w.kind==='gun');
 const locks=new WeakMap; // shot -> what it was aimed at
-function lockShot(s,L,one){locks.set(s,L);s.z1=L.z;s.D=max(20,hypot(L.e.x-s.x,L.e.y-s.y));s.n=0;s.z=GUNZ;s.one=one}
+function lockShot(s,L,one){locks.set(s,L);s.z1=L.z;s.D=max(20,hypot((L.tx??L.e.x)-s.x,L.e.y-s.y));s.n=0;s.z=GUNZ;s.one=one}
 // a round on its way: it climbs or dips to the height of the spot, and a single round leans a hair after a machine that changes its mind
 function fly(s,dt){if(!s.D)return;const L=locks.get(s),v=hypot(s.vx,s.vy),up=s.n<s.D;s.n+=v*dt;s.z=mix(GUNZ,s.z1,min(1,s.n/s.D));s.vz=up?(s.z1-GUNZ)/s.D*v:0;
- if(up&&s.one&&L&&!L.e.dead){const m=meetAt(L.e,s.x,s.y,v),w=angDiff(atan2(m[1]-s.y,m[0]-s.x),atan2(s.vy,s.vx));if(abs(w)<.5){const q=clamp(w,-.5*dt,.5*dt),c=cos(q),n=sin(q);[s.vx,s.vy]=[s.vx*c-s.vy*n,s.vx*n+s.vy*c]}}}
+ if(up&&s.one&&L&&L.tx===undefined&&!L.e.dead){const m=meetAt(L.e,s.x,s.y,v),w=angDiff(atan2(m[1]-s.y,m[0]-s.x),atan2(s.vy,s.vx));if(abs(w)<.5){const q=clamp(w,-.5*dt,.5*dt),c=cos(q),n=sin(q);[s.vx,s.vy]=[s.vx*c-s.vy*n,s.vx*n+s.vy*c]}}}
 // what this hit landed on: {m: multiplier, tag}. No cursor to aim with: the heavy third swing goes for the head
 function spotOf(e,o){if(!LIMBS(e)||o.env||o.blast||o.quiet||!o.from)return null;const boss=FOES[e.k].boss;
  const at_=o.part!==undefined; // a round knows what it was aimed at. A blade goes where the cursor is

@@ -110,6 +110,18 @@ Bosses can be taken apart as well. At four points in the fight a boss is torn op
 
 Most arms end in a hand that can hold any weapon. Four of them end in a weapon instead: the Butcher Arm (a blade), the Gunner Arm (a gun), the Deepwell's Arm (a drill) and the Governor's Arm (a triple barrel). The first pair of arms replaces your own, and there is room for two more on your back. The Outrigger, a backpack with a yoke, carries that second pair out at your sides and makes it hit harder. The Foreman leaves the first one, and the depot sells one to anyone without.
 
+### Giants
+
+When the boss of the first stage falls, something much larger walks in. Gantry Two is a freight crane on four legs that fills a good part of the screen, and it is fought piece by piece:
+
+- Every section has its own health: four legs, two shoulder guns, the head and the hull. Damage to a section also comes off the one bar at the top, which lists how whole each section is.
+- The corners around a section show what is being aimed at. They turn orange while that section is open and hits count for more: the head while it hangs low, and a leg that is still stuck in the floor after a stomp.
+- A leg that is destroyed comes off and brings the whole machine down for a few seconds. With two legs left it crawls, with none it throws itself across the hall, so each fight changes with the order in which it is taken apart.
+- Stomps send a shock across the floor that has to be dodged. The swinging hook and the bite can be parried, and three parries knock it off balance.
+- At zero health the chest falls open. Pressing E at the core ends the fight.
+
+After a defeat the giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
+
 ### Sizes
 
 Machines come light, standard and heavy, and so do their parts. Light parts shrink you and heavy ones build you up, a little with every part you wear. A bigger rig has more health and moves a little slower.
@@ -195,6 +207,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
 | `maim.js` | What a boss does once its arms and legs are off |
+| `giant.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `town.js`, `folk.js`, `lore.js` | The Landing, the people on it with their quests, and every word they say |
 | `class.js` | The six classes: their rules, their skills, and the class page |
 | `rivals.js` | The five machines that match the classes |

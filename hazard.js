@@ -4,7 +4,7 @@ const TRAIN={every:[30,44],warn:3.4,v:520,you:.45,foe:.7,half:15},LAVA={you:.22,
  TALL={mast:{h:48,w:26,t:.7,r:8,you:.2,foe:.4},pylon:{h:108,w:44,t:1.05,r:13,you:.38,foe:.75}};
 const onFloor=e=>!FOES[e.k].fly&&e.st!=='under'&&e.st!=='leap'&&e.st!=='pounce',tileOf=o=>floor(o.y/T)*W+floor(o.x/T);
 function hazardStep(dt){const p=S.p;if(S.live&&(S.live.t-=dt)<=0)S.live=null;trainStep(dt);doorStep(dt);
- for(const e of S.E)if(!e.dead&&onFloor(e)&&hypot(e.x-p.x,e.y-p.y)<330)groundStep(e,dt,0);if(!p.over&&!(p.jump>0))groundStep(p,dt,1);
+ for(const e of S.E)if(!e.dead&&!FOES[e.k].giant&&!FOES[e.k].piece&&onFloor(e)&&hypot(e.x-p.x,e.y-p.y)<330)groundStep(e,dt,0);if(!p.over&&!(p.jump>0))groundStep(p,dt,1);
  if(S.falls?.length)S.falls=S.falls.filter(f=>fallStep(f,dt))}
 // what the thing is standing on, and what that does to it
 function groundStep(o,dt,me){const n=tileOf(o),f=S.fl[n],r=me?4.5:FOES[o.k].r;
@@ -43,7 +43,7 @@ function drawTrain(G,which,ox=0,oy=0){const R=S.train;if(!R?.on)return;const q=t
 // k = what fell, a = which way. The strip on the floor shows where it will land
 function bringDown(s,x,y){const b=BUILT[s.k],cx=(s.x+b.w/2)*T,cy=(s.y+b.h)*T-5;s.gone=1;(S.falls=S.falls||[]).push({k:s.k,x:cx,y:cy,a:atan2(cy-y,cx-x),t:0});snd('creak');for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++)if(at(s.x+i,s.y+j)>0)hurtTile(s.x+i,s.y+j,99)}
 function fallStep(f,dt){const K=TALL[f.k],p=S.p;if((f.t+=dt)<K.t)return true;const c=cos(f.a),s=sin(f.a),hit=(o,r)=>{const u=clamp((o.x-f.x)*c+(o.y-f.y)*s,0,K.h);return hypot(o.x-f.x-c*u,o.y-f.y-s*u)<K.r+r};
- for(const e of S.E)if(!e.dead&&!FOES[e.k].fly&&e.st!=='under'&&hit(e,FOES[e.k].r))hurtFoe(e,FOES[e.k].boss?e.mx*.05:e.mx*K.foe,{from:{x:f.x,y:f.y},env:1,heavy:1,stun:1.4,tear:.75});
+ for(const e of S.E)if(!e.dead&&!FOES[e.k].fly&&!FOES[e.k].giant&&!FOES[e.k].piece&&e.st!=='under'&&hit(e,FOES[e.k].r))hurtFoe(e,FOES[e.k].boss?e.mx*.05:e.mx*K.foe,{from:{x:f.x,y:f.y},env:1,heavy:1,stun:1.4,tear:.75});
  if(!p.over&&hit(p,3))hurtHero(D.hp*K.you,f.x,f.y,0,0,1);for(let d=14;d<K.h;d+=10){circleTiles(f.x+c*d,f.y+s*d,K.r-3,2.5,1);fx.dust(f.x+c*d,f.y+s*d,3)}
  fx.shake(f.k==='pylon'?8:4);snd('boom');snd('crash');shatter(f);fx.sparks(f.x+c*K.h,f.y+s*K.h,f.a,12);
  if(f.k==='pylon'){S.jets.push({x:f.x+c*K.h*.85,y:f.y+s*K.h*.85,t:7});electrify(floor((f.x+c*K.h*.85)/T),floor((f.y+s*K.h*.85)/T))}return false}

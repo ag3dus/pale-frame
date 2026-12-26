@@ -7,7 +7,7 @@ addEventListener('error',e=>e.message&&dbgErr(e.message,e.error?.stack));addEven
 const DTOG={god:"Can't be hurt",free:'Endless stamina, energy and ammo',kill:'One hit kills',freeze:'Freeze the machines',boxes:'Show hitboxes and states',see:'No darkness or fog',imp:'Impact frames on every parry'};
 function dbgToggle(on=!dbg.on){if(on&&!S)return;dbg.on=on?1:0;if(on){if(!S.cheat)try{localStorage.setItem(DSAVE,JSON.stringify(S))}catch{}dbgBuild()}else Object.assign(dbg,{god:0,free:0,kill:0,freeze:0,boxes:0,see:0,imp:0,speed:1});$('dbg').classList.toggle('on',!!on);document.body.classList.toggle('dbg',!!on)}
 const dbgOpts=(l,f)=>l.map(k=>`<option value="${k}">${f(k)}</option>`).join('');
-function dbgBuild(){const foes=Object.keys(FOES).filter(k=>!FOES[k].post),gear=[...Object.keys(WEAPONS).filter(k=>k!=='claw'&&k!=='fist'&&!WEAPONS[k].built).map(k=>'weapon:'+k),'back:outrigger',...Object.keys(PARTS).flatMap(s=>Object.keys(PARTS[s]).map(k=>s+':'+k))];
+function dbgBuild(){const foes=Object.keys(FOES).filter(k=>!FOES[k].post&&!FOES[k].piece),gear=[...Object.keys(WEAPONS).filter(k=>k!=='claw'&&k!=='fist'&&!WEAPONS[k].built).map(k=>'weapon:'+k),'back:outrigger',...Object.keys(PARTS).flatMap(s=>Object.keys(PARTS[s]).map(k=>s+':'+k))];
  $('dbg').innerHTML=`<header><b>Debug</b><span id="dst"></span><button data-d="fold" aria-label="Fold the debug panel">Fold</button><button data-d="off" aria-label="Turn debug mode off">Off</button></header>
  <pre id="dinf"></pre>
  <div class="dt">${Object.entries(DTOG).map(([k,v])=>`<label><input type="checkbox" data-t="${k}" ${dbg[k]?'checked':''}>${v}</label>`).join('')}</div>
@@ -25,7 +25,7 @@ function dbgList(){const n=dbg.errs.reduce((a,e)=>a+e.n,0);if($('derr'))$('derr'
 // somewhere clear near the hero to put things
 function dbgSpot(R){const p=S.p;for(let k=0;k<40;k++){const a=p.face+(k%2?1:-1)*ceil(k/2)*.35,d=R+k%5*8,x=p.x+cos(a)*d,y=p.y+sin(a)*d;if(!blocked(x,y,7)&&ray(p.x,p.y,a,d)===null)return{x,y}}return{x:p.x+20,y:p.y}}
 function dbgDo(k){const p=S.p;if(k==='off')return dbgToggle(false);if(k==='fold'){$('dbg').classList.toggle('fold');return}if(!['report','undo','map'].includes(k)){if(p.over)return;S.cheat=1}
- if(k==='spawn'){const q=$('dfoe').value,m=dbgSpot(FOES[q].boss?80:60);if(FOES[q].boss){if(S.boss===1||S.cleared)return dbgSay('One boss at a time, and only before the lift is open');return dbgBoss(q)}const e=foe(q,m.x,m.y,p.lvl);e.st='walk';e.wait=1;S.E.push(e);fx.puff(m.x,m.y,5)}
+ if(k==='spawn'){const q=$('dfoe').value,m=dbgSpot(FOES[q].boss?80:60);if(FOES[q].boss){if(S.boss===1||S.boss===3||S.cleared)return dbgSay('One boss at a time, and only before the lift is open');return dbgBoss(q)}const e=foe(q,m.x,m.y,p.lvl);e.st='walk';e.wait=1;S.E.push(e);fx.puff(m.x,m.y,5)}
  if(k==='give'){const[s,q]=$('dgear').value.split(':');if(p.inv.length>=INV)return dbgSay('Your pack is full');let it;if(s==='weapon'){it={id:++S.id,slot:'weapon',type:q,rar:2,lvl:p.lvl,name:WEAPONS[q].name,aff:[]};finish(it,2)}else if(s==='back')it=mkYoke(p.lvl,2);else it=mkPart(s,q,p.lvl,2);p.inv.push(it);dbgSay(it.name+' is in your pack')}
  if(k==='zone'){const z=+$('dzone').value;if(z===TOWN){if(S.zone!==TOWN)toTown(S.boss!==1&&!S.cleared)}else{S.away=S.next=null;S.zone=z;buildZone();stats();enterZone()}save()}
  if(k==='heal'){p.hp=D.hp;p.pr=D.pr;p.sta=D.sta;p.kits=D.kits}
@@ -35,7 +35,7 @@ function dbgDo(k){const p=S.p;if(k==='off')return dbgToggle(false);if(k==='fold'
  if(k==='map'){S.seen.fill(1);mapOld=true;fogPaint()}
  if(k==='report')dbgReport();
  if(k==='undo'){let d=null;try{d=JSON.parse(localStorage.getItem(DSAVE))}catch{}if(!d||!load(d))return dbgSay('There is no earlier save to go back to');save();dbgToggle(false);enterZone();toast('Your save from before debug mode is back','up')}}
-function dbgBoss(k){if(S.boss===1||S.cleared)return dbgSay('The boss here is already awake or scrapped');const p=S.p,c=mid(AR);S.valves=VALVES;S.gate=1;setGate(0);Object.assign(p,{x:(AR.x+4)*T+8,y:c.y,vx:0,vy:0,dash:0,jump:0});circleTiles(p.x,p.y,14,99);if(k)dbg.boss=k;cam={x:p.x-VW/2,y:p.y-VH/2}}
+function dbgBoss(k){if(S.boss===1||S.cleared)return dbgSay('The boss here is already awake or scrapped');const p=S.p,c=mid(AR);S.valves=VALVES;S.gate=1;setGate(0);Object.assign(p,{x:(AR.x+4)*T+8,y:c.y,vx:0,vy:0,dash:0,jump:0});circleTiles(p.x,p.y,14,99);if(k)dbg.boss=k;if(k&&FOES[k].giant){S.boss=3;S.gw=2.4;S.trg=0;S.dgo=1}cam={x:p.x-VW/2,y:p.y-VH/2}}
 const dbgSay=t=>{$('dmsg').textContent=t};
 function dbgReport(){const p=S.p,t=JSON.stringify({zone:S.zone,shift:S.tier,time:round(S.time),level:p.lvl,at:[round(p.x),round(p.y)],hull:[round(p.hp),D.hp],fps:round(dbg.fps),view:[VW,VH,K],gear:Object.fromEntries(Object.entries(p.eq).filter(q=>q[1]).map(([a,b])=>[a,b.type||b.from||b.slot])),machines:S.E.filter(e=>e.st!=='idle').map(e=>e.k+' '+e.st),errors:dbg.errs},null,1);
  const box_=document.createElement('textarea');box_.readOnly=true;box_.value=t;const show=()=>{$('derr').append(box_);box_.focus();box_.select();dbgSay('Copy that text and paste it to Claude')};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>dbgSay('Copied. Paste it to Claude'),show)}
@@ -50,6 +50,6 @@ function drawDebug(ox,oy,zz){if(!dbg.on||!dbg.boxes)return;const p=S.p,X=x=>((x-
  ring_(p.x,p.y,4.5,'#7dffb0');if(parryOpen()){c.strokeStyle='#fff';c.beginPath();c.moveTo(X(p.x),Y(p.y));c.arc(X(p.x),Y(p.y),22*K,p.face-PARRY.arc,p.face+PARRY.arc);c.closePath();c.stroke()}
  for(const A of D.arms)if(A.w.reach&&!A.i)ring_(p.x,p.y,A.w.reach,'#7dffb055');
  for(const s of S.shots)ring_(s.x,s.y,s.r,s.foe?'#ff6a4a':'#fff');
- for(const e of S.E){if(e.dead||hypot(e.x-p.x,e.y-p.y)>260)continue;const f=FOES[e.k];ring_(e.x,e.y,f.r,'#ffd23a');if(e.st==='wind'&&e.wu){const q=pathOf(e),s=2*PATHR*K*(1+zz);c.imageSmoothingEnabled=false;c.drawImage(q.by[0]||(q.by[0]=q.pic(0)),X(e.x-PATHR),Y(e.y-PATHR),s,s)}if(LIMBS(e)&&!lost(e,'H')){const b=headBox(e),w=b.w+5,h=b.h+5;c.strokeStyle='#f0a868';c.strokeRect(X(b.x-w/2),Y(b.y-h/2),w*K*(1+zz),h*K*(1+zz))}
+ for(const e of S.E){if(e.dead||hypot(e.x-p.x,e.y-p.y)>260)continue;const f=FOES[e.k];if(e.box){const[w,a,b]=e.box,q=K*(1+zz);c.strokeStyle=e.hi?'#7ab8ff':'#ffd23a';c.strokeRect(X(e.x-w),Y(e.y+a),w*2*q,(b-a)*q)}else ring_(e.x,e.y,f.r,'#ffd23a');if(e.st==='wind'&&e.wu){const q=pathOf(e),s=2*PATHR*K*(1+zz);c.imageSmoothingEnabled=false;c.drawImage(q.by[0]||(q.by[0]=q.pic(0)),X(e.x-PATHR),Y(e.y-PATHR),s,s)}if(LIMBS(e)&&!lost(e,'H')){const b=headBox(e),w=b.w+5,h=b.h+5;c.strokeStyle='#f0a868';c.strokeRect(X(b.x-w/2),Y(b.y-h/2),w*K*(1+zz),h*K*(1+zz))}
   c.fillStyle='#fff';c.strokeStyle='#000';const t=`${e.stun>0?'stunned '+e.stun.toFixed(1):e.st+(e.tm>0?' '+e.tm.toFixed(1):'')}  ${round(e.hp)}`;c.strokeText(t,X(e.x),Y(e.y+f.r+10));c.fillText(t,X(e.x),Y(e.y+f.r+10))}
  c.restore()}

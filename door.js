@@ -5,7 +5,7 @@ const gateX=()=>AR.x*T,gateY=()=>(AR.y+AR.h/2-1)*T,doorway=(x,y)=>S.zone!==TOWN&
 // S.door: 0 = shut, 1 = open. The tiles say whether you can walk through
 function doorTiles(shut){for(let j=-1;j<2;j++)for(let i=0;i<2;i++){const x=AR.x+i,y=AR.y+AR.h/2+j,n=y*W+x;S.t[n]=shut?GATE:0;S.hp[n]=shut?Infinity:0;lightMoved(x,y)}pathOld=mapOld=true}
 function setGate(shut){if(shut){doorTiles(1);S.dgo=0}else S.dgo=S.dgo||0}
-function doorStep(dt){if(S.zone===TOWN)return;if(S.door===undefined)S.door=at(AR.x,AR.y+AR.h/2)===GATE?0:1;const p=S.p,x=gateX()+16,y=gateY()+24,d=hypot(p.x-x,p.y-y),busy=S.boss===1||S.boss===3,o=S.door;
+function doorStep(dt){if(S.zone===TOWN)return;if(S.door===undefined)S.door=at(AR.x,AR.y+AR.h/2)===GATE?0:1;const p=S.p,x=gateX()+16,y=gateY()+24,d=hypot(p.x-x,p.y-y),busy=S.boss===1||S.boss===3&&inHall(p),o=S.door;
  if(!S.gate){if(d<34&&!p.over&&!(S.dsay>S.time)){S.dsay=S.time+3;fx.num(x-14,y-30,`${S.valves}/${VALVES} breakers`,'#e8b45a');snd('clank')}return}
  if(!busy&&!S.dgo&&o<1&&d<DOOR.near&&!p.over){S.dgo=1;snd('unbolt');snd('slide');fx.shake(3);for(const k of[-1,1])fx.sparks(x+k*13,y,k<0?PI:0,5)}
  if(S.dgo&&o<1){S.door=min(1,o+dt/DOOR.open);if(random()<dt*26)fx.dust(x+rr(-15,15),y+(random()<.5?-23:23),1);if(o<DOOR.thru&&S.door>=DOOR.thru)doorTiles(0);if(S.door>=1){snd('slam');fx.shake(4);for(const k of[-1,1])fx.dust(x,y+k*23,5)}}

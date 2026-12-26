@@ -45,16 +45,16 @@ const beside=(v,s)=>[v[0]-2,v[1]+s*(BACK.hand[1]+.8),v[2]+(v[2]<-6?4.5:6)];
 const backing=m=>backArms().reduce((n,A)=>n+A.dmg*A.w.dmg*(m.fin?A.w.fin*D.fin:1),0);
 
 // does the fist (or the foot) on the screen touch this machine as it lands?
-function fistMeets(p,m,e){const k=poseOf(p.mv),H=quad(p.face,heroQ),[w,y0,y1]=bodyBox(e);if(hypot(e.x-p.x,e.y-p.y)>60)return false;
+function fistMeets(p,m,e){const k=poseOf(p.mv),H=quad(p.face,heroQ),[w,y0,y1]=bodyBox(e);if(gapTo(e,p)>60)return false;
  for(let t=.9;t<1.13;t+=.05){const K=punchAt(k,t),U=viewMe(H,K.spin),z=skel('hero',U.dir,bodyCode({b:[K.tw,K.ln,K.cr],ft:K.ft},U,false));for(const v of limbsOf(m,K)){const q=see3(U,v),X=p.x+z.U*(U.dir===2?U.m:1)+q[0]-e.x,Y=p.y+10-z.h+z.top+q[1]-e.y;if(abs(X)<w+4&&Y>y0-3&&Y<y1+3)return true}}return false}
 function landIt(m,q){const p=S.p,a=p.face,w=WEAPONS.fist,big=!!m.big,reach=m.reach*(m.fin?D.reach:1),d_=(fistDmg(m)*(m.fin?D.fin:1)+backing(m))*(p.pow||1)*inTime(p),bd=w.demo*D.demo*(m.demo||1),o={from:p,kb:m.kb,heavy:big,stun:m.stun,tear:max(w.tear,...backArms().filter(A=>joins(m,A.i)).map(A=>A.w.tear)),fin:!!m.fin};if(m.head)o.part='H';if(p.camo)uncloak(1);let hits=0,any=0;
  fx.dust(p.x+cos(a)*7,p.y+4+sin(a)*5,big?6:2);
  const hurt_=(e,k=1)=>{const n={...o};if(n.part==='H'&&(lost(e,'H')||!LIMBS(e)||FOES[e.k].boss))delete n.part;hurtFoe(e,d_*k,n);hits++;any=1};
- if(m.slam){const x=p.x+cos(a)*17,y=p.y+sin(a)*17,R=m.slam*D.reach;fx.crater(x,y,R*.5);fx.ring(x,y,R+4,'#d8d2bb');fx.dust(x,y,16);circleTiles(x,y,R*.55,bd,1);any=1;for(const e of S.E)if(mean(e)&&hypot(e.x-x,e.y-y)<R+FOES[e.k].r)hurt_(e)}
+ if(m.slam){const x=p.x+cos(a)*17,y=p.y+sin(a)*17,R=m.slam*D.reach;fx.crater(x,y,R*.5);fx.ring(x,y,R+4,'#d8d2bb');fx.dust(x,y,16);circleTiles(x,y,R*.55,bd,1);any=1;for(const e of S.E)if(mean(e)&&gapTo(e,{x,y})<R+FOES[e.k].r)hurt_(e);if(D.uniq.quake)ownQuake(p,d_*.45)}
  else{const seen=new Set,N=m.all?9:1,sp=m.all?PI/9:.3;for(let s=-N;s<=N;s++)for(let d=4;d<=reach;d+=3){const x=floor((p.x+cos(a+s*sp)*d)/T),y=floor((p.y+sin(a+s*sp)*d)/T);if(solid(x,y)){const id=y*W+x;if(!seen.has(id)){seen.add(id);if(hurtTile(x,y,bd,1)){any=1;fx.sparks(x*T+8,y*T+8,a+PI,2)}}break}}
-  const l=[];for(const e of S.E){if(!mean(e))continue;const r=FOES[e.k].r,dx=e.x-p.x,dy=e.y-p.y,d=hypot(dx,dy);if((d<=reach+r+3&&(m.all||d<r+7||abs(angDiff(atan2(dy,dx),a))<m.arc+r/max(d,1))||fistMeets(p,m,e))&&clearTo(p,e))l.push([d,e])}
+  const l=[];for(const e of S.E){if(!cuttable(e))continue;const r=FOES[e.k].r,z=nearOf(e,p),dx=z.x-p.x,dy=z.y-p.y,d=hypot(dx,dy);if((!e.hi&&d<=reach+r+3&&(m.all||d<r+7||abs(angDiff(atan2(dy,dx),a))<m.arc+r/max(d,1))||fistMeets(p,m,e))&&clearTo(p,e))l.push([d,e])}
   l.sort((q,z)=>q[0]-z[0]);for(const[,e]of m.all||m.wide?l:l.slice(0,1))hurt_(e)}
- if(any){fx.shake(m.shake);fx.kick(a,m.shake*1.2);fx.stop(m.stop*(hits?1:.6));if(big)fx.punch(.03);snd('punch',m.fin||m.sta>8?3:big?2:1);if(m.slam||p.mv==='smash')snd('slam');if(hits){snd('flesh');if(m.fin&&m.name)fx.num(p.x,p.y-46,backArms().length>1&&m.four||m.name,'#e8b45a')}}else if(big)snd('whoosh')}
+ if(any){fx.shake(m.shake);fx.kick(a,m.shake*1.2);fx.stop(m.stop*(hits?1:.6));if(big)fx.punch(.03);snd('punch',m.fin||m.sta>8?3:big?2:1);if(m.slam||p.mv==='smash')snd('slam');if(hits){snd('flesh');if(m.fin&&m.name)fx.num(p.x,p.y-46,backArms().length>1&&m.four||m.name,'#e8b45a')}}else if(big)snd('whoosh');if(!hits)tooHigh()}
 
 // ---- drawing ----
 // a fist: a dark block with steel over the knuckles, in the colours of the arm it is on

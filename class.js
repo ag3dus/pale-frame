@@ -8,8 +8,13 @@ let stood=null;                          // how you were last drawn, for a stand
 const isA=k=>S.p.cls===k,barOf=(p=S.p)=>{const c=CLASSES[p.cls];return c?[...c.skills,p.sk5||'']:OLDBAR};
 const locked=()=>S.p.jump>0||!!doing;    // a move has you: no swinging, no dodging, no parry
 const devs=()=>S.dev||(S.dev=[]);
-const mean=e=>!e.dead&&e.st!=='under'&&!(e.ally>0); // something you can hurt
-const gapTo=(a,b)=>hypot(a.x-b.x,a.y-b.y);
+const aimable=e=>!e.dead&&e.st!=='under'&&!(e.ally>0)&&!FOES[e.k].giant; // something a round or a bolt can reach, however high it is
+const mean=e=>aimable(e)&&!e.hi;         // something you can hurt from where you stand
+const cuttable=e=>mean(e)||!!e.hi&&aimable(e)&&abs(e.y-S.p.y)<30; // a blade drawn through a high part still counts
+// the spot of a machine nearest to b. Only the wide sections of a giant cover more floor than a circle
+const nearOf=(a,b)=>{const F=FOES[a.k]?.foot;return F?{x:clamp(b.x,a.x-F[0],a.x+F[0]),y:clamp(b.y,a.y-F[1],a.y+F[1])}:a};
+const gapTo=(a,b)=>{const q=nearOf(a,b);return hypot(q.x-b.x,q.y-b.y)};
+const kin=(got,q)=>!!q.own&&[...got].some(e=>e.own===q.own); // two sections of the same giant: a chain takes only one of them
 
 // ---- what a class does to your numbers ----
 function classStats(){const p=S.p,m=CLASSES[p.cls]?.m||{};D.gunK=m.gun||1;D.melK=m.melee||1;for(const k of['hp','pr'])if(m[k])D[k]=round(D[k]*m[k]);for(const k of['regen','spd','skill','guard','roll'])if(m[k])D[k]*=m[k];
@@ -36,7 +41,7 @@ function classStep(dt,m){const p=S.p;for(const k in RUNOUT)if(p[k]>0&&(p[k]-=dt)
 
 // ---- hits: what your class adds before one lands, and what comes of it after ----
 const byHand=o=>!o.sk&&!o.env&&!o.quiet;
-const fromBehind=(e,q)=>abs(angDiff(atan2(q.y-e.y,q.x-e.x),e.dir))>1.9;
+const fromBehind=(e,q)=>!FOES[e.k].piece&&abs(angDiff(atan2(q.y-e.y,q.x-e.x),e.dir))>1.9;
 // returns [times this much, what to call it]
 function edgeFor(e,o){const p=S.p,own=o.me||o.from===p;if(o.env||o.quiet||!own||!o.from)return[1];let k=1,say='';const back=fromBehind(e,o.from),boss=FOES[e.k].boss;
  if(o.from===p&&p.camo)uncloak(1);
@@ -58,7 +63,7 @@ function payBack(e){const p=S.p,n=p.pay*RULES.pay.give*(1+.25*rank('grudge')),bi
 function charge(e){const C=RULES.charge;if(e.dead)return;e.vn=min(C.max,(e.vol>0?e.vn||1:0)+1);e.vol=C.t;if(e.vn>=C.max&&!(e.vp>0))e.vp=C.fuse}
 // Its charges go off: they jump to the nearest ones, and any of those that carry some go off as well. A machine that dies with a charge in it lets it go too
 function setOff(e){const p=S.p,C=RULES.charge,to=C.to+rank('longarc'),d=D.dmg*D.skill*(p.pow||1)*C.dmg*(1+.3*rank('overload')),got=new Set([e]),q=[e];let most=0;
- for(let n=0;n<q.length&&n<8;n++){const a=q[n];if(!(a.vol>0))continue;const k=a.vn||1;a.vol=a.vn=a.vp=0;most=max(most,k);const l=S.E.filter(o=>mean(o)&&!got.has(o)&&gapTo(o,a)<C.r&&sees(a,o)).sort((x,y)=>gapTo(x,a)-gapTo(y,a)).slice(0,to);if(k>2)fx.ring(a.x,a.y-8,28,volt().pale);
+ for(let n=0;n<q.length&&n<8;n++){const a=q[n];if(!(a.vol>0))continue;const k=a.vn||1;a.vol=a.vn=a.vp=0;most=max(most,k);const l=S.E.filter(o=>mean(o)&&!got.has(o)&&!kin(got,o)&&gapTo(o,a)<C.r&&sees(a,o)).sort((x,y)=>gapTo(x,a)-gapTo(y,a)).slice(0,to);if(k>2)fx.ring(a.x,a.y-8,28,volt().pale);
   for(let i=0;i<k*2;i++){const b=random()*6.3;fx.arc(a.x,a.y-14,a.x+cos(b)*(8+6*k),a.y-14+sin(b)*(6+5*k),1)}
   for(const o of l){got.add(o);q.push(o);bolts.push({P:[a,o],t:.2,w:k>2?1.4:1,f:k-1});hurtFoe(o,d*k,{from:p,sk:1,set:1,stun:.25,steam:1})}if(a.hp>0)hurtFoe(a,d*k,{from:p,sk:1,set:1,stun:.15+.1*k,steam:1})}
  snd(most>2?'setoff':'zap');if(most>2)fx.shake(2.4)}
@@ -99,14 +104,14 @@ function boltStep(p,dt){const B=RULES.bolt,F=RULES.flash;p.bb=down.l&&down.r?(p.
  if(!sparking()||p.zt>0)return;want.bolt=0;if(p.sw>=0&&D.w.kind!=='gun')armsDown();const n=p.bn||0;p.bw=B.wind[n];p.zt=B.every[n];hold(p,boltPose(n),B.every[n]+.08)}
 const calling=()=>isA('mage')&&!!(down.l&&down.r)&&!shooter(); // both buttons: the hands wait for the big one instead of swinging
 // where something comes down from above: on the machine under the cursor or the one nearest to the spot you point at, or else on that spot
-const skyAt=R=>{const p=S.p,L=aimLock(),ok=e=>mean(e)&&gapTo(e,p)<R+20&&sees(p,e);if(L&&ok(L.e))return[L.e.x,L.e.y];const[x,y]=ground(R);let b=null,m=34;for(const e of S.E){const d=min(hypot(e.x-x,e.y-y),hypot(e.x-x,e.y-14-y))-FOES[e.k].r;if(d<m&&ok(e)){m=d;b=e}}return b?[b.x,b.y]:[x,y]};
+const skyAt=R=>{const p=S.p,L=aimLock(),ok=e=>aimable(e)&&gapTo(e,p)<R+20&&sees(p,e);if(L&&ok(L.e))return[L.tx??L.e.x,L.e.y];const[x,y]=ground(R);let b=null,m=34;for(const e of S.E){const d=min(hypot(e.x-x,e.y-y),hypot(e.x-x,e.y-14-y))-FOES[e.k].r;if(d<m&&ok(e)){m=d;b=e}}return b?[b.x,b.y]:[x,y]};
 // Lightning out of the sky, down on one spot. It comes from above, so nothing a machine holds in front of it helps. set = it sets off whatever charge is in there instead of adding one
 function strikeAt(x,y,r,d,o={},big=0){const i=floor(x/T),j=floor(y/T);bolts.push({P:[{x:x+rr(-18,18),y:y-(big?210:160),g:1},{x,y:y+3,g:1}],t:big?.34:.2,w:big?2.7:1.3,f:big?6:2});if(big)bolts.push({P:[{x:x+rr(-46,46),y:y-180,g:1},{x:x+rr(-9,9),y:y+4,g:1}],t:.22,w:1,f:2});
- for(const e of S.E)if(mean(e)&&hypot(e.x-x,e.y-y)<r+FOES[e.k].r){const had=o.set&&e.vol>0;hurtFoe(e,d,{tear:.4,...o,set:had?1:0,from:{x,y},sky:1,me:1,sk:1,steam:1,part:null});if(had&&e.vol>0)setOff(e)}
+ for(const e of S.E)if(aimable(e)&&gapTo(e,{x,y})<r+FOES[e.k].r){const had=o.set&&e.vol>0;hurtFoe(e,d,{tear:.4,...o,set:had?1:0,from:{x,y},sky:1,me:1,sk:1,steam:1,part:null});if(had&&e.vol>0)setOff(e)}
  for(let k=0;k<(big?9:3);k++){const a=random()*6.3,q=r*rr(.5,1.1);fx.arc(x,y,x+cos(a)*q,y+sin(a)*q*.8,1)}fx.sparks(x,y-4,-PI/2,big?14:5);if(solid(i,j))hurtTile(i,j,big?4:1.5,1);wet(x,y);snd('strike',big?2:1);if(!big)fx.shake(1.3)}
 const BOLTC=p=>!!p.ck&&p.ck.startsWith('bolt');
 // what a bolt goes for: the machine under the cursor, or the one nearest to where you point, or else whatever is in the way. Never something behind you
-function inLine(R){const p=S.p,K=aimLock(),a=p.face;if(K&&mean(K.e)&&gapTo(K.e,p)<R+14&&sees(p,K.e))return{e:K.e,part:K.part};let b=null,m=1e9,off=9;
+function inLine(R){const p=S.p,K=aimLock(),a=p.face;if(K&&aimable(K.e)&&gapTo(K.e,p)<R+14&&sees(p,K.e))return{e:K.e,part:K.part};let b=null,m=1e9,off=9;
  for(const e of S.E){if(!mean(e))continue;const d=gapTo(e,p)-FOES[e.k].r;if(d>R||hidden(e)&&d>24||d>20&&!sees(p,e))continue;const q=d>12?abs(angDiff(atan2(e.y-p.y,e.x-p.x),a)):0,v=max(8,d)*(1+2*q);if(q<RULES.bolt.cone&&v<m){m=v;b=e;off=q}}
  const far=aim.on?clamp(hypot(aim.x+cam.x-p.x,aim.y+cam.y+AIMZ-p.y),24,R):R*.7,w=ray(p.x,p.y,a,far+6,1);if(b&&(off<.3||!w))return{e:b};
  return w?{x:p.x+cos(a)*w.d,y:p.y+sin(a)*w.d,i:w.i,j:w.j}:{x:p.x+cos(a)*far,y:p.y+sin(a)*far}}
@@ -114,7 +119,7 @@ function throwBolt(p,n){const B=RULES.bolt,r=p.sk.arc||1,big=n===2,a=p.face,h=bo
  if(t.e){chain(h,t.e,D.dmg*D.skill*(p.pow||1)*(B.dmg[n]+B.up[n]*r),B.jump[n]+(big?floor(r/2):0)+rank('longarc'),{part:t.part,kb:big?80:14,stun:big?.4:0,heavy:big?1:0},w);p.pr=min(D.pr,p.pr+B.gain[n]);return}
  bolts.push({P:[h,{x:t.x,y:t.y,g:1}],t:.2,w,f:big?3:1});if(t.i!==undefined)hurtTile(t.i,t.j,big?3:1.2,1);fx.sparks(t.x,t.y-6,a+PI,big?9:4);wet(t.x,t.y)}
 // one bolt out of hand h into e, and on from machine to machine, n more of them, each hit weaker than the last. o = what else the first hit does
-function chain(h,e,d,n,o,w=1){const p=S.p,B=RULES.bolt,got=new Set,P=[h],core=(S.dev||[]).find(q=>q.k==='well'&&q.u>=1&&gapTo(q,e)<q.R*.6),far=core?core.R*1.2:B.reach;if(core)n=max(n,9);for(let i=0;i<=n&&e;i++){got.add(e);P.push(e);hurtFoe(e,d,{from:p,sk:1,steam:1,tear:.5,...(i?{}:o)});if(onFloor(e))wet(e.x,e.y);d*=B.fall;let b=null,m=far;for(const q of S.E)if(mean(q)&&!got.has(q)){const g_=gapTo(q,e);if(g_<m&&sees(e,q)){m=g_;b=q}}e=b}bolts.push({P,t:.2,w,f:w>1?3:1})}
+function chain(h,e,d,n,o,w=1){const p=S.p,B=RULES.bolt,got=new Set,P=[h],core=(S.dev||[]).find(q=>q.k==='well'&&q.u>=1&&gapTo(q,e)<q.R*.6),far=core?core.R*1.2:B.reach;if(core)n=max(n,9);for(let i=0;i<=n&&e;i++){got.add(e);P.push(e);hurtFoe(e,d,{from:p,sk:1,steam:1,tear:.5,...(i?{}:o)});if(onFloor(e))wet(e.x,e.y);d*=B.fall;let b=null,m=far;for(const q of S.E)if(mean(q)&&!got.has(q)&&!kin(got,q)){const g_=gapTo(q,e);if(g_<m&&sees(e,q)){m=g_;b=q}}e=b}bolts.push({P,t:.2,w,f:w>1?3:1})}
 // a bolt out of hand h straight up and out of sight: what calls the ones that come down
 const upward=h=>bolts.push({P:[h,{x:S.p.x+rr(-22,22),y:S.p.y-170,g:1}],t:.22,w:1.3,f:2});
 const CAST={
@@ -155,6 +160,10 @@ const slit=(e,a,L=26)=>slits.push({x:e.x,y:e.y-GUNZ,a:a+rr(-.5,.5),L,t:.24});
 // walk p along a by n pixels, and tell o about everyone on the way
 function through(p,a,n,o,pad=9){for(let q=n;q>0;q-=4){const s=min(4,q),b=move(p,cos(a)*s,sin(a)*s,4.5);for(const e of S.E)if(mean(e)&&!o.got.includes(e)&&gapTo(e,p)<FOES[e.k].r+pad)o.got.push(e);if(b)return b}return null}
 const DO={
+ // both hands in, a moment of nothing, and out with it
+ pull(o,p,dt){const G=ownerOf({own:o.g});if(!G){o.t=o.T;return}p.inv_t=max(p.inv_t,.3);p.face=-PI/2;const k=min(1,dt*9);if(o.t<.62){move(p,(G.x-p.x)*k,(G.y+27-p.y)*k,4.5);if(random()<dt*40)fx.blood(G.x+rr(-6,6),G.y+6,rr(.6,2.5),2,26);fx.shake(1+o.t*5)}
+  if(o.t>.62&&!o.cut){o.cut=1;fx.stop(.16);fx.slow(.9);fx.punch(.07);fx.shake(12);fx.blood(G.x,G.y+6,PI/2,70,30);fx.pool(G.x,G.y+22,20);snd('tear');snd('snap');snd('flesh');p.vy+=210;p.hp=min(D.hp,p.hp+D.hp*.25);dropItem(mkItem(G.lvl+1,.6),G.x,G.y+30)}
+  if(o.t>.95&&!o.gone){o.gone=1;giantDies(G)}},
  // both arms up, or the free one alone, and then the sky comes down where you point
  flash(o,p,dt){const F=RULES.flash;if(o.t<F.hit){[o.x,o.y]=skyAt(F.range);const f=freeHand(),q=o.t/F.hit,a=handSpot(f??0),b=handSpot(f??-1),h=random()<.5?a:b;if(f===null){if(random()<dt*30*q)fx.arc(p.x+a[0],p.y+a[1],p.x+b[0],p.y+b[1],1)}else if(random()<dt*30*q){const w=random()*6.3;fx.arc(p.x+a[0],p.y+a[1],p.x+a[0]+cos(w)*15,p.y+a[1]+sin(w)*13,1)}
   if(!o.up&&o.t>F.hit-.13){o.up=1;upward(f??-2)}if(random()<dt*24*q)fx.arc(p.x+h[0],p.y+h[1],p.x+h[0]+rr(-10,10),p.y+h[1]-rr(8,22),1);if(random()<dt*34*q)fx.arc(o.x+rr(-14,14),o.y+rr(-7,7),o.x+rr(-10,10),o.y-rr(6,24)*q,1);return}
@@ -233,7 +242,7 @@ function allyMark(m,dt){if((m.t-=dt)>0)return true;fx.blast(m.x,m.y,m.r);fx.shak
 // its swing, tried against everything but you. Once a blow
 function sideBlow(e){if(!lures.length&&!turnedN||e.hitO===e.sc0||e.sw&&e.sc<STROKE)return;const R=FOES[e.k].r+(man(e)?26*boneOf(mechOf(e)):11);for(const o of e.ally>0?S.E:[...lures,...S.E.filter(q=>q.ally>0)]){if(o===e||o.dead||e.ally>0&&!mean(o))continue;const d=gapTo(o,e);if(d>R+(o.k==='decoy'?5:FOES[o.k].r)||abs(angDiff(atan2(o.y-e.y,o.x-e.x),e.dir))>1.15)continue;e.hitO=e.sc0;dent(o,e.lp,e);snd('hit');fx.stop(.02);return}}
 // the things a class puts on a machine: a charge, a running wound, a turned head
-function marksOn(e,dt){if(e.lost_>0)e.lost_-=dt;if(e.vp>0&&(e.vp-=dt)<=0){e.vp=0;if(e.vol>0)setOff(e);if(e.dead)return true}if(e.vol>0){e.vol-=dt;if(random()<dt*5*(e.vn||1))fx.arc(e.x-6,e.y-rr(4,24),e.x+6,e.y-rr(4,24),1)}if(e.wd>0){e.wd-=dt;hurtFoe(e,e.wdD*dt,{quiet:1});if(e.wd<=0)e.wdD=0;if(random()<dt*14)fx.blood(e.x,e.y,random()*6,1,14);if(e.dead)return true}
+function marksOn(e,dt){if(e.lost_>0)e.lost_-=dt;if(e.vp>0&&(e.vp-=dt)<=0){e.vp=0;if(e.vol>0)setOff(e);if(e.dead)return true}if(e.vol>0){e.vol-=dt;if(random()<dt*5*(e.vn||1)){const z=e.hi?e.z:0;fx.arc(e.x-6,e.y-z-rr(4,24),e.x+6,e.y-z-rr(4,24),1)}}if(e.wd>0){e.wd-=dt;hurtFoe(e,e.wdD*dt,{quiet:1});if(e.wd<=0)e.wdD=0;if(random()<dt*14)fx.blood(e.x,e.y,random()*6,1,14);if(e.dead)return true}
  if(e.ally>0&&(e.ally-=dt)<=0){e.ally=0;for(let k=0;k<8;k++)fx.arc(e.x+rr(-9,9),e.y-rr(0,30),e.x+rr(-9,9),e.y-rr(0,30),1);fx.puff(e.x,e.y-10,6);snd('snap');if(e.wr){const R=RULES.wire.r;fx.shake(5);circleTiles(e.x,e.y,17,3,1);for(const o of S.E)if(o!==e&&mean(o)&&gapTo(o,e)<R+FOES[o.k].r){bolts.push({P:[{x:e.x,y:e.y-12,g:1},o],t:.24,w:1.3,f:1});hurtFoe(o,e.wr,{me:1,from:{x:e.x,y:e.y},sk:1,heavy:1,stun:.6,kb:140,steam:1,part:null})}}e.hp=0;kill(e,{blast:1});return true}
  if(e.ally>0&&!e.dog&&random()<dt*4)fx.arc(e.x-4,e.y-rr(16,30),e.x+4,e.y-rr(16,30),1);return false}
 // it lost you: it goes to where you were, looks around, and after a while it switches off again
@@ -247,6 +256,7 @@ const bothOut=P=>{if(second())P.l=flip3(P.g),P.ld=flip3(P.d);return P}; // a wea
 // [name, pose, seconds to get there] of the move you are in
 function doPose(dir,fwd){const o=doing,F=handsOnly(),n='do'+o.k+o.n,K=(k,t,f)=>F?punchAt(f,t):bothOut(keyAt(k,t));
  switch(o.k){
+  case'pull':return o.t<.62?[n+'a',{...LOWG,l:[13.5,-1.6,-5+sin(mine*60)*.5],ld:unit([.95,.1,-.1]),tw:.7,ln:6.4,cr:5.2,ft:[-6,7,0,0]},.12]:[n+'b',{...LOWG,l:[1.5,-7,1],tw:-.5,ln:-4.6,cr:2.6,ft:[7,-6,0,0]},.05];
   case'dashcut':{const u=o.t<o.run?mix(.8,1.16,o.t/o.run):mix(1.16,1.75,min(1,(o.t-o.run)/(o.T-o.run)));return[n,K('flat',u,'lunge'),.05]}
   case'flash':{const F=RULES.flash,q=o.t/F.hit,C=castArt('call',0,dir),W=castArt('down',0,dir),v=clamp((o.t-F.hit-.18)/.24,0,1);return o.t<F.hit?[n+'a',{...C,ln:C.ln-2.4*q,cr:C.cr-.8*q},.16]:[n+'b',{...W,ln:W.ln-3*v,cr:W.cr-3.4*v},.05]}
   case'whirl':return[n,{...K('spin',.82,'kick'),spin:-o.t*PI*2*2.6},.12];
@@ -276,7 +286,7 @@ function castPose(p,dir){const u=1-p.ct/(p.cT||.3),k=p.ck;if(BOLTC(p)){const bac
 const conducts=p=>isA('mage')&&alert_>0&&!p.mv&&!(p.dash>0)&&!(p.run>0);
 const conduct=dir=>({g:[-1,MECH.hero.W/RS+3.4,-11.5+sin(mine*2.1+1)*.4],l:[12,dir===2?-2.6:-7.5,7.5+sin(mine*2.1)*.7],d:[1,0,0],tw:.5,ln:-1,cr:1.8,ft:[-5,5,0,0]});
 // is hand i open? 0 no, 1 it just hangs, 2 bent back with the fingers spread
-const openHand=(p,i)=>{if(cut||rip)return 0;if(doing)return doing.k==='flash'?2:doing.k==='haul'?1:0;if(p.ct>0&&!(p.pf>0)){const q=castArt(p.ck)?.palm;if(q)return q[i]}if(!isA('mage')||!handsOnly()||p.sw>=0||p.mv||p.par>0||p.pf>0||p.gd>0||p.jump>0||p.dash>0||p.run>0)return 0;return i&&conducts(p)?2:1};
+const openHand=(p,i)=>{if(cut||rip)return 0;if(doing)return doing.k==='flash'?2:doing.k==='haul'||doing.k==='pull'?1:0;if(p.ct>0&&!(p.pf>0)){const q=castArt(p.ck)?.palm;if(q)return q[i]}if(!isA('mage')||!handsOnly()||p.sw>=0||p.mv||p.par>0||p.pf>0||p.gd>0||p.jump>0||p.dash>0||p.run>0)return 0;return i&&conducts(p)?2:1};
 // An open hand. up = bent back at the wrist, fingers spread, the way a Conductor holds one out; otherwise the fingers just hang
 function palmArt(x,y,a,jt,up,hot){const f=up?-PI/2+clamp(cos(a),-1,1)*.45:a,c=cos(f),s=sin(f),q=(d,n)=>[x+c*d-s*n,y+s*d+c*n],F=up?[[-2.6,-.5],[-1,-.16],[.8,.16],[2.4,.46]]:[[-1.4,-.16],[-.4,0],[.7,.1],[1.6,.24]],L=up?5:4,all=(w,col)=>{for(const[n,k]of F)for(let d=1;d<=L;d+=.5){const[X,Y]=q(d,n+k*d*.6);box(col(d),X-w/2,Y-w/2,w,w)}};
  all(3,()=>LINE);box(LINE,x-3,y-3,6,6);all(1,d=>hot&&d>L-2?volt().core:jt[d>L-1?0:1]);box(jt[1],x-2,y-2,4,4);box(jt[0],x-2,y-2,3,1);if(up){const[X,Y]=q(0,c*cos(a)>=0?-3:3);box(LINE,X-1.5,Y-1.5,3,3);box(jt[1],X-.5,Y-.5,1,1)}}
@@ -297,7 +307,7 @@ function cloak(x,y,k,paint,tint='#cfe6e4',see=.2,tall=50){if(k<=0)return paint()
  if(k<1)for(let i=0;i<16;i++)box(i%3?tint:'#fff',x+rr(-13,13),ln+rr(-2,2),random()<.5?3:1,1)}
 // one bolt: the points it joins, bent anew every frame. 0 = your left hand, -1 = the right one, -2 = between the two. w = how thick, f = how many forks
 const handSpot=h=>{const a=sparkAt[1]||[0,-18],b=sparkAt[0]||a;return h===-1?b:h===-2?[(a[0]+b[0])/2,(a[1]+b[1])/2]:a};
-function drawBolts(rt){bolts=bolts.filter(b=>{const p=S.p,P=b.P.map(q=>typeof q==='number'?handSpot(q).map((v,i)=>v+(i?p.y:p.x)):[q.x,q.y-(q.g?4:(q.k&&FOES[q.k]?GUNZ+4+(liftOf(q)||0)*.5:GUNZ))]);if(!paused||!b.L)b.L=P.slice(1).map((q,i)=>{const a=P[i],n=max(2,ceil(hypot(q[0]-a[0],q[1]-a[1])/8)),l=[];for(let k=0;k<=n;k++){const e=k&&k<n?5:0;l.push([mix(a[0],q[0],k/n)+rr(-e,e),mix(a[1],q[1],k/n)+rr(-e,e)])}return l});
+function drawBolts(rt){bolts=bolts.filter(b=>{const p=S.p,P=b.P.map(q=>typeof q==='number'?handSpot(q).map((v,i)=>v+(i?p.y:p.x)):[q.x,q.box?q.y+(q.box[1]+q.box[2])/2:q.y-(q.g?4:(q.k&&FOES[q.k]?GUNZ+4+(liftOf(q)||0)*.5:GUNZ))]);if(!paused||!b.L)b.L=P.slice(1).map((q,i)=>{const a=P[i],n=max(2,ceil(hypot(q[0]-a[0],q[1]-a[1])/8)),l=[];for(let k=0;k<=n;k++){const e=k&&k<n?5:0;l.push([mix(a[0],q[0],k/n)+rr(-e,e),mix(a[1],q[1],k/n)+rr(-e,e)])}return l});
   if((!paused||!b.F)&&b.f)b.F=Array.from({length:b.f},()=>{const l=pick(b.L),i=ri(1,max(1,l.length-2)),[x,y]=l[i],q=l[i-1],a=atan2(y-q[1],x-q[0])+rr(.4,1)*(random()<.5?-1:1),n=rr(5,9)*(b.w||1);return[[x,y],[x+cos(a)*n+rr(-2,2),y+sin(a)*n+rr(-2,2)],[x+cos(a)*n*2,y+sin(a)*n*2]]});
   const u=min(1,b.t*7);for(const[w_,col,al]of b.c?[[5,'#b0441f',.4],[3,'#ffb070',.75],[1,'#fff6e6',1]]:[[5,volt().edge,.38],[3,volt().mid,.8],[1,volt().core,1]]){g.globalAlpha=al*u;for(const l of w_>4||!b.F?b.L:b.L.concat(b.F))for(let k=1,w=round(w_*(b.F&&b.F.includes(l)?min(1,b.w||1):b.w||1));k<l.length;k++){const[x0,y0]=l[k-1],[x1,y1]=l[k],n=max(1,ceil(max(abs(x1-x0),abs(y1-y0))));for(let i=0;i<n;i++)box(col,x0+(x1-x0)*i/n-(w-1)/2,y0+(y1-y0)*i/n-(w-1)/2,w,w)}}g.globalAlpha=1;return(b.t-=rt)>0});
  slits=slits.filter(q=>{const u=1-q.t/.24,c=cos(q.a),s=sin(q.a),L=q.L*min(1,u*4),w=u<.35?3:2;for(const[W_,col]of[[w+2,'#7d2a24'],[w,'#fff6e6']])for(let d=-L;d<=L;d++){const v=max(1,round(W_*(1-abs(d)/L)*(1-max(0,u-.4)*1.4)));if(abs(d)<L*(1-max(0,u-.5)*2)||u<.5)box(col,q.x+c*d-v/2,q.y+s*d-v/2,v,v)}return(q.t-=rt)>0})}

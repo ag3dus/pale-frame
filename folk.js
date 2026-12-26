@@ -69,7 +69,7 @@ function someone(){const p=S.p;let b=null,m=1;for(const k in SPOTS){const s=SPOT
 const busy=k=>{const id=asksOf(k)[0];return!id||left(id)>0&&!(id==='spar'&&tale().open)};
 const jobOf=k=>{const D_=DEALS[k],id=asksOf(k)[0];if(!id)return D_.job;if(!busy(k))return D_.rest;return`${D_.job} ${D_.deal[tale().q[id]?.step||0]}.${QUESTS[id].find==='dog'||id==='spar'?'':` You have ${inHand(id)}.`}`};
 const dealOf=k=>{const D_=DEALS[k],id=asksOf(k)[0];if(!busy(k))return'';return id&&ready(id)&&D_.hand?D_.hand:D_.deal[id?tale().q[id]?.step||0:0].split(':')[0]};
-const labelOf=o=>o.k==='talk'?(o.who==='oda'?'Listen to the set':'Talk to '+FOLK[o.who].name):o.k==='sign'?(o.id==='dog'?'Scratch the dog':'Look closer'):o.k==='find'?{fuse:'Take the fuses',tin:'Take the tin'}[o.q]||'':o.k==='ride'?S.away?'Ride back to '+ZONES[S.away.zone].name:S.next?.up||S.next&&!S.next.z?'Start a deeper shift':'Ride down to '+ZONES[S.next?.z??0].name:'';
+const labelOf=o=>o.k==='core'?'Take it out':o.k==='talk'?(o.who==='oda'?'Listen to the set':'Talk to '+FOLK[o.who].name):o.k==='sign'?(o.id==='dog'?'Scratch the dog':'Look closer'):o.k==='find'?{fuse:'Take the fuses',tin:'Take the tin'}[o.q]||'':o.k==='ride'?S.away?'Ride back to '+ZONES[S.away.zone].name:S.next?.up||S.next&&!S.next.z?'Start a deeper shift':'Ride down to '+ZONES[S.next?.z??0].name:'';
 
 // ---- the talk box. One line at a time, whatever they have to say, then what they want ----
 let chat=null; // {k: who, e: their machine, L: lines, i: which one, n: letters shown so far, end: what happens after, pick: buttons, at: where to look}
@@ -129,7 +129,7 @@ function dress(){const t=tale();if(S.zone!==TOWN)return;for(const s of S.st){if(
 // ---- out in the stages ----
 const once=k=>{const t=tale();if(t.said['r_'+k])return false;t.said['r_'+k]=1;return true};
 // a machine is down. The marked ones wear a tag
-function tallied(e){const t=tale();t.slain[e.k]=(t.slain[e.k]||0)+1;if(FOES[e.k].boss){t.beat[e.k]=1;return}if(e.el&&t.tags.length+S.items.filter(i=>i.k==='tag').length<TAGS.length)S.items.push({k:'tag',x:e.x+rr(-7,7),y:e.y+rr(-5,5),t:.5})}
+function tallied(e){const t=tale();t.slain[e.k]=(t.slain[e.k]||0)+1;if(FOES[e.k].giant){(t.big=t.big||{})[e.k]=1;return}if(FOES[e.k].boss){t.beat[e.k]=1;return}if(e.el&&t.tags.length+S.items.filter(i=>i.k==='tag').length<TAGS.length)S.items.push({k:'tag',x:e.x+rr(-7,7),y:e.y+rr(-5,5),t:.5})}
 function tagUp(){const t=tale(),T_=TAGS[t.tags.length];if(!T_)return;t.tags.push(t.tags.length);snd('beat',3);hear(`<b>${T_[0]}</b> ${T_[1]}. ${T_[2]}`,7);if(once('tag'))hear(RADIO.tag,8,1)}
 function coreUp(){tale().cores++;if(once('core'))hear(RADIO.core,8)}
 function tapeUp(){const g_=tale().got,n=g_.tape||0;if(n>=TAPES.length)return;g_.tape=n+1;toast(`Board tape ${n+1} of ${TAPES.length}`,'up');if(once('tape'))hear(RADIO.tape,8)}

@@ -1,7 +1,7 @@
 // ===== PICTURES: what every piece of gear looks like in the menus. Weapons, arms, heads and legs are drawn by the code that draws them in the game, so a picture can't lie =====
 const PW=36;                      // a picture is this many pixels square
 // Plates, batteries and modules are never seen in the game itself, so they are drawn here, in the letters of guns.js plus a few: A-D charge, G green, L lamp
-const GEARINK={A:'#bfe0ff',B:'#6fa7dc',C:'#3b5f86',D:'#1f3040',G:'#3f8f51',L:'#e08a34',R:'#c23a2a'};
+const GEARINK={A:'#bfe0ff',B:'#6fa7dc',C:'#3b5f86',D:'#1f3040',G:'#3f8f51',L:'#e08a34',R:'#c23a2a',M:'#a8925c',N:'#7d673c',O:'#554628',P:'#342b19'};
 const GEARART={
  'Hull Plate':`
 ...111111111111111111...
@@ -101,6 +101,28 @@ const GEARART={
 12hihih3312hihih333
 1222222231222222233
 .3333333..3333333..`,
+ 'Counterweight':`
+.......55555555.......
+......5t......t5......
+......5t......t5......
+......55t....t55......
+.....MMMMMMMMMMMM.....
+....MNNNNNNNNNNNNO....
+...MNNsNNNNNNNNsNNO...
+..MNNNNNNNNNNNNNNNOP..
+..MNNNNaaaaaabNNNNOP..
+.MNNNNabNNNNNaaNNNNOP.
+.MNNNNNNNNNNaabNNNNOP.
+.MNNNNNNNNaabNNNNNNOP.
+MNNNNNNNaabNNNNNNNNNOP
+MNNNNNNaabNNNNNNNNNNOP
+MNNNNNNaaaaaaaabNNNNOP
+MNNNNNNNNNNNNNNNNNNNOP
+MhhiihhiihhiihhiihhiOP
+MhiihhiihhiihhiihhiiOP
+ONNNNNNNNNNNNNNNNNNNOP
+.OOOOOOOOOOOOOOOOOOOP.
+..PPPPPPPPPPPPPPPPPP..`,
  'Deep Cell':`
 .......55555.......
 ......5666667......
