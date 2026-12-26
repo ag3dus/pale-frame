@@ -42,12 +42,14 @@ function classStep(dt,m){const p=S.p;for(const k in RUNOUT)if(p[k]>0&&(p[k]-=dt)
 // ---- hits: what your class adds before one lands, and what comes of it after ----
 const byHand=o=>!o.sk&&!o.env&&!o.quiet;
 const fromBehind=(e,q)=>!FOES[e.k].piece&&abs(angDiff(atan2(q.y-e.y,q.x-e.x),e.dir))>1.9;
+// A giant has no back. What it isn't using to come at you counts instead, and all of it while it is down
+const offGuard=e=>{const G=ownerOf(e);return!!G&&G.st!=='enter'&&(G.open>0||!GIANTS[G.k].uses(G,e))};
 // returns [times this much, what to call it]
-function edgeFor(e,o){const p=S.p,own=o.me||o.from===p;if(o.env||o.quiet||!own||!o.from)return[1];let k=1,say='';const back=fromBehind(e,o.from),boss=FOES[e.k].boss;
+function edgeFor(e,o){const p=S.p,own=o.me||o.from===p;if(o.env||o.quiet||!own||!o.from)return[1];let k=1,say='';const back=fromBehind(e,o.from)||isA('ghost')&&!!FOES[e.k].piece&&offGuard(e),boss=FOES[e.k].boss;
  if(o.from===p&&p.camo)uncloak(1);
  if(p.amb>0&&o.from===p){k*=boss?1+(p.ambK-1)*.5:p.ambK;say='Ambush'}
  if(o.bk&&(back||e.st==='idle'))k*=o.bk;
- if(isA('ghost')&&(back||e.st==='idle'||e.lost_>0||say||o.blind)){const q=RULES.blind+.15*rank('cold');k*=boss?1+(q-1)*.5:q;o.un=1;say=say||'Blindside'}else o.un=0;
+ if(isA('ghost')&&(back||e.st==='idle'||e.lost_>0||say||o.blind)){const q=RULES.blind+.15*rank('cold');k*=boss&&!FOES[e.k].piece?1+(q-1)*.5:q;o.un=1;say=say||'Blindside'}else o.un=0;
  if(isA('blade')&&o.from===p&&!o.sk&&['ctr','dash','lunge','counter'].includes(p.mv))k*=1+.2*rank('ripost');
  return[k,say]}
 function landed(e,d,o){const p=S.p,own=o.me||o.from===p;if(o.env||o.quiet||!own)return;const hand=!o.sk,melee=hand&&o.from===p,id=(p.fn||0)+(hand?0:.5)+(p.casts||0)*1e5;
@@ -161,8 +163,8 @@ const slit=(e,a,L=26)=>slits.push({x:e.x,y:e.y-GUNZ,a:a+rr(-.5,.5),L,t:.24});
 function through(p,a,n,o,pad=9){for(let q=n;q>0;q-=4){const s=min(4,q),b=move(p,cos(a)*s,sin(a)*s,4.5);for(const e of S.E)if(mean(e)&&!o.got.includes(e)&&gapTo(e,p)<FOES[e.k].r+pad)o.got.push(e);if(b)return b}return null}
 const DO={
  // both hands in, a moment of nothing, and out with it
- pull(o,p,dt){const G=ownerOf({own:o.g});if(!G){o.t=o.T;return}p.inv_t=max(p.inv_t,.3);p.face=-PI/2;const k=min(1,dt*9);if(o.t<.62){move(p,(G.x-p.x)*k,(G.y+27-p.y)*k,4.5);if(random()<dt*40)fx.blood(G.x+rr(-6,6),G.y+6,rr(.6,2.5),2,26);fx.shake(1+o.t*5)}
-  if(o.t>.62&&!o.cut){o.cut=1;fx.stop(.16);fx.slow(.9);fx.punch(.07);fx.shake(12);fx.blood(G.x,G.y+6,PI/2,70,30);fx.pool(G.x,G.y+22,20);snd('tear');snd('snap');snd('flesh');p.vy+=210;p.hp=min(D.hp,p.hp+D.hp*.25);dropItem(mkItem(G.lvl+1,.6),G.x,G.y+30)}
+ pull(o,p,dt){const G=ownerOf({own:o.g});if(!G){o.t=o.T;return}const Y_=GIANTS[G.k].hand||27;p.inv_t=max(p.inv_t,.3);p.face=-PI/2;const k=min(1,dt*9);if(o.t<.62){move(p,(G.x-p.x)*k,(G.y+Y_-p.y)*k,4.5);if(random()<dt*40)fx.blood(G.x+rr(-6,6),G.y+Y_-21,rr(.6,2.5),2,26);fx.shake(1+o.t*5)}
+  if(o.t>.62&&!o.cut){o.cut=1;fx.stop(.16);fx.slow(.9);fx.punch(.07);fx.shake(12);fx.blood(G.x,G.y+Y_-21,PI/2,70,30);fx.pool(G.x,G.y+Y_-5,20);snd('tear');snd('snap');snd('flesh');p.vy+=210;p.hp=min(D.hp,p.hp+D.hp*.25);dropItem(mkItem(G.lvl+1,.6),G.x,G.y+Y_+3)}
   if(o.t>.95&&!o.gone){o.gone=1;giantDies(G)}},
  // both arms up, or the free one alone, and then the sky comes down where you point
  flash(o,p,dt){const F=RULES.flash;if(o.t<F.hit){[o.x,o.y]=skyAt(F.range);const f=freeHand(),q=o.t/F.hit,a=handSpot(f??0),b=handSpot(f??-1),h=random()<.5?a:b;if(f===null){if(random()<dt*30*q)fx.arc(p.x+a[0],p.y+a[1],p.x+b[0],p.y+b[1],1)}else if(random()<dt*30*q){const w=random()*6.3;fx.arc(p.x+a[0],p.y+a[1],p.x+a[0]+cos(w)*15,p.y+a[1]+sin(w)*13,1)}
@@ -257,6 +259,8 @@ const bothOut=P=>{if(second())P.l=flip3(P.g),P.ld=flip3(P.d);return P}; // a wea
 function doPose(dir,fwd){const o=doing,F=handsOnly(),n='do'+o.k+o.n,K=(k,t,f)=>F?punchAt(f,t):bothOut(keyAt(k,t));
  switch(o.k){
   case'pull':return o.t<.62?[n+'a',{...LOWG,l:[13.5,-1.6,-5+sin(mine*60)*.5],ld:unit([.95,.1,-.1]),tw:.7,ln:6.4,cr:5.2,ft:[-6,7,0,0]},.12]:[n+'b',{...LOWG,l:[1.5,-7,1],tw:-.5,ln:-4.6,cr:2.6,ft:[7,-6,0,0]},.05];
+  // a fist round the middle of you
+  case'held':{const k=sin(mine*15),q=sin(mine*11+1);return[n,{...LOWG,g:[5,8.5+q,11+k*3],d:unit([.25,.5,1]),l:[4,-8.5+k,11-q*3],ld:unit([.25,-.5,1]),tw:k*.22,ln:-1.5,cr:0,ft:[k*5,-k*5,2+q,2-q]},.08]}
   case'dashcut':{const u=o.t<o.run?mix(.8,1.16,o.t/o.run):mix(1.16,1.75,min(1,(o.t-o.run)/(o.T-o.run)));return[n,K('flat',u,'lunge'),.05]}
   case'flash':{const F=RULES.flash,q=o.t/F.hit,C=castArt('call',0,dir),W=castArt('down',0,dir),v=clamp((o.t-F.hit-.18)/.24,0,1);return o.t<F.hit?[n+'a',{...C,ln:C.ln-2.4*q,cr:C.cr-.8*q},.16]:[n+'b',{...W,ln:W.ln-3*v,cr:W.cr-3.4*v},.05]}
   case'whirl':return[n,{...K('spin',.82,'kick'),spin:-o.t*PI*2*2.6},.12];

@@ -70,7 +70,7 @@ function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&pa
  if(!soft||(p.sf||0)<S.time){p.sf=S.time+.3;fx.hurt()}if(p.hp<=0){p.hp=0;p.over=1;fx.bits(p.x,p.y,['#7b7e75','#565950'],24);fx.blood(p.x,p.y,random()*6,70,14);fx.pool(p.x,p.y+4,13);fx.shake(9);snd('boom');if(random()<.5)scream();const lost=floor(p.scrap*.1);p.scrap-=lost;setTimeout(()=>S&&S.p===p&&onDeath(lost),1100)}}
 // does this round touch it? A section of a giant has a height as well: a round at your chest goes under a hull that stands up
 const struck=(s,e)=>{if(!FOES[e.k].piece)return mean(e)&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1;if(!aimable(e))return false;const[w,a,b]=e.box,z=s.z??GUNZ;return abs(s.x-e.x)<w+s.r-2&&abs(s.y-e.y)<(FOES[e.k].foot?.[1]||0)+9&&-z>a-3&&-z<b+3};
-function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.ally>0&&(o.from===S.p||o.me)||FOES[e.k].giant)return 0;const f=FOES[e.k];
+function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.ally>0&&(o.from===S.p||o.me)||FOES[e.k].giant)return 0;const f=FOES[e.k],d0=d;
  const Wd=o.from&&!o.env&&!o.sky?wardOf(e):null;if(Wd&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))<Wd.arc){const x=e.x+cos(e.dir)*10,y=e.y+sin(e.dir)*10;e.sh=(S.time<e.shT?e.sh:0)+(o.heavy||o.fin?9:o.from===S.p?1:.5);e.shT=S.time+Wd.mend;
   if(e.sh>=Wd.hits){e.sh=0;if(e.k==='bastion')slabOff(e);e.stun=max(e.stun,Wd.open*(e.el?.75:1));e.vx+=cos(e.dir+PI)*90;e.vy+=sin(e.dir+PI)*90;fx.bits(x,y-8,['#a3a59b','#fff','#6d7069'],14);fx.sparks(x,y-14,e.dir,10);fx.stop(.05);fx.shake(3.5);fx.num(e.x,e.y-34,'Shield down','#ffd9a0');snd('smash')} // knocked aside: this blow goes all the way in
   else{d*=1-Wd.soak;fx.bits(x,y,['#a3a59b','#fff'],3+e.sh*2|0);snd('clank');o={...o,tear:.1}}}
@@ -88,7 +88,10 @@ function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.ally>0&&(o.from===S.p||o
  if(!o.quiet){fx.hit(e,d,c,sp?.tag);if(sp?.tag==='Head')snd('crack');e.hc=S.time;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],c?4:2);wound(e,d,o);if(e.dead)return d}
  else if((e.acc=(e.acc||0)+d)>e.mx*.08||e.hp<=0){fx.num(e.x,e.y-14,round(e.acc),'#d8f4ff');e.acc=0}
  if(!o.env&&D.leech)S.p.hp=min(D.hp,S.p.hp+d*D.leech);
- landed(e,d,o);if(f.piece){sectionHurt(e,d,o);return d}if(e.hp<=0&&!e.dead)kill(e,o);return d}
+ if(D.uniq.again&&o.from===S.p&&!o.env&&!o.quiet&&!o.again&&(S.p.ech=(S.p.ech||0)+1)%4===0)answers.push({e,d:d0,t:.17,z:o.z});landed(e,d,o);if(f.piece){sectionHurt(e,d,o);return d}if(e.hp<=0&&!e.dead)kill(e,o);return d}
+// Second Voice: the same blow again, a moment later
+let answers=[];
+function answerStep(dt){answers=answers.filter(q=>{if((q.t-=dt)>0)return true;const e=q.e;if(!e.dead&&S.E.includes(e)&&e.st!=='under'){fx.ring(e.x,e.y-(e.z||0)-12,16,'#ffe2ae');hurtFoe(e,q.d,{from:S.p,again:1,z:q.z})}return false})}
 function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!split){const a=o.from?atan2(e.y-o.from.y,e.x-o.from.x):random()*6.3,u=random();if((o.tear||0)>.8){if(u<.3){e.dead=1;const s=['H','H','L','R','l','r'].filter(s=>!lost(e,s));if(s.length)sever(e,pick(s),'cut',o.from)}else if(u<.6){fx.bisect(e,a);split=1}}else if((o.blast||o.env)&&u<.45){fx.bisect(e,a,3);split=1}}
  if(FOES[e.k].boss&&!FOES[e.k].giant){dropPart(e,'head',2,random()*6.3);if(random()<.5)dropPart(e,'body',2,random()*6.3)}
  e.dead=1;const f=FOES[e.k],p=S.p;p.kills++;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],f.boss?70:9);fx.blood(e.x,e.y,o.from?atan2(e.y-o.from.y,e.x-o.from.x):random()*6,f.boss?160:26,12);fx.pool(e.x,e.y+f.r,f.boss?34:e.k==='tick'?6:12);if(NOLIMB[e.k]&&e.k!=='kettle'&&random()<.12)dropPart(e,pick(['arm','head','body','leg']),e.el?1:0,random()*6.3);snd('flesh');{const q=(p.ov?.04:0)+(rank('pump')?.02+.02*rank('pump'):0);if(q&&!p.over)p.hp=min(D.hp,p.hp+D.hp*q)}if(!split&&LIMBS(e)&&!f.boss&&random()<(e.el?.4:.09))dropPart(e,'body',min(3,(e.el?1:0)+(random()<.18?1:0)),random()*6.3);if(!split&&!f.giant)fx.wreck(e,o.from);fx.puff(e.x,e.y,f.boss?20:2);snd(f.boss?'boom':'wreck');if(man(e)&&(f.boss||cries()))scream(clamp(1.32-.033*mechOf(e).tw,.5,1.1),lost(e,'H')?0:1,f.boss?2:1,!!o.sliced);if(!f.boss)fx.shake(2);

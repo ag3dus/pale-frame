@@ -44,7 +44,7 @@ function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g;
  // only the box that has paint in it gets lit and casts a shadow: most of the layer is empty
  const im=lg.getImageData(x0,y0,w,h),d=im.data,px=new Uint32Array(d.buffer),N=w,X0=x0,Y0=y0;let l=w,r=-1,t=-1,b=-1;
  for(let j=0;j<h;j++){const o=j*N;let i=0;while(i<w&&!px[o+i])i++;if(i===w)continue;if(t<0)t=j;b=j;if(i<l)l=i;let k=w-1;while(k>r&&!px[o+k])k--;if(k>r)r=k}if(t<0)return;x0+=l;y0+=t;w=r-l+1;h=b-t+1;x1=x0+w;y1=y0+h;
- G.save();if(c?.beast)beastShadow(x,y,c.beast.im,c.v,c.air||0,c.gy);else if(c)throwCast(G,x,y,c,x0,y0,w,h);const ls=lightsFor(x,y-14,self),nl=ls.length;
+ G.save();if(c?.beast)beastShadow(x,y,c.beast.im,c.v,c.air||0,c.gy);else if(c?.v)throwCast(G,x,y,c,x0,y0,w,h);const ls=lightsFor(x,(c?.ly??y)-14,self),nl=ls.length;
  // which pixels are plate, and which way each one faces: across its own stretch of plate, side to side and top to bottom
  for(let j=t;j<=b;j++)for(let i=l,s=-1,o=j*N;i<=r+1;i++){const v=i<=r?px[o+i]:0,on=v>>>24>200&&(v&0xffffff)!==INKN_;if(i<=r)mask[o+i]=on?1:0;if(on){if(s<0)s=i}else if(s>=0){const n=i-s,m=min(1,.45+n*.09);if(n<2)nX[o+s]=0;else for(let k=s;k<i;k++)nX[o+k]=((k-s)/(n-1)*2-1)*m;s=-1}}
  for(let i=l;i<=r;i++)for(let j=t,s=-1;j<=b+1;j++){if(j<=b&&mask[j*N+i]){if(s<0)s=j}else if(s>=0){const n=j-s,m=min(.8,.35+n*.05);if(n<2)nY[s*N+i]=0;else for(let k=s;k<j;k++)nY[k*N+i]=((k-s)/(n-1)*2-1)*m;s=-1}}

@@ -17,7 +17,7 @@ const ZONES=[
  {name:'Generator Halls',job:'Where the power is made. Half the roof is down and it is still spinning.',amb:'#0f0b09',dark:.68,
   floor:['#50473d','#554b40','#4a4239'],joint:'#352e26',hi:'#61574a',ground:['#463c32','#4e4338','#3b332a'],
   rock:['#6e5c4a','#85705a','#42372c'],panel:['#87796a','#a0917f','#4d443a','#6f6457'],accent:'#96622f',
-  foes:{tick:3,welder:3,riveter:2,kettle:2,breacher:2,bulwark:2,drone:3,longblade:2,twinblade:3,hare:2,whitehare:2,hound:2,mule:2,conductor:2,mower:2,headsman:2,shade:1},boss:'governor'},
+  foes:{tick:3,welder:3,riveter:2,kettle:2,breacher:2,bulwark:2,drone:3,longblade:2,twinblade:3,hare:2,whitehare:2,hound:2,mule:2,conductor:2,mower:2,headsman:2,shade:1},boss:'governor',giant:'choir'},
  {name:'The Shaft',job:'Nine kilometres down, where the rock itself glows.',amb:'#080706',dark:.76,
   floor:['#3f3f3c','#444440','#3a3a37'],joint:'#292925',hi:'#50504b',ground:['#33322f','#3a3935','#2b2a27'],
   rock:['#4e4c47','#66635c','#2e2c29'],panel:['#6d6b63','#84817a','#3d3c37','#595750'],accent:'#8a4a28',lava:1,
@@ -48,6 +48,8 @@ const FOES={
  deepwell:{name:'Deepwell',hp:1080,dmg:11,spd:36,r:13,mass:40,xp:340,boss:1,line:'The drill that dug this place. It never got the order to stop.'},
  // giants: what comes after the boss of a stage. The machine itself can't be hit, only its sections (piece). foot = half the floor a wide one covers. See giant.js
  gantry:{name:'Gantry Two',hp:2100,dmg:17,spd:30,r:20,mass:99,xp:260,boss:1,giant:1,line:'Two sets of controls in the cab. Both seats are worn.'},
+ choir:{name:'The Choir',hp:2000,dmg:16,spd:0,r:24,mass:99,xp:420,boss:1,giant:1,line:'Forty voices on one breaker.'},
+ chand:{name:'Hand',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[8,6]},cfore:{name:'Forearm',hp:1,dmg:0,spd:0,r:11,mass:99,xp:0,boss:1,piece:1},cface:{name:'Face',hp:1,dmg:0,spd:0,r:15,mass:99,xp:0,boss:1,piece:1,foot:[4,2]},cheart:{name:'Heart',hp:1,dmg:0,spd:0,r:14,mass:99,xp:0,boss:1,piece:1},cbody:{name:'Body',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[50,8]},
  gleg:{name:'Leg',hp:1,dmg:0,spd:0,r:11,mass:99,xp:0,boss:1,piece:1},gcab:{name:'Cab',hp:1,dmg:0,spd:0,r:16,mass:99,xp:0,boss:1,piece:1,foot:[8,2]},ggun:{name:'Gun',hp:1,dmg:0,spd:0,r:10,mass:99,xp:0,boss:1,piece:1},ghull:{name:'Hull',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[42,8]}};
 const POUNCE={v:300,t:.34}; // how fast a Hound comes at you, and for how long
 const ELITE={fast:{name:'Overclocked',col:'#c97a35'},plated:{name:'Plated',col:'#8fa9ad'},volatile:{name:'Volatile',col:'#b5432f'}};
@@ -153,7 +155,8 @@ const UNIQ={
  foreman:{slot:'weapon',type:'hammer',name:"Foreman's Maul",uniq:'shrapnel',text:'Blocks you break throw shrapnel into nearby machines.'},
  governor:{slot:'boiler',name:'Governor Core',uniq:'refund',text:'Every kill returns 12 energy.'},
  deepwell:{slot:'module',name:'Arc Trail',uniq:'whiteout',text:'Dashing leaves live arcs behind you.'},
- gantry:{slot:'plating',name:'Counterweight',uniq:'quake',text:'Slams and power attacks shake the floor and hurt everything around you.'}};
+ gantry:{slot:'plating',name:'Counterweight',uniq:'quake',text:'Slams and power attacks shake the floor and hurt everything around you.'},
+ choir:{slot:'module',name:'Second Voice',uniq:'again',text:'Every fourth hit lands twice.'}};
 
 // cls = the class it belongs to. Anyone can carry one skill of another class in slot 5
 const pc_=k=>round(k*100)+'%';
@@ -206,7 +209,7 @@ const CLASSES={
   start:[['arm1','arm','conductor'],['arm2','arm','conductor'],['head','head','conductor'],['body','body','conductor'],['legs','leg','conductor']]},
  ghost:{name:'Ghost',role:'Stealth',c:'#8fa893',skills:['camo','decoy','behind','chaff'],perks:['soft','cold','clean'],m:{hp:.88},
   play:'Pick who dies first. They never see it.',up:'Machines notice you from half as far, unless you sprint',down:'12% less health',
-  rule:['Blindside','Hit something in the back, or before it has seen you, for 60% more.'],
+  rule:['Blindside','Hit something in the back, or before it has seen you, for 60% more. A giant has no back: hit whatever it is not using.'],
   start:[['weapon','weapon','knife'],['weapon2','weapon','needle'],['head','head','shade'],['body','body','shade'],['legs','leg','shade']]},
  runner:{name:'Runner',role:'Speedster',c:'#d9785a',skills:['skip','pinball','trail','slip'],perks:['feet','wind','driveby'],m:{hp:.88,spd:1.15,roll:.5},
   play:'Never stand still.',up:'15% faster, dodges cost half and have no wait between them',down:'12% less health',
@@ -324,6 +327,7 @@ const RADIO={
  1:'Generator Halls. Governor is still up, and it is still governing. Mind the shields. They drop when the machine swings, and one heavy hit knocks them aside.',
  2:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',
  gantry:'That was only the foreman. The thing it was foreman of has just started walking. Go for the legs.',
+ choir:'Governor is off and the lights are still on. Something under that floor is drawing more power than the whole hall. It is singing.',
  core:'It is down and it is open. Whatever is lit up in there, take it out by hand. Then come home.',
  pipe:'Live cables run in the walls. Cut one and stand by it: your battery fills, and they fry.',
  rip:'They bleed. Nobody signed off on that. If one is hurt or stunned, get your hands on it and pull. Arms still work after.',

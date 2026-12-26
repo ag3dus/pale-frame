@@ -74,7 +74,7 @@ You pick a class when you start a new game, and you can change it for free at an
 | Duelist | Melee | Fury: landing blows makes you faster and stronger until you stop | Through Cut, Let Go, Meat Grinder, Berserk |
 | Juggernaut | Tank | Payback: what you block goes into your next hit | Drop Hammer, Bull Rush, Haul, Dig In |
 | Conductor | Tech mage | Charge: holding right click throws lightning at no cost. Every bolt leaves a charge, and the third one in a machine sets them all off. A hit with your hands or a weapon does it early and returns energy. With a weapon in one hand, all of it comes out of the free one | Arc on right click, Thunderhead, Discharge, Magnet, Rewire |
-| Ghost | Stealth | Blindside: more damage from behind or unseen | Active Camo, Stand-in, Behind You, Chaff |
+| Ghost | Stealth | Blindside: more damage from behind or unseen, and on any part of a giant it is not using | Active Camo, Stand-in, Behind You, Chaff |
 | Runner | Speedster | Momentum: the longer you keep moving, the faster and harder you hit | Skip, Pinball, Burn Line, Overclock |
 
 ## Combos
@@ -112,7 +112,7 @@ Most arms end in a hand that can hold any weapon. Four of them end in a weapon i
 
 ### Giants
 
-When the boss of the first stage falls, something much larger walks in. The camera leaves the player to introduce it, and nothing can touch the player until the camera is back. Gantry Two is a freight crane on four legs that fills a good part of the screen, and it is fought piece by piece:
+The bosses of the first two stages are not the last thing in their halls. When one falls, something much larger arrives. The camera leaves the player to introduce it, and nothing can touch the player until the camera is back. A giant fills a good part of the screen and is fought piece by piece. Gantry Two, in the first stage, is a freight crane on four legs:
 
 - Every section has its own health: four legs, two shoulder guns, the head and the hull. Damage to a section also comes off the one bar at the top, which lists how whole each section is.
 - The corners around a section show what is being aimed at. They turn orange while that section is open and hits count for more: the head while it hangs low, and a leg that is still stuck in the floor after a stomp.
@@ -120,11 +120,18 @@ When the boss of the first stage falls, something much larger walks in. The came
 - Stomps send a shock across the floor that has to be dodged. The swinging hook and the bite can be parried, and three parries knock it off balance.
 - At zero health the chest falls open. Pressing E at the core ends the fight.
 
+The Choir, in the second stage, climbs out of a pit in the floor of the hall and stays in it from the waist down:
+
+- It fights with two arms that reach across the whole hall. They slam, sweep, clap together, and pick the player up. Repeated strikes break its grip.
+- Its hands and arms have separate health and come off separately, and each loss changes which attacks it still has.
+- When it sings, its chest opens and every note sends a shock across the floor. When it grips the edge of the pit, strips of the floor light up first and then carry current. The dark strips are safe.
+- When it throws itself forward, or loses a piece, it lies on the edge of the pit for a few seconds with its chest doors open. The heart behind them takes the most damage.
+
+After a defeat a giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
+
 ## Music
 
 The soundtrack is synthesized in the browser from written notes, with the waveforms of an old sound chip. There are no audio files. Every place has its own song, and the songs follow the play: in the stages the melodies only come in when an enemy attacks, and the giant's song changes with each phase of the fight. Browsers do not allow sound before the first input, so the title screen shows only the name until a key, button or tap wakes it. The volume can be set in the menu.
-
-After a defeat the giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
 
 ### Sizes
 
@@ -211,7 +218,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
 | `maim.js` | What a boss does once its arms and legs are off |
-| `giant.js` | The giants: sections with their own health, their moves, and how they are drawn |
+| `giant.js`, `choir.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `town.js`, `folk.js`, `lore.js` | The Landing, the people on it with their quests, and every word they say |
 | `class.js` | The six classes: their rules, their skills, and the class page |
 | `rivals.js` | The five machines that match the classes |

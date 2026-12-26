@@ -74,8 +74,9 @@ function gantryGun(x,y,a,hot,m){const c=cos(a),s=sin(a),k=max(.35,abs(c)+.25),F=
 
 // ===== RULES. The giant itself is one entry in S.E that nothing can hit. Its sections are entries of their own that point back at it by number (own) =====
 // Whatever a section takes also comes off the one health bar, so every hit counts. A section that runs out comes off.
-const SECT={gleg:{hp:.17,take:.62,bust:.045},gcab:{hp:9,take:1.05,open:1.75},ggun:{hp:.07,take:.7,bust:.03},ghull:{hp:9,take:.7,open:1}};
-const PIECE={gcab:5,gleg:4,ggun:3,ghull:2}; // which one the cursor means where two of them overlap
+const SECT={gleg:{hp:.17,take:.62,bust:.045,plate:.85},gcab:{hp:9,take:1.05,open:1.75,tag:'Head'},ggun:{hp:.07,take:.7,bust:.03},ghull:{hp:9,take:.7,open:1},
+ chand:{hp:.1,take:.62,bust:.04},cfore:{hp:.13,take:.62,bust:.05,plate:.85},cface:{hp:9,take:1,open:1.7,tag:'Head'},cheart:{hp:9,take:1,open:1.9,tag:'Heart'},cbody:{hp:9,take:.45}};
+const PIECE={gcab:5,gleg:4,ggun:3,ghull:2,cheart:7,cface:6,chand:5,cfore:4,cbody:2}; // which one the cursor means where two of them overlap
 // what Counterweight does: a ring of broken floor round you
 function ownQuake(p,d){fx.ring(p.x,p.y+4,58,'#d8d2bb');fx.dust(p.x,p.y+4,14);fx.shake(3);circleTiles(p.x,p.y,30,1,1);for(const e of S.E)if(mean(e)&&gapTo(e,p)<56+FOES[e.k].r)hurtFoe(e,d,{from:p,sk:1,kb:90,stun:.3})}
 const giantNow=()=>S.E.find(e=>FOES[e.k].giant&&!e.dead),partsOf=G=>S.E.filter(e=>e.own===G.id&&!e.dead),ownerOf=e=>S.E.find(q=>q.id===e.own&&!q.dead);
@@ -90,12 +91,12 @@ function giantWait(dt){const p=S.p,k=dbg.boss||ZONES[S.zone].giant;if(!inHall(p)
 // The introduction. The camera leaves you and looks at what has come in, and until it is back nothing can touch you and nothing you press counts. A second try runs through it faster
 const unveil=()=>{if(S.boss!==1)return null;const G=giantNow();return G?.st==='enter'?G:null},HURRY=1.7;
 // stand where it comes down and you walk out from under it, with your eyes on it
-function standBack(G,p){for(const k of['bolt','hit','shot','cast','cut','load','hot','par','dash','kit','use','foc'])want[k]=0;held=held2=false;key.par=0;if(inFocus)focusing(false);const c=mid(AR),x=p.x-c.x,y=(p.y-c.y)*1.3,d=hypot(x,y);return d>108?[0,0]:d>1?[x/d,y/d/1.3]:[0,1]}
+function standBack(G,p){for(const k of['bolt','hit','shot','cast','cut','load','hot','par','dash','kit','use','foc'])want[k]=0;held=held2=false;key.par=0;if(inFocus)focusing(false);if(GIANTS[G.k].back)return GIANTS[G.k].back(G,p);const c=mid(AR),x=p.x-c.x,y=(p.y-c.y)*1.3,d=hypot(x,y);return d>108?[0,0]:d>1?[x/d,y/d/1.3]:[0,1]}
 // the light comes on: its name, one frame in black and white and the first beat of its music, all at once
 function reveal(G){G.met=1;const[x,y]=GIANTS[G.k].lamp(G);bossIntro(FOES[G.k],S.trg);fx.stop(.17);fx.punch(.07);if(!still)impact={x,y,a:.35,e:G,t:0,im:null}}
 function giantComes(k){const c=mid(AR),G=foe(k,c.x,c.y-34,S.tier*12+S.zone*4+5);Object.assign(G,{id:++S.id,dir:PI/2,st:'enter',n:0,ph:0,wait:1.6,open:0});S.E.push(G);GIANTS[k].make(G);return G}
 // what a hit on a section is worth
-function sectSpot(e){const G=ownerOf(e),K=SECT[e.k];if(!G)return null;if(e.k==='gcab'||K.head)return{m:G.open>0?K.open:1,tag:G.open>0?'Head':''};if(e.stuck)return{m:1.4,tag:'Open'};return e.k==='gleg'&&e.hp>e.mx*.67?{m:.85}:null}
+function sectSpot(e){const G=ownerOf(e),K=SECT[e.k];if(!G)return null;if(K.tag)return{m:G.open>0?K.open:1,tag:G.open>0?K.tag:''};if(e.stuck)return{m:1.4,tag:'Open'};return K.plate&&e.hp>e.mx*.67?{m:K.plate}:null}
 function sectionHurt(e,d,o){const G=ownerOf(e),K=SECT[e.k];if(!G||G.st==='open')return;if(K.hp<1)d=max(0,d+min(0,e.hp));else e.hp=e.mx;const again=G.tk===mine&&G.tp!==e.id&&o.z===undefined;if(!again){G.tk=mine;G.tp=e.id}G.hp-=d*K.take*(again?.35:1);G.hc=S.time;const q=e.hp/e.mx,s=q>.67?0:q>.34?1:2;
  if(s>(e.crk||0)&&e.hp>0&&K.hp<1){e.crk=s;GIANTS[G.k].crack?.(G,e)}
  if(e.hp<=0&&!e.dead){e.dead=1;G.hp-=G.mx*(K.bust||0);GIANTS[G.k].bust(G,e,o)}
@@ -108,10 +109,10 @@ function giantStep(G,dt,pw){G.gl=(G.gl||0)-dt;G.vx=G.vy=0;gOld=[G.id,GIANTS[G.k]
 let quakes=[],gOld=null;
 const quake=(x,y,v,R,d)=>quakes.push({x,y,r:14,v,R,d,hit:0});
 function quakeStep(dt){const p=S.p;quakes=quakes.filter(q=>{q.r+=q.v*dt;const D_=hypot(p.x-q.x,(p.y-q.y)/.8);if(!q.hit&&!p.over&&abs(D_-q.r)<8){if(p.dash>0||p.jump>0||p.inv_t>.3)q.hit=1;else{q.hit=1;hurtHero(q.d*(1-.4*q.r/q.R),q.x,q.y,0,null,1)}}
- if(random()<dt*70){const a=random()*6.3,x=q.x+cos(a)*q.r,y=q.y+sin(a)*q.r*.8;if(!solid(floor(x/T),floor(y/T)))parts.push({x,y,z:1,vx:cos(a)*30,vy:sin(a)*24,vz:rr(40,90),c:pick(ZONES[S.zone].rock),s:random()<.4?3:2})}return q.r<q.R})}
-function drawQuakes(){for(const q of quakes){const u=q.r/q.R,n=ceil(q.r*.9);for(let i=0;i<n;i++){const a=i/n*PI*2+q.x,b=rnd(i,7,q.x|0),x=q.x+cos(a)*q.r,y=q.y+sin(a)*q.r*.8,h=(2+b*6)*(1-u*.7);if(solid(floor(x/T),floor(y/T)))continue;g.globalAlpha=.9*(1-u*u);box(INK,x-2,y-h-1,5,h+3);box(b<.5?ZONES[S.zone].rock[1]:'#b9b19a',x-1,y-h,3,h);g.globalAlpha=1}}}
+ if(random()<dt*70){const a=random()*6.3,x=q.x+cos(a)*q.r,y=q.y+sin(a)*q.r*.8;if(!solid(floor(x/T),floor(y/T))&&!(S.pit&&y<pitY()+lipOf(x)+2))parts.push({x,y,z:1,vx:cos(a)*30,vy:sin(a)*24,vz:rr(40,90),c:pick(ZONES[S.zone].rock),s:random()<.4?3:2})}return q.r<q.R})}
+function drawQuakes(){for(const q of quakes){const u=q.r/q.R,n=ceil(q.r*.9);for(let i=0;i<n;i++){const a=i/n*PI*2+q.x,b=rnd(i,7,q.x|0),x=q.x+cos(a)*q.r,y=q.y+sin(a)*q.r*.8,h=(2+b*6)*(1-u*.7);if(solid(floor(x/T),floor(y/T))||S.pit&&y<pitY()+lipOf(x)+2)continue;g.globalAlpha=.9*(1-u*u);box(INK,x-2,y-h-1,5,h+3);box(b<.5?ZONES[S.zone].rock[1]:'#b9b19a',x-1,y-h,3,h);g.globalAlpha=1}}}
 // corners round the piece you aim at. They burn while a hit there counts for more
-function pieceMark(){const L=paused||cut||rip||S.p.over?null:aimLock(),e=L?.e;if(!e||!FOES[e.k].piece)return;const G=ownerOf(e);if(!G||G.st==='open'||G.st==='enter')return;const hot=e.stuck||e.k==='gcab'&&G.open>0,[w,a,b]=e.box,x=round(e.x),W_=w+(hot?2+(floor(clock*7)&1):3),y0=round(e.y+a)-1,y1=round(e.y+b)+1,c=hot?'#ff9a4a':'#d9c9a0';
+function pieceMark(){const L=paused||cut||rip||S.p.over?null:aimLock(),e=L?.e;if(!e||!FOES[e.k].piece)return;const G=ownerOf(e);if(!G||G.st==='open'||G.st==='enter')return;const hot=e.stuck||SECT[e.k].tag&&G.open>0,[w,a,b]=e.box,x=round(e.x),W_=w+(hot?2+(floor(clock*7)&1):3),y0=round(e.y+a)-1,y1=round(e.y+b)+1,c=hot?'#ff9a4a':'#d9c9a0';
  for(const i of[-1,1])for(const j of[0,1]){const X=x+i*W_,Y=j?y1:y0,s=j?-1:1;box(INK,X-(i>0?4:1),Y-1,6,3);box(INK,X-1,Y-(j?4:1),3,6);box(c,X-(i>0?3:0),Y,4,1);box(c,X,Y-(j?3:0),1,4)}}
 let highT=-9;
 function tooHigh(){const L=aimLock(),p=S.p;if(!L?.e.hi||!FOES[L.e.k].piece||gapTo(L.e,p)>64||abs(mine-highT)<2.5)return;highT=mine;fx.num(p.x,p.y-46,'Too high','#d8a08a')}
@@ -242,6 +243,8 @@ bust(G,e,o){const p=S.p;if(e.k==='ggun'){const x=e.x,y=e.y;fx.blast(x,y-e.z,16);
  if(e.k!=='gleg')return;const i=e.part,F=G.F[i],m=legSide(i);G.on[i]=0;G.P[i]=0;G.stk=-1;G.fs=m;G.hk=[0,10,0];fx.slow(.6);fx.stop(.17);fx.shake(13);fx.punch(.07);snd('snap');snd('boom');scream(.6,1,2);const z=F[2]+60;fx.blood(F[0]-m*30,F[1],m>0?PI*.1:PI*.9,90,z+20);fx.pool(F[0]-m*24,F[1]-4,22);
  gibs.push({x:F[0],y:F[1],z:F[2]+58,im:giantPic('leg'+i,120,136,()=>gantryLeg([-m*34,-86],[m*4,-112],[0,-8],m,.2,i>1,i)),vx:m*rr(40,66),vy:rr(16,34),vz:rr(110,150),r:0,vr:m*rr(2.2,3),big:1});scrap(F[0],F[1]+6,20+e.lvl*2);dropItem(mkItem(e.lvl,.24),F[0],F[1]+8);if(random()<.6)S.items.push({k:'heal',x:F[0],y:F[1]+12});
  const n=this.legs(G);toast(n>2?'A leg comes off':n===2?'It can no longer stand':n?'One leg left':'Nothing left to stand on','boss');this.goto(G,'down',9);G.vh=30},
+// which parts are busy with you (class.js asks for the Ghost)
+uses(G,e){return G.st==='stomp'?e.k==='gleg'&&e.part===G.leg:['walk','hop','drop','roar'].includes(G.st)||e.k!=='gleg'},
 parried(G){const p=S.p;G.pos=(G.pos||0)+1;const big=G.pos>=PARRY.boss;if(big)G.pos=0;const t=big?3.6:1.9;this.goto(G,'daze',t);G.open=t;G.hot=0;G.vh=-60;fx.shake(big?11:7);snd('clank');snd('growl');fx.sparks(G.x+G.cab[0],G.y-10,PI/2,14);if(big)toast('Gantry Two is off balance. Get in there','boss');else fx.num(G.x,G.y-60,`Parry ${G.pos} of ${PARRY.boss}`,'#e9e6d8')},
 // where every joint is right now, in the room
 look(G){const v=gMix(G,this.vec(G)),X=G.x,Y=G.y,h=v[0],l=v[1],F=[0,1,2,3].map(i=>v.slice(12+i*3,15+i*3)),H=GAN.hip.map(([a,b])=>[X+l+a,Y+b,h+26]);

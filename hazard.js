@@ -3,7 +3,7 @@ const TRAIN={every:[30,44],warn:3.4,v:520,you:.45,foe:.7,half:15},LAVA={you:.22,
  // h = how tall it stands, t = how long the fall takes, r = how wide the strip it crushes
  TALL={mast:{h:48,w:26,t:.7,r:8,you:.2,foe:.4},pylon:{h:108,w:44,t:1.05,r:13,you:.38,foe:.75}};
 const onFloor=e=>!FOES[e.k].fly&&e.st!=='under'&&e.st!=='leap'&&e.st!=='pounce',tileOf=o=>floor(o.y/T)*W+floor(o.x/T);
-function hazardStep(dt){const p=S.p;if(S.live&&(S.live.t-=dt)<=0)S.live=null;trainStep(dt);doorStep(dt);
+function hazardStep(dt){const p=S.p;if(S.live&&(S.live.t-=dt)<=0)S.live=null;trainStep(dt);doorStep(dt);if(S.pit)pitEdge(S.p);if(answers.length)answerStep(dt);
  for(const e of S.E)if(!e.dead&&!FOES[e.k].giant&&!FOES[e.k].piece&&onFloor(e)&&hypot(e.x-p.x,e.y-p.y)<330)groundStep(e,dt,0);if(!p.over&&!(p.jump>0))groundStep(p,dt,1);
  if(S.falls?.length)S.falls=S.falls.filter(f=>fallStep(f,dt))}
 // what the thing is standing on, and what that does to it
