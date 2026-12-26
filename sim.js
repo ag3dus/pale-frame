@@ -331,7 +331,7 @@ function bossStep(e,dt,d,to,pw,p=S.p){
  if(mad&&!e.mad){e.mad=1;fx.ring(e.x,e.y,70,'#ff4d3a');fx.shake(8);fx.puff(e.x,e.y,20);snd('growl');toast(f.name+' goes berserk','boss')}
  if(mad&&random()<dt*14)fx.smoke(e.x+rr(-10,10),e.y-10);
  if(e.st==='intro'){if(e.tm<0)rest(.3);return}
- if(e.st!=='daze')e.flat=0;if(e.st==='rest'&&e.hp<e.mx*(TORN[e.brk||0]??-1)){e.brk=(e.brk||0)+1;e.up=0;e.st='daze';e.tm=3;e.n=0;fx.blood(e.x,e.y,random()*6,50,24);fx.shake(7);snd('growl');toast(f.name+' is torn open. Get in and pull'+btnTip('use').replace('  ',' '),'boss');return}
+ if(e.st!=='daze')e.flat=0;if(e.st==='rest'&&e.hp<e.mx*(TORN[e.brk||0]??-1)){e.brk=(e.brk||0)+1;e.up=0;e.st='daze';e.tm=3;e.n=0;fx.blood(e.x,e.y,random()*6,50,24);fx.shake(7);snd('growl');{const s=ripPart(e);pullTip=toast(f.name+(s?` is torn open. Get in and pull its ${partName(e,s)} off`+btnTip('use').replace('  ',' '):' is torn open. Hit it while it is down'),'boss')}return}
  if(e.st==='daze'&&e.k!=='foreman'){if(e.tm<0)rest(.3);return}
  if(FLESH[e.k]){chairStep(e,dt,d,to,pw,p,sp,mad,go,rest);return}
  if(armless(e)&&maimStep(e,dt,d,to,pw,sp,mad,go,rest))return;

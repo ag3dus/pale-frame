@@ -61,7 +61,8 @@ Object.assign(ICON,{back:['##......##','####..####','##.####.##','#..####..#','#
  driveby:['........##','##.....##.','##....##..','.....##...','####.#..##','####...##.','......##..','.....##...','#.#.##.#.#','..........']});
 const putIcons=(el,ink)=>el.querySelectorAll('canvas[data-i]').forEach(c=>{c.width=c.height=10;if(ICON[c.dataset.i])c.getContext('2d').drawImage(icon(c.dataset.i,c.dataset.c||ink),0,0)});
 let panel='',sel=null,sock='',radioT=0,cardT=0,paused=true;
-function toast(t,c='',ms=c==='boss'?3200:2200){const d=document.createElement('div');d.className=c;d.textContent=t;$('toasts').append(d);while($('toasts').children.length>4)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),ms)}
+function toast(t,c='',ms=c==='boss'?3200:2200){const d=document.createElement('div');d.className=c;d.textContent=t;$('toasts').append(d);while($('toasts').children.length>4)$('toasts').firstChild.remove();setTimeout(()=>d.remove(),ms);return d}
+let pullTip=null; // the line that tells you to get in and pull. It goes as soon as something has come off
 // a level up: what it gave you, and that there is something to spend
 function levelUp(l){const p=S.p,d=document.createElement('div');d.className='lvl';d.innerHTML=`<b>Level ${p.lvl}</b><span>${l.slice(0,3).join(', ')}</span><span>${l.slice(3).join(', ')}</span><span>${owed(p)}${TOUCH&&!gpOn?'':'. Press '+btnOf('pts')}</span>`;d.onclick=()=>openPanel('skills');$('toasts').querySelectorAll('.lvl').forEach(q=>q.remove());$('toasts').append(d);setTimeout(()=>d.remove(),5200)}
 const many=(n,w)=>`${n} ${w} point${n===1?'':'s'}`,owed=p=>[p.sp&&many(p.sp,'stat'),p.pts&&many(p.pts,'skill')].filter(Boolean).join(' and ')+' to spend';

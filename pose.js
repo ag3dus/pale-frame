@@ -75,13 +75,16 @@ const CARRY={low:[[.6,-7.8,-12.2],[.1,-.36,-.93]],lowSide:[[5,-6,-10],[.7,-.1,-.
 // ---- filling in: a smooth curve through the keys that never overshoots ----
 const KEYN=14,SLOPES={};
 function slopesOf(K,N){for(const r of K)while(r.length<N)r.push(0);return K.map((r,i)=>r.map((_,c)=>{if(!i||i===K.length-1)return 0;const a=(r[c]-K[i-1][c])/(r[0]-K[i-1][0]),b=(K[i+1][c]-r[c])/(K[i+1][0]-r[0]);return a*b<=0?0:2*a*b/(a+b)}))}
-for(const k in MOVES)SLOPES[k]=slopesOf(MOVES[k],KEYN);const DOSES=slopesOf(DOSE,10);
+for(const k in MOVES)SLOPES[k]=slopesOf(MOVES[k],KEYN);const DOSES=slopesOf(DOSE,11);
 const dirOf=(a,b)=>{a*=PI/180;b*=PI/180;return[cos(a),sin(a)*sin(b),sin(a)*cos(b)]};
 function curveAt(K,M,t){let i=0;while(i<K.length-2&&t>K[i+1][0])i++;const A=K[i],B=K[i+1],h=B[0]-A[0],s=clamp((t-A[0])/h,0,1),q=s*s,c=q*s,v=[];for(let n=1;n<A.length;n++)v.push((2*c-3*q+1)*A[n]+(c-2*q+s)*h*M[i][n]+(3*q-2*c)*B[n]+(c-q)*h*M[i+1][n]);return v}
 // e = which way the edge faces: the way the weapon travels
 function keyAt(k,t,fan=0){const v=curveAt(MOVES[k],SLOPES[k],t),a=(v[3]+fan)*PI/180,b=v[4]*PI/180,o=UPWARD[k]?-1:1;
  return{g:[v[0],v[1],v[2]],d:dirOf(v[3]+fan,v[4]),e:k==='hook'?[0,-.6,-.8]:[o*sin(a),-o*cos(a)*sin(b),-o*cos(a)*cos(b)],tw:v[5],ln:v[6],cr:v[7],ft:[v[8],v[9],v[10],v[11]],spin:v[12]*PI/180}}
-const mixV=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u);
+const mixV=(a,b,u)=>u===1?b.slice():a.map((v,i)=>v+(b[i]-v)*u);
+// A pose is blended out of the one before it, so a single broken number would stay in it for good, and a leg at no height is not drawn at all. Nothing gets in that is not a number
+const sound_=(v,w)=>v.every(Number.isFinite)?v:v.map((n,i)=>Number.isFinite(n)?n:Number.isFinite(w?.[i])?w[i]:0),FEET0=[0,0,0,0];
+function whole(t,w){for(const k of['g','d','e','l','ld','b'])if(t[k])t[k]=sound_(t[k],w?.[k]);t.ft=sound_(FEET0.map((_,i)=>t.ft[i]),FEET0);if(!Number.isFinite(t.tk||0))t.tk=0;return t}
 // from one direction to another, the short way round. Straight opposites go out past the weapon side
 function turnV(a,b,u){let c=a[0]*b[0]+a[1]*b[1]+a[2]*b[2];if(c>.999)return b;if(c<-.94){const m=unit([a[0]+b[0],a[1]+b[1]+1,a[2]+b[2]]);return u<.5?turnV(a,m,u*2):turnV(m,b,u*2-1)}const w=Math.acos(c),s=sin(w);return mixV(a.map(v=>v*sin((1-u)*w)/s),b.map(v=>v*sin(u*w)/s),.5).map(v=>v*2)}
 
@@ -189,7 +192,7 @@ function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsO
  if(p.sw>=0)return gun?['gun',{...levelled(w.built?armAim(w,p.sw,1,armUp(1)):gunPose(w,p.sw),gunUp[0],dir,mirrored(heroQ),w.built),l:p.ct>0&&BOLTC(p)?castPose(p,dir)[1].l:stowed(1)?null:undefined},.06]:['s'+(p.fn||0),keyAt(swingOf(p,A),whenOf(p.sw,hitAt(p))),p.pw?.16:p.cq===2?.08:.1];
  if(p.fx>0)return['hurt',HOLDS.hurt,.05];
  if(p.ct>0)return castPose(p,dir);
- if(p.kt>0){const v=curveAt(DOSE,DOSES,doseU(p));return['kit',{g:[-2,9,-11],d:unit([-.55,.5,-.66]),l:[v[0],v[1],v[2]],tw:v[3],ln:v[4],cr:v[5],ft:[v[6],v[7],v[8],v[9]]},.07]}
+ if(p.kt>0){const v=curveAt(DOSE,DOSES,doseU(p));return['kit',{...(dir===2&&!gun?{g:low.g,d:low.d}:{g:[-2,9,-11],d:unit([-.55,.5,-.66])}),l:[v[0],v[1],v[2]],tw:v[3],ln:v[4],cr:v[5],ft:[v[6],v[7],v[8],v[9]]},.07]}
  if(p.lnd>0)return['drop',down_(1+(1-p.lnd/LAND)*.8),0];
  if(gun)return['gun',{...levelled(w.built?armAim(w,-1,1,armUp(0)):gunPose(w,-1),gunUp[0],dir,mirrored(heroQ),w.built),ft:null,tw:0,ln:0,cr:0},.12];
  if(F&&conducts(p))return['conduct',conduct(dir),.2];
@@ -226,7 +229,7 @@ function posing(p,dir,fwd,feet,walking){const now=cut?clock:mine+between(),[k,to
 // Feet that trade places from one pose to the next pass each other, and for a moment two legs would look like one. So the one that comes forward steps over: q = where they were, f = where they go, v = how far along
 const stepOver=(q,f,v)=>{const m=mixV(q,f,v);if(v<1&&(q[0]-q[1])*(f[0]-f[1])<0){const i=f[0]>f[1]?0:1,d=abs(m[0]-m[1]),h=max(0,1-d/9)*6.5;m[2+i]=max(m[2+i],h)}return m};
 // From wherever the body R was, into pose t: T seconds for the arms and the trunk, a little less for the feet. leg = what is moving the feet: 'walk', 'stand', or the name of a pose that places them itself
-function glide(R,now,key_,k,T,t,leg){const dt=R.on?now-R.now:-1;if(dt<0||dt>.3)Object.assign(R,{k,key:key_,leg,t:9,u:9,T:0,a:t,q:t.ft,on:t});R.now=now;
+function glide(R,now,key_,k,T,t,leg){whole(t,R.on);const dt=R.on?now-R.now:-1;if(dt<0||dt>.3)Object.assign(R,{k,key:key_,leg,t:9,u:9,T:0,a:t,q:t.ft,on:t});R.now=now;
  if(key_!==R.key){R.T=k===R.k?.15:T;R.key=key_;R.k=k;R.a=R.on;R.t=0}if(leg!==R.leg){R.leg=leg;R.q=R.on.ft;R.u=0}if(dt>0&&dt<=.3){R.t+=dt;R.u+=dt}
  const u=R.T?ease(R.t/R.T,0,1):1,v=ease(R.u/.12,0,1),a=R.a;return R.on={...t,g:mixV(a.g,t.g,u),d:turnV(a.d,t.d,u),e:turnV(a.e||t.e,t.e,u),l:mixV(a.l,t.l,u),ld:turnV(a.ld||t.ld,t.ld,u),b:mixV(a.b,t.b,u),tk:mix(a.tk||0,t.tk,u),ft:stepOver(R.q,t.ft,v),legs:(leg==='walk'||leg==='stand')&&v>=1,done:u>=1}} // legs = the feet are back under the walk
 // the body frame that goes with a pose, as a short code for mechs.js: crouch, lean, shoulders, then the feet

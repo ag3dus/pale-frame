@@ -108,7 +108,7 @@ function wound(e,d,o){ // each part takes its own damage, apart from hull; blade
  if(!s){if(!e.lim||lost(e,e.lim))e.lim=left.length?pick(left):null;s=e.lim}if(!s)return;
  const w=e.pw||(e.pw={});w[s]=(w[s]||0)+t;if(w[s]>e.mx*(boss?.3:NEED[s])){w[s]=0;sever(e,s,(o.tear||0)<.8?'crush':'cut',o.from)}}
 function dropPart(e,slot,rar,a){if(!PARTS[slot][e.k])slot='arm';if(!PARTS[slot][e.k])return;S.items.push({k:'item',it:mkPart(slot,skin(e).replace('~g','~b'),e.lvl,rar),x:e.x,y:e.y,t:.55,vx:cos(a)*rr(40,80),vy:sin(a)*rr(30,60)})}
-function sever(e,s,how,from){if(lost(e,s))return;const[x,y]=stump(e,s);e.lost=(e.lost||'')+s;e.lim=null;e.bl=how==='rip'?3.2:2.4;e.bs=s;const boss=FOES[e.k].boss,a=from?atan2(e.y-from.y,e.x-from.x):random()*6.3,slot=slotOf(s);
+function sever(e,s,how,from){if(lost(e,s))return;const[x,y]=stump(e,s);e.lost=(e.lost||'')+s;e.lim=null;pullTip?.remove?.();pullTip=null;e.bl=how==='rip'?3.2:2.4;e.bs=s;const boss=FOES[e.k].boss,a=from?atan2(e.y-from.y,e.x-from.x):random()*6.3,slot=slotOf(s);
  fx.blood(x,e.y,a,how==='rip'?46:s==='H'?44:30,e.y-y);fx.blood(x,e.y,a+PI,10,e.y-y);snd('tear');fx.stop(.06);fx.punch(.03);if(!boss)e.stun=max(e.stun,slot==='leg'?.9:.5);
  if((how==='rip'||boss||how==='cut'&&random()<.4)&&!(boss&&slot==='leg'&&lost(e,'l')&&lost(e,'r')))dropPart(e,slot,boss?how==='rip'?3:2:min(3,(e.el?1:0)+(how==='rip'?1:0)+(random()<.18?1:0)),a);else fx.gib(x,e.y,e.y-y,slot,skin(e),a);
  if(s==='H'||how==='rip')fx.num(e.x,e.y-34,s==='H'?'Head off':'Ripped off','#e8b45a');S.p.torn=(S.p.torn||0)+1;job('limbs');
