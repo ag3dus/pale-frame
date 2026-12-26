@@ -58,9 +58,12 @@ function landIt(m,q){const p=S.p,a=p.face,w=WEAPONS.fist,big=!!m.big,reach=m.rea
 
 // ---- drawing ----
 // a fist: a dark block with steel over the knuckles, in the colours of the arm it is on
-function fistArt(x,y,a,r,big,hot,calm){if(calm&&abs(angDiff(a,PI/2))<.3)a=PI/2;const c=cos(a),s=sin(a),z=(big?1:0)-(calm?1:0),px=(col,d,n,w=2)=>box(col,x+c*d-s*n-w/2,y+s*d+c*n-w/2,w,w),kn=rank('knuck');
- const e=1.5+z*.5;for(let d=-1;d<=3+z;d++)for(let n=-e;n<=e;n++)px(LINE,d,n,4);for(let d=-1;d<=2+z;d++)for(let n=-e;n<=e;n++)px(n<-1?r[0]:n>1?r[2]:r[1],d,n);
- for(let n=-e;n<=e;n++)px(hot?'#fff6e6':n<0?RAMP.pearl[0]:kn?RAMP.pearl[1]:RAMP.steel[1],3+z,n);if(kn)for(let n=-e;n<=e;n+=1.5)px(hot?'#fff':RAMP.steel[0],4+z,n)}
+// The hand goes with the forearm: wide = a block, slim = a glove, talon = a glove with two claws, taper = it comes to a point
+const FISTS={gauntlet:'wide',piston:'wide',crate:'wide',turret:'wide',sleeve:'slim',runner:'slim',coils:'slim',wrap:'slim',lances:'slim',stick:'slim',pincer:'talon',thorns:'talon',hook:'talon',auger:'taper',kite:'taper',backblade:'taper'};
+function fistArt(x,y,a,r,big,hot,calm,fa){if(calm&&abs(angDiff(a,PI/2))<.3)a=PI/2;const c=cos(a),s=sin(a),z=(big?1:0)-(calm?1:0),px=(col,d,n,w=2)=>box(col,x+c*d-s*n-w/2,y+s*d+c*n-w/2,w,w),kn=rank('knuck');
+ const k=FISTS[fa],e=max(.5,1.5+z*.5+(k==='wide'?.8:k==='slim'||k==='talon'?-.6:0)),E_=d=>k==='taper'?max(.5,e*(1.1-.6*(d+1)/(4+z))):e,claws=(col,w)=>{for(const n of[-1,1])for(const d of[4,5.4])px(col,d+z,n*(e+.4-(d>5?.4:0)),w)};if(k==='talon')claws(LINE,3.4);
+ for(let d=-1;d<=3+z;d++)for(let n=-E_(d);n<=E_(d);n++)px(LINE,d,n,4);for(let d=-1;d<=2+z;d++)for(let n=-E_(d);n<=E_(d);n++)px(n<-1?r[0]:n>1?r[2]:r[1],d,n);if(k==='talon')claws(hot?'#fff6e6':RAMP.bone[0],1.4);
+ for(let n=-E_(3+z);n<=E_(3+z);n++)px(hot?'#fff6e6':n<0?RAMP.pearl[0]:kn?RAMP.pearl[1]:RAMP.steel[1],3+z,n);if(kn)for(let n=-e;n<=e;n+=1.5)px(hot?'#fff':RAMP.steel[0],4+z,n)}
 // where the hitting limb is, for the streak behind it
 const limbsOf=(m,K)=>m.arm==='leg'?[[K.ft[0]+1,2.5,-19+K.ft[2]]]:m.arm==='L'?[K.l]:m.arm==='R'?[K.g]:[K.g,K.l];
 function fistSmear(p,P,V,X,sy){const m=FIST[p.mv],k=poseOf(p.mv),t=whenOf(p.sw,hitAt(p)),t0=swT!=null&&t>swT&&t-swT<.4?swT:t;if(t0===t||swT==null)smearN+=4;swT=t;if(t<.8||t0>1.24)return;

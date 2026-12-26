@@ -135,19 +135,58 @@ function plate(x0,y0,x1,y1,w0,w1,r,pass){const dx=x1-x0,dy=y1-y0,V_=abs(dy)>=abs
 // the forearms of shapes.js, from the elbow to the wrist. out(n) = that far off to the side away from the body
 const FOREARMS={
  plain(p,{r,w,z}){p(.1,1,w,max(2,w-z),r)},
- slab(p,{r,w,z,L}){p(-1.4*z/L,1,w+z*.6,w+z*.6,r);p(.3,.72,1,1,deep(r),0,1);p(.86,.98,w+z*.6,w+z*.6,[r[0],r[0],r[1],r[2]],0,1)},
- tube(p,{r,w,z}){p(.06,1,w,w,r);for(const u of[.34,.78])p(u,u+.09,w,w,[r[0],r[0],r[0],r[1]],0,1);p(.5,.56,w,w,deep(r),0,1)},
- flange(p,{r,w,z,L}){p(-2.4*z/L,.5,w,w+2.4*z,r,.7*z);p(.3,1,w+z,max(2,w-z),r)},
- bell(p,{r,w,z}){p(.08,1,max(2,w-1.4*z),w+2.4*z,r);p(.84,1,w+2*z,w+2.4*z,deep(r),0,1)},
- kite(p,{r,w,z,L}){p(.1,1,max(2,w-z),max(2,w-z),r);p(-4*z/L,.34,z,w+1.6*z,r,1.7*z);p(.34,1+3.4*z/L,w+1.6*z,z,r,1.7*z);p(.16,.7,1,1,deep(r),1.6*z,1)},
- fin(p,{r,w,z,L}){p(-5*z/L,.4,z,w,r,1.4*z);p(.12,1,w,max(2,w-z),r)},
- cuffs(p,{r,w,z}){p(.1,.6,max(2,w-z),max(2,w-z),r);p(.5,.72,w+z,w+z*1.4,r);p(.78,1.02,w+z*1.6,w+z*1.8,r)},
- brick(p,{r,w,z}){p(.06,.5,w+z*.8,w+z*.8,r);p(.56,1,w+z*.4,w,r);p(.2,.38,1,1,deep(r),0,1)},
+ // a gas bottle strapped along it
+ bottle(p,{r,w,z,A}){p(.08,1,w,max(2,w-z),r);const n=w/2+1.6*z,c=A('olive');p(-.34,.74,3*z,3*z,c,n);p(-.46,-.36,z,z,A('steel'),n);p(.08,.2,3*z,3*z,A('haz'),n,1)},
+ // a drum of rounds on its side
+ drum(p,{r,w,z,A}){p(.08,1,w,max(2,w-z),r);const c=A('dark');p(.2,.32,w+2*z,w+3.4*z,c,z);p(.32,.62,w+3.4*z,w+3.4*z,c,z);p(.62,.74,w+3.4*z,w+2*z,c,z);p(.4,.54,2*z,2*z,A('haz'),z,1)},
+ // a block of iron you could knock a wall down with
+ gauntlet(p,{r,w,z,A}){p(0,.42,max(2,w-z),w,r);p(.4,1.16,w+3*z,w+4*z,r,.6*z);p(.56,.64,w+3*z,w+3*z,deep(r),.6*z,1);p(1.06,1.16,w+4*z,w+4*z,A('steel'),.6*z,1)},
  stick(p,{r,jt,w}){p(0,.5,2,2,jt);p(.22,1,w,max(2,w-1),r);p(.5,.58,w,w,deep(r),0,1)},
- wrap(p,{r,w,z}){p(.08,1,w,max(2,w-z),deep(r));for(const u of[.2,.46,.72])p(u,u+.1,w,w,r,0,1)}};
+ // a long shield down the outside
+ ward(p,{r,w,z}){p(.08,1,w,max(2,w-z),r);const n=w/2+z;p(-.55,1.2,3.4*z,2.6*z,r,n);p(-.25,.95,z,z,deep(r),n,1)},
+ // a kite shield
+ kite(p,{r,w,z}){p(.1,1,max(2,w-z),max(2,w-z),r);const n=1.6*z;p(-.5,.26,z,w+2.4*z,r,n);p(.26,1.26,w+2.4*z,z,r,n);p(-.2,1,z,z,flat3([r[0],r[0],r[0],r[0]]),n,1)},
+ // a blade that sweeps back past the elbow
+ backblade(p,{r,w,z,A}){p(-1.05,.4,z,3*z,A('steel'),w/2+2.6*z,0,w/2);p(.1,1,w,max(2,w-z),r)},
+ // a teardrop, all elbow
+ runner(p,{r,w,z}){p(-.62,-.06,z,w+z,r,1.4*z,0,.4*z);p(-.1,1,w+1.6*z,max(2,w-2*z),r,.4*z);p(.1,.6,z,z,deep(r),.4*z,1)},
+ // a wide sleeve that hangs down past the hand
+ sleeve(p,{r,w,z,A}){p(.1,1,max(2,w-z),max(2,w-z),r);p(.02,1.9,2*z,3.6*z,r,w/2+.4*z,0,w/2+1.4*z);p(1.7,1.9,3.4*z,3.6*z,A('red'),w/2+1.3*z,1)},
+ // bare to the wrist, and there an iron with the end of its chain
+ shackle(p,{r,w,z,A}){p(.04,.7,max(2,w-z),max(2,w-z),A('flesh'));p(.08,.24,w,w,r);p(.58,.98,w+2.4*z,w+2.4*z,A('steel'));p(.74,.82,w+2.4*z,w+2.4*z,A('dark'),0,1);p(.98,1.7,z,z,A('steel'),w/2+1.4*z)},
+ // a hook that bends round the outside of it
+ hook(p,{r,w,z,A}){const c=A('bone');p(.1,1,max(2,w-z),max(2,w-z),r);p(-.1,.34,2.4*z,2*z,c,w/2,0,w/2+3*z);p(.34,.86,2*z,1.6*z,c,w/2+3*z,0,w/2+2.6*z);p(.86,1.14,1.6*z,z,c,w/2+2.6*z,0,w/2+.6*z)},
+ // a tower: two stones and two teeth
+ turret(p,{r,w,z}){for(const s of[-1,1])p(-.34,.06,1.6*z,1.6*z,r,s*(w/2+.2*z));p(0,.5,w+2*z,w+2*z,r);p(.5,1.06,w+3*z,w+3*z,r);p(.2,.36,z,z,deep(r),0,1)},
+ // discs on a rod
+ coils(p,{r,w,z,A}){p(-.1,1,w-z*.4,w-z*.4,A('dark'));for(const u of[-.12,.32,.76])p(u,u+.08,w+3*z,w+3*z,r)},
+ // strips of cloth, one of them loose
+ wrap(p,{r,w,z,A}){p(-.7,.3,z,1.6*z,A('rust'),w/2+2.4*z,0,w/2-.4*z);p(.08,1,w,max(2,w-z),deep(r));for(const u of[.2,.46,.72])p(u,u+.1,w,w,r,0,1)},
+ // an insect's: a swollen elbow, then nothing much, and barbs
+ pincer(p,{r,w,z,A}){for(const u of[.62,.92])p(u,u-.2,z,z,A('bone'),z*.6,0,w/2+2.6*z);p(.3,1,2*z,2*z,r);p(-.22,.14,w+z,w+2.6*z,r,.6*z);p(.14,.44,w+2.6*z,w-z,r,.6*z)},
+ // a spool of copper between two flanges
+ spool(p,{r,w,z,A}){p(.02,1,2*z,2*z,r);p(.2,.7,w+1.4*z,w+1.4*z,A('orange'));for(const u of[.12,.66])p(u,u+.12,w+3.6*z,w+3.6*z,r);p(.9,1.02,w,w,r)},
+ // thorns
+ thorns(p,{r,w,z,A}){for(const u of[.06,.38,.7])p(u+.14,u-.24,2*z,z,A('bone'),w/2-z*.6,0,w/2+3.4*z);p(.05,1,w+.6*z,max(2,w-z),r)},
+ // a box tied to it
+ crate(p,{r,w,z,A}){p(.08,1,w,w,r);const n=w/2+2*z;p(-.24,.7,4.4*z,4.4*z,A('tan'),n);p(.02,.1,4.4*z,4.4*z,A('dark'),n,1);p(.4,.48,4.4*z,4.4*z,A('dark'),n,1)},
+ // a ram: the rod runs behind the elbow, the head sits on the wrist
+ piston(p,{r,w,z,A}){p(-.6,.6,2*z,2*z,A('steel'),w/2+.4*z);p(.05,.5,w,w,r);p(.46,.6,w+3*z,w+3*z,A('haz'),.4*z);p(.6,1.16,w+2.4*z,w+2.4*z,r,.4*z)},
+ // two lances bound to it
+ lances(p,{r,w,z,A}){p(.05,1,max(2,w-z),max(2,w-z),r);p(-.9,1.2,1.6*z,z,r,w/2+1.4*z);p(-.5,1.1,1.6*z,z,r,-w/2-.6*z);for(const u of[.24,.66])p(u,u+.08,w+3.4*z,w+3.4*z,A('bone'),.4*z,1)},
+ // a drill's thread all the way down
+ auger(p,{r,w,z}){p(-.6,1.04,w+3*z,max(2,w-z),r);for(const u of[-.42,-.02,.36,.72]){const n=(w+3*z-(u+.6)*2.6*z)/2;p(u,u+.14,z,z,deep(r),-n,1,n)}},
+ // plain ones, for the people on the Landing and for whatever sits at the end of the city
+ tube(p,{r,w,z}){p(.06,1,w,w,r);for(const u of[.34,.78])p(u,u+.09,w,w,[r[0],r[0],r[0],r[1]],0,1);p(.5,.56,w,w,deep(r),0,1)},
+ bell(p,{r,w,z}){p(.08,1,max(2,w-1.4*z),w+2.4*z,r);p(.84,1,w+2*z,w+2.4*z,deep(r),0,1)},
+ cuffs(p,{r,w,z}){p(.1,.6,max(2,w-z),max(2,w-z),r);p(.5,.72,w+z,w+z*1.4,r);p(.78,1.02,w+z*1.6,w+z*1.8,r)},
+ brick(p,{r,w,z}){p(.06,.5,w+z*.8,w+z*.8,r);p(.56,1,w+z*.4,w,r);p(.2,.38,1,1,deep(r),0,1)}};
 function foreArt([x1,y1],[x2,y2],X,o){const L=hypot(x2-x1,y2-y1)||1,nx=(x2-x1)/L,ny=(y2-y1)/L,out=x1<X?-1:1,sd=abs(nx)>=.6?Math.sign(nx):-Math.sign(ny||1)*out,at_=(u,n)=>[x1+(x2-x1)*u-ny*n*sd,y1+(y2-y1)*u+nx*n*sd];
- // one plate: from, to (0 = the elbow, 1 = the wrist), widths, colour, how far to the side. on = it lies on the plate under it, so it gets no edge
- (FOREARMS[o.fa]||FOREARMS.plain)((a,b,wa,wb,c,n=0,on=0)=>{if(o.r===WHITE){if(on)return;c=WHITE}for(let q=on;q<2;q++)plate(...at_(a,n),...at_(b,n),wa,wb,c,q)},{...o,L});
+ // one plate: from, to (0 = the elbow, 1 = the wrist), widths, colour, how far to the side where it starts and (m) where it ends. on = it lies on the plate under it, so it gets no edge
+ // A(name) = a stuff of its own, whatever the arm is painted, darker on the arm that is further away
+ const dim=o.r[2]===o.r[3]&&o.r!==WHITE,A=n=>dim?deep(RAMP[n]):RAMP[n];
+ // One dark edge goes round all of it together: an edge round every plate would leave more edge than plate
+ const P=[];(FOREARMS[o.fa]||FOREARMS.plain)((a,b,wa,wb,c,n=0,on=0,m=n)=>{if(on&&o.r===WHITE)return;P.push([...at_(a,n),...at_(b,m),wa,wb,o.r===WHITE?WHITE:c,on])},{...o,L,A});for(const q of P)if(!q[7])plate(...q.slice(0,7),0);for(const q of P)plate(...q.slice(0,7),1);
  if(o.tr&&o.r!==WHITE)plate(...at_(.7,0),...at_(.8,0),o.w,o.w,o.tr,1)}
 // an arm: muscle at the joints, armour over the bones, and at the end a hand or whatever it has instead of one. part: 1 = down to the elbow, 2 = the rest
 const WHITE=['#e9e6d8','#e9e6d8','#e9e6d8','#e9e6d8'];

@@ -109,7 +109,7 @@ function frontArm(put,H,i,{dir,far,arm,hold,fist,jt,w}){const h=H[i],z=h.z??0;le
   else if(zw>za)put(zw+.02,()=>knuckles(h.x,h.y,jt,w))}put(za,arm)} // the weapon lies over the arm: the fingers still close round it
 // a shoulder plate on its own, for the back pair and for loose arms: [picture, how far its middle is from the left and the top]
 const padPics=new Map;
-function padPic(n,r,w,h,s,tr){const id=[n,r[1],w,h,s,tr?.[1]].join();let q=padPics.get(id);if(q)return q;if(padPics.size>200)padPics.clear();const W_=w+18,H_=h+20,B=shaper(painter(W_,H_));PADS[n](B,{x:9,y:10,w,h,s,C:r,z:1,TR:tr,k3:RAMP.joint[3]});q=[B.done(),9+w/2,10+h/2];padPics.set(id,q);return q}
+function padPic(n,r,w,h,s,tr){const id=[n,r[1],w,h,s,tr?.[1]].join();let q=padPics.get(id);if(q)return q;if(padPics.size>200)padPics.clear();const W_=w+30,H_=h+34,B=shaper(painter(W_,H_));PADS[n](B,{x:15,y:16,w,h,s,C:r,z:1,TR:tr,k3:RAMP.joint[3]});q=[B.done(),15+w/2,16+h/2];padPics.set(id,q);return q}
 const backPad=(x,y,r,s,tr,n,w,h)=>{const[im,a,b]=padPic(n,r,w,h,s,tr);g.drawImage(im,round(x-a),round(y-b)-1)};
 // what carries the second pair when there is no pack for it: a strut of bone and muscle from your shoulder blade out to the joint, so an arm never starts in mid-air
 function strut(a,b,jt){for(const q of[0,1])plate(...a,...b,4,3,q?RAMP.flesh:jt,q);plate(a[0]+(b[0]-a[0])*.2,a[1]+(b[1]-a[1])*.2-1,a[0]+(b[0]-a[0])*.95,a[1]+(b[1]-a[1])*.95-1,2,2,jt,1)}
@@ -128,8 +128,8 @@ function drawRig(x,y,V,fr,H,white){const dir=V.dir,q=skel('hero',dir,fr),o=q.o,l
   // the back pair is built like the front one and layered like it: shoulder and upper arm behind you, the forearm wherever the hand has gone
   if(back){const off_=dir===2&&i===(V.hs>0?3:2),near=dir===1||dir===2&&!off_,c_=near?r:deep(r),j_=near?jt:deep(jt),b_=bd&&!near?deep(bd):bd,p0=RAMP[o.pr[i]||o.main],Z=(dir===1?8:dir===2?off_?-4.7:4.3:-6)+(i===2?.1:0),Q=dir===2||(dir?h.z>-3:h.z<=1)?Z+.02:dir?-4.5:3.4,half=n=>bone(h.S,h.E,c_,j_,b_,n);
    if(!E.back)put(Z-.03,()=>{const a=at_(i-2),k=dir===2?.1:dir?.02:.24;strut([a[0]+(X-a[0])*k,a[1]+1],h.S,j_)});put(Z,()=>{half(1);if(!E.back)backPad(...h.S,near?p0:deep(p0),dir===2?-m:Math.sign(h.S[0]-X)||1,tr,o.pds[i]||'wedge',o.psw[i]||o.sw,(o.psh[i]||o.sh)+1)});
-   put(Q,()=>{half(2);if(!h.type)return;if(h.type==='fist'){fistArt(h.x,h.y,h.a,c_,w>4,h.hot,h.calm);return}wdim=near?0:1;if(h.type==='claw')clawArt(h.x,h.y,h.a,c_,j_,w>4,0);else{const hot_=h.hot;h.hot=0;hold();h.hot=hot_;if(!h.built)knuckles(h.x,h.y,j_,w)}wdim=0});return} // only the front pair flashes white when it lands
-  frontArm(put,H,i,{dir,far,hold,jt,w,arm:()=>bone(at_(i),h.E,h.dim?deep(c):c,jt,bd,0),fist:h.type==='fist'?()=>fistArt(h.x,h.y,h.a,h.dim?deep(c):c,w>4,h.hot,h.calm):h.type==='palm'?()=>palmArt(h.x,h.y,h.a,h.dim?deep(c):c,h.up,h.hot):h.type==='claw'?()=>clawArt(h.x,h.y,h.a,h.dim?deep(c):c,jt,w>4,h.hot):null})});
+   put(Q,()=>{half(2);if(!h.type)return;if(h.type==='fist'){fistArt(h.x,h.y,h.a,c_,w>4,h.hot,h.calm,fa);return}wdim=near?0:1;if(h.type==='claw')clawArt(h.x,h.y,h.a,c_,j_,w>4,0);else{const hot_=h.hot;h.hot=0;hold();h.hot=hot_;if(!h.built)knuckles(h.x,h.y,j_,w)}wdim=0});return} // only the front pair flashes white when it lands
+  frontArm(put,H,i,{dir,far,hold,jt,w,arm:()=>bone(at_(i),h.E,h.dim?deep(c):c,jt,bd,0),fist:h.type==='fist'?()=>fistArt(h.x,h.y,h.a,h.dim?deep(c):c,w>4,h.hot,h.calm,fa):h.type==='palm'?()=>palmArt(h.x,h.y,h.a,h.dim?deep(c):c,h.up,h.hot):h.type==='claw'?()=>clawArt(h.x,h.y,h.a,h.dim?deep(c):c,jt,w>4,h.hot):null})});
  L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]())}
 // ---- how you are put together. Every piece brings its own shape and its own size ----
 // The frame spreads and grows to carry the biggest thing bolted to it, and small parts let it shrink. FRAME = -2 (all small) to 4 (carrying boss parts), 0 = the issue rig

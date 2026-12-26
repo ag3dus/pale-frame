@@ -3,11 +3,11 @@
 // ---- bodies: the same shapes as every other machine, worn a lot longer ----
 FACES.hound1=FACES.hound.replaceAll('1.....3','1......').replaceAll('12...23','12....3'); // the one with one ear
 const WORN={
- mags:{sz:1,tw:13,th:9,ll:14,lw:4,W:9,sw:6,sh:3,al:13,aw:3,fw:4,main:'tan',jt:'dark',eye:'#e8b45a',hd:'dome',ch:'barrel',wst:'full',hp:'skirt',pd:'round2',fa:'tube',lg:'pillar',arm:'palm',pack:'box'},
+ mags:{sz:1,tw:13,th:9,ll:14,lw:4,W:9,sw:6,sh:3,al:13,aw:3,fw:4,main:'tan',jt:'dark',eye:'#e8b45a',hd:'dome',ch:'cask',wst:'full',hp:'skirt',pd:'dome',fa:'tube',lg:'pillar',arm:'palm',pack:'box'},
  ansel:{tw:10,th:8,ll:16,lw:3,W:7,sw:5,sh:3,al:14,aw:3,fw:3,main:'slate',hr:'bone',cr:'rust',lr:'olive',pr:['orange','sea'],jt:'joint',eye:'#e8b45a',hd:'vents',ch:'vest',wst:'full',hp:'skirt',pd:'cube',fa:'cuffs',lg:'boot',arm:'palm',pack:'box'},
  tove:{tw:8,th:8,ll:20,lw:2,W:5,sw:4,sh:2,al:14,aw:2,fw:2,main:'bone',jt:'joint',eye:'#9fc6c2',hd:'hood',ch:'smooth',wst:'cord',hp:'tails',pd:'rag',fa:'wrap',lg:'slim',arm:'palm',pack:'plug'},
- halden:{tw:11,th:8,ll:17,lw:3,W:7,sw:5,sh:3,al:14,aw:3,fw:3,main:'slate',jt:'joint',eye:'#7fc9c6',hd:'lamp',ch:'tac',hp:'pouch',pd:'cube',fa:'cuffs',lg:'boot',arm:'palm',pack:'box'},
- brandt:{sz:.4,tw:11,th:9,ll:17,lw:4,W:7,sw:5,sh:3,al:14,aw:3,fw:4,main:'matte',jt:'joint',eye:'#e08a34',bl:'bone',wp:'cleaver',hd:'cap',ch:'block',wst:'full',hp:'belt',pd:'plank',fa:'brick',lg:'brick',pack:'box'},
+ halden:{tw:11,th:8,ll:17,lw:3,W:7,sw:5,sh:3,al:14,aw:3,fw:3,main:'slate',jt:'joint',eye:'#7fc9c6',hd:'lamp',ch:'collar',hp:'pouch',pd:'cube',fa:'cuffs',lg:'boot',arm:'palm',pack:'box'},
+ brandt:{sz:.4,tw:11,th:9,ll:17,lw:4,W:7,sw:5,sh:3,al:14,aw:3,fw:4,main:'matte',jt:'joint',eye:'#e08a34',bl:'bone',wp:'cleaver',hd:'cap',ch:'collar',wst:'full',hp:'belt',pd:'axe',fa:'shackle',lg:'shackled',pack:'box'},
  pim:{sz:-2.5,tw:7,th:6,ll:10,lw:2,W:4,sw:3,sh:2,al:9,aw:2,fw:2,main:'pearl',jt:'haz',eye:'#ffd86a',hd:'lens',ch:'smooth',wst:'full',hp:'belt',pd:'none',fa:'plain',lg:'plain',arm:'palm',pack:'plug'},
  esk:{tw:8,th:8,ll:20,lw:3,W:5,sw:4,sh:3,al:15,aw:3,fw:3,main:'olive',jt:'joint',eye:'#a9cc6a',hd:'prong',ch:'vest',wst:'cord',hp:'skirt',pd:'rag',fa:'wrap',lg:'long',arm:'palm',pack:'plug'},
  corrin:{...MECH.mule,main:'rust',jt:'dark',eye:'#e8b45a',b:{...MECH.mule.b,load:1}},

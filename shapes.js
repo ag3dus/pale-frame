@@ -234,59 +234,194 @@ function shaper(B){const{dot,row}=B;
  B.C=(x,w,s,t,b,r)=>{w=round(w);for(let i=0;i<w;i++){const u=w<2?0:i/(w-1),X=s>0?x+i:x+w-1-i,a=round(along(t,u)),e=round(along(b,u));for(let y=a;y<e;y++)dot(X,y,y===a?r[0]:y===e-1&&e-a>2?r[3]:(s>0?i===w-1:i===0)?r[2]:u*.5+(y-a)/(e-a)*.6>.62?r[2]:r[1])}};
  return B}
 
-// ---- chests. f = the outline, d = what is cut into it. c = {x: middle of the chest as it is turned, w, h, y, z, A: its paint, D: darker, J, eye} ----
+// ---- chests. Every machine has one idea you can tell it by. f = the outline, d = what is on it from the front and the side, bk = from behind, r = what it is made of if not of plate.
+// c = {x: middle of the chest as it is turned, w, h, y, z, A: its paint, D: darker, J: joints, eye, H: how far it is down to the hips} ----
+const INKY=Array(4).fill('#171815'),DISC=[.5,.86,1,1,1,.86,.5],flat3=r=>[r[0],r[0],r[1],r[2]];
 const CHESTS={
  crop:{f:[1,1,.92,.58],d(B,c){const{x,y,w,h,z,D,J,TR}=c,q=w*.22;B.R(x-w*.28,y,w*.56,z,TR||J,{clean:1});for(const i of[-1,1])for(let j=0;j<h*.5;j++)B.dot(x-.5+i*(q*(1-j/h)),y+z+1+j,D[1]);B.R(x-q*.6,y+h*.62,q*1.2,z,D,{clean:1})}},
- block:{f:[.94,1,1,1,.94,.8],d(B,c){const{x,y,w,h,z,D,J}=c;B.R(x-w*.16,y,w*.32,z,J,{clean:1});for(let j=z;j<h-1;j++)B.dot(x-.5,y+j,D[2]);for(const i of[-1,1]){B.R(x+i*w*.27-w*.15,y+h*.56,w*.3,1,D,{clean:1});B.dot(x+i*w*.27,y+h*.28,c.A[0])}}},
- vest:{f:[.72,1,.94,.78,.6],d(B,c){const{x,y,w,h,z,D,A,J}=c;B.R(x-w*.14,y,w*.28,2*z,J,{clean:1});for(const i of[-1,1]){for(let j=1;j<h-1;j++)B.dot(x-.5+i*w*(.36-.12*j/h),y+j,D[2]);B.dot(x-.5+i*w*.33,y+h*.42,A[0])}B.R(x-w*.14,y+h*.6,w*.28,1,D,{clean:1})}},
- barrel:{f:[.96,1,1,.96,.82,.62],d(B,c){const{x,y,w,h,z,D,A}=c;for(const v of[.2,.5]){for(let i=0;i<w*.3;i++)for(const s of[-1,1]){const Y=y+h*v+i*.62;B.dot(x-.5+s*(i+.5),Y,A[0]);B.dot(x-.5+s*(i+.5),Y+1,D[2])}}for(const s of[-1,1])B.dot(x-.5+s*w*.38,y+z,D[3])}},
- round:{f:[.64,.9,1,1,.92,.66],d(B,c){const{x,y,w,h,z,A,D}=c;for(const s of[-1,1])for(let j=-2*z;j<z;j++)for(let i=0;i<z+1;i++)B.dot(x-.5+s*(w*.2+i+(z>j?0:0)),y+j,j===-2*z?A[0]:s<0?A[1]:A[2]);B.R(x-w*.12,y+h*.5,w*.24,h*.34,D,{clean:1});B.dot(x-.5,y+h*.36,A[0])}},
- keel:{f:[1,.97,.86,.66,.44],d(B,c){const{x,y,w,h,z,A,D}=c;for(let j=0;j<h;j++){B.dot(x-.5,y+j,A[0]);if(j>h*.25){B.dot(x-1.5,y+j,D[1]);B.dot(x+.5,y+j,D[2])}}for(const s of[-1,1])B.dot(x-.5+s*w*.3,y+h*.3,D[2])}},
- ribs:{f:[1,.96,.86,.76,.66],d(B,c){const{x,y,w,h,z,A,D}=c;for(let j=2*z;j<h;j+=2*z)for(let i=-w*.5*(1-.34*j/h)+1;i<w*.5*(1-.34*j/h)-1;i++)if(abs(i)>z)B.dot(x+i,y+j,D[2]);for(let j=0;j<h;j++)B.dot(x-.5,y+j,j%2?A[0]:A[1])}},
- spine:{f:[.86,1,.88,.68,.5],d(B,c){const{x,y,w,h,z,A,D}=c;B.F(x,y,w*.36,h,[1,1,.8,.5],[A[0],A[0],A[1],A[2]],{clean:1});for(const s of[-1,1])for(let j=z;j<h*.8;j++)B.dot(x-.5+s*(w*.2+1),y+j,D[2])}},
- smooth:{f:[.8,1,.96,.76,.54],d(B,c){const{x,y,w,h,z,D,J}=c;B.R(x-w*.12,y,w*.24,z,J,{clean:1});for(let j=0;j<h*.6;j++)B.dot(x+w*.3-j*.7,y+z+j,D[1])}},
+ // a leather apron, from the chest to over the hips, on two straps
+ apron:{f:[.92,1,1,.96,.9],d(B,c){const{x,y,w,h,z,H,TR}=c,L=TR||RAMP.rust;for(const s of[-1,1])B.R(x+s*w*.26-z*.5,y,z,h*.4,[L[2],L[2],L[3],L[3]],{clean:1});B.F(x,y+h*.34,w*.84,H-h*.34+2.4*z,[.78,1,1,1.04],L,{clean:1});B.R(x-w*.2,y+h*.7,w*.4,z>1?2:1,[L[3],L[3],L[3],L[3]],{clean:1})}},
+ // a belt of rounds, corner to corner
+ bandolier:{f:[.8,1,.98,.84,.68],d(B,c){const{x,y,w,h,z}=c,n=round(w);for(let i=0;i<n;i++)for(let j=0;j<2*z+(z>1?1:0);j++)B.dot(x-w/2+i,y+j+i*(h-2*z)/n,floor(i/z)%2?RAMP.joint[2]:j<z?RAMP.haz[0]:RAMP.haz[1])}},
+ // the front of a plough
+ plow:{f:[1.04,1.1,.98,.76,.4],d(B,c){const{x,y,w,h,z,A,D}=c;for(let k=0;k<2;k++)for(let i=0;i<w*.46;i++)for(const s of[-1,1]){const Y=y+h*(.62+k*.4)-i*.86;if(Y<y)continue;B.dot(x-.5+s*(i+.5),Y,A[0]);for(let j=1;j<=z;j++)B.dot(x-.5+s*(i+.5),Y+j,D[2])}}},
  cage:{f:[.7,1,1,.9,.6],r:'flesh',d(B,c){const{x,y,w,h,z,A,eye}=c;for(let j=0;j<h;j+=2*z)for(let i=-w*.46;i<w*.46;i++)B.dot(x+i,y+j,abs(i)<w*.12?A[0]:i<0?A[1]:A[2]);for(let j=0;j<2*z;j++)for(let i=0;i<2*z;i++)B.dot(x-z+i,y+h*.42+j,i+j?eye:c.hot?'#fff':eye)}},
- panel:{f:[.84,1,1,1,1,.94],d(B,c){const{x,y,w,h,z,D,A}=c,a=max(2,round(w*.26)),b=max(2,round(h*.28));for(const s of[-1,1])for(const v of[.16,.58]){const X=round(x+s*w*.24-a/2),Y=round(y+h*v);for(let j=0;j<b;j++)for(let i=0;i<a;i++)B.dot(X+i,Y+j,j===b-1&&i?A[0]:D[2])}}},
- tac:{f:[.96,1,1,1,.92],d(B,c){const{x,y,w,h,z,D,A,J}=c;for(let j=0;j<h*.6;j++)B.dot(x-w*.34+j*1.1,y+j,J[1]);for(const s of[-1,0,1])B.R(x+s*w*.28-w*.11,y+h*.6,max(2,w*.2),max(2,h*.3),D,{clean:1});B.dot(x+w*.28,y+h*.26,A[0]);B.dot(x+w*.28,y+h*.26+1,D[3])}},
- slab:{f:[.8,1,1,.98,.9,.7],d(B,c){const{x,y,w,h,z,D,A}=c;B.F(x,y+z,w*.52,h*.62,[.7,1,1,.4],[A[0],A[1],A[2],A[3]],{clean:1});for(const s of[-1,1])for(let j=1;j<h-1;j++)B.dot(x-.5+s*w*.32,y+j,D[2])}},
- wrap:{f:[.88,.94,.84,.7,.58],d(B,c){const{x,y,w,h,z,D,A}=c;for(const o of[.5,2.9,5.3])for(let i=-w*.42;i<w*.42;i++){const Y=o*z+(i+w/2)*.42;if(Y<h-.5)B.dot(x+i,y+Y,D[2])}B.dot(x-.5,y,A[0])}}};
+ // one flat gate with bars across it
+ gate:{f:[1.08,1.1,1.1,1.1,1.08],d(B,c){const{x,y,w,h,z,A,D}=c;for(let j=1.6*z;j<h-z*.5;j+=2.4*z)B.R(x-w*.36,y+j,w*.72,z,[D[3],D[3],D[3],D[3]],{clean:1});for(const s of[-1,1])B.R(x+s*w*.45-z*.5,y,z,h,[A[0],A[0],A[0],A[1]],{clean:1})}},
+ // smooth, with a ridge down the middle and a collar that stands up round the neck
+ gorget:{f:[1,1.02,.9,.68,.42],d(B,c){const{x,y,w,h,z,A,D}=c;B.R(x-w*.36,y-2*z,w*.72,2.6*z,A,{clean:1});B.R(x-w*.36,y+z*.6,w*.72,1,D,{clean:1});for(let j=2*z;j<h;j++){B.dot(x-.5,y+j,A[0]);B.dot(x+.5,y+j,D[2])}},bk(B,c){const{x,y,w,z,A}=c;B.R(x-w*.36,y-2*z,w*.72,2.6*z,A,{clean:1})}},
+ // wasp waist, laced up the middle
+ corset:{f:[1,.88,.6,.46,.54],d(B,c){const{x,y,w,h,z}=c;for(let j=0;j<h;j++){const k=floor(j/z)%4,i=k<2?k:3-k;for(const s of[-1,1])B.dot(x-.5+s*i*z*.9,y+j,RAMP.red[k===1?0:1])}}},
+ // one big round intake
+ intake:{f:[.82,1,.98,.74,.46],d(B,c){const{x,y,w,h,z,A,eye}=c,d=max(4,round(min(w*.58,h*.8)));B.F(x,y+h*.06,d+2*z,d+1.4*z,DISC,flat3(A),{clean:1});B.F(x,y+h*.06+z*.7,d,d,DISC,INKY,{clean:1});B.R(x-z*.5,y+h*.06+d*.5,z,z,[eye,eye,eye,eye],{clean:1})}},
+ // a stiff ruff round the neck and a sash
+ ruff:{f:[.62,.9,.84,.64,.46],d(B,c){const{x,y,w,h,z,TR}=c;for(let i=0;i<w*.62;i++)for(let j=0;j<1.6*z;j++)B.dot(x-w*.3+i*.96,y+h*.24+i*.62*h/w+j,(TR||RAMP.red)[j?2:1]);CHESTS.ruff.bk(B,c)},bk(B,c){const{x,y,w,z,A}=c;for(let i=0;i<w*1.1;i++){const u=abs(i/(w*1.1-1)-.5)*2;for(let j=0;j<2.6*z;j++)B.dot(x-w*.55+i,y-2.4*z+u*2*z+j,floor(i/z)%2?A[2]:A[0])}}},
+ // a collar as high as the jaw, open in front
+ collar:{f:[1.04,1.04,1,.94,.86],d(B,c){const{x,y,w,h,z,A,D,J}=c;for(const s of[-1,1])B.C(round(s>0?x+w*.26:x-w*.26-w*.3),round(w*.3),s,[y-2*z,y-5.4*z],[y+h*.5,y+h*.3],s<0?A:D);for(let j=z;j<h;j++)B.dot(x-.5,y+j,D[3]);B.R(x-w*.36,y+h*.66,w*.72,z,J,{clean:1})},bk(B,c){const{x,y,w,z,A}=c;B.R(x-w*.54,y-5*z,w*1.08,6*z,A,{c:[z,z,0,0]})}},
+ // no front at all: two side plates and the spine behind them
+ hollow:{f:[1,.94,.86,.86,.96],r:'flesh',d(B,c){const{x,y,w,h,z,A,D}=c;for(const s of[-1,1])B.R(s<0?x-w*.5:x+w*.24,y,w*.27,h,s<0?A:D,{clean:1});for(let j=0;j<h+z;j+=2*z)B.R(x-z*.75,y+j,1.5*z,z,RAMP.bone,{clean:1})}},
+ // a cask with two iron hoops
+ cask:{f:[.94,1.1,1.16,1.12,.96],d(B,c){const{x,y,w,h,z}=c;for(const v of[.18,.68])B.R(x-w*.54,y+h*v,w*1.08,1.3*z,RAMP.dark,{clean:1})}},
+ // a column that glows in the colour of its eye
+ column:{f:[.9,1,1,.96,.86],d(B,c){const{x,y,w,h,z,A,eye}=c,v=max(4,round(w*.4));B.R(x-v/2-z*.5,y,v+z,h,[A[0],A[0],A[2],A[2]],{clean:1});B.R(x-v/2,y,v,h,INKY,{clean:1});for(let j=z*.5;j<h-z*.5;j+=2*z)B.R(x-v/2+z*.5,y+j,v-z,z,[eye,eye,eye,eye],{clean:1})}},
+ // rags wound round it and a scarf with one end hanging
+ shroud:{f:[.9,.98,.88,.76,.64],d(B,c){const{x,y,w,h,z,D,H,TR}=c,L=TR||RAMP.rust;for(const o of[2,4.6])for(let i=-w*.42;i<w*.42;i++){const Y=o*z+(i+w/2)*.42;if(Y<h-.5)B.dot(x+i,y+Y,D[2])}B.R(x-w*.52,y-z,w*1.04,2*z,L,{clean:1});B.R(x+w*.12,y+z,2.2*z,H+z,L,{clean:1})},bk(B,c){const{x,y,w,z,TR}=c;B.R(x-w*.52,y-z,w*1.04,2*z,TR||RAMP.rust,{clean:1})}},
+ // two swollen segments and a row of eyes
+ thorax:{f:[.66,1.06,.98,.56,.98,.9],d(B,c){const{x,y,w,h,z,D,eye}=c;B.R(x-w*.3,y+h*.54,w*.6,z*.8,[D[3],D[3],D[3],D[3]],{clean:1});for(const i of[-1,0,1])B.R(x+i*w*.27-z*.5,y+h*.26-(i?0:z*.4),z,z,[eye,eye,eye,eye],{clean:1})}},
+ // crossed safety straps and a buckle
+ harness:{f:[.86,1,.94,.86,.72],d(B,c){const{x,y,w,h,z,D}=c;for(const s of[-1,1])for(let j=0;j<h;j++)for(let i=0;i<1.6*z;i++)B.dot(x-.5+s*(w*.42*(1-1.9*j/h))+i-z*.5,y+j,RAMP.haz[i?1:0]);B.R(x-z,y+h*.42,2.4*z,2.2*z,INKY,{clean:1});B.dot(x-.5,y+h*.42+z*.8,D[0])}},
+ // a dog's chest: deep, bone down the middle, ribs showing
+ brisket:{f:[1.06,1,.84,.56,.3],r:'flesh',d(B,c){const{x,y,w,h,z,A}=c;B.R(x-w*.53,y,w*1.06,1.6*z,A,{clean:1});for(let j=3*z;j<h*.86;j+=2*z)for(const s of[-1,1])for(let i=0;i<w*(.44-.3*j/h);i++)B.dot(x-.5+s*(z+i),y+j-i*.3,RAMP.bone[i<z?0:1]);for(let j=1.6*z;j<h;j++)B.R(x-z*.75,y+j,1.5*z,1,flat3(RAMP.bone),{clean:1})}},
+ // a bedroll across the shoulders and a pouch on each side
+ saddle:{f:[.96,1.06,1.06,1,.9],d(B,c){const{x,y,w,h,z,D}=c;CHESTS.saddle.bk(B,c);for(const s of[-1,1])B.R(x+s*w*.31-w*.17,y+h*.5,w*.34,h*.5,RAMP.olive,{clean:1});B.R(x-.5,y+2*z,1,h-2*z,D,{clean:1})},bk(B,c){const{x,y,w,z}=c;B.R(x-w*.56,y-1.6*z,w*1.12,2.8*z,RAMP.tan,{clean:1});for(const s of[-1,1])B.R(x+s*w*.32-.5,y-1.6*z,1,2.8*z,INKY,{clean:1})}},
+ // a radiator
+ grille:{f:[1.02,1.08,1.08,1.02,.9],d(B,c){const{x,y,w,h,z,A}=c,v=round(w*.7),u=round(h*.66);B.R(x-v/2-z*.6,y+z*.4,v+1.2*z,u+1.2*z,flat3(RAMP.haz),{clean:1});B.R(x-v/2,y+z,v,u,INKY,{clean:1});for(let i=z;i<v-z*.5;i+=2*z)B.R(x-v/2+i,y+z,z>1?1.4:1,u,[A[0],A[0],A[0],A[1]],{clean:1})}},
+ // narrow, with a stole that hangs to the knees
+ stole:{f:[.74,.9,.78,.6,.5],d(B,c){const{x,y,w,h,z,H,TR}=c;for(const s of[-1,1]){const L=H+(s<0?6:4.4)*z,X=x+s*w*.2-w*.14;B.R(X,y,w*.28,L,TR||RAMP.pale,{clean:1});B.R(X,y+L-2*z,w*.28,z,RAMP.haz,{clean:1})}},bk(B,c){const{x,y,w,z,TR}=c;B.R(x-w*.34,y-z*.6,w*.68,1.8*z,TR||RAMP.pale,{clean:1})}},
+ // a window you could put your head through
+ port:{f:[.9,1.08,1.12,1.08,.88],d(B,c){const{x,y,w,h,z,eye}=c,d=max(5,round(min(w*.62,h*.84)));B.F(x,y+h*.08,d+z,d+z,DISC,flat3(RAMP.steel),{clean:1});B.F(x,y+h*.08+z,d-z,d-z,DISC,[eye,eye,eye,eye],{clean:1});B.F(x+z*.4,y+h*.08+z*1.6,d-2*z,d-2*z,DISC,INKY,{clean:1})}},
+ // plain ones, for the people on the Landing
+ vest:{f:[.72,1,.94,.78,.6],d(B,c){const{x,y,w,h,z,D,A,J}=c;B.R(x-w*.14,y,w*.28,2*z,J,{clean:1});for(const i of[-1,1]){for(let j=1;j<h-1;j++)B.dot(x-.5+i*w*(.36-.12*j/h),y+j,D[2]);B.dot(x-.5+i*w*.33,y+h*.42,A[0])}B.R(x-w*.14,y+h*.6,w*.28,1,D,{clean:1})}},
+ smooth:{f:[.8,1,.96,.76,.54],d(B,c){const{x,y,w,h,z,D,J}=c;B.R(x-w*.12,y,w*.24,z,J,{clean:1});for(let j=0;j<h*.6;j++)B.dot(x+w*.3-j*.7,y+z+j,D[1])}},
+ slab:{f:[.8,1,1,.98,.9,.7],d(B,c){const{x,y,w,h,z,D,A}=c;B.F(x,y+z,w*.52,h*.62,[.7,1,1,.4],[A[0],A[1],A[2],A[3]],{clean:1});for(const s of[-1,1])for(let j=1;j<h-1;j++)B.dot(x-.5+s*w*.32,y+j,D[2])}}};
+// ---- what it carries on its back. v = seen from the front (0, only what sticks out behind it), from behind (1) or from the side (2, its back is to the left) ----
+const PACKS={
+ none(){},
+ plug(B,{x,y,w,h,z,J,F},v){if(v===2)for(let i=0;i<6*z;i++)B.R(x-w/2-i*.5,y+1-i*.8,2*z,1,i<2*z?J:F,{clean:1});else if(v===1)B.R(x-1.5*z,y-z,3*z,h*.7+z,F,{c:[z,z,0,0]})},
+ box(B,{x,y,w,h,z,A,D},v){if(v===2)B.R(x-w/2-3*z,y+1,4*z,h*.8,A);else if(v===1)B.R(x-w*.36,y,w*.72,h*.75,D)},
+ sac(B,{x,y,w,M},v){if(v===2)B.R(x-w/2-6,y-3,9,11,M,{c:[3,2,3,2]});else B.R(x-6,y-(v?4:5),12,12,M,{c:[3,3,3,3]})},
+ fins(B,{x,y,w,h,z,A,D},v){if(v===2)for(const i of[0,1])B.S(x-w/2+.5,y+1+i*2.4*z,x-w/2-5*z+i*z,y-2.6*z+i*3.4*z,2*z,z,A);else for(const i of[-1,1])v?B.S(x+i*z,y+h*.6,x+i*(w*.5+z),y-4.4*z,2.4*z,z,A):B.S(x+i*w*.3,y,x+i*(w*.5+z),y-4.4*z,2*z,z,D)},
+ // two sheaths, crossed
+ sheaths(B,{x,y,w,h,z},v){const r=RAMP.dark;if(v===2){B.S(x-w/2,y+h,x-w/2-4*z,y-6*z,1.6*z,1.6*z,r,{clean:1});B.S(x-w/2-2.8*z,y-3.4*z,x-w/2-4*z,y-6*z,1.6*z,1.6*z,RAMP.red,{clean:1})}else for(const s of[-1,1]){B.S(x-s*w*.4,y+h,x+s*(w*.5+1.6*z),y-6.4*z,1.7*z,1.7*z,r,{clean:1});B.S(x+s*(w*.5+.2*z),y-4*z,x+s*(w*.5+1.6*z),y-6.4*z,1.7*z,1.7*z,RAMP.red,{clean:1})}},
+ // one long sheath
+ sheath(B,{x,y,w,h,z},v){const r=RAMP.dark;if(v===2)B.S(x-w/2-1.6*z,y-5*z,x-w/2-4.4*z,y+h+5*z,2*z,1.4*z,r,{clean:1});else B.S(x+w*.5+2*z,y-5.4*z,x-w*.45,y+h+(v?3:0)*z,2*z,1.5*z,r,{clean:1})},
+ // a mast with two discs and a spark at its end
+ rod(B,{x,y,w,h,z,A,eye},v){const X=v===2?x-w/2-2*z:x+(v?1:-1)*w*.52,t=y-10*z;B.R(X-z*.5,t+z,z,h+9*z,RAMP.joint,{clean:1});for(const q of[2.4,5])B.R(X-2*z,t+q*z,4*z,1.2*z,RAMP.pale,{clean:1});B.R(X-z*.5,t,z,z,[eye,eye,eye,eye],{clean:1});if(v===2)B.R(X-z,y+h*.3,3*z,2*z,A,{clean:1})},
+ // a cable reel
+ reel(B,{x,y,w,h,z,A},v){if(v===2){B.R(x-w/2-4*z,y,4*z,h,RAMP.orange,{clean:1});for(const q of[-4.6,-.6])B.R(x-w/2+q*z,y-1.4*z,1.2*z,h+2.8*z,A,{clean:1})}else if(v===1){const d=round(min(w,h+2*z));B.F(x,y-z,d,d,DISC,A,{clean:1});B.F(x,y-z+1.4*z,d-3*z,d-2.8*z,DISC,RAMP.orange,{clean:1});B.R(x-z,y-z+d/2-z,2*z,2*z,INKY,{clean:1})}},
+ // spines down its back
+ spines(B,{x,y,w,h,z},v){for(let i=0;i<3;i++)if(v===2)B.S(x-w/2+z,y+i*2.6*z+z,x-w/2-(4.4-i*.6)*z,y+i*2.6*z-3*z,2*z,1,RAMP.bone,{clean:1});else if(v===1)B.F(x,y-2*z+i*3*z,3*z,3*z,[.3,.7,1],RAMP.bone,{clean:1})},
+ // wing cases
+ shell(B,{x,y,w,h,z,A,D},v){if(v===2)B.F(x-w*.42,y-2*z,w*.7,h+6*z,[.4,.8,1,1,.9,.5],A);else{B.F(x,y-2.4*z,w*1.3,h+(v?7:3)*z,[.5,.9,1,1,.94,.6],v?A:D);if(v)B.R(x-.5,y-2*z,1,h+6*z,INKY,{clean:1})}},
+ // a crate and a roll on top of it, roped down
+ load(B,{x,y,w,h,z},v){const T=RAMP.tan,O=RAMP.olive;if(v===2){B.R(x-w/2-5.4*z,y-2*z,6*z,h+2*z,T);B.R(x-w/2-5*z,y-5*z,5.4*z,3*z,O,{clean:1});B.R(x-w/2-3*z,y-5*z,1,h+5*z,INKY,{clean:1})}else{B.R(x-w*.62,y-5*z,w*1.24,3.4*z,O,{clean:1});B.R(x-w*.5,y-2*z,w,h+(v?1:0)*z,T);if(v)for(const s of[-1,1])B.R(x+s*w*.28-.5,y-5*z,1,h+5*z,INKY,{clean:1})}},
+ // two exhaust pipes
+ stacks(B,{x,y,w,h,z},v){const r=RAMP.dark,one=(X,Y,l)=>{B.R(X-1.4*z,Y,2.8*z,l,r,{clean:1});B.R(X-1.4*z,Y,2.8*z,z,INKY,{clean:1});B.R(X-1.4*z,Y+2.4*z,2.8*z,z,RAMP.haz,{clean:1})};if(v===2){one(x-w/2-3.4*z,y-5*z,h+4*z);one(x-w/2-.8*z,y-7*z,h+6*z)}else for(const s of[-1,1])one(x+s*w*.42,y-6.6*z,h+(v?5:2)*z)},
+ // a plate that stands behind the head like a saint's
+ nimbus(B,{x,y,w,z,A,D},v){if(v===2){B.R(x-w/2-1.4*z,y-9*z,1.8*z,12*z,A,{clean:1});return}const W=max(13*z,w*1.1);B.F(x,y-10*z,W,12*z,[.42,.76,.94,1,1,.94,.8],v?A:D);for(const s of[-1,1])for(const q of[.24,.42])B.S(x+s*W*q*.5,y-2*z,x+s*W*q,y-8*z,1,1,INKY,{clean:1})},
+ // a drilling frame
+ derrick(B,{x,y,w,h,z},v){const r=RAMP.steel,X=v===2?x-w/2-2.6*z:x,q=v===2?2.4*z:w*.5;for(const s of[-1,1])B.S(X+s*q,y+(v===1?h:2*z),X+s*z*.8,y-10*z,1.4*z,1.2*z,r,{clean:1});for(const u of[.3,.62])B.R(X-q*(1-u),y+2*z-12*z*u,2*q*(1-u),z*.8,r,{clean:1})},
+ // a beam across the shoulders, as if it had been nailed up
+ beam(B,{x,y,w,h,z},v){const r=RAMP.tan;if(v===2)B.R(x-w/2-2*z,y,2.6*z,2.6*z,r,{clean:1});else B.R(x-w*.5-7*z,y+.4*z,w+14*z,2*z,r,{clean:1});if(v===1)B.R(x-z,y-4*z,2*z,h+4*z,r,{clean:1})},
+ // a small flag on a pole
+ flag(B,{x,y,w,h,z,TR},v){const X=v===2?x-w/2-1.6*z:x+(v?1:-1)*(w*.5+z),s=v===2||!v?-1:1,L=TR||RAMP.rust;B.R(X-z*.5,y-10*z,z,h+10*z,RAMP.steel,{clean:1});for(let i=0;i<5*z;i++)for(let j=0;j<4.6*z-(i>3*z?z:0);j++)B.dot(X+s*(z*.5+i),y-9.6*z+j+i*.3,L[j===0?0:i>3*z?2:1])},
+ // the plate it hides behind
+ wall(B,{x,y,w,h,z,A,D},v){if(v===2)B.R(x-w/2-2.6*z,y-3*z,3*z,h+7*z,A);else B.R(x-w*.66,y-3*z,w*1.32,h+(v?6:2)*z,v?A:D,{c:[2*z,2*z,v?z:0,v?z:0]})},
+ // two ribbons
+ ribbons(B,{x,y,w,h,z,TR},v){const L=TR||RAMP.red;if(v===0)return;for(const s of[-1,1])for(let j=0;j<h+9*z;j++)for(let i=0;i<1.6*z;i++)B.dot((v===2?x-w/2-j*.34-(s>0?z:0):x+s*(z+j*.24))+i,y+h*.4+j*(s>0&&v===2?.8:1),L[i?2:1])}};
 // ---- what the legs hang from. H = half its width, X = its middle, y = the hip line ----
 const HIPS={
  belt(B,c){const{X,y,H,z,A,TR,big,dip}=c;if(dip){for(const i of[-1,1])B.R(i<0?X-H:X,y-2*z+(i*dip>0?z:0),H+.5,2*z,A,{c:i<0?[0,0,z,0]:[0,0,0,z]})}else B.R(X-H,y-2*z,H*2,2*z,A,{c:[0,0,z,z]});B.R(X-1.5*z,y-z,3*z,(big?4:3)*z,TR||A,{c:[0,0,z,z]})},
  bow(B,c){const{X,y,H,z,A,TR,dip}=c;for(const i of[-1,1])B.C(round(i<0?X-H-z:X),round(H+z),i,[y-1.4*z+(i*dip>0?z:0),y-3.6*z+(i*dip>0?z:0)],[y+z,y+.4*z],A);B.F(X,y-2*z,2.6*z,5*z,[1,.7,1,.6],TR||A,{clean:1})},
  box(B,c){const{X,y,H,z,A,D,TR}=c;B.R(X-H-.5*z,y-3*z,H*2+z,3*z,A,{c:[0,0,z,z]});B.R(X-1.5*z,y-2*z,3*z,5*z,TR||A,{c:[0,0,z,z]});for(const s of[-1,1])B.dot(X-.5+s*H*.7,y-2*z,D[2])},
- skirt(B,c){const{X,y,H,z,A,D,TR,dir}=c;HIPS.belt(B,c);if(dir!==2)for(const s of[-1,1])B.C(round(s<0?X-H-2.4*z:X+H-.6*z),round(3*z),s,[y-2.4*z,y-1.2*z],[y+3*z,y+4.6*z],s<0?A:D);else B.C(round(X-H*.8),round(H*1.3),1,[y-2.4*z,y-2*z],[y+4*z,y+2.6*z],A)},
+ skirt(B,c){const{X,y,H,z,A,D,dir}=c;HIPS.belt(B,c);if(dir!==2)for(const s of[-1,1])B.C(round(s<0?X-H-2.4*z:X+H-.6*z),round(3*z),s,[y-2.4*z,y-1.2*z],[y+3*z,y+4.6*z],s<0?A:D);else B.C(round(X-H*.8),round(H*1.3),1,[y-2.4*z,y-2*z],[y+4*z,y+2.6*z],A)},
  tails(B,c){const{X,y,H,z,A,D,dir}=c;HIPS.belt(B,c);if(dir===1)for(const s of[-1,1])B.C(round(s<0?X-H:X+.6*z),round(H-.2*z),s,[y-z,y-z],[y+6*z,y+8*z],s<0?A:D);else if(dir===2)B.C(round(X-H-1.4*z),round(2.4*z),-1,[y-2*z,y],[y+3*z,y+7*z],D)},
- pouch(B,c){const{X,y,H,z,A,D,dir}=c;HIPS.belt(B,c);for(const s of dir===2?[-.2]:[-1,1])B.R(X+s*(H+.4*z)-1.5*z,y-1.6*z,3*z,3.4*z,[A[0],A[1],A[2],A[3]],{clean:1})}};
+ // a long coat, open in front
+ coat(B,c){const{X,y,H,z,A,D,dir,L}=c;HIPS.belt(B,c);if(dir===2)B.C(round(X-H-3*z),round(H+2.4*z),-1,[y-2*z,y-z],[y+L*.5,y+L],A);else for(const s of[-1,1])B.C(round(s<0?X-H-(dir?.6:3)*z:X+(dir?1:H/z-.4)*z),round(dir?H-.4*z:3.4*z),s,[y-2*z,y-z],[y+L*.82,y+L],s<0?A:D)},
+ pouch(B,c){const{X,y,H,z,A,D,dir}=c;HIPS.belt(B,c);for(const s of dir===2?[-.2]:[-1,1])B.R(X+s*(H+.4*z)-1.5*z,y-1.6*z,3*z,3.4*z,[A[0],A[1],A[2],A[3]],{clean:1})},
+ // plates that stand out over the thighs like a bell
+ bell(B,c){const{X,y,H,z,A,D,dir}=c;HIPS.belt(B,c);if(dir===2)B.C(round(X-H*1.1),round(H*2),1,[y-2.4*z,y-2*z],[y+6*z,y+4.4*z],A);else for(const s of[-1,1])B.C(round(s<0?X-H-3.4*z:X+1.2*z),round(H+2.2*z),s,[y-2.4*z,y-z],[y+2*z,y+6.6*z],s<0?A:D)},
+ // a holster and a coil of rope
+ coil(B,c){const{X,y,H,z,dir}=c;HIPS.belt(B,c);const q=dir===2?-.2:dir===1?1:-1;for(const j of[0,1,2])B.R(X+q*(H+.6*z)-1.6*z,y-2*z+j*1.8*z,3.2*z,z,RAMP.orange,{clean:1})},
+ // a bone girdle
+ bones(B,c){const{X,y,H,z}=c;for(const s of[-1,1])B.S(X,y+z,X+s*(H+z),y-3*z,2.4*z,1.4*z,RAMP.bone,{clean:1});B.R(X-z*.75,y-z,1.5*z,4*z,RAMP.bone,{clean:1})}};
 // ---- shoulders. x = left edge, w = width, y = top, h = height, s = which way out is, C = its paint ----
 const PADS={
  wedge(B,{x,y,w,h,s,C,z,TR,k3}){B.R(x,y,w,h,C,{c:s<0?[0,z,w*.5,0]:[z,0,0,w*.5]});B.R(s<0?x:x+w-ceil(w*.35),y-z+(z>1?1:0),ceil(w*.35),z,TR||C,{clean:1});if(TR)B.R(s<0?x:x+1,y,w-1,1,TR,{clean:1});if(w>3)B.dot(x+w/2,y+h*.45,k3)},
- ball(B,{x,y,w,h,s,C,z,TR}){const d=w+z*.4;B.F(x+w/2+s*z*.3,y-z,d,d+z*.4,[.5,.9,1,1,.88,.5],C);if(TR)B.R(x+1,y+d*.4,w-1,1,TR,{clean:1})},
+ // two gas bottles in a rack
+ bottles(B,{x,y,w,h,C,z,TR}){for(const i of[-1,1]){const X=x+w/2+i*1.9*z;B.F(X,y-5*z,3.4*z,h+6*z,[.5,.9,1,1,1,1],C,{clean:1});B.R(X-1.7*z,y-2*z,3.4*z,z,TR||RAMP.haz,{clean:1})}B.R(x-z*.6,y+h-z,w+1.2*z,1.8*z,RAMP.dark,{clean:1})},
+ // a low plate with two aerials
+ mast(B,{x,y,w,h,s,C,z,TR}){const X=x+w/2;B.S(X+s*z,y,X+s*2.4*z,y-9*z,1,1,RAMP.steel,{clean:1});B.S(X-s*z,y,X-s*z*.6,y-5*z,1,1,RAMP.steel,{clean:1});B.R(X+s*2.4*z-z*.5,y-9.6*z,z,z,RAMP.haz,{clean:1});B.R(x-z*.4,y,w+z*.8,h,C,{c:s<0?[z,0,0,0]:[0,z,0,0]});B.R(x,y+h*.5,w,1,TR||deep(C),{clean:1})},
+ flare(B,{x,y,w,h,s,C,z,TR,k3}){B.C(round(s>0?x:x-3*z),round(w+3*z),s,[y,y-2.4*z,y-6.4*z],[y+h+1.6*z,y+h+z,y-z],C);if(TR)B.C(round(s>0?x+w*.4:x-3*z),round(w*.6+3*z),s,[y-2*z,y-6.4*z],[y-z,y-5*z],TR);B.dot(x+w*.45,y+h*.5,k3);B.dot(x+w*.45+s*2*z,y+h*.4,k3)},
+ // one tall plate on the outside, from the ear to the elbow
+ pylon(B,{x,y,w,h,s,C,z,TR}){const X=s>0?x+w-1.6*z:x-1.8*z;B.R(x,y,w,h,deep(C),{clean:1});B.R(X,y-6*z,3.4*z,h+11*z,C,{c:s<0?[2*z,0,z,0]:[0,2*z,0,z]});B.R(X+(s>0?1:1.4)*z,y-2*z,z,h+3*z,TR||INKY,{clean:1})},
+ ball(B,{x,y,w,h,s,C,z,TR}){const d=w+2*z,X=x+w/2+s*z*.7;B.F(X,y-2*z,d,h+3.6*z,[.5,.88,1,1,1,.88,.6],C,{clean:1});B.R(X-d*.4,y+h-z*.2,d*.8,z,TR||deep(C),{clean:1})},
+ // lames laced together, spreading as they go down
+ lames(B,{x,y,w,h,s,C,z,TR}){for(let r=0;r<4;r++){const q=r*z*.8;B.R(s>0?x+q*.6:x-q*1.2,y-1.6*z+r*2.6*z,w+q*.6,1.7*z,C,{clean:1});if(r<3)B.R(s>0?x+q*.6:x-q*1.2,y+.1*z+r*2.6*z,w+q*.6,z*.9,TR||[RAMP.red[1],RAMP.red[1],RAMP.red[2],RAMP.red[3]],{clean:1})}},
+ // swept out to a point
+ dart(B,{x,y,w,h,s,C,z,TR}){const a=s>0?x:x+w;B.S(a,y+h*.4,a+s*(w+5*z),y-3*z,h+z,1,C,{clean:1});B.S(a+s*w*.5,y+h*.4,a+s*(w+3*z),y-z*.8,1,1,TR||deep(C),{clean:1})},
+ // three long feathers of plate
+ feathers(B,{x,y,w,h,s,C,z,TR}){const X=x+w/2-s*z;for(const[a,b,r]of[[s*3.6,8,2],[s*6,4.4,1],[s*6.6,-.6,0]])B.S(X,y+z,X+a*z,y+b*z,2.8*z,1.4*z,r?C:TR||C,{clean:1});B.R(x+z*.4,y-z*.6,w-z*.8,2.4*z,C,{clean:1})},
+ // the head of an axe
+ axe(B,{x,y,w,h,s,C,z,TR}){B.C(round(s>0?x:x-2.6*z),round(w+2.6*z),s,[y+z,y+z*.4,y-3.6*z],[y+h-z*.4,y+h,y+h+4*z],C);const X=s>0?x+w+1.8*z:x-2.6*z;B.R(X,y-2.8*z,z,h+6*z,TR||[RAMP.steel[0],RAMP.steel[0],RAMP.steel[0],RAMP.steel[1]],{clean:1})},
+ // a horn that turns up
+ horn(B,{x,y,w,h,s,C,z,TR}){const X=x+w/2;B.R(x,y,w,h,C,{c:s<0?[z,0,z,0]:[0,z,0,z]});B.S(X+s*z,y+h*.3,X+s*5*z,y-1.6*z,3*z,2.4*z,RAMP.bone,{clean:1});B.S(X+s*5*z,y-1.6*z,X+s*3.6*z,y-7*z,2.4*z,1,RAMP.bone,{clean:1});B.R(x,y+h*.6,w,1,TR||deep(C),{clean:1})},
+ // a tower with teeth on top
+ tower(B,{x,y,w,h,C,z,TR}){const W=round(w+2.4*z),X=round(x+w/2-W/2);B.R(X,y-z,W,h+3.4*z,C);for(let i=0;i<3;i++)B.R(X+i*(W-1.8*z)/2,y-3*z,1.8*z,2.2*z,C,{clean:1});B.R(X+W/2-z*.5,y+z,z,2*z,TR||INKY,{clean:1})},
+ // an insulator: discs on a rod
+ insulator(B,{x,y,w,h,C,z,TR}){const X=x+w/2;B.R(X-z*.5,y-7*z,z,8*z,RAMP.joint,{clean:1});for(let i=0;i<3;i++)B.R(X-(1.6+i*.5)*z,y-6*z+i*2.2*z,(3.2+i)*z,1.2*z,TR||RAMP.pale,{clean:1});B.R(X-z*.5,y-8*z,z,z,RAMP.bTeal,{clean:1});B.F(X,y,w+z,h+z,[.8,1,1,.9],C,{clean:1})},
+ rag(B,{x,y,w,h,s,C,z,TR}){const n=round(w+2*z);for(let i=0;i<n;i++){const L=h+2*z+round(rnd(i+3,s+5,9)*5*z);for(let j=0;j<L;j++)B.dot((s>0?x:x-2*z)+i,y-z*.6+j-(i>0&&i<n-1?1:0),TR&&j<z?TR[0]:j===0?C[0]:i===0?C[1]:j>L-3?C[3]:(i+j)%4?C[2]:C[3])}},
+ // half a beetle
+ shell(B,{x,y,w,h,s,C,z,TR}){const X=x+w/2+s*z,W=w+3*z;B.F(X,y-2.4*z,W,h+6.4*z,[.4,.8,1,1,1,.86,.5],C,{clean:1});B.S(X-s*z*.6,y-2*z,X+s*z*1.4,y+h+3*z,1,1,TR||INKY,{clean:1});B.R(X-W*.28,y-z*.4,z,z,[C[0],C[0],C[0],C[0]],{clean:1})},
+ // a drum of cable, seen from its end
+ reel(B,{x,y,w,h,s,C,z,TR}){const d=round(w+3*z),X=x+w/2+s*z*.6,Y=y-2.6*z;B.F(X,Y,d,d,DISC,C,{clean:1});B.F(X,Y+1.4*z,d-2.8*z,d-2.8*z,DISC,TR||RAMP.orange,{clean:1});B.R(X-z,Y+d/2-z,2*z,2*z,INKY,{clean:1})},
+ // spines
+ quills(B,{x,y,w,h,s,C,z,TR}){const X=x+w/2;for(const[a,b]of[[-.6,-7],[3,-6.4],[6.4,-3]])B.S(X+s*a*z*.3,y+z,X+s*a*z,y+b*z,2.2*z,1,TR||RAMP.bone,{clean:1});B.F(X,y-z*.4,w,h+z,[.7,1,1,.7],C,{clean:1})},
+ // a crate, strapped on
+ crate(B,{x,y,w,h,C,z,TR}){const X=round(x-z);B.R(X,y-4*z,w+2*z,h+4*z,RAMP.tan,{clean:1});B.R(X,y-4*z,w+2*z,z,flat3(RAMP.tan),{clean:1});B.R(X,y-2*z,w+2*z,1,INKY,{clean:1});B.R(x+w/2-z*.5,y-4*z,z,h+4*z,TR||RAMP.dark,{clean:1});B.R(x,y+h-z,w,2*z,C,{clean:1})},
+ // a pipe that opens upward, on a square block
+ stack(B,{x,y,w,h,s,C,z,TR}){const X=x+w/2+s*z;B.S(X,y,X+s*2.4*z,y-6*z,3*z,3*z,RAMP.dark,{clean:1});B.R(X+s*2.4*z-2*z,y-7*z,4*z,1.4*z,RAMP.steel,{clean:1});B.R(X+s*2.4*z-z,y-7*z,2*z,z*.8,INKY,{clean:1});B.R(x-z*.4,y-z,w+z*.8,h+2*z,C,{c:s<0?[z,0,0,0]:[0,z,0,0]});B.R(x-z*.4,y+h*.5,w+z*.8,z,TR||RAMP.haz,{clean:1})},
+ // two blades that stand up beside the head
+ wings(B,{x,y,w,h,s,C,z,TR}){const X=x+w/2;B.S(X,y+h,X+s*6*z,y-4*z,2.6*z,1,deep(C),{clean:1});B.S(X-s*z*.4,y+h,X+s*2.6*z,y-9*z,w*.9,1,C,{clean:1});B.R(x,y+h*.5,w,z,TR||C,{clean:1})},
+ // a drill bit, pointing out
+ cone(B,{x,y,w,h,s,C,z,TR}){const n=round(w+5*z),H=h+4.4*z,D=TR||deep(C);for(let i=0;i<n;i++){const v=max(1,round(H*(1-i/n))),X=s>0?x+i:x+w-1-i,q=floor(i/z)%3===2;for(let j=0;j<v;j++)B.dot(X,round(y+h*.42-v/2)+j,q?D[TR?1:2]:j===0?C[0]:j>v*.66?C[2]:C[1])}},
+ // plain ones, for the people on the Landing
  cube(B,{x,y,w,h,s,C,z,TR}){const D=deep(C);B.R(x,y-z,w,h+2*z,C,{c:s<0?[z,0,0,0]:[0,z,0,0]});B.R(x+z*.6,y+h*.5,w-z*1.2,1,TR||D,{clean:1});B.dot(x+w/2,y+h*.9,D[3])},
- wing(B,{x,y,w,h,s,C,z,TR}){const D=deep(C);B.C(round(s>0?x+w*.3:x+w*.7-(w*.7+2*z)),round(w*.7+2*z),s,[y,y-3*z,y-5.6*z],[y+h+2*z,y+h*.7,y-2*z],TR||C);B.R(x+(s>0?0:w*.4),y,w*.6,h,C,{c:s<0?[0,z,0,0]:[z,0,0,0]});B.dot(x+w/2,y+h*.5,D[3])},
- flare(B,{x,y,w,h,s,C,z,TR,k3}){B.C(round(s>0?x:x-2*z),round(w+2*z),s,[y,y-1.6*z,y-4*z],[y+h+1.6*z,y+h+z,y+h*.2],C);if(TR)B.C(round(s>0?x+w*.4:x-2*z),round(w*.6+2*z),s,[y-1.2*z,y-4*z],[y-.2*z,y-3*z],TR);B.dot(x+w*.45,y+h*.5,k3);B.dot(x+w*.45+s*2*z,y+h*.4,k3)},
- dome(B,{x,y,w,h,s,C,z,TR}){B.F(x+w/2+s*z*.4,y-z,w+z,h+2.6*z,[.56,.88,1,1,1,.94],C);B.R(x+(s>0?z:0),y+h+.6*z,w-z,1,TR||deep(C),{clean:1})},
- lames(B,{x,y,w,h,s,C,z,TR}){for(let r=0;r<3;r++){const q=r*z*.7;B.R(s>0?x:x+q,y-z+r*2*z,w-q,z+(z>1?1:0),r===1?C:C,{clean:1});B.R(s>0?x:x+q,y+r*2*z+(z>1?1:0),w-q,1,deep(C),{clean:1})}if(TR)B.R(x,y-z,w,1,TR,{clean:1})},
- flat(B,{x,y,w,h,s,C,z,TR}){B.R(s>0?x:x-z,y,w+z,h-z*.6,C,{c:s<0?[z,0,z,0]:[0,z,0,z]});B.R(s>0?x+w:x-2*z,y-z*.4,2*z,z,TR||C,{clean:1})},
- slab(B,{x,y,w,h,s,C,z,TR}){const v=max(3*z,w*.72),X=x+w/2-v/2+s*z*.5;B.R(X,y-z,v,h+4*z,C,{c:s<0?[z,0,0,0]:[0,z,0,0]});B.R(X+v*.4,y+z,1,h+z,TR||deep(C),{clean:1})},
- round2(B,{x,y,w,h,s,C,z,TR}){B.F(x+w/2,y-z,w+.6*z,h+3*z,[.6,1,1,1,1],C);B.R(x,y+h+.4*z,w,1,TR||deep(C),{clean:1});B.dot(x+w/2,y+h*.4,deep(C)[2])},
- plank(B,{x,y,w,h,s,C,z,TR}){B.C(round(s>0?x-z:x),round(w+z),s,[y+z*.4,y-z],[y+h+z,y+h-z*.6],C);B.R(x,y+h*.35,w,1,TR||deep(C),{clean:1})},
- rag(B,{x,y,w,h,s,C,z}){for(let i=0;i<w+z;i++){const L=h+z+round(rnd(i+3,s+5,9)*3*z);for(let j=0;j<L;j++)B.dot((s>0?x:x-z)+i,y+j-(i>0&&i<w?1:0),j===0?C[0]:i===0?C[1]:j>L-3?C[3]:(i+j)%4?C[2]:C[3])}}};
-// ---- legs. t = thigh at the hip and the knee, s = shin at the knee and the ankle: how much wider than plain. cuff = [from, extra at its top, extra at the ankle], bands and slots = how far down the shin or the thigh ----
+ dome(B,{x,y,w,h,s,C,z,TR}){B.F(x+w/2+s*z*.4,y-z,w+z,h+2.6*z,[.56,.88,1,1,1,.94],C);B.R(x+(s>0?z:0),y+h+.6*z,w-z,1,TR||deep(C),{clean:1})}};
+// ---- legs. t = thigh at the hip and the knee, s = shin at the knee and the ankle: how much wider than plain. cuff = [from, extra at its top, extra at the ankle], bands and slots = how far down the shin or the thigh.
+// on = pieces bolted to it: [bone (0 thigh, 1 shin), from, to, width there, width there (10 and up = that much over 10 wider than the leg), how far out there, how far out there, how far forward there (from the side), how far forward there, what it is made of (none = its plate)]. disc = [how far down the shin, how much wider than the leg]: a wheel ----
 const GAMS={
  plain:{t:[1,0],s:[1,0],foot:'toes'},
- slab:{t:[1,1],s:[1,1],foot:'shoe',slot:[.3,.75],knee:'gap'},
- boot:{t:[0,0],s:[0,0],cuff:[.42,1,2],foot:'shoe',band:[.42]},
- pillar:{t:[1,1],s:[1,2],foot:'block',band:[.72],knee:'cap'},
- knee:{t:[1,1],s:[1,0],foot:'shoe',knee:'round'},
- ring:{t:[0,-1],s:[1,1],foot:'splay',band:[.28,.58],knee:'gap'},
- long:{t:[0,0],s:[1,-1],foot:'heel',knee:'spike',fin:1},
- flare:{t:[1,0],s:[0,-1],cuff:[.66,0,2],foot:'point',knee:'cap'},
- slim:{t:[0,0],s:[0,-1],foot:'point',knee:'round'},
+ // work boots, turned down at the top
+ turned:{t:[0,0],s:[0,0],cuff:[.4,1,1],foot:'shoe',on:[[1,.24,.46,12,12,0,0,0,0,'rust']]},
+ // a magazine box on each thigh
+ boxed:{t:[0,0],s:[0,0],foot:'shoe',knee:'cap',on:[[1,.02,.78,3,3,2.7,2.7,-2.7,-2.7,'olive'],[1,.24,.42,3,3,2.7,2.7,-2.7,-2.7,'haz']]},
+ pillar:{t:[1,1],s:[1,3],foot:'block',band:[.72],knee:'cap'},
  stick:{t:[-1,-1],s:[-1,-1],cuff:[.3,1,0],foot:'claw',bare:1},
+ // greaves that stand up past the knee
+ greave:{t:[0,0],s:[0,0],foot:'shoe',knee:'gap',on:[[1,-.34,1.02,12.4,11,0,0,1.2,.6],[1,-.1,.8,1,1,.4,.2,1.8,1.2,'joint']]},
+ // a spike on the knee, a long toe
+ lancet:{t:[1,0],s:[0,-1],foot:'point',knee:'gap',on:[[1,.5,-.02,3,1,.8,5,1,4.6],[1,-.1,.3,12,10,0,0,.6,.4]]},
+ // blades down the calf
+ bladed:{t:[0,0],s:[0,-1],foot:'heel',knee:'round',on:[[1,.98,.04,2,1,1.4,5,-1,-5,'steel']]},
+ // the legs of a sprinter: heavy thigh, no calf, a sprung blade for a foot
+ sprung:{t:[2,0],s:[-1,-1],foot:'skate',knee:'cap',digit:1,on:[[1,0,1,1,1,1.4,.8,-2,-1,'red']]},
+ // wide trousers of plate
+ hakama:{t:[0,0],s:[-1,-1],cuff:[.18,0,3],foot:'point',knee:'gap'},
+ // irons, and the end of a chain
+ shackled:{t:[1,0],s:[0,0],foot:'splay',knee:'gap',on:[[1,.5,.8,12,12,0,0,0,0,'steel'],[1,.8,1.1,1,1,3,3.4,-2.4,-3,'steel']]},
+ // stilts
+ stilt:{t:[-1,-1],s:[-1,-1],foot:'spike',knee:'ball'},
+ // stacked blocks
+ bastion:{t:[2,2],s:[2,2],foot:'block',knee:'gap',band:[.46],slot:[.4,.7]},
+ // discs on a rod
+ insulated:{t:[0,0],s:[-1,-1],foot:'toe2',knee:'cap',on:[[1,.14,.2,14,14,0,0,0,0],[1,.46,.52,13,13,0,0,0,0],[1,.78,.84,12,12,0,0,0,0]]},
+ // rags
+ ragged:{t:[0,0],s:[0,-1],foot:'point',knee:'gap',on:[[1,-.1,1,3,1,2.2,3.8,-2,-4.4,'rust'],[1,.3,.4,11,11,0,0,0,0,'rust']]},
+ // an insect's: thin, spurred, the knees out
+ spurred:{t:[-1,-1],s:[-1,-2],foot:'claw',knee:'round',digit:1,on:[[1,.56,.16,2,1,.8,4.8,-1,-4.8,'bone'],[1,.96,.66,2,1,.8,4,-1,-4,'bone']]},
+ // climbing irons
+ spiked:{t:[1,0],s:[0,0],foot:'shoe',knee:'gap',on:[[0,.3,.62,12,12,0,0,0,0,'orange'],[1,.55,.96,2,1,1.4,4.4,1,4.4,'steel']]},
+ digit:{t:[3,0],s:[0,-1],foot:'claw',knee:'gap',digit:1},
+ // short and thick, on hooves
+ hoofed:{t:[2,1],s:[0,1],cuff:[.5,1,3],foot:'hoof',knee:'gap',on:[[1,.44,.56,13,13,0,0,0,0,'tan']]},
+ // a ram behind each shin
+ ram:{t:[2,1],s:[1,1],foot:'block',knee:'cap',on:[[1,-.36,.8,2,2,3,3,-3,-3,'steel'],[1,.3,.52,12,12,0,0,0,0,'haz']]},
+ // a wheel on the outside of each shin
+ wheel:{t:[0,0],s:[0,0],foot:'splay',knee:'cap',disc:[.56,4.6]},
+ slim:{t:[0,0],s:[0,-1],foot:'point',knee:'round'},
+ boot:{t:[0,0],s:[0,0],cuff:[.42,1,2],foot:'shoe',band:[.42]},
  brick:{t:[2,1],s:[2,1],foot:'splay',knee:'gap',slot:[.4,.7],band:[.5]},
- ladder:{t:[1,1],s:[1,1],foot:'toe2',rung:1,knee:'cap'},
- digit:{t:[1,0],s:[0,-1],foot:'claw',knee:'gap',digit:1},
- strut:{t:[1,1],s:[1,2],foot:'splay',knee:'gap',band:[.3]}};
+ long:{t:[0,0],s:[1,-1],foot:'heel',knee:'spike',fin:1}};
 // how a foot looks from the side: [length of the toe, how thick it is, heel sticking out, last pixel]
-const SOLES={toes:[3,1,1,0],shoe:[3,1,0,0],block:[2,2,1,0],splay:[4,1,2,'c'],point:[5,1,0,0],heel:[4,1,1,'h'],claw:[3,1,1,'c'],toe2:[5,1,1,0]};
+const SOLES={toes:[3,1,1,0],shoe:[3,1,0,0],block:[2,2,1,0],splay:[4,1,2,'c'],point:[5,1,0,0],heel:[4,1,1,'h'],claw:[3,1,1,'c'],toe2:[5,1,1,0],hoof:[1,2,0,0],spike:[0,1,0,0],skate:[7,1,2,0]};

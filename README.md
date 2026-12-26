@@ -151,7 +151,7 @@ Ten guns, all of them ballistic. Some do more than shoot straight:
 
 ## Parts
 
-Heads, bodies, arms and legs come off the machines you fight, and every one of them fits on you with the shape it had on them. Every part also brings a bonus of its own, such as speed, damage, health or a faster reload.
+Heads, bodies, arms and legs come off the machines you fight, and every one of them fits on you with the shape it had on them. Each machine is built around one idea of its own, and its parts carry it: the Conductor wears insulators, the Mower has horns and hooked forearms, the Deepwell rolls on wheels. Every part also brings a bonus of its own, such as speed, damage, health or a faster reload.
 
 Bosses can be taken apart as well. At four points in the fight a boss is torn open and stays down for a moment, and pressing E up close pulls off an arm, later a leg, and at the very end its head. A boss without arms does not stop: it kicks, it jumps on you with its whole weight, and once both legs are gone it bounces around the room and throws its body at you. Its shadow on the floor shows where it will land.
 

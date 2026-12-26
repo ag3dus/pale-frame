@@ -14,28 +14,28 @@ const LEGLO=[[104,72,54,44],[82,60,50,42]],LEGR=[new Map,new Map],legRamp=(r,far
 // Then its shapes (shapes.js): hd head, ch chest, wst waist, hp hips, pd shoulders, fa forearms, lg legs, pack = what it carries on its back
 const MECH={
  hero:{tw:9,th:7,ll:17,lw:3,W:6,sw:5,sh:3,al:13,aw:3,fw:4,main:'pearl',jt:'joint',eye:'#e04a2c',hd:'slit',pack:'plug'},
- welder:{tw:10,th:7,ll:16,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'matte',jt:'red',eye:'#4fbf6a',bl:'bGreen',arm:'blade',hd:'egg',ch:'block',hp:'box',pd:'cube',fa:'slab',lg:'slab',pack:'plug'},
- riveter:{sz:-0.5,tw:8,th:7,ll:17,lw:3,W:5,sw:4,sh:2,al:12,aw:2,fw:3,main:'olive',jt:'pale',eye:'#e08a34',hd:'vents',ch:'vest',hp:'belt',pd:'wing',fa:'flange',lg:'boot',pack:'box'},
- breacher:{sz:2.4,tw:16,th:11,ll:15,lw:5,W:11,sw:7,sh:4,al:16,aw:4,fw:6,main:'matte',jt:'pale',eye:'#d9502e',bl:'bRed',low:1,arm:'ram',hd:'bolt',ch:'barrel',wst:'full',hp:'skirt',pd:'flare',fa:'bell',lg:'pillar',pack:'box'},
+ welder:{tw:10,th:7,ll:16,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'matte',jt:'red',eye:'#4fbf6a',bl:'bGreen',arm:'blade',hd:'egg',ch:'apron',hp:'belt',pd:'bottles',fa:'bottle',lg:'turned',pack:'plug'},
+ riveter:{sz:-0.5,tw:8,th:7,ll:17,lw:3,W:5,sw:4,sh:2,al:12,aw:2,fw:3,main:'olive',jt:'pale',eye:'#e08a34',hd:'vents',ch:'bandolier',hp:'belt',pd:'mast',fa:'drum',lg:'boxed',pack:'box'},
+ breacher:{sz:2.4,tw:16,th:11,ll:15,lw:5,W:11,sw:7,sh:4,al:16,aw:4,fw:6,main:'matte',jt:'pale',eye:'#d9502e',bl:'bRed',low:1,arm:'ram',hd:'bolt',ch:'plow',wst:'full',hp:'skirt',pd:'flare',fa:'gauntlet',lg:'pillar',pack:'box'},
  kettle:{sz:-2,tw:8,th:6,ll:12,lw:3,W:4,sw:3,sh:2,al:10,aw:2,fw:2,main:'matte',jt:'pale',eye:'#f0a24a',bl:'orange',arm:'claw',hd:'lamp',ch:'cage',wst:'bare',hp:'belt',pd:'none',fa:'stick',lg:'stick',pack:'sac'},
- bulwark:{sz:1.4,tw:12,th:9,ll:16,lw:4,W:8,sw:6,sh:4,al:13,aw:3,fw:5,main:'slate',jt:'pale',eye:'#4fbf6a',bl:'bGreen',arm:'fist',hd:'dome',ch:'round',wst:'full',hp:'box',pd:'dome',fa:'tube',lg:'knee',pack:'box'},
- longblade:{tw:10,th:8,ll:17,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'bone',jt:'joint',eye:'#4a78e0',bl:'bBlue',wp:'blade',hd:'lens',ch:'keel',hp:'belt',pd:'ball',fa:'tube',lg:'ring',pack:'plug'},
- twinblade:{tw:8,th:8,ll:20,lw:3,W:5,sw:4,sh:4,al:13,aw:2,fw:3,main:'plum',jt:'joint',eye:'#3fb5b5',bl:'bTeal',wp:'blade',wp2:'blade',hd:'hood',ch:'ribs',wst:'cord',hp:'bow',pd:'lames',fa:'fin',lg:'long',pack:'plug'},
- hare:{sz:-1,tw:8,th:7,ll:17,lw:3,W:5,sw:4,sh:3,al:13,aw:3,fw:4,main:'matte',jt:'pale',eye:'#e8452e',bl:'bRed',wp:'blade',hd:'hare',ch:'spine',hp:'tails',pd:'flat',fa:'kite',lg:'flare',pack:'plug'},
- whitehare:{sz:-1,tw:7,th:7,ll:18,lw:3,W:5,sw:4,sh:3,al:13,aw:2,fw:3,main:'pearl',jt:'joint',eye:'#e8452e',bl:'bRed',wp:'pistol',hd:'hare2',ch:'smooth',wst:'bare',hp:'bow',pd:'ball',fa:'plain',lg:'slim',pack:'plug'},
- headsman:{sz:0.4,tw:10,th:8,ll:17,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'dark',jt:'joint',eye:'#e08a34',bl:'orange',wp:'cleaver',hd:'cap',ch:'tac',hp:'pouch',pd:'plank',fa:'brick',lg:'brick',pack:'box'},
- mower:{tw:8,th:8,ll:20,lw:3,W:5,sw:4,sh:3,al:15,aw:3,fw:3,main:'sea',jt:'joint',eye:'#d9502e',bl:'bRed',wp:'reaper',hd:'prong',ch:'slab',wst:'cord',hp:'bow',pd:'slab',fa:'slab',lg:'slab',pack:'plug'},
- bastion:{sz:1,tw:10,th:8,ll:17,lw:4,W:7,sw:5,sh:3,al:13,aw:3,fw:4,main:'matte',jt:'steel',eye:'#e08a34',bl:'orange',arm:'fist',hd:'notch',ch:'slab',wst:'full',hp:'skirt',pd:'plank',fa:'brick',lg:'knee',pack:'fins'},
- conductor:{tw:10,th:8,ll:18,lw:3,W:7,sw:5,sh:3,al:14,aw:3,fw:3,main:'slate',jt:'joint',eye:'#7fc9c6',bl:'bTeal',arm:'palm',hd:'tower',ch:'panel',hp:'box',pd:'round2',fa:'cuffs',lg:'ladder',pack:'plug'},
- shade:{sz:-1,tw:7,th:7,ll:17,lw:3,W:5,sw:4,sh:3,al:13,aw:2,fw:3,main:'soot',jt:'dark',eye:'#4a78e0',bl:'bBlue',wp:'knife',hd:'cat',ch:'wrap',wst:'bare',hp:'tails',pd:'rag',fa:'wrap',lg:'slim',pack:'plug'},
+ bulwark:{sz:1.4,tw:12,th:9,ll:16,lw:4,W:8,sw:6,sh:4,al:13,aw:3,fw:5,main:'slate',jt:'pale',eye:'#4fbf6a',bl:'bGreen',arm:'fist',hd:'dome',ch:'gate',wst:'full',hp:'box',pd:'pylon',fa:'ward',lg:'greave',pack:'wall'},
+ longblade:{tw:10,th:8,ll:17,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'bone',jt:'joint',eye:'#4a78e0',bl:'bBlue',wp:'blade',hd:'lens',ch:'gorget',hp:'belt',pd:'ball',fa:'kite',lg:'lancet',pack:'sheath'},
+ twinblade:{tw:8,th:8,ll:20,lw:3,W:5,sw:4,sh:4,al:13,aw:2,fw:3,main:'plum',jt:'joint',eye:'#3fb5b5',bl:'bTeal',wp:'blade',wp2:'blade',hd:'hood',ch:'corset',wst:'cord',hp:'bow',pd:'lames',fa:'backblade',lg:'bladed',pack:'sheaths'},
+ hare:{sz:-1,tw:8,th:7,ll:17,lw:3,W:5,sw:4,sh:3,al:13,aw:3,fw:4,main:'matte',jt:'pale',eye:'#e8452e',bl:'bRed',wp:'blade',hd:'hare',ch:'intake',hp:'tails',pd:'dart',fa:'runner',lg:'sprung',pack:'fins'},
+ whitehare:{sz:-1,tw:7,th:7,ll:18,lw:3,W:5,sw:4,sh:3,al:13,aw:2,fw:3,main:'pearl',jt:'joint',eye:'#e8452e',bl:'bRed',wp:'pistol',hd:'hare2',ch:'ruff',wst:'bare',hp:'bell',pd:'feathers',fa:'sleeve',lg:'hakama',pack:'ribbons'},
+ headsman:{sz:0.4,tw:10,th:8,ll:17,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'dark',jt:'joint',eye:'#e08a34',bl:'orange',wp:'cleaver',hd:'cap',ch:'collar',hp:'pouch',pd:'axe',fa:'shackle',lg:'shackled',pack:'box'},
+ mower:{tw:8,th:8,ll:20,lw:3,W:5,sw:4,sh:3,al:15,aw:3,fw:3,main:'sea',jt:'joint',eye:'#d9502e',bl:'bRed',wp:'reaper',hd:'prong',ch:'hollow',wst:'cord',hp:'bones',pd:'horn',fa:'hook',lg:'stilt',pack:'beam'},
+ bastion:{sz:1,tw:10,th:8,ll:17,lw:4,W:7,sw:5,sh:3,al:13,aw:3,fw:4,main:'matte',jt:'steel',eye:'#e08a34',bl:'orange',arm:'fist',hd:'notch',ch:'cask',wst:'full',hp:'skirt',pd:'tower',fa:'turret',lg:'bastion',pack:'flag'},
+ conductor:{tw:10,th:8,ll:18,lw:3,W:7,sw:5,sh:3,al:14,aw:3,fw:3,main:'slate',jt:'joint',eye:'#7fc9c6',bl:'bTeal',arm:'palm',hd:'tower',ch:'column',hp:'box',pd:'insulator',fa:'coils',lg:'insulated',pack:'rod'},
+ shade:{sz:-1,tw:7,th:7,ll:17,lw:3,W:5,sw:4,sh:3,al:13,aw:2,fw:3,main:'soot',jt:'dark',eye:'#4a78e0',bl:'bBlue',wp:'knife',hd:'cat',ch:'shroud',wst:'bare',hp:'tails',pd:'rag',fa:'wrap',lg:'ragged',pack:'plug'},
  // no body like yours. This is what their parts look like on you; b is the machine itself, drawn in beasts.js: z = how high its hips ride, L = hips to shoulders, w = half the gap between its legs, room = [width, height, how much of that is below its feet], long = how far it reaches from its middle
- tick:{sz:-2,tw:8,th:6,ll:13,lw:2,W:4,sw:3,sh:2,al:11,aw:2,fw:2,main:'matte',jt:'pale',eye:'#e08a34',bl:'orange',arm:'claw',hd:'lens2',ch:'cage',wst:'bare',hp:'belt',pd:'lames',fa:'stick',lg:'stick',pack:'plug',b:{kind:'tick',z:7.5,room:[46,38,15],long:9}},
- drone:{sz:-1.5,tw:8,th:7,ll:15,lw:3,W:5,sw:4,sh:3,al:12,aw:2,fw:3,main:'slate',jt:'dark',eye:'#e08a34',bl:'orange',hd:'insul',ch:'cage',wst:'cord',hp:'belt',pd:'dome',fa:'tube',lg:'slim',pack:'plug',b:{kind:'lineman',z:13,room:[46,48,18],long:9}},
- hound:{sz:-.5,tw:9,th:7,ll:18,lw:3,W:5,sw:4,sh:3,al:13,aw:2,fw:3,main:'dark',jt:'pale',eye:'#e8452e',bl:'bRed',arm:'claw',hd:'hound',ch:'ribs',wst:'bare',hp:'belt',pd:'lames',fa:'kite',lg:'digit',pack:'plug',b:{kind:'hound',z:13,L:16,w:3.2,lie:3,room:[64,62,20],long:15}},
- mule:{sz:1,tw:12,th:9,ll:15,lw:4,W:8,sw:6,sh:4,al:13,aw:3,fw:5,main:'tan',jt:'dark',eye:'#f0a24a',bl:'orange',arm:'ram',hd:'mule',ch:'barrel',wst:'full',hp:'box',pd:'cube',fa:'bell',lg:'strut',pack:'box',b:{kind:'mule',z:12,L:15,w:4,lie:5,room:[60,60,18],long:14}},
- foreman:{sz:4,w:96,h:78,tw:26,th:17,ll:26,lw:8,W:17,sw:16,sh:8,al:29,aw:6,fw:11,hw:11,hh:12,main:'matte',jt:'haz',eye:'#e0532e',low:1,pack:'box',arm:'ram',slit:1,big:1,hd:'foreman',ch:'barrel',wst:'full',hp:'skirt',pd:'flare',fa:'bell',lg:'pillar'},
- governor:{sz:3,w:92,h:84,tw:18,th:15,ll:24,lw:0,W:13,sw:12,sh:6,al:30,aw:4,fw:7,hw:10,hh:15,main:'pearl',jt:'joint',eye:'#e04a2c',pack:'plug',arm:'gun',slit:3,big:1,hd:'governor',ch:'ribs',wst:'cord',hp:'bow',pd:'wing',fa:'fin',lg:'plain'},
- deepwell:{sz:4,w:106,h:80,tw:30,th:19,ll:24,lw:9,W:20,sw:18,sh:9,al:29,aw:7,fw:11,hw:13,hh:13,main:'rust',jt:'pale',eye:'#e8862e',low:1,pack:'plug',arm:'drill',slit:2,big:1,hd:'deepwell',ch:'barrel',wst:'full',hp:'skirt',pd:'wing',fa:'tube',lg:'knee'}};
+ tick:{sz:-2,tw:8,th:6,ll:13,lw:2,W:4,sw:3,sh:2,al:11,aw:2,fw:2,main:'matte',jt:'pale',eye:'#e08a34',bl:'orange',arm:'claw',hd:'lens2',ch:'thorax',wst:'bare',hp:'belt',pd:'shell',fa:'pincer',lg:'spurred',pack:'shell',b:{kind:'tick',z:7.5,room:[46,38,15],long:9}},
+ drone:{sz:-1.5,tw:8,th:7,ll:15,lw:3,W:5,sw:4,sh:3,al:12,aw:2,fw:3,main:'slate',jt:'dark',eye:'#e08a34',bl:'orange',hd:'insul',ch:'harness',wst:'cord',hp:'coil',pd:'reel',fa:'spool',lg:'spiked',pack:'reel',b:{kind:'lineman',z:13,room:[46,48,18],long:9}},
+ hound:{sz:-.5,tw:9,th:7,ll:18,lw:3,W:5,sw:4,sh:3,al:13,aw:2,fw:3,main:'dark',jt:'pale',eye:'#e8452e',bl:'bRed',arm:'claw',hd:'hound',ch:'brisket',wst:'bare',hp:'bones',pd:'quills',fa:'thorns',lg:'digit',pack:'spines',b:{kind:'hound',z:13,L:16,w:3.2,lie:3,room:[64,62,20],long:15}},
+ mule:{sz:1,tw:12,th:9,ll:15,lw:4,W:8,sw:6,sh:4,al:13,aw:3,fw:5,main:'tan',jt:'dark',eye:'#f0a24a',bl:'orange',arm:'ram',hd:'mule',ch:'saddle',wst:'full',hp:'box',pd:'crate',fa:'crate',lg:'hoofed',pack:'load',b:{kind:'mule',z:12,L:15,w:4,lie:5,room:[60,60,18],long:14}},
+ foreman:{sz:4,w:96,h:78,tw:26,th:17,ll:26,lw:8,W:17,sw:16,sh:8,al:29,aw:6,fw:11,hw:11,hh:12,main:'matte',jt:'haz',eye:'#e0532e',low:1,pack:'stacks',arm:'ram',slit:1,big:1,hd:'foreman',ch:'grille',wst:'full',hp:'skirt',pd:'stack',fa:'piston',lg:'ram'},
+ governor:{sz:3,w:92,h:84,tw:18,th:15,ll:24,lw:0,W:13,sw:12,sh:6,al:30,aw:4,fw:7,hw:10,hh:15,main:'pearl',jt:'joint',eye:'#e04a2c',pack:'nimbus',arm:'gun',slit:3,big:1,hd:'governor',ch:'stole',wst:'cord',hp:'coat',pd:'wings',fa:'lances',lg:'slim'},
+ deepwell:{sz:4,w:106,h:80,tw:30,th:19,ll:24,lw:9,W:20,sw:18,sh:9,al:29,aw:7,fw:11,hw:13,hh:13,main:'rust',jt:'pale',eye:'#e8862e',low:1,pack:'derrick',arm:'drill',slit:2,big:1,hd:'deepwell',ch:'port',wst:'full',hp:'skirt',pd:'cone',fa:'auger',lg:'wheel'}};
 // a Burster wears no plate: the joint lies open, a small cap on a ball, held to the chest by a band of muscle
 PADS.none=(B,{x,y,w,h,s,C,z})=>{const d=max(3,round(w*.8))+z,X=x+w/2;B.R(s>0?X-d*.5-2*z:X-d*.5,y+h*.3,d+2*z,2*z,RAMP.flesh,{clean:1});B.F(X,y-z*.4,d,d,[.6,1,1,.7],C);B.dot(X,y+d*.55,RAMP.joint[2])};
 // what you were issued, as a machine of its own, so it comes in three builds like the rest
@@ -132,6 +132,9 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
  const run=P.amp>1,gait=q=>gaitOf(o,z,P,dir,q),big=z>1;
  const leg=(q,r1)=>{if(!o.lw)return;const w=o.lw,V=GAMS[o.lg||'plain'],[t0,t1]=V.t.map(n=>max(1,w+n*z)),[s0,s1]=V.s.map(n=>max(2,w+n*z-(big&&n===0?1:0))),G=gait(q),gy=by-2*z,far=tq&&q>0,s_=dir===1?-1:1,K=tq?0:s_*TILT,out=tq?0:q;
   let kf,ku;const U0=o.ll-2*z,Uh=gy-hip,dp=max(3,Uh-G.h),dd=hypot(G.f,dp),L_=U0*.515,bend=sqrt(max(0,L_*L_-dd*dd/4)),kf_=G.f/2+dp/dd*bend,ku_=G.h+dp/2-G.f/dd*bend,m_=U0*.36,t_=.62-G.f/U0*.5,DG=V.digit?[G.f-sin(t_)*m_,min(Uh-3,G.h+cos(t_)*m_)]:0; // hip, knee and ankle, solved like a real leg. DG = an ankle that rides high
+  // whatever is bolted to them
+  const bolted=(H,N,E,A_)=>{for(const[b,u0,u1,w0,w1,n0,n1,k0,k1,m]of V.on||[]){const[P,Q]=b?[N,E]:[H,N];if(!tq&&Q[1]-P[1]<3*z)continue;const at_=(u,n,k)=>[P[0]+(Q[0]-P[0])*u+(tq?k:q*n)*z,P[1]+(Q[1]-P[1])*u],W_=v=>v>=10?w+(v-10)*z:max(1,v*z);S(...at_(u0,n0,k0),...at_(u1,n1,k1),W_(w0),W_(w1),m?legRamp(RAMP[m],A_===r1?0:1):A_,{clean:1})}
+   if(V.disc&&(tq||E[1]-N[1]>=3*z)){const d=w+V.disc[1]*z,X=N[0]+(E[0]-N[0])*V.disc[0]+(tq?0:q*z),Y=N[1]+(E[1]-N[1])*V.disc[0]-d/2;B.F(X,Y,d,d,DISC,A_,{clean:1});B.F(X,Y+d*.26,d*.48,d*.48,[1,1],INKY,{clean:1})}};
   kf=kf_;ku=ku_;if(DG)[kf,,ku]=joint2([0,0,Uh],[DG[0],0,DG[1]],U0*.44,U0*.44,1);
   // the plates over the two bones. H, N, E = hip, knee, ankle
   const thigh=(H,N,A_)=>{const dx=N[0]-H[0],dy=N[1]-H[1];S(H[0],H[1]-1,H[0]+dx*.3,H[1]-1+dy*.3,max(2,w-(big?1:0)),max(2,w-(big?1:0)),M,{clean:1});S(H[0]+dx*.18,H[1]+dy*.18,N[0],N[1]-z*.5,t0,t1,A_);if(V.slot&&dy>4)S(H[0]+dx*V.slot[0],H[1]+dy*V.slot[0],H[0]+dx*V.slot[1],H[1]+dy*V.slot[1],1,1,deep(A_),{clean:1})},
@@ -142,25 +145,27 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
       if(!V.cuff&&!V.band&&!V.rung&&w>3){const a=at_(.3),b=at_(.75);S(a[0]+w*.25,a[1],b[0]+w*.25,b[1],1,1,deep(A_),{clean:1})}
       if(V.fin){const a=at_(.3),b=at_(.62);for(let n=0;n<=3*z;n++){const u=n/(3*z);dot(a[0]+(b[0]-a[0])*u-(tq?1:-out)*(w/2+1)*(1),a[1]+(b[1]-a[1])*u,A_[u<.4?0:2])}}}},
    knee=(N,A_,JJ)=>{const n=V.knee;R(N[0]-(w-1)/2,N[1]-z*.5,max(2,w-1),z+(big?1:0),JJ,{clean:1});if(dir===1&&n!=='gap')return;
-    if(n==='round'){B.F(N[0]+(tq?z*.6:0),N[1]-z*1.4,w+z,3*z,[.7,1,.7],A_,{clean:1})}else if(n==='cap')R(N[0]-(w-1)/2+(tq?z*.8:0),N[1]-z,max(2,w-(tq?1:0)),2*z,[A_[0],A_[0],A_[1],A_[2]],{clean:1});else if(n==='spike'){const X=N[0]+(tq?w/2+.5:0);dot(X,N[1]-z,A_[0]);dot(X+(tq?1:0),N[1]-2*z,A_[0]);if(!tq)dot(X,N[1]-3*z,A_[0])}else if(n!=='gap')dot(tq?N[0]+w*.4:N[0]-.5,N[1]-z*.5,A_[0])};
+    if(n==='ball'){B.F(N[0],N[1]-2*z,w+2.4*z,4.2*z,[.56,1,1,.56],A_,{clean:1})}else if(n==='round'){B.F(N[0]+(tq?z*.6:0),N[1]-z*1.4,w+z,3*z,[.7,1,.7],A_,{clean:1})}else if(n==='cap')R(N[0]-(w-1)/2+(tq?z*.8:0),N[1]-z,max(2,w-(tq?1:0)),2*z,[A_[0],A_[0],A_[1],A_[2]],{clean:1});else if(n==='spike'){const X=N[0]+(tq?w/2+.5:0);dot(X,N[1]-z,A_[0]);dot(X+(tq?1:0),N[1]-2*z,A_[0]);if(!tq)dot(X,N[1]-3*z,A_[0])}else if(n!=='gap')dot(tq?N[0]+w*.4:N[0]-.5,N[1]-z*.5,A_[0])};
   if(tq){const A_=far?dusk(r1):r1,JJ=far?dusk(LJ):LJ,hx=cx+G.hp-U*.25,fx_=hx+G.f,ay=gy-G.h-(far?z:0),kx=hx+kf,ky=gy-ku-(far?z*.5:0),H=[hx,hip],N=[kx,ky],E=[fx_,ay];
-   thigh(H,N,A_);if(DG){const Q=[hx+DG[0],gy-DG[1]-(far?z:0)];shin(N,Q,A_);S(...Q,...E,max(2,w-1),max(1,w-2),JJ,{clean:1});R(Q[0]-w/2,Q[1]-z*.5,w,z*2,A_,{clean:1})}else shin(N,E,A_);knee(N,A_,JJ);
+   thigh(H,N,A_);if(DG){const Q=[hx+DG[0],gy-DG[1]-(far?z:0)];shin(N,Q,A_);S(...Q,...E,max(2,w-1),max(1,w-2),JJ,{clean:1});R(Q[0]-w/2,Q[1]-z*.5,w,z*2,A_,{clean:1})}else shin(N,E,A_);bolted(H,N,DG?[hx+DG[0],gy-DG[1]-(far?z:0)]:E,A_);knee(N,A_,JJ);
    const[T0,th,hl,tip]=SOLES[V.foot],T_=T0*(z>1?1.9:1),x=fx_-w/2,up=G.pit>0?1:0,dn=G.pit<0?1:0,yy=ay+z;
+   if(V.foot==='spike'){S(fx_,ay-z,fx_+z*.4,yy,w,2*z,A_,{clean:1});R(fx_-z,yy,2*z,1,RAMP.bone,{clean:1});return}
    R(fx_-(w-1)/2,ay,max(2,w-1),z,JJ,{clean:1}); // ankle
    R(x-hl*z,yy-(dn?z*.5:0)-(th-1)*z,w+hl*z,th*z,A_,{clean:1});if(tip==='h'&&!dn)R(x-hl*z,yy,z,z,JJ,{clean:1});
    R(x+w-z,yy+(dn?z*.5:0)-up*z*.8-(th-1)*z,T_+(dn?0:z*.5),th*z,A_,{clean:1});if(tip==='c')R(x+w+T_-z*1.5,yy+(dn?z*.5:0)-up*z*.8,z,z,RAMP.bone,{clean:1});return}
   // From the front or behind it is the same leg seen from a little above: whatever is nearer to you sits lower on the screen, and the far parts are darker.
   const hp=hip+(q*dip>0?z:0),near=s_*G.f/o.ll,A_=near<.02?dusk(r1):r1,JJ=near<-.16?dusk(LJ):LJ,hx=cx+U+q*(hipX(o)+(run?.5*z:0)),fx_=cx+q*(footX(o,z,P)+G.out),kx=mix_(hx,fx_,.5)+q*(P.cr*.35+(G.h>z?.5:.1))*z,ky=gy-ku+K*kf,ay=gy-G.h+K*G.f,shinNear=s_*(G.f-kf)>0,c=!shinNear&&G.h>z?dusk(A_):A_,H=[hx,hp],N=[kx,ky],E=[fx_,ay];
-  const foot=()=>{const a=G.ft*RAD,FL=o.ll*.2,y0=ay+z,toe=by-1-max(0,G.h+FL*sin(a))+K*(G.f+FL*cos(a)),W=w+z,n=V.foot;R(fx_-(w-1)/2,ay,max(2,w-1),z,JJ,{clean:1});
+  const foot=()=>{const a=G.ft*RAD,FL=o.ll*.2,y0=ay+z,toe=by-1-max(0,G.h+FL*sin(a))+K*(G.f+FL*cos(a)),W=w+z,n=V.foot;if(n==='spike'){S(fx_,ay-z,fx_,max(toe,y0),w,2*z,c,{clean:1});R(fx_-z,max(toe,y0),2*z,1,RAMP.bone,{clean:1});return}R(fx_-(w-1)/2,ay,max(2,w-1),z,JJ,{clean:1});
     if(dir===0){const m=max(z,round(toe-y0)+1);if(G.pit<0){R(fx_-w/2,y0,w,m,c,{clean:1,c:[0,0,z*.6,z*.6]})}else{const T=G.pit>0?half(A_):A_,t=big?4:2,W_=n==='point'||n==='heel'?w:n==='block'?W+z:W;R(fx_-W_/2,y0-(n==='block'?z*.5:0),W_,m,A_,{clean:1});
       if(n==='splay'||n==='claw')for(const i of[-1,0,1])R(fx_+i*(w*.5+z*.7)-z*.5,toe+(i?0:z*.5),z,z*(i?1:1),n==='claw'?RAMP.bone:T,{clean:1});
       else if(n==='point'||n==='heel')R(fx_-t/2,toe,t,z*1.6,T,{clean:1});
       else if(n==='shoe')R(fx_-W/2,toe,W,z,T,{clean:1});
       else if(n==='block')R(fx_-W_/2,toe-z,W_,2*z,T,{clean:1});
+      else if(n==='hoof'){R(fx_-W/2,toe-z,W,2*z,half(T),{clean:1});R(fx_-.5,toe-z,1,2*z,INKY,{clean:1})}
       else for(const i of[-1,1])R(fx_+i*(t/2+.5)-t/2,toe,t,z*(n==='toe2'?1.6:1),T,{clean:1})}}
     else{const heel=by-1-G.h+FL*.35*sin(a)+K*(G.f-FL*.35);if(G.pit<0)R(fx_-w/2,min(y0,heel),w,max(z,abs(toe-heel)+1),K0,{clean:1,c:[0,0,z*.6,z*.6]});else R(fx_-(n==='block'?W+z:w)/2,y0,n==='block'?W+z:w,max(z,heel-y0+1),A_,{clean:1})}};
   const low=DG?()=>{const Q=[mix_(kx,fx_,.6),gy-DG[1]+K*DG[0]],a=()=>shin(N,Q,c),b=()=>{S(...Q,...E,max(2,w-1),max(1,w-2),JJ,{clean:1});R(Q[0]-w/2,Q[1]-z*.5,w,z*2,A_,{clean:1})};s_>0?(b(),a()):(a(),b())}:()=>shin(N,E,c);
-  if(shinNear){thigh(H,N,A_);low();foot();knee(N,A_,JJ)}else{foot();low();thigh(H,N,A_);knee(N,A_,JJ)}};
+  const on=()=>bolted(H,N,DG?[mix_(kx,fx_,.6),gy-DG[1]+K*DG[0]]:E,A_);if(shinNear){thigh(H,N,A_);low();foot();on();knee(N,A_,JJ)}else{foot();low();thigh(H,N,A_);on();knee(N,A_,JJ)}};
  // the head. A boss has its own; everything else wears one from shapes.js
  const head=(x,sd)=>{const w=o.hw,h=o.hh,A=RAMP[o.hr||o.main],e=o.eye,y=top-h-z+1+(o.low?round(h*.4):0);
   R(x+w/2-z,y+h-1,2*z,2*z+1,M,{clean:1});dot(x+w/2-z,y+h,J[0]);
@@ -173,20 +178,19 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
  const skirt=()=>{if(o.lw)return;for(let i=-3;i<=3;i++){const L=6+round(rnd(i+9,1,5)*11);for(let j=0;j<L;j++)for(let u=0;u<(i&1?2:1);u++)dot(cx+u+i*2.6+sin(j*.5+i+P.ph*12+cr)*1.3,hip+1+j,j%5===4?RAMP.bone[1]:M[(i&1?1:2)-(u?0:1)+(j>L*.7?1:0)])}R(cx-6,hip-1,12,3,M)};
  { // dir 2 is a three-quarter turn: same build, head and hatch swung right, far side foreshortened, legs striding
   const q0=dir===1?-1:1,TW=P.tw,K=TW===undefined?0:TW+(tq?CHEST:0),SH=TW===undefined?null:shoulders(dir,TW,o.W),shut=!!SH&&tq&&(K<.2||K>2.9),sg=SH?tq?clamp((1.571-K)/.72,-1.6,2.4)*o.tw*.14:-sin(TW)*o.tw*.34:tq?o.tw*.14:-round(s*.8*z)*(dir===1?-1:1),cw=SH?o.tw-round((tq?1-sin(clamp(K,0,PI)):1-cos(TW))*o.tw*.3):o.tw; // SH = shoulders set by a pose, shut = the chest faces away, cw = how wide it looks
-  if(show('body')&&o.pack!=='none'){if(tq){if(o.pack==='box')R(tx-o.tw/2-3*z,top+1,4*z,o.th*.8,A);else if(o.pack==='sac')R(tx-o.tw/2-6,top-3,9,11,M,{c:[3,2,3,2]});else if(o.pack==='fins')for(const i of[0,1])S(tx-o.tw/2+.5,top+1+i*2.4*z,tx-o.tw/2-5*z+i*z,top-2.6*z+i*3.4*z,2*z,z,A);else for(let i=0;i<6*z;i++)R(tx-o.tw/2-i*.5,top+1-i*.8,2*z,1,i<2*z?J:F,{clean:1})}
-   else if(dir===0&&o.pack==='sac')R(cx-6,top-5,12,12,M,{c:[3,3,3,3]});else if(dir===0&&o.pack==='fins')for(const i of[-1,1])S(cx+i*o.tw*.3,top,cx+i*(o.tw*.5+z),top-4.4*z,2*z,z,deep(A))}
+  const packed=(v,x)=>PACKS[o.pack||'none'](B,{x,y:top,w:o.tw,h:o.th,z,A,D:deep(A),J,F,M,TR,eye},v);
+  if(show('body')&&dir!==1)packed(dir,tq?tx:cx);
   if(show('legs')||only==='leg')for(const q of only==='leg'?[-1]:tq?[1,-1]:[1,-1].sort((a,b)=>(gait(a).f-gait(b).f)*(dir?-1:1))){if(lost.includes(q*q0<0?'l':'r')){const X=cx+q*(o.tw*.25+o.lw*.35)-o.lw/2;R(X,hip-1,o.lw,4*z,M,{clean:1});dot(X+1,hip+4*z-1,RAMP.bone[0]);dot(X,hip+4*z-1,BLOOD[0]);dot(X+1,hip+4*z,BLOOD[2])}else over(()=>leg(q,LA))}
   if(show('body'))skirt();
   // bare waist, one small barrel of plate, bare again
   if(show('body')){const gap=max(1,ab-top-o.th+1),ww=o.tw*(big?.4:.46),X=cx+(tq?U*.5:U)-ww/2,y=top+o.th-1,n=o.wst||'one';
    R(X+z*.5,y,ww-z,gap+2,M,{clean:1});for(let j=0;j<gap;j+=2)R(X+z*.5,y+j,ww-z,1,deep(M),{clean:1});
    if(gap>2&&n!=='bare'){if(n==='full')R(X-z*.5,y,ww+z,gap+1,A);else if(n==='cord')for(const i of[-1,1])R(X+ww/2+i*ww*.36-z*.5,y,z,gap+1,J,{clean:1});else R(X,y+max(1,round(gap*.3)),ww,max(2,round(gap*.45)),A)}}
-  if(show('legs')&&o.lw)HIPS[o.hp||'belt'](B,{X:cx+(tq?0:U),y:hip,H:o.tw*.36,z,A:LA,D:deep(LA),TR,big,dip,dir}); // the hips belong to the legs
+  if(show('legs')&&o.lw)HIPS[o.hp||'belt'](B,{X:cx+(tq?0:U),y:hip,H:o.tw*.36,z,A:LA,D:deep(LA),TR,big,dip,dir,L:o.ll-4*z}); // the hips belong to the legs
   if(show('body')){const n=CHESTS[o.ch||'crop'],D=deep(A),turned=SH?clamp(sg,-1.8*z,1.8*z):sg;
    B.F(tx,top,cw,o.th,n.f,n.r?RAMP[n.r]:A);
-   if(shut)R(tx-cw*.3,top+z,cw*.45,o.th*.6,D,{clean:1});else if(dir!==1)n.d(B,{x:tx+turned,y:top,w:cw,h:o.th,z,A,D,J,TR,eye,hot});
-   else{const bx=SH?cx+sg:cx;if(o.pack==='none');else if(o.pack==='box')R(cx-o.tw*.36,top,o.tw*.72,o.th*.75,D);else if(o.pack==='sac')R(cx-6,top-4,12,12,M,{c:[3,3,3,3]});else if(o.pack==='fins')for(const i of[-1,1])S(bx+i*z,top+o.th*.6,bx+i*(o.tw*.5+z),top-4.4*z,2.4*z,z,A);else R(bx-1.5*z,top-z,3*z,o.th*.7+z,F,{c:[z,z,0,0]});
-    for(let j=top+(o.pack==='sac'?9:o.th*.75);j<hip-z;j+=2*z)R(cx-z,j,2*z,z,RAMP.bone,{clean:1})}}
+   if(shut)R(tx-cw*.3,top+z,cw*.45,o.th*.6,D,{clean:1});else if(dir!==1)n.d(B,{x:tx+turned,y:top,w:cw,h:o.th,z,A,D,J,TR,eye,hot,H:hip-top});
+   else{for(let j=top+o.th*.75;j<hip-z;j+=2*z)R(cx-z,j,2*z,z,RAMP.bone,{clean:1});n.bk?.(B,{x:cx,y:top,w:o.tw,h:o.th,z,A,D,J,TR,eye,H:hip-top});packed(1,SH?cx+sg:cx)}}
   if(lost.includes('A'))for(const q of[1,-1]){const x=tx+q*(o.W+.5)*(tq&&q>0?.8:1),y=top+o.sh-1,e=y+o.al*.42,h=y+o.al,C=q>0&&tq?deep(RAMP[o.pr?.[1]||o.main]):RAMP[o.pr?.[0]||o.main];S(x,y,x+q*z,e,o.aw,o.aw,C);R(x+q*z-o.aw/2+.5,e-z,max(2,o.aw-1),2*z,J,{clean:1});S(x+q*z,e+z,x+q*1.6*z,h,o.fw,max(2,o.fw-z),C);R(x+q*1.6*z-o.fw/2+.5,h,max(2,o.fw-1),2*z,J)}
   // the plate over each shoulder goes with the arm it covers: arm 0 is the weapon side. An arm that is gone took its plate along
   const pad=q=>{const near=(dir===1?q>0:q<0)?0:1,i=P.sw?1-near:near;if(lost.includes(i?'L':'R')&&!lost.includes('A')){const v=SH&&SH[near],X=tx+(v?v[0]:q*o.W*.9)*.8;R(X-z,top+(v?v[1]:0),2*z,3*z,M,{clean:1});dot(X,top+(v?v[1]:0)+z,RAMP.bone[0]);dot(X-1,top+(v?v[1]:0)+2*z,BLOOD[2]);return}
