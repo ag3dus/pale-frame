@@ -208,14 +208,14 @@ const FLESH={
 // the bodies, for everything that asks how big, how tall and in what colors. Their limbs fit you like anybody else's
 {const g_=o=>({sz:1,tw:11,th:8,ll:16,lw:3,W:7,sw:6,sh:4,al:15,aw:3,fw:5,main:'pearl',jt:'red',bl:'bRed',arm:'claw',ch:'cage',wst:'cord',hp:'bow',pd:'cap',fa:'bell',lg:'plain',pack:'plug',flesh:1,...o});
  Object.assign(MECH,{
-  drag:g_({eye:'#e04a2c',hd:'slit',b:{kind:'drag',z:11,L:18,w:6,lie:6,room:[118,96,34],long:18,top:20}}),
-  bloom:g_({sz:0,eye:'#f0a24a',hd:'lens',b:{kind:'bloom',z:22,L:10,w:5,lie:6,room:[92,92,28],long:12,top:22}}),
-  twoup:g_({eye:'#5f8fe0',hd:'dome',b:{kind:'twoup',z:30,L:16,w:6,lie:7,room:[116,112,34],long:15,top:20}}),
-  neck:g_({eye:'#4a78e0',hd:'egg',b:{kind:'neck',z:30,L:10,w:5,lie:6,room:[148,124,42],long:13,top:26}}),
-  pillar:g_({sz:2,eye:'#e8452e',hd:'cap',b:{kind:'pillar',z:26,L:18,w:10,lie:12,room:[116,112,36],long:17,top:22}}),
-  crawler:g_({sz:0,eye:'#e8452e',hd:'hound',b:{kind:'crawler',z:8,L:20,w:5,lie:5,room:[92,72,28],long:19,top:12}}),
-  chair:g_({sz:2,eye:'#ff4d3a',hd:'egg',lw:4,W:9,tw:14,th:10,ll:18,b:{kind:'chair',z:46,L:40,w:20,lie:20,room:[196,186,58],long:32,top:50}}),
-  sac:g_({sz:1,eye:'#cfe05a',hd:'lamp',b:{kind:'sac',z:14,L:18,w:9,lie:12,room:[84,140,28],long:13,top:16}})});
+  drag:g_({eye:'#e04a2c',hd:'split',b:{kind:'drag',z:11,L:18,w:6,lie:6,room:[118,96,34],long:18,top:20}}),
+  bloom:g_({sz:0,eye:'#f0a24a',hd:'petal',b:{kind:'bloom',z:22,L:10,w:5,lie:6,room:[92,92,28],long:12,top:22}}),
+  twoup:g_({eye:'#5f8fe0',hd:'twins',b:{kind:'twoup',z:30,L:16,w:6,lie:7,room:[116,112,34],long:15,top:20}}),
+  neck:g_({eye:'#4a78e0',hd:'skull',b:{kind:'neck',z:30,L:10,w:5,lie:6,room:[148,124,42],long:13,top:26}}),
+  pillar:g_({sz:2,eye:'#e8452e',hd:'door',b:{kind:'pillar',z:26,L:18,w:10,lie:12,room:[116,112,36],long:17,top:22}}),
+  crawler:g_({sz:0,eye:'#e8452e',hd:'grin',b:{kind:'crawler',z:8,L:20,w:5,lie:5,room:[92,72,28],long:19,top:12}}),
+  chair:g_({sz:2,eye:'#ff4d3a',hd:'seat',lw:4,W:9,tw:14,th:10,ll:18,b:{kind:'chair',z:46,L:40,w:20,lie:20,room:[196,186,58],long:32,top:50}}),
+  sac:g_({sz:1,eye:'#cfe05a',hd:'sconce',b:{kind:'sac',z:14,L:18,w:9,lie:12,room:[84,140,28],long:13,top:16}})});
  for(const k in FLESH){roomFor(MECH[k]);threeBuilds(k);for(const v of[k,k+'~s',k+'~b',k+'~g'])markedOnes(v);MOOD[k]={idle:[1,0,1],stun:[.8,0,1],near:[0,0,0],far:[0,0,0],dead:[.6,0,1]}}}
 Object.assign(FOES,{
  drag:{name:'Dockhand',hp:62,dmg:16,spd:40,r:7,mass:3,xp:26,sight:150},
@@ -226,7 +226,7 @@ Object.assign(FOES,{
  crawler:{name:'Lost Property',hp:32,dmg:13,spd:72,r:6,mass:1,xp:18,sight:170},
  sac:{name:'Chandelier',hp:42,dmg:18,spd:46,r:7,mass:2.6,xp:22,sight:120}});
 Object.assign(ARMS,{drag:{name:'Dockhand Arm',str:1.3,rt:.84,aff:['tear',20]},twoup:{name:"Tenants' Arm",str:1.12,rt:1.1,aff:['rate',8]},neck:{name:'Onlooker Arm',str:.94,rt:1.2,aff:['crit',7]},crawler:{name:'Borrowed Arm',str:1.04,rt:1.12,aff:['regen',18]},pillar:{name:"Landlord's Arm",str:1.36,rt:.8,aff:['hp',9]}});
-Object.assign(HEADS,{drag:{name:'Dockhand Slit',aff:['tear',17]},twoup:{name:"Tenant's Dome",aff:['crit',8]},neck:{name:"Onlooker's Egg",aff:['crit',9]},crawler:{name:'Lost Muzzle',aff:['spd',9]},bloom:{name:"Florist's Lens",aff:['skill',16]},sac:{name:'Chandelier Lamp',aff:['skill',17]}});
+Object.assign(HEADS,{drag:{name:'Dockhand Split',aff:['tear',17]},twoup:{name:"Tenants' Faces",aff:['crit',8]},neck:{name:"Onlooker's Jaw",aff:['crit',9]},crawler:{name:'Lost Grin',aff:['spd',9]},bloom:{name:"Florist's Petals",aff:['skill',16]},sac:{name:'Chandelier Sconce',aff:['skill',17]}});
 Object.assign(LEGS,{twoup:{name:"Tenants' Legs",aff:['hp',9]},neck:{name:'Onlooker Stilts',aff:['spd',11]},crawler:{name:'Borrowed Legs',aff:['spd',13]}});
 Object.assign(BODIES,{drag:{name:'Dockhand Hull',aff:['tear',18]},bloom:{name:"Florist's Ribs",aff:['skill',17]},twoup:{name:"Tenants' Keel",aff:['rate',8]},neck:{name:'Onlooker Keel',aff:['crit',8]},pillar:{name:"Landlord's Hull",aff:['hp',15]},crawler:{name:'Borrowed Ribs',aff:['regen',26]},sac:{name:'Chandelier Shell',aff:['guard',8]}});
 FOES.chair={name:'The Second Chair',hp:1700,dmg:15,spd:33,r:15,mass:60,xp:430,boss:1,line:'It kept its seat.'};

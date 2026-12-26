@@ -33,6 +33,7 @@ Every key, mouse button and controller button can be changed on the Controls pag
 | Put every weapon away, or take them out again | X |
 | Skills | 1 to 5 |
 | Gear, combos, skills, map, menu | I, B, K, M, Esc |
+| Take off something you wear, on the gear page | Right click on it |
 | Debug mode, and put its panel away without switching anything off | ` |
 
 ### Controller
@@ -56,6 +57,7 @@ Plug one in or pair it, then press any button on it. The game shows the button n
 | Dose | X | Square |
 | Slice a nearly dead machine, otherwise reload | Y | Triangle |
 | Skills 1 to 5 | LT with X, Y, A, RB, RT | L2 with Square, Triangle, Cross, R1, R2 |
+| Take off something you wear, on the gear page | X | Square |
 | Focus | LT with B | L2 with Circle |
 | Put every weapon away, or take them out again | D-pad down | D-pad down |
 | Gear, map, menu | D-pad up, View, Menu | D-pad up, Create, Options |
@@ -151,7 +153,7 @@ Ten guns, all of them ballistic. Some do more than shoot straight:
 
 ## Parts
 
-Heads, bodies, arms and legs come off the machines you fight, and every one of them fits on you with the shape it had on them. Each machine is built around one idea of its own, and its parts carry it: the Conductor wears insulators, the Mower has horns and hooked forearms, the Deepwell rolls on wheels. Every part also brings a bonus of its own, such as speed, damage, health or a faster reload.
+Heads, bodies, arms and legs come off the machines you fight, and every one of them fits on you with the shape it had on them. Each machine is built around one idea of its own, and its parts carry it: the Conductor wears insulators, the Mower has horns and hooked forearms, the Deepwell rolls on wheels. Heads follow the same rule: a welding mask, a lantern, a pillbox with one slit, a crested helmet, a raven, the cab of a truck. Every part also brings a bonus of its own, such as speed, damage, health or a faster reload.
 
 Bosses can be taken apart as well. At four points in the fight a boss is torn open and stays down for a moment, and pressing E up close pulls off an arm, later a leg, and at the very end its head. It gives up two limbs at most each time it goes down. Then its joints lock, and it gets back on its feet and fights before anything else comes off. The named machines out in the stages follow the same rule. A boss without arms does not stop: it kicks, it jumps on you with its whole weight, and once both legs are gone it bounces around the room and throws its body at you. Its shadow on the floor shows where it will land.
 

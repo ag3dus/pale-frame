@@ -21,7 +21,8 @@ try{const q=document.permissionsPolicy||document.featurePolicy;if(q?.features?.(
 // ---- words ----
 const gpNames=()=>GPADS[gpKind];
 // everything on the screen that names a button changes when you pick the controller up or put it down
-function gpWords(){const N=gpNames();bindTab='';document.body.classList.toggle('pad',gpOn);$('padl').innerHTML=[[N[0],'choose'],[N[1],'back'],[N[4]+' '+N[5],'other pages'],[capped(sticks(1)),'scroll']].map(([a,b])=>`<span><b>${a}</b> ${b}</span>`).join('');
+const padxOn=()=>{const q=$('padx');if(q)q.style.display=panel==='gear'?'':'none'}; // only the gear page has something to take off
+function gpWords(){const N=gpNames();bindTab='';document.body.classList.toggle('pad',gpOn);$('padl').innerHTML=[[N[0],'choose'],[N[1],'back'],[N[4]+' '+N[5],'other pages'],[N[OFFBTN],'take off',1],[capped(sticks(1)),'scroll']].map(([a,b,o])=>`<span${o?' id="padx"':''}><b>${a}</b> ${b}</span>`).join('');padxOn();
  if(!S||!$('hud').classList.contains('on'))return;for(const k of['use','cutb','kn'])delete memo[k];buildBar();if(cut)cutWords();if(['menu','moves','skills','stats','help','keys'].includes(panel))render()}
 
 // ---- reading it ----
@@ -115,13 +116,16 @@ function gpPress(c){if(c.type==='range')return;const k=handle(c),r=c.getBounding
  if(k.startsWith('[data-e=')&&sel){gpItem=k;gpTile=r;f('#deq')||f('#dby')||f('#duf')||f('#dsc')}
  else if(k.startsWith('[data-s=')&&slotOn){gpItem=k;gpTile=r;f('.pack .tile:not(.dim)')}
  else if(['#deq','#duf','#dsc','#dby'].includes(k)){sel=null;slotOn='';render();const l=[...b.querySelectorAll('.pack .tile,.shop .it')];if(gpTile&&l.length)gpTo_(gpClose(l,gpTile))}}
+// straight off with what you wear, whether you are on it or have its card open. Then you stand on the empty place, ready for the next one
+const OFFBTN=2;
+function gpShed(c){const it=sel&&whereIs(sel)?sel:c?.dataset.e&&findIt(c.dataset.e),k=it&&quickOff(it),q=k&&$('pb').querySelector(`[data-s="${k}"]`)||it&&$('pb').querySelector(`.place [data-e="${it.id}"]`);if(q)gpTo_(q)}
 // one step back: out of the thing you picked, or out of the menu
 function gpBack(){if((panel==='gear'||panel==='shop')&&(sel||slotOn)){sel=null;slotOn='';render();const q=gpItem&&$('pb').querySelector(gpItem);if(q)gpTo_(q)}else if(picking&&$('cback'))$('cback').click();else if(panel==='skills'&&(document.activeElement?.id==='buy'||document.activeElement?.dataset.w)){const q=$('pb').querySelector('.nd.sel');if(q)gpTo_(q)}else if(tabOf(panel)==='menu'&&panel!=='menu')turnTo('menu');else closePanel()}
 function gpMenu(dt,hit,to){const b=$('pb'),tab=k=>{$('pt').querySelector(`[data-t="${k}"]`)?.click();gpRect=null;document.activeElement?.blur?.()};
  if(hit(1)){gpBack();return}if(hit(9)||hit(8)&&panel==='map'){closePanel();return}if(hit(8)||hit(17)){tab('map');return}
  if(hit(4)||hit(5)){const l=[...$('pt').querySelectorAll('[data-t]')].map(q=>q.dataset.t).filter(Boolean),i=l.indexOf(tabOf(panel));tab(l[(i+(hit(5)?1:-1)+l.length)%l.length]);snd('gear');return}
  if(gpR[2]>0){b.scrollTop+=gpR[1]*dt*1300;const s=b.querySelector('.lks');if(s)s.scrollLeft+=gpR[0]*dt*1100}
- const l=gpList();let c=l.includes(document.activeElement)&&gpInV(document.activeElement)?document.activeElement:null;if(!c&&l.length)c=gpHome(l);if(to)gpGo(to,l,c);else if(hit(0)&&c)gpPress(c)}
+ const l=gpList();let c=l.includes(document.activeElement)&&gpInV(document.activeElement)?document.activeElement:null;if(!c&&l.length)c=gpHome(l);if(hit(OFFBTN)&&panel==='gear'){gpShed(c);return}if(to)gpGo(to,l,c);else if(hit(0)&&c)gpPress(c)}
 
 // ---- rumble: as hard as the picture shakes ----
 function buzz(n){if(!gpOn||!gpShake||n<1.4)return;const t=performance.now(),k=min(1,n/11);if(t<gpBuzz&&k<=gpBz+.08)return;const ms=round(70+k*230);gpBuzz=t+ms*.7;gpBz=k;

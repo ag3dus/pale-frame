@@ -8,10 +8,10 @@ const ARMS={
  hound:{name:'Hound Foreleg',str:.98,rt:1.24,aff:['tear',17]},mule:{name:'Mule Strut',str:1.22,rt:.84,aff:['demo',22]},
  foreman:{name:"Foreman's Arm",str:1.35,rt:.85,aff:['demo',50]},governor:{name:"Governor's Arm",str:1.15,rt:1.12,aff:['gun',22],w:'armchain'},deepwell:{name:"Deepwell's Arm",str:1.45,rt:.82,aff:['hp',12],w:'armdrill'}};
 const HEADS={
- welder:{name:'Butcher Head',aff:['tear',18]},riveter:{name:'Gunner Eye',aff:['gun',12]},breacher:{name:'Ram Skull',aff:['hp',10]},bulwark:{name:'Guard Mask',aff:['guard',7]},
- longblade:{name:'Round Lens',aff:['crit',7]},twinblade:{name:'Narrow Lens',aff:['rate',9]},hare:{name:'Hare Ears',aff:['spd',8]},whitehare:{name:'White Hare Ears',aff:['gun',15]},
+ welder:{name:'Butcher Mask',aff:['tear',18]},riveter:{name:'Gunner Eye',aff:['gun',12]},breacher:{name:'Ram Skull',aff:['hp',10]},bulwark:{name:'Guard Pillbox',aff:['guard',7]},
+ longblade:{name:'Duelist Helm',aff:['crit',7]},twinblade:{name:'Dancer Beak',aff:['rate',9]},hare:{name:'Hare Ears',aff:['spd',8]},whitehare:{name:'White Hare Ears',aff:['gun',15]},
  headsman:{name:'Headsman Cap',aff:['dmg',8]},mower:{name:'Mower Prongs',aff:['rate',8]},bastion:{name:'Bastion Helm',aff:['hp',9]},conductor:{name:'Conductor Tower',aff:['skill',18]},shade:{name:'Shade Cowl',aff:['crit',8]},
- tick:{name:'Scout Lens',aff:['crit',5]},drone:{name:'Lineman Stack',aff:['reload',12]},hound:{name:'Hound Muzzle',aff:['dmg',7]},mule:{name:'Mule Lens',aff:['gun',11]},
+ tick:{name:'Scout Lens',aff:['crit',5]},drone:{name:'Lineman Stack',aff:['reload',12]},hound:{name:'Hound Muzzle',aff:['dmg',7]},mule:{name:'Mule Cab',aff:['gun',11]},
  foreman:{name:"Foreman's Faceplate",aff:['dmg',14]},governor:{name:"Governor's Faceplate",aff:['crit',11]},deepwell:{name:"Deepwell's Faceplate",aff:['skill',20]}};
 const LEGS={
  welder:{name:'Butcher Legs',aff:['spd',5]},riveter:{name:'Gunner Legs',aff:['reload',14]},breacher:{name:'Ram Legs',aff:['hp',9]},bulwark:{name:'Guard Legs',aff:['guard',6]},

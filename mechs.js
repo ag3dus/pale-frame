@@ -14,13 +14,13 @@ const LEGLO=[[104,72,54,44],[82,60,50,42]],LEGR=[new Map,new Map],legRamp=(r,far
 // Then its shapes (shapes.js): hd head, ch chest, wst waist, hp hips, pd shoulders, fa forearms, lg legs, pack = what it carries on its back
 const MECH={
  hero:{tw:9,th:7,ll:17,lw:3,W:6,sw:5,sh:3,al:13,aw:3,fw:4,main:'pearl',jt:'joint',eye:'#e04a2c',hd:'slit',pack:'plug'},
- welder:{tw:10,th:7,ll:16,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'matte',jt:'red',eye:'#4fbf6a',bl:'bGreen',arm:'blade',hd:'egg',ch:'patched',hp:'belt',pd:'bottles',fa:'bottle',lg:'turned',pack:'plug'},
+ welder:{tw:10,th:7,ll:16,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'matte',jt:'red',eye:'#4fbf6a',bl:'bGreen',arm:'blade',hd:'mask',ch:'patched',hp:'belt',pd:'bottles',fa:'bottle',lg:'turned',pack:'plug'},
  riveter:{sz:-0.5,tw:8,th:7,ll:17,lw:3,W:5,sw:4,sh:2,al:12,aw:2,fw:3,main:'olive',jt:'pale',eye:'#e08a34',hd:'vents',ch:'bandolier',hp:'belt',pd:'mast',fa:'drum',lg:'boxed',pack:'box'},
  breacher:{sz:2.4,tw:16,th:11,ll:15,lw:5,W:11,sw:7,sh:4,al:16,aw:4,fw:6,main:'matte',jt:'pale',eye:'#d9502e',bl:'bRed',low:1,arm:'ram',hd:'bolt',ch:'plow',wst:'full',hp:'skirt',pd:'flare',fa:'gauntlet',lg:'pillar',pack:'box'},
- kettle:{sz:-2,tw:8,th:6,ll:12,lw:3,W:4,sw:3,sh:2,al:10,aw:2,fw:2,main:'matte',jt:'pale',eye:'#f0a24a',bl:'orange',arm:'claw',hd:'lamp',ch:'cage',wst:'bare',hp:'belt',pd:'none',fa:'stick',lg:'stick',pack:'sac'},
- bulwark:{sz:1.4,tw:12,th:9,ll:16,lw:4,W:8,sw:6,sh:4,al:13,aw:3,fw:5,main:'slate',jt:'pale',eye:'#4fbf6a',bl:'bGreen',arm:'fist',hd:'dome',ch:'gate',wst:'full',hp:'box',pd:'pylon',fa:'ward',lg:'greave',pack:'wall'},
- longblade:{tw:10,th:8,ll:17,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'bone',jt:'joint',eye:'#4a78e0',bl:'bBlue',wp:'blade',hd:'lens',ch:'gorget',hp:'belt',pd:'ball',fa:'kite',lg:'lancet',pack:'sheath'},
- twinblade:{tw:8,th:8,ll:20,lw:3,W:5,sw:4,sh:4,al:13,aw:2,fw:3,main:'plum',jt:'joint',eye:'#3fb5b5',bl:'bTeal',wp:'blade',wp2:'blade',hd:'hood',ch:'corset',wst:'cord',hp:'bow',pd:'lames',fa:'backblade',lg:'bladed',pack:'sheaths'},
+ kettle:{sz:-2,tw:8,th:6,ll:12,lw:3,W:4,sw:3,sh:2,al:10,aw:2,fw:2,main:'matte',jt:'pale',eye:'#f0a24a',bl:'orange',arm:'claw',hd:'lantern',ch:'cage',wst:'bare',hp:'belt',pd:'none',fa:'stick',lg:'stick',pack:'sac'},
+ bulwark:{sz:1.4,tw:12,th:9,ll:16,lw:4,W:8,sw:6,sh:4,al:13,aw:3,fw:5,main:'slate',jt:'pale',eye:'#4fbf6a',bl:'bGreen',arm:'fist',hd:'bunker',ch:'gate',wst:'full',hp:'box',pd:'pylon',fa:'ward',lg:'greave',pack:'wall'},
+ longblade:{tw:10,th:8,ll:17,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'bone',jt:'joint',eye:'#4a78e0',bl:'bBlue',wp:'blade',hd:'barbute',ch:'gorget',hp:'belt',pd:'ball',fa:'kite',lg:'lancet',pack:'sheath'},
+ twinblade:{tw:8,th:8,ll:20,lw:3,W:5,sw:4,sh:4,al:13,aw:2,fw:3,main:'plum',jt:'joint',eye:'#3fb5b5',bl:'bTeal',wp:'blade',wp2:'blade',hd:'beak',ch:'corset',wst:'cord',hp:'bow',pd:'lames',fa:'backblade',lg:'bladed',pack:'sheaths'},
  hare:{sz:-1,tw:8,th:7,ll:17,lw:3,W:5,sw:4,sh:3,al:13,aw:3,fw:4,main:'matte',jt:'pale',eye:'#e8452e',bl:'bRed',wp:'blade',hd:'hare',ch:'keel',hp:'tails',pd:'dart',fa:'runner',lg:'sprung',pack:'fins'},
  whitehare:{sz:-1,tw:7,th:7,ll:18,lw:3,W:5,sw:4,sh:3,al:13,aw:2,fw:3,main:'pearl',jt:'joint',eye:'#e8452e',bl:'bRed',wp:'pistol',hd:'hare2',ch:'ruff',wst:'bare',hp:'bell',pd:'feathers',fa:'sleeve',lg:'hakama',pack:'ribbons'},
  headsman:{sz:0.4,tw:10,th:8,ll:17,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'dark',jt:'joint',eye:'#e08a34',bl:'orange',wp:'cleaver',hd:'cap',ch:'collar',hp:'pouch',pd:'mantle',fa:'shackle',lg:'shackled',pack:'box'},
@@ -35,14 +35,14 @@ const MECH={
  mule:{sz:1,tw:12,th:9,ll:15,lw:4,W:8,sw:6,sh:4,al:13,aw:3,fw:5,main:'tan',jt:'dark',eye:'#f0a24a',bl:'orange',arm:'ram',hd:'mule',ch:'saddle',wst:'full',hp:'box',pd:'crate',fa:'crate',lg:'hoofed',pack:'load',b:{kind:'mule',z:12,L:15,w:4,lie:5,room:[60,60,18],long:14}},
  foreman:{sz:4,w:96,h:78,tw:26,th:17,ll:26,lw:8,W:17,sw:16,sh:8,al:29,aw:6,fw:11,hw:11,hh:12,main:'matte',jt:'haz',eye:'#e0532e',low:1,pack:'stacks',arm:'ram',slit:1,big:1,hd:'foreman',ch:'grille',wst:'full',hp:'skirt',pd:'stack',fa:'piston',lg:'ram'},
  governor:{sz:3,w:92,h:84,tw:18,th:15,ll:24,lw:0,W:13,sw:12,sh:6,al:30,aw:4,fw:7,hw:10,hh:15,main:'pearl',jt:'joint',eye:'#e04a2c',pack:'nimbus',arm:'gun',slit:3,big:1,hd:'governor',ch:'stole',wst:'cord',hp:'coat',pd:'wings',fa:'lances',lg:'slim'},
- deepwell:{sz:4,w:106,h:80,tw:30,th:19,ll:24,lw:9,W:20,sw:18,sh:9,al:29,aw:7,fw:11,hw:13,hh:13,main:'rust',jt:'pale',eye:'#e8862e',low:1,pack:'derrick',arm:'drill',slit:2,big:1,hd:'deepwell',ch:'hull',wst:'full',hp:'skirt',pd:'cone',fa:'auger',lg:'wheel'}};
+ deepwell:{sz:4,w:106,h:80,tw:30,th:19,ll:24,lw:9,W:20,sw:18,sh:9,al:29,aw:7,fw:11,hw:13,hh:13,main:'rust',jt:'pale',eye:'#e8862e',low:1,pack:'derrick',arm:'drill',slit:2,big:1,hg:2,hr:'matte',hd:'deepwell',ch:'hull',wst:'full',hp:'skirt',pd:'cone',fa:'auger',lg:'wheel'}};
 // a Burster wears no plate: the joint lies open, a small cap on a ball, held to the chest by a band of muscle
 PADS.none=(B,{x,y,w,h,s,C,z})=>{const d=max(3,round(w*.8))+z,X=x+w/2;B.R(s>0?X-d*.5-2*z:X-d*.5,y+h*.3,d+2*z,2*z,RAMP.flesh,{clean:1});B.F(X,y-z*.4,d,d,[.6,1,1,.7],C);B.dot(X,y+d*.55,RAMP.joint[2])};
 // what you were issued, as a machine of its own, so it comes in three builds like the rest
 MECH.own={...MECH.hero,ch:'crop',wst:'one',hp:'belt',pd:'wedge',fa:'plain',lg:'plain'};
 // how big a picture a body needs, and how big its head is
 const coreOf=(C=>c=>C[c]||(C[c]=shadesOf(c)[0]))({}); // the bright spot in an eye: the eye's own color, a little lighter
-const roomFor=o=>{if(!o.big){const f=faceOf(o.hd,o.gr);o.hw=f.w;o.hh=f.h;o.h=o.ll+o.th+o.hh+8;o.w=2*(o.W+o.sw+7)}return o};
+const roomFor=o=>{if(!o.big){const f=faceOf(o.hd,o.gr);o.hw=f.w;o.hh=f.h;o.h=o.ll+o.th+o.hh+8;o.w=2*(o.W+o.sw+7)}else{const f=faceOf(o.hd,o.hg);o.hw=f.w;o.hh=f.h}return o};
 for(const k in MECH)roomFor(MECH[k]);
 // Every kind comes off the line in three builds: ~s is a light one, ~b a heavy one. The parts you take off it are as light or as heavy as it was
 const BUILD={s:{k:.86,sz:-1,n:'Light',hp:.8,spd:1.12,dmg:.9,str:.93,rt:1.08},b:{k:1.17,sz:1,n:'Heavy',hp:1.3,spd:.9,dmg:1.12,str:1.1,rt:.93},g:{k:1.42,sz:2,n:'Huge',hp:1.3,spd:.86,dmg:1.12,str:1.1,rt:.93}}; // ~g: only the ones with a name are this big
@@ -171,10 +171,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   R(x+w/2-z,y+h-1,2*z,2*z+1,M,{clean:1});dot(x+w/2-z,y+h,J[0]);
   if(lost.includes('H')){dot(x+w/2-z,y+h-2,RAMP.bone[0]);dot(x+w/2,y+h-2,BLOOD[2]);dot(x+w/2-1,y+h-1,BLOOD[0]);return}
   const view=look?look==='b'?1:look==='f'?0:2:dir;
-  if(!big){const a=faceOf(o.hd,o.gr),C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':e,E:off?'#2c2620':hot?'#fff':coreOf(e),k:K0[3],t:(TR||A)[0],j:J[1],o:LINE,b:RAMP.bone[0],m:M[1]};a.v[view].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(x+i,y+j,C[r[i]])});return}
-  const E=off?['#3a322a','#2c2620','#2c2620','#2c2620']:hot?['#ffe2b8',e,e,e]:[e,e,e,e],K=[K0[3],K0[3],K0[3],K0[3]];
-  R(x,y,w,h,A,{c:sd?[w*.4,z*.6,w*.45,w*.25]:[w*.3,w*.3,w*.36,w*.36]});if(view===1){R(x+w/2-z/2,y+z,z,h-2*z,TR||deep(A),{clean:1});return}
-  const n=o.slit||1,sl=2,L=round(h*.58),cx_=sd?x+w*.62:x+w/2;for(let i=0;i<n;i++){const q=n===1?0:(i-(n-1)/2)*(sd?2.6:3.2),l=n===3&&i!==1?round(L*.6):L,X=cx_+q-sl/2,Y=y+max(1,round(h*.18))+(L-l)/2;R(X-1,Y-1,sl+2,l+2,K,{clean:1});R(X,Y,sl,l,E,{clean:1})}};
+  const a=faceOf(o.hd,big?o.hg:o.gr),C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':e,E:off?'#2c2620':hot?'#fff':coreOf(e),k:K0[3],t:(TR||A)[0],j:J[1],o:LINE,b:RAMP.bone[0],m:M[1]};a.v[view].forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(x+i,y+j,C[r[i]])})};
  const skirt=()=>{if(o.lw)return;for(let i=-3;i<=3;i++){const L=6+round(rnd(i+9,1,5)*11);for(let j=0;j<L;j++)for(let u=0;u<(i&1?2:1);u++)dot(cx+u+i*2.6+sin(j*.5+i+P.ph*12+cr)*1.3,hip+1+j,j%5===4?RAMP.bone[1]:M[(i&1?1:2)-(u?0:1)+(j>L*.7?1:0)])}R(cx-6,hip-1,12,3,M)};
  { // dir 2 is a three-quarter turn: same build, head and hatch swung right, far side foreshortened, legs striding
   const q0=dir===1?-1:1,TW=P.tw,K=TW===undefined?0:TW+(tq?CHEST:0),SH=TW===undefined?null:shoulders(dir,TW,o.W),shut=!!SH&&tq&&(K<.2||K>2.9),sg=SH?tq?clamp((1.571-K)/.72,-1.6,2.4)*o.tw*.14:-sin(TW)*o.tw*.34:tq?o.tw*.14:-round(s*.8*z)*(dir===1?-1:1),cw=SH?o.tw-round((tq?1-sin(clamp(K,0,PI)):1-cos(TW))*o.tw*.3):o.tw; // SH = shoulders set by a pose, shut = the chest faces away, cw = how wide it looks
