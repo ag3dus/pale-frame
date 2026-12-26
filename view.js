@@ -111,6 +111,8 @@ function frontArm(put,H,i,{dir,far,arm,hold,fist,jt,w}){const h=H[i],z=h.z??0;le
 const padPics=new Map;
 function padPic(n,r,w,h,s,tr){const id=[n,r[1],w,h,s,tr?.[1]].join();let q=padPics.get(id);if(q)return q;if(padPics.size>200)padPics.clear();const W_=w+18,H_=h+20,B=shaper(painter(W_,H_));PADS[n](B,{x:9,y:10,w,h,s,C:r,z:1,TR:tr,k3:RAMP.joint[3]});q=[B.done(),9+w/2,10+h/2];padPics.set(id,q);return q}
 const backPad=(x,y,r,s,tr,n,w,h)=>{const[im,a,b]=padPic(n,r,w,h,s,tr);g.drawImage(im,round(x-a),round(y-b)-1)};
+// what carries the second pair when there is no pack for it: a strut of bone and muscle from your shoulder blade out to the joint, so an arm never starts in mid-air
+function strut(a,b,jt){for(const q of[0,1])plate(...a,...b,4,3,q?RAMP.flesh:jt,q);plate(a[0]+(b[0]-a[0])*.2,a[1]+(b[1]-a[1])*.2-1,a[0]+(b[0]-a[0])*.95,a[1]+(b[1]-a[1])*.95-1,2,2,jt,1)}
 // where the eye is in a picture of you, from its top left corner: the middle of everything in the eye's colour above line t. null when you are seen from behind
 const eyeSpots=new WeakMap;
 function eyeSpot(im,t,col){let v=eyeSpots.get(im);if(v!==undefined)return v;const n=parseInt(col.slice(1),16),n2=parseInt(coreOf(col).slice(1),16),h=clamp(round(t),1,im.height),d=pixels(im,0,0,im.width,h).data;let x=0,y=0,k=0;for(let i=0;i<d.length;i+=4){const q=d[i+3]?d[i]<<16|d[i+1]<<8|d[i+2]:-1;if(q===n||q===n2){x+=i/4%im.width;y+=floor(i/4/im.width);k++}}v=k?[x/k,y/k]:null;eyeSpots.set(im,v);return v}
@@ -118,14 +120,14 @@ function eyeSpot(im,t,col){let v=eyeSpots.get(im);if(v!==undefined)return v;cons
 function drawRig(x,y,V,fr,H,white){const dir=V.dir,q=skel('hero',dir,fr),o=q.o,look_=V.flip&&heroLook==='r'?'l':V.flip&&heroLook==='l'?'r':heroLook,im=mech('hero',dir,fr,white,0,'',look_),m=dir===2?V.m:1,top=y+3-q.h+q.top,sy=top+4,X=x+q.U*m,sd=(dir===1?-1:1)*V.M,E=S.p.eq,L=[],put=(z,f)=>L.push([z,f]);
  const blOf=i=>RAMP[S.p.eyec?'eyec':MECH[E['arm'+(i+1)]?.from]?.bl||'bone'],jn=S.p.jnt?RAMP.jnt:null,tr=S.p.trim?RAMP.trim:null;
  // the paint of an arm, how thick it is, its joints, the band round it, and what shape its forearm has
- const look=i=>{const M_=o.ga[i];return[RAMP[o.ac[i]||o.main],M_?M_.big?5+(M_.fw>8?1:0):clamp(M_.fw,3,5):4,jn||(M_&&!M_.big?RAMP[M_.jt]:RAMP.joint),tr||(M_?.big?deep(RAMP[M_.jt]):null),M_?.fa]};
+ const look=i=>{const M_=o.ga[i];return[RAMP[o.ac[i]||o.main],M_?M_.big?5+(M_.fw>8?1:0):clamp(M_.fw,3,5)+(M_.fw<4&&FRAME>1.6?1:0):4,jn||(M_&&!M_.big?RAMP[M_.jt]:RAMP.joint),tr||(M_?.big?deep(RAMP[M_.jt]):null),M_?.fa]};
  const sh=anchorsAt(V,q.P.tw||0,o.W),at_=i=>[X+sh[i][0],sy+sh[i][1]];
  if(E.back)drawYoke(put,V,X,sy,H.tw||0,o.W/RS,RAMP[o.cr||o.main],RAMP[o.bl||'bone']);
  put(0,()=>blit(im,x-im.width/2,y-base(im)+3,V.flip));if(!white){const e=eyeSpot(im,base(im)-q.h+q.top+2,o.eye);eyeAt=e&&[round(x-im.width/2)+(V.flip?im.width-1-e[0]:e[0]),round(y-base(im)+3)+e[1]]}
  H.forEach((h,i)=>{if(!h)return;const[r,w,jt,bd,fa]=look(i),back=i>1,far=dir===2&&i===(V.hs>0?1:0),c=far?deep(r):r,hold=()=>{gunGlow=h.glow||0;gunSpin=h.spin||0;gunOut=h.out||0;weaponArt(h.x,h.y,h.a,h.type,h.hot,h.built?blOf(i):0,h.k,h.e);gunGlow=gunSpin=gunOut=0},own=builtIn(i),bone=(a,b,c_,j_,bd_,n)=>{const q={r:c_,jt:j_,u:max(2,w-1),w,fa,X,tr:bd_};if(!own){armArt(a,b,[h.x,h.y],{...q,hand:2,part:n});return}if(n!==2)armArt(a,b,[h.x,h.y],{...q,hand:0,part:1});if(n!==1){caseArt(b,[h.x,h.y],X,{r:c_,jt:j_,w,kind:own});if(!h.built&&h.type!=='fist')knuckles(h.x,h.y,j_,w)}};
   // the back pair is built like the front one and layered like it: shoulder and upper arm behind you, the forearm wherever the hand has gone
   if(back){const off_=dir===2&&i===(V.hs>0?3:2),near=dir===1||dir===2&&!off_,c_=near?r:deep(r),j_=near?jt:deep(jt),b_=bd&&!near?deep(bd):bd,p0=RAMP[o.pr[i]||o.main],Z=(dir===1?8:dir===2?off_?-4.7:4.3:-6)+(i===2?.1:0),Q=dir===2||(dir?h.z>-3:h.z<=1)?Z+.02:dir?-4.5:3.4,half=n=>bone(h.S,h.E,c_,j_,b_,n);
-   put(Z,()=>{half(1);if(!E.back)backPad(...h.S,near?p0:deep(p0),dir===2?-m:Math.sign(h.S[0]-X)||1,tr,o.pds[i]||'wedge',o.psw[i]||o.sw,(o.psh[i]||o.sh)+1)});
+   if(!E.back)put(Z-.03,()=>{const a=at_(i-2),k=dir===2?.1:dir?.02:.24;strut([a[0]+(X-a[0])*k,a[1]+1],h.S,j_)});put(Z,()=>{half(1);if(!E.back)backPad(...h.S,near?p0:deep(p0),dir===2?-m:Math.sign(h.S[0]-X)||1,tr,o.pds[i]||'wedge',o.psw[i]||o.sw,(o.psh[i]||o.sh)+1)});
    put(Q,()=>{half(2);if(!h.type)return;if(h.type==='fist'){fistArt(h.x,h.y,h.a,c_,w>4,h.hot,h.calm);return}wdim=near?0:1;if(h.type==='claw')clawArt(h.x,h.y,h.a,c_,j_,w>4,0);else{const hot_=h.hot;h.hot=0;hold();h.hot=hot_;if(!h.built)knuckles(h.x,h.y,j_,w)}wdim=0});return} // only the front pair flashes white when it lands
   frontArm(put,H,i,{dir,far,hold,jt,w,arm:()=>bone(at_(i),h.E,h.dim?deep(c):c,jt,bd,0),fist:h.type==='fist'?()=>fistArt(h.x,h.y,h.a,h.dim?deep(c):c,w>4,h.hot,h.calm):h.type==='palm'?()=>palmArt(h.x,h.y,h.a,h.dim?deep(c):c,h.up,h.hot):h.type==='claw'?()=>clawArt(h.x,h.y,h.a,h.dim?deep(c):c,jt,w>4,h.hot):null})});
  L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]())}

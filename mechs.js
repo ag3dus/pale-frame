@@ -36,7 +36,8 @@ const MECH={
  foreman:{sz:4,w:96,h:78,tw:26,th:17,ll:26,lw:8,W:17,sw:16,sh:8,al:29,aw:6,fw:11,hw:11,hh:12,main:'matte',jt:'haz',eye:'#e0532e',low:1,pack:'box',arm:'ram',slit:1,big:1,hd:'foreman',ch:'barrel',wst:'full',hp:'skirt',pd:'flare',fa:'bell',lg:'pillar'},
  governor:{sz:3,w:92,h:84,tw:18,th:15,ll:24,lw:0,W:13,sw:12,sh:6,al:30,aw:4,fw:7,hw:10,hh:15,main:'pearl',jt:'joint',eye:'#e04a2c',pack:'plug',arm:'gun',slit:3,big:1,hd:'governor',ch:'ribs',wst:'cord',hp:'bow',pd:'wing',fa:'fin',lg:'plain'},
  deepwell:{sz:4,w:106,h:80,tw:30,th:19,ll:24,lw:9,W:20,sw:18,sh:9,al:29,aw:7,fw:11,hw:13,hh:13,main:'rust',jt:'pale',eye:'#e8862e',low:1,pack:'plug',arm:'drill',slit:2,big:1,hd:'deepwell',ch:'barrel',wst:'full',hp:'skirt',pd:'wing',fa:'tube',lg:'knee'}};
-PADS.none=()=>{};
+// a Burster wears no plate: the joint lies open, a small cap on a ball, held to the chest by a band of muscle
+PADS.none=(B,{x,y,w,h,s,C,z})=>{const d=max(3,round(w*.8))+z,X=x+w/2;B.R(s>0?X-d*.5-2*z:X-d*.5,y+h*.3,d+2*z,2*z,RAMP.flesh,{clean:1});B.F(X,y-z*.4,d,d,[.6,1,1,.7],C);B.dot(X,y+d*.55,RAMP.joint[2])};
 // what you were issued, as a machine of its own, so it comes in three builds like the rest
 MECH.own={...MECH.hero,ch:'crop',wst:'one',hp:'belt',pd:'wedge',fa:'plain',lg:'plain'};
 // how big a picture a body needs, and how big its head is

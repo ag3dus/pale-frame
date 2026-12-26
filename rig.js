@@ -143,7 +143,7 @@ const FOREARMS={
  fin(p,{r,w,z,L}){p(-5*z/L,.4,z,w,r,1.4*z);p(.12,1,w,max(2,w-z),r)},
  cuffs(p,{r,w,z}){p(.1,.6,max(2,w-z),max(2,w-z),r);p(.5,.72,w+z,w+z*1.4,r);p(.78,1.02,w+z*1.6,w+z*1.8,r)},
  brick(p,{r,w,z}){p(.06,.5,w+z*.8,w+z*.8,r);p(.56,1,w+z*.4,w,r);p(.2,.38,1,1,deep(r),0,1)},
- stick(p,{r,jt,w}){p(.05,.6,2,2,jt);p(.45,1,max(2,w),2,r)},
+ stick(p,{r,jt,w}){p(0,.5,2,2,jt);p(.22,1,w,max(2,w-1),r);p(.5,.58,w,w,deep(r),0,1)},
  wrap(p,{r,w,z}){p(.08,1,w,max(2,w-z),deep(r));for(const u of[.2,.46,.72])p(u,u+.1,w,w,r,0,1)}};
 function foreArt([x1,y1],[x2,y2],X,o){const L=hypot(x2-x1,y2-y1)||1,nx=(x2-x1)/L,ny=(y2-y1)/L,out=x1<X?-1:1,sd=abs(nx)>=.6?Math.sign(nx):-Math.sign(ny||1)*out,at_=(u,n)=>[x1+(x2-x1)*u-ny*n*sd,y1+(y2-y1)*u+nx*n*sd];
  // one plate: from, to (0 = the elbow, 1 = the wrist), widths, colour, how far to the side. on = it lies on the plate under it, so it gets no edge
@@ -153,9 +153,10 @@ function foreArt([x1,y1],[x2,y2],X,o){const L=hypot(x2-x1,y2-y1)||1,nx=(x2-x1)/L
 const WHITE=['#e9e6d8','#e9e6d8','#e9e6d8','#e9e6d8'];
 // hand: 1 = beyond the wrist, 2 = the last of the forearm is the hand, 0 = none
 function armArt(S_,E,H,{r,jt,u,w,arm,bl,hot,z=1,hand=1,fa,X=S_[0],tr,part=0}){const[x0,y0]=S_,[x1,y1]=E,[x2,y2]=H,L=hypot(x2-x1,y2-y1)||1,nx=(x2-x1)/L,ny=(y2-y1)/L,at_=(d,n=0)=>[x2+nx*d-ny*n,y2+ny*d+nx*n],M=r===WHITE?WHITE:RAMP.flesh,m_=(a,b,t)=>a+(b-a)*t;
+ const J=z>1?3:2;box(LINE,x1-J/2-1,y1-J/2-1,J+2,J+2); // the edge round the joint lies under the limb, or it would cut a thin arm in two
  if(part!==2)for(const q of[0,1]){plate(x0,y0,x1,y1,max(2,u-1),max(2,u-1),M,q);if(q)plate(m_(x0,x1,.12),m_(y0,y1,.12),m_(x0,x1,.8),m_(y0,y1,.8),u,u,r,1)}
  if(part!==1){const k=hand===2?.82:1;foreArt(E,[m_(x1,x2,k),m_(y1,y2,k)],X,{r,jt,w,z,fa,tr});if(hand===2){const v=min(w,w>4?4:3);for(const q of[0,1])plate(m_(x1,x2,.86),m_(y1,y2,.86),x2+nx*.6,y2+ny*.6,v,v,jt,q)}}
- const J=z>1?3:2;box(LINE,x1-J/2-1,y1-J/2-1,J+2,J+2);box(jt[1],x1-J/2,y1-J/2,J,J);box(jt[0],x1-J/2,y1-J/2,1,1);
+ box(jt[1],x1-J/2,y1-J/2,J,J);box(jt[0],x1-J/2,y1-J/2,1,1);
  if(!hand||hand===2||part===1)return;const seg=(a,b,wa,wb,c,q)=>{const A=at_(a),B=at_(b);plate(...A,...B,wa,wb,c,q)},st=r===WHITE?WHITE:RAMP.steel;
  if(arm==='ram'){for(const q of[0,1])seg(-z,3*z,w+2*z,w+2*z,st,q);seg(0,0,w+2*z,w+2*z,RAMP.joint,1)}
  else if(arm==='blade'){armBlade(...at_(-1),atan2(ny,nx),1,hot,bl||RAMP.bone,17);for(const q of[0,1])seg(-2.5,0,w,w-.6,jt,q)}
