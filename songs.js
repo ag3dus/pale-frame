@@ -11,8 +11,9 @@ const track=(v,g,bars,...l)=>{const at={};for(const q of l.flat())(at[q[0]]||(at
 // ---- the voices. Each is a few layers: [wave, loudness, its level over time, its pitch over time, extras] ----
 // waves: p12 p25 p50 are pulses, tri is a triangle of 16 levels, n16 n9 n5 are noise at that many kilohertz, z9 z4 is noise that repeats every 93 steps and rings like sheet metal
 const ebb=(k,a=1)=>t=>a*Math.exp(-t/k),evenly=()=>1,atKey=n=>()=>hz(n);
-const LEAD178=[[0,74],[2,77,6],[18,76,7],[48,74,6],[64,72,5],[88,79,10],[112,81,5],[160,79,8],[192,77,8],[224,76,8]]; // step, note, how many steps it takes to slide there
-const leadAt=s=>{let v=74;for(const[a,n,k]of LEAD178)if(s>=a)v=k?v+(n-v)*min(1,(s-a)/k):n;return v};
+// step, note, how many steps it takes to slide there. The second voice has its own row, a third above most of the time but not always the same third: E over C, and G held on while the first drops to F and E
+const LEAD178=[[0,74],[2,77,6],[18,76,7],[48,74,6],[64,72,5],[88,79,10],[112,81,5],[160,79,8],[192,77,8],[224,76,8]],OVER178=[[0,77],[2,80,6],[18,79,7],[48,77,6],[64,76,5],[88,82,10],[112,84,5],[160,82,8],[192,79,8]];
+const leadAt=(s,row=LEAD178)=>{let v=row[0][1];for(const[a,n,k]of row)if(s>=a)v=k?v+(n-v)*min(1,(s-a)/k):n;return v};
 const MOUTH={g1:[560,520,0],g2:[310,235,-.6],g3:[620,250,-2],g4:[235,205,-1.5],g5:[480,390,-2]};  // what the big voice in the title track says: where its mouth is at the start and the end of a note, and how far it sinks
 const growl=(n,L,k)=>{const[a,b,d]=MOUTH[k],f=hz(n),y=t=>2**(d*max(0,(t/L-.6)/.4)**2/12),lp=t=>a*(b/a)**min(1,t/L);
  return[['tri',1,evenly,t=>f*y(t)],['p50',.75,evenly,t=>f*2*y(t),{lp,q:13}],['p25',.5,evenly,t=>f*3.005*y(t),{lp,q:13}],['p12',.5,evenly,t=>f*3.99*y(t),{lp:t=>lp(t)*2.2,q:8}]]};
@@ -28,11 +29,11 @@ const VOX={g1:growl,g2:growl,g3:growl,g4:growl,g5:growl,
  crash:()=>[['n16',.7,ebb(.42),,{d:1.5,hp:2500}],['z4',.3,ebb(.16),,{d:.5}],['tri',1,ebb(.3),t=>30+90*Math.exp(-t/.09),{d:.9}]],
  rise:(n,L)=>[['n16',.8,t=>(t/L)**2,,{lp:t=>300*30**(t/L),q:4}]],
  // tunes
- pluck:n=>[['p25',.62,ebb(.1),atKey(n),{d:.32}],['p12',.36,ebb(.045),atKey(n+12),{d:.16}]],
+ pluck:n=>[['p12',1,ebb(.06),atKey(n),{d:.34,lp:()=>hz(n)*4.2,q:9}],['p25',.2,ebb(.07),atKey(n),{d:.34}],['p25',.5,ebb(.045),atKey(n+24),{d:.2}]], // the track's own pluck: loudest two octaves up, gone within an eighth
  pad:(n,L)=>[['p50',.6,t=>sin(PI*min(1,t/L)),atKey(n),{lp:()=>900}],['p25',.35,t=>sin(PI*min(1,t/L)),t=>hz(n)*1.004,{lp:()=>1400}]],
  hold:(n,L)=>[['tri',1,evenly,atKey(n)],['p50',.4,evenly,atKey(n+12),{lp:t=>260+500*t/L,q:8}]],
- lead:(n,L,k,up=0)=>{const f=t=>hz(leadAt(n+t*178/15)+up+(t>.4?.05*sin(t*34):0)),l=t=>t<.034?.6:1;return[['p50',.5,l,t=>f(t)*1.0025],['p25',.45,l,t=>f(t)*.9975],['p50',.24,l,t=>f(t)/2]]},
- lead2:(n,L)=>VOX.lead(n,L,'',3),
+ lead:(n,L,k,row)=>{const f=t=>hz(leadAt(n+t*178/15,row)+(t>.4?.03*sin(t*34):0)),l=t=>t<.034?.6:1;return[['p50',.5,l,t=>f(t)*1.0025],['p25',.45,l,t=>f(t)*.9975],['p50',.24,l,t=>f(t)/2]]},
+ lead2:(n,L)=>VOX.lead(n,L,'',OVER178),
  // the village's: everything round and far away
  round:(n,L)=>{const l=t=>min(1,t/.02)*(.25+.75*Math.exp(-t/.28))*(t>L-.03?.3:1);return[['tri',1,l,atKey(n)],['p50',.2,l,atKey(n+12),{lp:()=>1100}]]},
  bell:n=>[['tri',.9,ebb(.4),atKey(n),{d:1.3}],['p25',.22,ebb(.16),atKey(n+12),{d:.6,lp:()=>1500}]],
@@ -60,14 +61,13 @@ const DRUMS=new Set(['kick','knock','boom','snare','crack','clap','hat','ride','
 // ---- "dirtbeat": the title. 178 beats a minute, D minor, in rounds of sixteen bars: eight on D, four on A sharp, four on C ----
 const DIRT=(()=>{const say=[[0,14.5,'g1'],[16,14.5,'g2'],[32,12.5,'g3'],[48,6.5,'g4'],[56,6.5,'g5']],talk=(...r)=>r.flatMap((up,i)=>say.map(([s,L,v])=>[i*64+s,26+up,L,1,v]));
  const kick=track('kick',.62,4,hitsOf('x.....x.....x... ....x.......x... x.....x.....x... x...........x...')),snare=track('snare',.36,1,hitsOf('........x.......')),ride=track('ride',.2,1,hitsOf('x...7...x...7...'));
- const run=notesOf(2,`A4 F4 A5 D6 A4 C5 A5 D6 | E5 F5 E5 D6 A4 F5 E5 D6 | G5 F5 E5 D6 A4 F4 A4 D5 | A4 F5 A5 D4 A4 F5 E5 D4 | G5 C5 E5 D5 E5 F5 A4 D6 | D5 C5 A4 D4 D4 F5 E5 D6 | D5 F5 A5 D6 D4 F5 E5 D4 | E5 F5 A5 D6 D5 C5 A5 D6 |
-  G5 D6 F5 A#5 . D4 F5 A#5 | A#4 D6 F4 A#5 F4 D5 F5 A#5 | A#4 D4 F4 A#5 F4 A4 C4 A#5 | F4 D4 C5 A#5 C5 D4 F4 A#5 | C5 E4 G5 C4 C5 E5 G4 C6 | C4 E4 G5 C6 C5 E5 D5 C6 | C4 E4 G5 C6 G4 E5 G4 C5 | G4 . G4 C6 C5 E5 G4 C4`);
+ const run=notesOf(2,'D3 F3 A3 D4 '.repeat(16)+'A#2 D3 F3 A#3 '.repeat(8)+'C3 E3 G3 C4 '.repeat(8));       // the chord, from the bottom up, for all sixteen bars. What sounds like more notes on top of it in the track is overtones
  const pads=[[0,'A3 D4 F4'],[32,'A3 D4 F4'],[64,'A3 D4 F4'],[96,'A3 D4 F4'],[128,'A#3 D4 F4'],[160,'A#3 D4 F4'],[192,'G3 C4 E4'],[224,'G3 C4 E4']].flatMap(([s,c])=>c.split(' ').map(w=>[s,keyNo(w),32,1]));
- const plucks=g=>[track('pluck',g,16,run),track('pluck',g*.34,16,again(run,3,1,256)),track('pluck',g*.14,16,again(run,6,1,256))],round_=track('g1',.21,16,talk(0,0,8,10)),lead=v=>track(v,v==='lead'?.27:.16,16,[[0,0,128,1],[128,128,128,1]]);
+ const plucks=g=>track('pluck',g,16,run),round_=track('g1',.21,16,talk(0,0,8,10)),lead=v=>track(v,v==='lead'?.27:.16,16,[[0,0,128,1],[128,128,128,1]]);
  return{bpm:178,vol:.68,first:'drums',next:{drums:'growl',growl:'groove',groove:'break',break:'big',big:'top',top:'groove'},parts:{
   drums:{n:4,t:[kick,snare]},growl:{n:8,t:[kick,snare,track('g1',.21,8,talk(0,0))]},groove:{n:16,t:[kick,snare,round_]},
-  break:{n:16,t:[...plucks(.33),track('pad',.15,16,pads),track('hold',.2,16,[[192,36,60,1]]),track('rise',.16,16,[[192,0,62,1]])]},
-  big:{n:16,t:[kick,snare,ride,round_,lead('lead')]},top:{n:16,t:[kick,snare,ride,round_,lead('lead'),lead('lead2'),...plucks(.09)]}}}})();
+  break:{n:16,t:[plucks(.5),track('pad',.15,16,pads),track('hold',.2,16,[[192,36,60,1]]),track('rise',.16,16,[[192,0,62,1]])]},
+  big:{n:16,t:[kick,snare,ride,round_,lead('lead'),plucks(.2)]},top:{n:16,t:[kick,snare,ride,round_,lead('lead'),lead('lead2'),plucks(.2)]}}}})();
 
 // ---- "big boss fight": the giants. 166 beats a minute, in A, with a floor that drops to D sharp ----
 const BIG=(()=>{const A=33,DS=27,tom=(s,bars)=>s.map(([q,n=49,x=1])=>[q,n,1,x]);

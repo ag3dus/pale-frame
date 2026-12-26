@@ -53,6 +53,7 @@ function clang(f,d,v,o=bus,t=ac.currentTime){const w=ac.createWaveShaper(),h=ac.
 // d = seconds. gap = how much of it is silence at the start and at the end. low = how hard it hits, from one pitch down to another in ld seconds. snap = the first cracks. up = it builds instead of falling apart
 const RIBBON={bolt:{n:10,d:.2,st:3,every:[.0005,.0085],low:.12,from:260,to:80,ld:.022,talk:.2,pt:2.8},big:{n:7,d:.4,st:5,every:[.0004,.0085],low:.3,from:200,to:48,ld:.065,talk:.2,pt:2.4},zap:{n:8,d:.3,st:4,every:[.0005,.009],low:.13,from:220,to:64,ld:.03,talk:.2,pt:2.7},
  set:{n:7,d:.4,st:6,every:[.0004,.0085],low:.28,from:200,to:46,ld:.07,talk:.2,pt:2.8,pops:[0,.05,.105]},sky:{n:7,d:.28,st:3,every:[.0005,.0095],low:.16,from:180,to:54,ld:.04,talk:.18,pt:2.4},fall:{n:4,d:1.1,st:9,every:[.0004,.013],low:.5,from:130,to:28,ld:.32,talk:.18,pt:2.1},
+ cut:{n:8,d:.1,st:2,every:[.0005,.006],low:0,from:200,to:60,ld:.02,talk:.3,pt:2.4},
  call:{n:4,d:.62,st:1,every:[.024,.0011],low:0,from:60,to:60,ld:.1,talk:.24,pt:1.9,up:2},line:{n:5,d:.5,st:6,every:[.0016,.014],low:.05,from:120,to:58,ld:.12,talk:.26,pt:2.2}},ribbons={};
 // Crackle is not noise. It is a row of shocks: the air jumps in one sample and falls back slower, always the same way round, with nothing in between. A few are big and most are small.
 // (Listeners call a sound crackle by the skewness of its slope: over 1 now and then, over 3 all the time. physics.byu.edu/docs/publication/3145)
@@ -68,5 +69,17 @@ function ribbon(K){const sr=ac.sampleRate,N=floor(sr*K.d),b=ac.createBuffer(1,N,
  let h1=0,h2=0,m=0,l=0,pk=0;const H=1-Math.exp(-2*PI*650/sr),M=1-Math.exp(-2*PI*3200/sr),L=1-Math.exp(-2*PI*17000/sr);
  for(let q=0;q<N;q++){let y=x[q];h1+=(y-h1)*H;y-=h1;h2+=(y-h2)*H*.5;y-=h2;m+=(y-m)*M;y+=(y-m)*1.6;l+=(y-l)*L;x[q]=l;pk=max(pk,abs(l))}
  for(let q=0;q<N;q++){const t=q/sr;let y=Math.tanh(x[q]/pk*2.5)/.987;for(const p of K.pops||[0]){const w=t-p-.0015;if(w>0&&w<K.ld)y+=sin(2*PI*K.from*K.ld/Math.log(K.from/K.to+1e-6)*(1-(K.to/K.from)**(w/K.ld))||0)*K.low*(1-w/K.ld)**1.5}x[q]=y*.9*min(1,(N-q)/(sr*.003))}return b}
+// ---- a cut in slow motion: a line sawn through while it is still talking ----
+// Two-tone chatter, a run of test tones or a burst of dialling, full of holes, and then the carrier hangs on one note until it drops dead. Every cut in a row lands one step higher.
+// The steps are a five-note minor scale in the key of the song that is playing, so no two of them grate, and the two tones that chatter are this step and the next: as far apart as a real modem's (980 and 1180 Hz)
+const RUNGS=[0,3,5,7,10],ROOT={one:62,title:62,two:69,town:69,three:66,giant:69},rung=i=>hz((ROOT[songHere()]||62)+12*floor(i/5)+RUNGS[(i%5+5)%5]);
+function severed(i,v,o=bus,t=ac.currentTime){const lo=rung(i),up=rung(i+1),d=rr(.23,.34),end=t+d,k=t+d*rr(.36,.56),out=ac.createGain(),e=out.gain;out.connect(o);e.setValueAtTime(v,t);
+ for(let q=t+rr(.012,.03);q<k-.012;q+=rr(.018,.05)){e.setValueAtTime(0,q);q+=rr(.003,.009);e.setValueAtTime(v,min(q,k))}e.setValueAtTime(v,k);e.setValueAtTime(v*.8,end-.05);e.setValueAtTime(0,end);
+ const c=caller(phone(out,1.6,420,6800),t,d,1,2**rr(-.2,1),rr(-.3,.9)),way=random();
+ if(way<.55){const a=c.osc('square',lo,.42,t,k),b=c.osc('triangle',up*2,.6,t,k);for(let q=t;q<k;q+=c.beat(q,rr(.009,.02))){a.frequency.setValueAtTime(random()<.5?lo:up,q);b.frequency.setValueAtTime((random()<.5?lo:up)*2,q)}}
+ else if(way<.8){const S=5,a=c.osc('square',lo,.4,t,k),b=c.osc('sine',lo*2,.6,t,k);for(let j=0;j<S;j++){const q=t+(k-t)*j/S,f=rung(i-S+1+j);a.frequency.setValueAtTime(f,q);b.frequency.setValueAtTime(f*2,q)}}
+ else for(let q=t;q<k-.02;){const l=min(k-q,c.beat(q,rr(.03,.055)));c.osc('sine',rung(i+floor(random()*2))*2,.55,q,q+l);c.osc('sine',rung(i+3+floor(random()*2))*2,.5,q,q+l);q+=l+c.beat(q,.012)}
+ c.hiss(clamp(lo*5,2600,6200),1,.55,t,k);
+ const g=c.vol(.75,k,end),m=ac.createGain();c.osc('sine',lo*2,0,k,end,g);c.osc('square',lo,.24,k,end);m.gain.value=.2;m.connect(g.gain);c.osc('square',15*c.sp,0,k,end,m);let s=-1;for(let q=k+rr(.04,.08);q<end-.03;q+=rr(.05,.1)){g.gain.setValueAtTime(.75*s,q);s=-s}}
 // play one. New takes are made as they are needed, one at a time, and after that they come round in no order
-function crackle(k,v,o=bus,t=ac.currentTime){const K=RIBBON[k],l=ribbons[k]||(ribbons[k]=[]);let b;if(l.length<K.n)l.push(b=ribbon(K));else{do b=pick(l);while(b===K.last);}K.last=b;const s=ac.createBufferSource(),a=ac.createGain();s.buffer=b;s.playbackRate.value=rr(.93,1.09);a.gain.value=v*rr(.88,1.08);s.connect(a);a.connect(o);s.start(t)}
+function crackle(k,v,o=bus,t=ac.currentTime,rate=1){const K=RIBBON[k],l=ribbons[k]||(ribbons[k]=[]);let b;if(l.length<K.n)l.push(b=ribbon(K));else{do b=pick(l);while(b===K.last);}K.last=b;const s=ac.createBufferSource(),a=ac.createGain();s.buffer=b;s.playbackRate.value=rr(.93,1.09)*rate;a.gain.value=v*rr(.88,1.08);s.connect(a);a.connect(o);s.start(t)}

@@ -184,7 +184,7 @@ Some rooms are filled with a planned group instead of a random mix.
 
 ## Focus
 
-Press Z and everything slows to a crawl except you. Swinging and shooting cost nothing extra while it runs. It burns stamina and stops just before you run dry. Your eye lights up while it lasts, and you leave a faint trail when you move.
+Press Z and everything slows to a crawl except you. Swinging and shooting cost nothing extra while it runs. It burns stamina and stops just before you run dry. Your eye lights up while it lasts, and you leave a faint trail when you move. The music winds down to half speed with it and spins back up when it ends.
 
 ## Appearance
 

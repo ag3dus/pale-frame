@@ -30,9 +30,9 @@ const SFX=(f,n,m)=>({
  jab(){const o=mixer(1,.2);tone(170,38,.2,.34,'sine');crunch(2200,.07,.08,o);steel(392*f,.2,.04,o);scrape(5200,700,.42,.08,1.3,o,n+.04);tone(74,34,.14,.22,'sine',n+.32);tone(70,32,.15,.15,'sine',n+.49)},heart(){tone(78,34,.13,.3,'sine');tone(70,32,.15,.2,'sine',n+.17)},focusin(){scrape(4200,170,.45,.12,1);tone(160,36,.55,.26,'sine')},focusout(){scrape(260,3800,.26,.09,1.2,bus,n,.8);tone(48,120,.2,.18,'sine')},
  // time slows: everything drops an octave or three, and the hall opens up
  slowin(){const o=mixer(1,.6);duck(.25,3);tone(124,25,1.2,.38,'sine');tone(330,36,.95,.09,'sawtooth');scrape(6200,210,1,.14,1,o);steel(147,2.6,.045,o);steel(208,1.9,.025,o)},
- // each cut: edge, meat, then a blade ringing one step higher than the last
- slice(){const o=mixer(1,.7),b=294*2**(min(m||0,14)/12);scrape(9500,1500,.2,.24,1,o);noise(7200,.03,.14,'highpass');crunch(1500,.12,.04,o);noise(620,.2,.28,'bandpass');tone(185,40,.24,.32,'sine');steel(b*f**.15,1.1,.05,o,n+.012);steel(b*1.498,.7,.02,o,n+.03)},
- core(){const o=mixer(1,.7);tone(330,990,.25,.1,'triangle');steel(660,1.4,.035,o);steel(990,1.1,.025,o,n+.06);tone(90,30,.5,.34,'sine')},
+ // each cut: a crack, the edge, the meat, and the line screaming one step higher than the last. See severed in modem.js
+ slice(){const o=mixer(1,.3),i=min(m||1,14)-1;crackle('cut',.4,o,n,2**(i*.045));scrape(9500,1500,.14,.13,1,o);crunch(1500,.12,.04,o);noise(620,.2,.24,'bandpass');tone(185,40,.24,.32,'sine');severed(i,.098*.985**i,o,n+.006)},
+ core(){const o=mixer(1,.7),b=rung(min(m||1,14)-1);tone(b,b*3,.25,.1,'triangle');steel(b*2,1.4,.035,o);steel(b*3,1.1,.025,o,n+.06);tone(90,30,.5,.34,'sine')},
  // time comes back and the whole machine drops to the floor in bits
  apart(){const o=mixer(1,.55);duck(.3,1.1);scrape(500,8200,.13,.2,1,o,n,.9);const t=n+.1;tone(118,22,1.1,.42,'sine',t);crunch(2600,.4,.16,o,t);noise(380,.5,.26,'lowpass',t);noise(1100,.24,.24,'bandpass',t);steel(131,1.6,.06,o,t);for(let i=0;i<min(12,3+(m||0));i++){const q=t+.16+random()**1.3*.85;steel(rr(380,1250),rr(.07,.2),rr(.014,.034),o,q);noise(rr(700,2600),.05,rr(.04,.09),'bandpass',q)}},
  chunk(){noise(620*f,.07,.1);steel(rr(420,900),.08,.016);tone(130*f,52,.06,.07,'sine')},

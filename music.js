@@ -42,8 +42,8 @@ function bakeAll(){
 const MSET='drysteam-1-music';let mbus,mlow,mout=null,mvol=7,mcut=0;try{mvol=clamp(+(localStorage.getItem(MSET)??7)||0,0,10)}catch{}
 const mgain=()=>MVOL*(mvol/7)**1.6;
 function setMusic(v){mvol=clamp(+v||0,0,10);try{localStorage.setItem(MSET,mvol)}catch{}if(mbus)mbus.gain.value=mgain()}
-function musicOn(){mbus=ac.createGain();mbus.gain.value=mgain();mbus.connect(bus);mlow=ac.createBiquadFilter();mlow.type='lowpass';mlow.frequency.value=16000;mlow.connect(mbus);bakeAll()}
-function play(k,t,v,at=0,d){if(!(v>.002))return;const s=ac.createBufferSource(),a=ac.createGain();s.buffer=CHIP[k];a.gain.value=v;s.connect(a).connect(mout||mlow);d?s.start(t,at,d):s.start(t)}
+function musicOn(){mbus=ac.createGain();mbus.gain.value=mgain();mbus.connect(bus);mlow=ac.createBiquadFilter();mlow.type='lowpass';mlow.frequency.value=16000;mlow.connect(mbus);[tapeC,tapeR]=[0,0].map(v=>{const q=ac.createConstantSource();q.offset.value=v;q.start();return q});bakeAll()}
+function play(k,t,v,at=0,d){if(!(v>.002))return;const s=ac.createBufferSource(),a=ac.createGain();s.buffer=CHIP[k];a.gain.value=v;s.connect(a).connect(mout||mlow);d?s.start(t,at,d):s.start(t);onAir.push({t,end:t+(d||s.buffer.duration)*2.2,nodes:[s]});if(tapeMoves(t))onReel(onAir[onAir.length-1])}
 // one step of one bar. L = what is playing, bar = how far into the part
 function songStep(L,bar,s,t){const M=MIX,b=L.rise,root=b&&bar>5?24:26,low=b?SONG.low[bar]:L.big?1.35:1,top=b?.55+.45*low:low;
  if(SONG.kick.includes(s)&&!(b&&bar>5))play('kick',t,M.kick*min(1,top)*(L.big||b?1:.7));
@@ -81,9 +81,24 @@ function noiseOf(w){if(chipAc!==ac){chipAc=ac;waves={}}if(waves[w])return waves[
 function inSteps(f,L,g){const n=max(1,ceil(L*60)),o=new Float32Array(n*4+1);for(let i=0;i<n;i++){const v=f(i/60);o.fill(g?round(clamp(v,0,1)*15)/15*g:v,i*4,i*4+4)}o[n*4]=g?0:o[n*4-1];return o}
 function strikeNote(m,k,t,n,L,v){if(!(v>.002))return;const id=k+n+'|'+L.toFixed(3)+'|'+v.toFixed(4);let Q=inked.get(id);
  if(!Q){if(inked.size>900)inked.clear();inked.set(id,Q=VOX[k](n,L,k).map(([w,g_,lev,f,x={}])=>{const d=x.d||L;return{w,x,d:ceil(d*60)/60,a:inSteps(lev,d,g_*v),f:f&&inSteps(f,d),lp:x.lp&&inSteps(x.lp,d)}}))}
- for(const q of Q){const hiss_=/^[nz]/.test(q.w),s=hiss_?ac.createBufferSource():ac.createOscillator(),a=ac.createGain();if(hiss_){s.buffer=noiseOf(q.w);s.loop=true}else{s.setPeriodicWave(waveOf(q.w));s.frequency.setValueCurveAtTime(q.f,t,q.d)}
-  let from=s;if(q.lp||q.x.hp){const b=ac.createBiquadFilter();if(q.lp){b.type='lowpass';b.Q.value=q.x.q||1;b.frequency.setValueCurveAtTime(q.lp,t,q.d)}else{b.type='highpass';b.frequency.value=q.x.hp}s.connect(b);from=b}
-  a.gain.setValueCurveAtTime(q.a,t,q.d);from.connect(a).connect(DRUMS.has(k)?m.out:m.duck);hiss_?s.start(t,random()*.9):s.start(t);s.stop(t+q.d)}}
+ for(const q of Q){const hiss_=/^[nz]/.test(q.w),s=hiss_?ac.createBufferSource():ac.createOscillator(),a=ac.createGain();if(hiss_){s.buffer=noiseOf(q.w);s.loop=true}else s.setPeriodicWave(waveOf(q.w))
+  let from=s;const C=[[a.gain,q.a]];if(q.f)C.push([s.frequency,q.f]);if(q.lp||q.x.hp){const b=ac.createBiquadFilter();if(q.lp){b.type='lowpass';b.Q.value=q.x.q||1;C.push([b.frequency,q.lp])}else{b.type='highpass';b.frequency.value=q.x.hp}s.connect(b);from=b}
+  from.connect(a).connect(DRUMS.has(k)?m.out:m.duck);hiss_?s.start(t,random()*.9):s.start(t);const o={t,d:q.d,c:0,nodes:[s],C,s};if(tapeMoves(t)){onReel(o);lay_(o,t)}else{for(const[p,A]of C)p.setValueCurveAtTime(A,t,q.d);s.stop(o.end=t+q.d)}onAir.push(o)}}
+
+// ---- the tape: in focus every song winds down to half its speed, which is one octave lower, and out of focus it spins back up. Notes that are already sounding bend with it ----
+const TAPE={slow:.5,down:.55,up:.4};
+let tape={a:1,b:1,t:0,d:.01},onAir=[],tapeC=null,tapeR=null; // onAir = every note that can still be heard. tapeC bends oscillators, in hundredths of a semitone. tapeR bends recorded sounds
+const tapeAt=t=>{const u=clamp((t-tape.t)/tape.d,0,1);return mix(tape.a,tape.b,u*u*(3-2*u))},tapeMoves=t=>tape.b!==1||t<tape.t+tape.d;
+// how much of a note goes by between two moments, and how long the next c seconds of it take
+function tapeRun(a,b){const n=max(1,ceil((b-a)*120)),h=(b-a)/n;let s=0;for(let i=0;i<n;i++)s+=tapeAt(a+h*(i+.5))*h;return max(0,s)}
+function tapeLast(t,c){let a=t,s=0;while(a<tape.t+tape.d&&s<c){s+=tapeAt(a+1/480)/240;a+=1/240}return max(.02,s>=c?a-t:a-t+(c-s)/tape.b)}
+// hang a note on the tape
+function onReel(o){if(o.on)return;o.on=1;for(const s of o.nodes){const[q,p]=s.detune&&!s.buffer?[tapeC,s.detune]:[tapeR,s.playbackRate];q.connect(p);s.onended=()=>{try{q.disconnect(p)}catch{}}}}
+// what is left of a note from t on, stretched to the speed of the tape
+function lay_(o,t){const E=tapeLast(t,o.d-o.c),n=ceil(E*240)+1;for(const[p,A]of o.C){const w=new Float32Array(n);for(let i=0,c=o.c;i<n;i++){w[i]=A[min(A.length-1,floor(c*240))];c+=tapeAt(t+i/240)/240}w[n-1]=A[A.length-1];p.cancelScheduledValues(o.t);p.setValueCurveAtTime(w,t,E)}o.at=t;o.s.stop(o.end=t+E)}
+function tapeTo(v,d){const t=ac.currentTime+.004;onAir=onAir.filter(o=>o.end>t+.01);for(const o of onAir)if(o.C&&t>o.t)o.c=min(o.d,o.at===undefined?t-o.t:o.c+tapeRun(o.at,t));
+ tape={a:tapeAt(t),b:v,t,d};for(const[q,f]of[[tapeC,r=>1200*Math.log2(r)],[tapeR,r=>r-1]]){const p=q.offset;p.cancelScheduledValues(0);p.setValueAtTime(f(tape.a),t);for(let i=1;i<13;i++)p.linearRampToValueAtTime(f(tapeAt(t+d*i/12)),t+d*i/12)}
+ for(const o of onAir){onReel(o);if(o.C&&o.d-o.c>.004)lay_(o,max(t,o.t))}}
 
 // ---- decks: each song that can be heard has its own loudness and its own clock ----
 let decks=[],thumps=[];
@@ -96,7 +111,7 @@ function slide(m,part){const c=m.d.keep,q=m.ph%c;m.part=part;m.bar=c-q<4?q-c:q}
 function fightBeat(m){const h=heatNow(),was=m.heat,F=m.d.fight;if(h){if(!was||h>was&&F.indexOf(m.part)<h)slide(m,F[h]);m.heat=h}else if(m.step===0){if(was)slide(m,F[0]);m.heat=0}}
 function songBeat(m,t){for(const q of m.d.parts[m.part].t){const l=q.at[(m.ph*16+m.step)%q.n];if(l)for(const[,n,L,x,v]of l){const k=v||q.v;strikeNote(m,k,t,n,L*m.T,q.g*x*(m.d.vol||1));if(k==='kick'||k==='knock'||k==='boom'){const g_=m.duck.gain;g_.setValueAtTime(.42,t);g_.linearRampToValueAtTime(1,t+.15);if(m===song)thumps.push(t)}}}}
 function deckStep(m){if(m.d){if(m.d.fight&&m.step%(m.d.bpm<120?2:4)===0)fightBeat(m);if(m.due&&m.step%4===0){m.part=m.due;m.due='';m.bar=m.step=m.ph=0;strikeNote(m,'crash',m.t,0,1,.26)}songBeat(m,m.t)}else{mout=m.out;if(m.step%4===0)turnBeat(m);songStep(m.L,m.bar,m.step,m.t);mout=null}
- m.t+=m.T;if(++m.step>15){m.step=0;m.d?songBar(m):turnBar(m,heatNow())}}
+ m.t+=tapeMoves(m.t)?tapeLast(m.t,m.T):m.T;if(++m.step>15){m.step=0;m.d?songBar(m):turnBar(m,heatNow())}}
 // go to another part. Hard = this very moment, and whatever was already planned is cut off: that is how a blow and a beat land together
 function cueMusic(part,hard){const m=song;if(!m?.d||!m.d.parts[part])return;if(!hard){m.due=part;return}const t=ac.currentTime,o=m.out;o.gain.cancelScheduledValues(t);o.gain.setTargetAtTime(0,t,.012);setTimeout(()=>o.disconnect(),250);newOut(m);m.t=t+.015;m.step=m.bar=m.ph=0;m.part=part;m.due='';strikeNote(m,'crash',m.t,0,1,.34)}
 // the next song starts on the next beat of this one, which keeps playing while it fades
@@ -109,7 +124,7 @@ const DOWNED=new Set(['fell','lie','slump','daze','down']);
 function giantMood(){const G=giantNow();return!G?S.boss===3?'wait':'gone':G.st==='enter'&&!G.met?'wait':G.st==='open'?'open':DOWNED.has(G.st)?'down':'p'+min(2,G.ph||0)}
 const FEEL={giant:giantMood,town:()=>duel?'duel':'home'};                                  // a duel in the pen brings the drums in
 // how much of it gets through the wall: menus, slow motion and dying push it under water
-function toneNow(away){if(song.k==='title')return 16000;if(S.p.over)return 260;if(away)return 420;if(cut)return 340;if(slowT>0)return 1100;if(inFocus)return 900;if(chat)return 2600;if(!song.d||song.d.fight)return song.heat?16000:CALMF;return song.mood==='wait'?S.boss===3?900:2600:song.mood==='open'?2200:16000}
+function toneNow(away){if(song.k==='title')return 16000;if(S.p.over)return 260;if(away)return 420;if(cut)return 340;if(slowT>0)return 1100;if(chat)return 2600;if(!song.d||song.d.fight)return song.heat?16000:CALMF;return song.mood==='wait'?S.boss===3?900:2600:song.mood==='open'?2200:16000}
 // how hard the last kick still shakes things, 0 to 1
 function thump(){if(!ac||!song?.d)return 0;const t=ac.currentTime;while(thumps.length>1&&thumps[1]<=t)thumps.shift();return thumps[0]<=t?Math.exp(-(t-thumps[0])/.14):0}
 function music(away){if(!ac||mute||ac.state!=='running'||!mbus)return;const t=ac.currentTime;let k=songHere();
@@ -117,5 +132,6 @@ function music(away){if(!ac||mute||ac.state!=='running'||!mbus)return;const t=ac
  if(!song||song.k!==k)handOver(k);
  const M=FEEL[song.k];if(M){const q=M();if(q!==song.mood){const was=song.mood;song.mood=q;const[part,hard]=song.d.moods[q];if(was||part!==song.part)cueMusic(part,hard&&was!=='down')}}
  const f=toneNow(away);if(f!==mcut){mcut=f;mlow.frequency.setTargetAtTime(f,t,f>5000?.12:f===CALMF?.5:.04)}
+ {const v=inFocus&&!S.p.over&&!away&&song.k!=='title'?TAPE.slow:1;if(v!==tape.b)tapeTo(v,v<1?TAPE.down:TAPE.up);else if(onAir.length>90)onAir=onAir.filter(o=>o.end>t)}
  for(const m of decks){if(m.t<t)m.t=t+.03;while(m.t<t+.16)deckStep(m)}
  decks=decks.filter(m=>!m.gone||t<m.gone||(m.out.disconnect(),false))}

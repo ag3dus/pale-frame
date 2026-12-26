@@ -9,8 +9,8 @@ function fan(x0,y0,R,N,mark,stop=opaque){const P=new Float32Array(N*2),i0=floor(
  for(let k=0;k<N;k++){const a=k/N*PI*2,dx=cos(a)||1e-9,dy=sin(a)||1e-9,sx=dx>0?1:-1,sy=dy>0?1:-1,ax=T/abs(dx),ay=T/abs(dy);let i=i0,j=j0,tx=((i+(dx>0))*T-x0)/dx,ty=((j+(dy>0))*T-y0)/dy,t=0;
   for(;;){if(tx<ty){t=tx;tx+=ax;i+=sx}else{t=ty;ty+=ay;j+=sy}if(t>=R){t=R;break}if(stop(i,j))break;mark.add(j*W+i)}P[k*2]=x0+dx*t;P[k*2+1]=y0+dy*t}
  return P}
-// blocks that face any of those open tiles are lit as whole blocks, so rooms keep their walls
-function faces(open){const w=new Set,front=new Set;for(const n of open){const x=n%W,y=(n-x)/W;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((i||j)&&at(x+i,y+j)>0){w.add((y+j)*W+x+i);const b=j<0&&!i&&builtOn(x+i,y+j);if(b&&BUILT[b.k].whole)front.add(b)}}for(const b of front)for(let j=0;j<BUILT[b.k].h;j++)for(let i=0;i<BUILT[b.k].w;i++)w.add((b.y+j)*W+b.x+i);
+// blocks that face any of those open tiles are lit as whole blocks, so rooms keep their walls. A machine or a wagon is one thing: see any side of it and you see all of it
+function faces(open){const w=new Set,front=new Set;for(const n of open){const x=n%W,y=(n-x)/W;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++)if((i||j)&&at(x+i,y+j)>0){w.add((y+j)*W+x+i);const b=builtOn(x+i,y+j);if(b)front.add(b)}}for(const b of front)for(let j=0;j<BUILT[b.k].h;j++)for(let i=0;i<BUILT[b.k].w;i++)w.add((b.y+j)*W+b.x+i);
  const n=(AR.y+AR.h/2)*W+AR.x;if(S.t[n]===GATE&&[0,1,W,W+1,-W,1-W].some(k=>w.has(n+k)))for(let j=-2;j<3;j++){w.add(n+j*W);w.add(n+j*W+1)}return w}
 function litPath(P,walls){const q=new Path2D;q.moveTo(P[0],P[1]);for(let k=2;k<P.length;k+=2)q.lineTo(P[k],P[k+1]);q.closePath();for(const n of walls)q.rect(n%W*T,floor(n/W)*T,T,T);return q}
 const los={x:-1,y:-1,path:null,P:null};let losOld=true;

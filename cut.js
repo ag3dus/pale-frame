@@ -30,7 +30,7 @@ function slash(x1,y1,x2,y2){const c=cut,o=c.o;if(c.lines.length>=CUTS)return;con
  const {width:w,height:h,data:d}=c.ink;let s=0,n=0;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]){n++;if(l.x*i+l.y*j>l.c)s++}
  if(s<12||n-s<12)return; // missed the body
  c.lines.push(l);c.age.push(0);c.pieces=carve(c.ink,c.lines);fx.shake(3);for(const q of[a,a+PI])fx.blood(px,c.e.y,q,6,c.e.y-py);fx.sparks(px,py,a,4);snd('flesh');
- if(!c.got&&abs(l.x*c.core[0]+l.y*c.core[1]-l.c)<2.6){c.got=1;snd('core');fx.sparks(o.x+c.core[0],o.y+c.core[1],a+PI/2,12)}
+ if(!c.got&&abs(l.x*c.core[0]+l.y*c.core[1]-l.c)<2.6){c.got=1;snd('core',c.n);fx.sparks(o.x+c.core[0],o.y+c.core[1],a+PI/2,12)}
  if(c.lines.length>=CUTS)c.t=min(c.t,.35)}
 // a click or key press with no drag still cuts, at a new angle each time
 function chop(x,y){const c=cut,a=[-.5,.6,-1.2,.1,1.1,-.2,-.85,.9][c.n%8],o=c.o;if(x===undefined){x=o.x+o.core[0]+rr(-3,3);y=o.y+o.core[1]+rr(-7,9)}slash(x-cos(a)*30,y-sin(a)*30,x+cos(a)*30,y+sin(a)*30)}
