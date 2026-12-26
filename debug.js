@@ -18,7 +18,7 @@ function dbgBuild(){const foes=Object.keys(FOES).filter(k=>!FOES[k].post&&!FOES[
  <div class="dt">${Object.entries(DTOG).map(([k,v])=>`<label><input type="checkbox" data-t="${k}" ${dbg[k]?'checked':''}>${v}</label>`).join('')}</div>
  <label class="dr">Game speed<select id="dspd">${[[.1,'Tenth'],[.25,'Quarter'],[.5,'Half'],[1,'Normal'],[2,'Double']].map(([v,n])=>`<option value="${v}" ${v===dbg.speed?'selected':''}>${n}</option>`).join('')}</select></label>
  <div class="dr"><select id="dfoe" aria-label="Machine to spawn">${dbgOpts(foes,k=>FOES[k].name)}</select><button data-d="spawn">Spawn</button></div>
- <div class="dr"><select id="dgear" aria-label="Gear to add">${dbgOpts(gear,k=>{const[s,q]=k.split(':');return s==='weapon'?WEAPONS[q].name:s==='back'?'Outrigger':PARTS[s][q].name})}</select><button data-d="give">Add</button></div>
+ <div class="dr"><select id="dgear" aria-label="Gear to add">${dbgOpts(gear,k=>{const[s,q]=k.split(':');return s==='weapon'?WEAPONS[q].name:s==='back'?'Outrigger':s==='yours'?{plating:'Your class: plating',boiler:'Your class: battery',module:'Your class: module',one:'Your class: named weapon'}[q]:PARTS[s][q].name})}</select><button data-d="give">Add</button></div>
  <div class="dr"><select id="dzone" aria-label="Zone to go to">${ZONES.map((z,i)=>z&&z.foes&&(i<=LAST_STAGE||i===TOWN)?`<option value="${i}" ${i===S.zone?'selected':''}>${z.name}</option>`:'').join('')}</select><button data-d="zone">Go</button></div>
  <div class="dg"><button data-d="heal">Heal</button><button data-d="level">Level up</button><button data-d="scrap">+500 scrap</button><button data-d="boss">To the boss</button><button data-d="clear">Clear machines</button><button data-d="map">Show map</button></div>
  <div id="derr"></div>
