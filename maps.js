@@ -19,5 +19,7 @@ const midT=r=>[floor(r.x+r.w/2),floor(r.y+r.h/2)];
 
 // Can you walk there? Fills outwards from a tile over open floor
 function flood(M,x,y){const on=new Uint8Array(W*H),q=[y*W+x];on[q[0]]=1;for(let a=0;a<q.length;a++){const c=q[a],X=c%W,Y=(c-X)/W;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=X+i,v=Y+j,n=v*W+u;if(u<0||v<0||u>=W||v>=H||on[n]||M.t[n]&&M.t[n]!==GATE)continue;on[n]=1;q.push(n)}}return on}
-// and if not, a way is cut through whatever is in between
-function openWay(M,x,y,sx,sy){const on=flood(M,sx,sy);if(on[y*W+x])return;let best=1e9,A=null;for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++)if(on[j*W+i]){const d=abs(i-x)+abs(j-y);if(d<best){best=d;A=[i,j]}}if(!A)return;let[a,b]=[x,y];const cut_=()=>{for(let j=0;j<2;j++)for(let i=0;i<2;i++){const n=(b+j)*W+a+i;if(M.t[n]&&M.t[n]!==HULL&&M.t[n]!==GATE){M.t[n]=0;if(!M.fl[n])M.fl[n]=S.zone===2?FL.CAVE:S.zone===3?FL.LOT:FL.HALL}}};while(a!==A[0]){cut_();a+=Math.sign(A[0]-a)}while(b!==A[1]){cut_();b+=Math.sign(A[1]-b)}cut_()}
+// and if not, a way is cut, through as little as possible: whatever is open already is used first, so nobody gets a tunnel past half the stage
+function openWay(M,x,y,sx,sy){const n0=W*H,to=y*W+x,far=new Int32Array(n0).fill(1e9),from=new Int32Array(n0).fill(-1),free=n=>!M.t[n]||M.t[n]===GATE;let now=[sy*W+sx],next=[];far[now[0]]=0;
+ for(let d=0;now.length&&far[to]>d;d++,now=next,next=[])for(let a=0;a<now.length;a++){const c=now[a];if(far[c]!==d)continue;const X=c%W,Y=(c-X)/W;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]]){const u=X+i,v=Y+j,n=v*W+u;if(u<1||v<1||u>W-2||v>H-2||M.t[n]===HULL)continue;const k=d+!free(n);if(k<far[n]){far[n]=k;from[n]=c;(k>d?next:now).push(n)}}}
+ if(!far[to]||far[to]>1e8)return;for(let c=to;c>=0;c=from[c])if(!free(c)){const X=c%W,Y=(c-X)/W;for(let j=0;j<2;j++)for(let i=0;i<2;i++){const n=(Y+j)*W+X+i;if(X+i<W-1&&Y+j<H-1&&M.t[n]&&M.t[n]!==HULL&&M.t[n]!==GATE){M.t[n]=0;if(!M.fl[n])M.fl[n]=S.zone===2?FL.CAVE:S.zone===3?FL.LOT:FL.HALL}}}}

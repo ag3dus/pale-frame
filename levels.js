@@ -19,7 +19,7 @@ function levelKit(M){M.beats=[];M.want=[];
 function layYards(M){levelKit(M);const O=FL.OPEN;
  M.shelter(DEP,[[DEP.w-1,3,1,4]]);
  // the sidings: two lines of parked freight with a lane between them
- M.beat('hall','The Sidings',15,26,32,13);M.rough(14,26,36,13,O,1.6);M.add('hall',16,29,28,7,'lane');
+ M.beat('hall','The Sidings',15,26,32,13);M.rough(14,26,36,13,O,1.6);M.lane([[14,HALF],[17,HALF]],4,O);M.add('hall',16,29,28,7,'lane');
  for(const y of[27,35])M.each(16,y,31,3,(i,j,n)=>{M.t[n]=0;M.fl[n]=FL.RAIL+j-y});
  const gapN=pick([24,30]),gapS=pick([22,34]);for(const[y,g]of[[27,gapN],[35,gapS]]){let x=16;while(x<45){if(x>=g&&x<g+3){x=g+3;continue}const k=pick(['boxcar','boxcar','gondola','tankcar','boxcar']),w=BUILT[k].w;if(x<g&&x+w>g||x+w>47){x++;continue}M.put(k,x,y+(y>30?1:0));x+=w}}
  M.hold(15,29,34,6);
@@ -74,7 +74,7 @@ function layHalls(M){levelKit(M);const R=FL.ROOM,HL=FL.HALL,door=(x,y,w,h)=>{M.p
   M.loose(TANK,r,ri(0,2));if(random()<.5)M.mat('word',x+ri(2,w-6),y+h-4,1,'T'+ri(1,8))}
  const far=C.filter(r=>r.k==='side').sort(()=>random()-.5);far.slice(0,3).forEach((r,i)=>M.find(i<2?'keep':'chest',...midT(r)));
  // SETPIECE. The spillway: catwalks over standing water, and a cable that keeps falling into it
- const sx=X+37,sy=40;M.beat('set','The Spillway',sx,sy,26,21,{ev:'spill'});const sp=M.box('hall',sx,sy,26,21,'spill');door(X+30,49,8,3);M.floor(sx+2,sy+2,22,17,FL.WATER);
+ const sx=X+37,sy=40;M.beat('set','The Spillway',sx,sy,26,21,{ev:'spill'});const sp=M.box('hall',sx,sy,26,21,'spill');door(X+29,49,9,3);M.floor(sx+2,sy+2,22,17,FL.WATER);
  for(const[a,b,c,d]of[[1,9,8,3],[7,3,3,16],[7,3,12,3],[16,3,3,12],[12,12,7,3],[21,2,4,17],[17,8,6,3]])M.floor(sx+a,sy+b,c,d,FL.GRID);M.hold(sx+1,sy+1,24,19);M.wallLamps(sp,3);M.find('keep',sx+13,sy+13);M.lm.push({k:'sky',x:sx+12,y:sy+9});
  M.put('trafo',sx+3,sy+3);M.put('trafo',sx+12,sy+16);
  // a shelter, and the rotor floor
