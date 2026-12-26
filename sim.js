@@ -24,7 +24,7 @@ const gains=(a,b)=>{const pc=n=>'+'+ +(n*100).toFixed(1)+'%';return[`+${b.hp-a.h
 function gainXp(n){const p=S.p,a=D,l=p.lvl;p.xp+=round(n);while(p.xp>=needXp(p.lvl)){p.xp-=needXp(p.lvl);p.lvl++;p.pts++;p.sp=(p.sp||0)+LEVEL.points}if(p.lvl===l)return;
  stats();p.hp=D.hp;p.pr=D.pr;p.sta=D.sta;fx.ring(p.x,p.y,40,'#fff');snd('level');levelUp(gains(a,D))}
 // every point back, to spend again. Also how older saves move over to stat points
-function resetPoints(){const p=S.p;p.sk=freeSk(p.cls);p.sk5='';p.st={};p.up={};p.pts=p.lvl-1;p.sp=LEVEL.points*(p.lvl-1);stats()}
+function resetPoints(){const p=S.p;p.sk=freeSk(p.cls);p.sk5='';p.way={};p.st={};p.up={};p.pts=p.lvl-1;p.sp=LEVEL.points*(p.lvl-1);stats()}
 
 // ---- loot ----
 // a yoke for the back arms (yoke.js draws it). Its number is how much harder they hit when they hang from it
@@ -62,7 +62,8 @@ function mark(x,y,r,t,d,o={}){S.marks.push({x,y,r,t,t0:t,d,...o})}
 // by = the machine whose blow this is, if it can be parried
 // Rounds fly at chest height, so one can cross your chest or head while its shadow is a little behind your feet. It counts where you see it touch you
 const grazes=s=>{const p=S.p,g=parryOpen()?5:0,y=s.y-p.y;return abs(s.x-p.x)<s.r+3.5+g&&y>-11-g&&y<s.r+4+g};
-function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&parryOpen()&&facingIt(by.x,by.y)){parryBlow(by);return'p'}if(!soft&&p.inv_t>0||dbg.god||unveil())return;d*=D.guard*rr(.9,1.1);const raw=d,blocked=!soft&&p.gd>0&&facingIt(fx_,fy)&&block(d,fx_,fy,by,blast);if(blocked)d*=blocked;d=braced(d);p.hp-=d;if(d>0)p.tly=0;if(duel&&p.hp<1)p.hp=1;if(!soft){grudge(raw,d);if(p.camo)uncloak();if(isA('runner'))p.mom=(p.mom||0)*.5}
+function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&parryOpen()&&facingIt(by.x,by.y)){parryBlow(by);return'p'}if(!soft&&p.inv_t>0||dbg.god||unveil()){if(!soft&&by&&p.dash>0)cleanMiss(by);return}d*=D.guard*rr(.9,1.1);const raw=d,blocked=!soft&&p.gd>0&&facingIt(fx_,fy)&&block(d,fx_,fy,by,blast);if(blocked)d*=blocked;d=braced(d);p.hp-=d;if(d>0)p.tly=0;if(duel&&p.hp<1)p.hp=1;if(!soft){grudge(raw,d);if(p.camo)uncloak();if(isA('runner'))p.mom=(p.mom||0)*.5}
+ if(p.hp<=0&&p.back){takeBack();if(inFocus)focusing(false);if(p.hp>0)return}
  if(p.hp<=0&&rank('last')&&!(p.lst>0)){const r=rank('last');p.hp=round(D.hp*(.15+.05*r));p.lst=120-30*r;p.inv_t=1.4;fx.slow(.5);fx.ring(p.x,p.y,34,'#ff7a2e');fx.shake(8);snd('valve');toast("Dead Man's Switch. That one should have killed you",'boss')}
  const firm=D.uniq.belt&&p.sw>=0&&!soft||p.pw&&p.sw>POWER.poise&&p.sw<POWER.hit+.1||standsFirm(); // deep in a power attack nothing knocks you out of it
  if(blocked&&p.hp>0)return;
@@ -85,7 +86,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.lie>0||e.ally>0&&(o.from
  if(!f.boss&&!e.brink&&LIMBS(e)&&e.hp>0&&e.hp<e.mx*.35){e.brink=1;e.stun=max(e.stun,.6)} // nearly dead: it staggers and lies open
  if(o.stun&&!f.boss)e.stun=max(e.stun,o.stun/(e.el?2:1));
  if(e.st==='idle'&&!f.post)wake(e,o.quietly);if(e.mini&&e.stun>.5&&!e.brink)e.stun=.5;
- if(!o.quiet){fx.hit(e,d,c,sp?.tag);if(sp?.tag==='Head')snd('crack');e.hc=S.time;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],c?4:2);wound(e,d,o);if(e.dead)return d}
+ if(!o.quiet){if(!o.tick)fx.hit(e,d,c,sp?.tag);else{e.tkD=(e.tkD||0)+d;e.tkN=(e.tkN||0)+1;if(e.tkN>4||e.hp<=0||S.time>(e.tkT||0)+.5){fx.hit(e,e.tkD,0);e.tkD=e.tkN=0}e.tkT=S.time}if(sp?.tag==='Head')snd('crack');e.hc=S.time;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],c?4:2);wound(e,d,o);if(e.dead)return d}
  else if((e.acc=(e.acc||0)+d)>e.mx*.08||e.hp<=0){fx.num(e.x,e.y-14,round(e.acc),'#d8f4ff');e.acc=0}
  if(!o.env&&D.leech)S.p.hp=min(D.hp,S.p.hp+d*D.leech);
  if(D.uniq.again&&o.from===S.p&&!o.env&&!o.quiet&&!o.again&&(S.p.ech=(S.p.ech||0)+1)%4===0)answers.push({e,d:d0,t:.17,z:o.z});landed(e,d,o);if(f.piece){sectionHurt(e,d,o);return d}if(e.hp<=0&&!e.dead)kill(e,o);return d}
@@ -120,10 +121,10 @@ function target(R){let b=R,t=null;for(const e of S.E){if(!mean(e))continue;const
 function dropLand(){const p=S.p,r=p.sk.drop||1,a=p.face,R=38+3*r,x=p.x+cos(a)*8,y=p.y+sin(a)*8,d=D.dmg*D.skill*(p.pow||1);fx.crater(x,y,R*.6);fx.ring(x,y,R,'#fff');fx.ring(x,y,R*.6,'#d8d2bb');fx.dust(x,y,26);fx.shake(10);fx.stop(.11);fx.punch(.05);snd('boom');snd('slam');circleTiles(x,y,R,4,1);for(const e of S.E)if(mean(e)&&gapTo(e,{x,y})<R+FOES[e.k].r)hurtFoe(e,d*(2.3+.6*r),{from:p,sk:1,kb:190,stun:.9,heavy:1})}
 // pointing at a machine aims at the machine, pointing at a block aims at the block, anywhere else aims at chest height
 function aimAngle(p){const L=aimLock();if(L?.tx!==undefined&&hypot(L.tx-p.x,L.e.y-p.y)>5)return atan2(L.e.y-p.y,L.tx-p.x);if(L&&L.tx===undefined&&hypot(L.e.x-p.x,L.e.y-p.y)>5){const m=meetAt(L.e,p.x,p.y,frontGun()?.w.v);return atan2(m[1]-p.y,m[0]-p.x)}const x=aim.x+cam.x,y=aim.y+cam.y,z=solid(floor(x/T),floor(y/T))?0:AIMZ;return atan2(y+z-p.y,x-p.x)}
-function cast(k){const p=S.p,r=p.sk[k]||0,s=SKILLS[k];if(!r||p.over||locked()||rip||cut)return false;if(k==='camo'&&p.camo){uncloak();return true}if(k==='digin'&&p.dig>0){p.dig=0;digOut(p);return true}if((p.cd[k]||0)>0)return false;
- const no=CANT[k]?.();if(no){if(!(p.noT>mine)){p.noT=mine+.6;fx.num(p.x,p.y-46,no,'#d8a08a');snd('empty')}return false}if(p.pr<s.cost){say('low');snd('empty');fx.low();return false}
- p.pr-=s.cost;p.cd[k]=s.cd;p.casts=(p.casts||0)+1;if(p.camo&&!HUSH[k]){uncloak(1);p.amb=.5}if(p.dig>0&&(DO[k]||k==='drop')){p.dig=0;digOut(p)}const a=p.face,d=D.dmg*D.skill*(p.pow||1);
- if(CAST[k]){CAST[k](p,r,a,d);if(isA('mage')){p.bw=0;p.zt=max(p.zt||0,.34)}return true}
+function cast(k){const p=S.p,r=p.sk[k]||0,s=SKILLS[k];if(!r||p.over||locked()||rip||cut)return false;if(k==='camo'&&p.camo){uncloak();return true}if(k==='digin'&&p.dig>0){p.dig=0;digOut(p);return true}if(k==='slip'&&p.slip>0&&p.back){focusing(false);return true}if((p.cd[k]||0)>0)return false;
+ const no=CANT[k]?.();if(no){if(!(p.noT>mine)){p.noT=mine+.6;fx.num(p.x,p.y-46,no,'#d8a08a');snd('empty')}return false}if(p.pr<costOf(k)){say('low');snd('empty');fx.low();return false}
+ p.pr-=costOf(k);p.cd[k]=cdOf(k);p.casts=(p.casts||0)+1;if(p.camo&&!HUSH[k]){uncloak(1);p.amb=.5}if(p.dig>0&&(DO[k]||k==='drop')){p.dig=0;digOut(p)}const a=p.face,d=D.dmg*D.skill*(p.pow||1);
+ const go_=FORKS[k]?.[wayOf(k)]||CAST[k];if(go_){go_(p,r,a,d);if(isA('mage')){p.bw=0;p.zt=max(p.zt||0,.34)}return true}
  if(k==='lance'){const L=aimLock(),H=L?.e.hi&&gapTo(L.e,p)<165&&sees(p,L.e)?L:null;let left=2+r,len=0;const hit=new Set;if(H){hurtFoe(H.e,d*(2+.5*r),{from:p,sk:1,kb:150,steam:1,heavy:1,tear:1.5});const X=(H.tx??H.e.x)-p.x,Y=H.e.y-H.z-p.y+GUNZ;fx.spike(p.x,p.y,atan2(Y,X),hypot(X,Y)+12)}else while(len<150){const x=p.x+cos(a)*len,y=p.y+sin(a)*len,i=floor(x/T),j=floor(y/T);if(solid(i,j)&&!hit.has(j*W+i)){hit.add(j*W+i);const m=hurtTile(i,j,5,1);left--;if(solid(i,j)||left<0||m===HULL)break}len+=4}
   if(!H)for(const e of S.E){const dx=e.x-p.x,dy=e.y-p.y,al=dx*cos(a)+dy*sin(a),ac=abs(dy*cos(a)-dx*sin(a));if(mean(e)&&al>0&&al<len+8&&ac<FOES[e.k].r+7)hurtFoe(e,d*(2+.5*r),{from:p,sk:1,kb:150,steam:1,heavy:1,tear:1.5})}
   if(!H)fx.spike(p.x,p.y,a,len);fx.shake(6);fx.kick(a+PI,6);fx.stop(.05);fx.punch(.025);fx.muzzle(p.x+cos(a)*16,p.y-GUNZ+sin(a)*16,a,1);snd('lance');snd('slam');p.vx-=cos(a)*170;p.vy-=sin(a)*170;p.ct=p.cT=.3;p.ck=''}
@@ -167,7 +168,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
   if(p.sw>hitAt(p)-.26&&p.sw<.8&&D.w.kind!=='gun'||p.dash>0||doing&&!doing.free);else if(show)p.face=atan2(show.y-24-p.y,show.x-p.x);else if(aim.on)p.face=aimAngle(p);else{const t=busy||want.cast?target(want.cast?150:aimR):null;if(t)p.face=atan2(t.y-p.y,t.x-p.x);else if(m>.2)p.face=atan2(my,mx)}
   p.dw-=dt;p.inv_t-=dt;p.fx=(p.fx||0)-dt;p.ov=max(0,(p.ov||0)-dt);for(const k in p.cd)p.cd[k]-=dt;
   p.pow=(p.ov?1.25+.05*(p.sk.over||0):1)*zest();
-  p.pr=min(D.pr,p.pr+D.regen*dt);p.sr=(p.sr||0)-dt;if(p.sr<=0&&p.sw<0&&!(p.run>0))p.sta=min(D.sta,(p.sta??D.sta)+D.srg*(p.ov?1.5:1)*(p.gd>0?GUARD.regen:1)*dt);p.lnd=max(0,(p.lnd||0)-dt);p.gh=max(0,(p.gh||0)-dt);p.lst=max(0,(p.lst||0)-dt);focusStep(dt);classStep(dt,m);
+  p.pr=min(D.pr,p.pr+D.regen*flow()*dt);p.sr=(p.sr||0)-dt;if(p.sr<=0&&p.sw<0&&!(p.run>0))p.sta=min(D.sta,(p.sta??D.sta)+D.srg*(p.ov?1.5:1)*(p.gd>0?GUARD.regen:1)*dt);p.lnd=max(0,(p.lnd||0)-dt);p.gh=max(0,(p.gh||0)-dt);p.lst=max(0,(p.lst||0)-dt);focusStep(dt);classStep(dt,m);
   if(p.kt>0){const t0=p.kt;p.kt-=dt;const at_=u=>t0>PACE.kit*(1-u)&&p.kt<=PACE.kit*(1-u);if(at_(DOSE_IN)){p.kits--;p.hp=min(D.hp,p.hp+D.hp*.45);doseIn()}if(at_(DOSE_OUT))doseOut()}
   p.ct=max(0,(p.ct||0)-dt);p.cbt=(p.cbt||0)-dt;
   if(p.jump>0){p.jump-=dt;move(p,cos(p.face)*120*dt,sin(p.face)*120*dt,4.5);if(p.jump<=0){p.jump=0;p.lnd=LAND;dropLand()}mx=my=0}
@@ -175,7 +176,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
   // A press that comes while the rig is busy waits for it. The last thing you asked for wins
   const midSwing=p.sw>=0&&D.w.kind!=='gun'&&p.sw>=hitAt(p)-.3&&p.sw<=.78,busy_=midSwing||!!rip||p.par>0||p.dw>0||locked();
   if(want.dash===1){want.dash=1.3;want.par=want.kit=0}else if(want.par===1)want.dash=0;want.dash=max(0,(want.dash||0)-dt*(busy_?.33:1));if(want.dash&&want.dash<1)want.dash=0;
-  if(want.dash&&!busy_&&fresh()){spend(PACE.roll.cost*D.roll);p.kt=0;p.pf=0;p.gd=0;p.lnd=0;p.sw=-1;p.inv_t=max(p.inv_t,PACE.roll.safe);p.dash=PACE.roll.t;p.dw=isA('runner')?PACE.roll.t+.03:PACE.roll.wait;p.dashN=(p.dashN||0)+1;if(isA('runner'))p.mom=min(1,(p.mom||0)+RULES.mom.dash);if(p.dig>0){p.dig=0;digOut(p)}p.da=m>.2?atan2(my,mx):p.face;snd('dash');fx.dust(p.x,p.y,7);if(D.uniq.whiteout)cloud(p.x,p.y,26,2.2,D.dmg*D.skill*1.1,0);want.dash=0}
+  if(want.dash&&!busy_&&fresh()){spend(PACE.roll.cost*D.roll);p.kt=0;p.pf=0;p.gd=0;p.lnd=0;p.sw=-1;p.inv_t=max(p.inv_t,PACE.roll.safe);p.dash=PACE.roll.t;p.dw=isA('runner')?PACE.roll.t+.03:PACE.roll.wait;p.dashN=(p.dashN||0)+1;if(isA('runner'))shiftUp(RULES.mom.dash);if(p.dig>0){p.dig=0;digOut(p)}p.da=m>.2?atan2(my,mx):p.face;snd('dash');fx.dust(p.x,p.y,7);if(D.uniq.whiteout)cloud(p.x,p.y,26,2.2,D.dmg*D.skill*1.1,0);want.dash=0}
   p.par=max(0,(p.par||0)-dt*(p.par>PARRY.t-D.par?rateNow():1)); // in focus blows take longer to arrive, so a raised guard waits longer for them
   p.pg=max(0,(p.pg||0)-dt);p.pf=max(0,(p.pf||0)-dt);want.par=max(0,(want.par===1?.42:want.par||0)-dt*(midSwing?.6:1));if(want.par&&parry())want.par=0;
   guardStep(m);sprintStep(m,dt);
@@ -187,7 +188,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
   if(rip)ripStep(dt);
   else if(!doing)for(const A of D.arms)armStep(A,!calling()&&(pressed(A)||(A===D.lead?want.hit>0:A.i===0&&want.shot>0)),dt);
   if(S.p!==p)return;want.hit=max(0,(want.hit||0)-dt);want.shot=max(0,(want.shot||0)-dt); // a click mid-swing is remembered briefly
-  const u=p.sw>=0&&D.w.kind!=='gun'?whenOf(p.sw,hitAt(p)):-1,s=D.spd*(p.ov?1.2:1)*(p.run>0?SPRINT.spd:1)*(p.gd>0||p.lnd>0?GUARD.slow:1)*min(p.sw>=0?u>.2&&u<1.75?D.w.slow*.3:D.w.slow:1,p.ar?.[1]?.sw>=0&&D.arms[1]?.i===1?D.arms[1].w.slow:1)*(p.kt>0||p.par>0?.3:p.fx>0?.35:1)*legsK();let vx=mx*s,vy=my*s;
+  const u=p.sw>=0&&D.w.kind!=='gun'?whenOf(p.sw,hitAt(p)):-1,s=D.spd*(p.ov?1.2:1)*(p.run>0?SPRINT.spd:1)*(p.gd>0||p.lnd>0?GUARD.slow:1)*max(p.gr>0&&isA('runner')?RULES.mom.foot:0,min(p.sw>=0?u>.2&&u<1.75?D.w.slow*.3:D.w.slow:1,p.ar?.[1]?.sw>=0&&D.arms[1]?.i===1?D.arms[1].w.slow:1))*(p.kt>0||p.par>0?.3:p.fx>0?.35:1)*legsK();let vx=mx*s,vy=my*s;
   const glide_=1-Math.exp(-dt*(m>.2?SLIDE.go:SLIDE.stop));p.ux=(p.ux||0)+(vx-(p.ux||0))*glide_;p.uy=(p.uy||0)+(vy-(p.uy||0))*glide_;vx=p.ux;vy=p.uy;
   if(p.dash>0){p.dash-=dt;const v=PACE.roll.v*D.far*(.55+.9*p.dash/PACE.roll.t);vx=cos(p.da)*v;vy=sin(p.da)*v;p.ux=vx*.6;p.uy=vy*.6;fx.ghost(p)}
   // slide round block corners instead of snagging on them

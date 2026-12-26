@@ -82,6 +82,7 @@ flesh(){noise(520,.09,.2);tone(150*f,48,.07,.09,'sine')},tear(){noise(900,.28,.3
  cloak(){scrape(5600,240,.42,.08,1.5);for(let k=0;k<5;k++)tone(900-k*150,760-k*150,.06,.028,'sine',n+k*.06);tone(74,38,.4,.12,'sine')},uncloak(){scrape(280,6200,.17,.09,1.5,bus,n,.8);tone(180,1040,.13,.035,'sine');noise(5200,.02,.14,'highpass',n+.15)},
  call(){crackle('call',.6,mixer(1,.07))},setoff(){crackle('set',.68,mixer(1,.12))},
  strike(){const b=m===2;if(b)duck(.45,.7);crackle(b?'fall':'sky',b?.68:.54,mixer(1,b?.3:.09));if(b)noise(480,.7,.14)},
+ zip(){crackle('bolt',.3,mixer(1,.03),n,1.55)},gather(){crackle('call',.34,mixer(1,.05),n,.8)},shift(){const k=m||1;tone(150*k,260*k,.05,.05,'sawtooth',n);tone(90*k,120*k,.09,.05,'sine',n+.045);noise(2600+700*k,.02,.08,'bandpass',n+.04)},
  bolt(){const b=m===2;crackle(b?'big':'bolt',b?.78:.66,mixer(1,b?.08:.05))},
  rewire(){const o=mixer(1,.2);SFX(f,n,m).zap();spit(.42,.07,o,n+.08,1.2);tone(90,360,.5,.05,'sawtooth',n+.06)},
  magnet(){tone(44,98,1.3,.2,'triangle');scrape(120,1100,1.3,.1,5,bus,n,.85);tone(88,196,1.2,.03,'sawtooth')},snap(){const o=mixer(1,.4);tone(320,26,.42,.42,'sine');crunch(3200,.12,.1,o);noise(7000,.03,.24,'highpass');for(let k=0;k<5;k++)steel(rr(300,900),rr(.06,.16),.018,o,n+random()*.12)},

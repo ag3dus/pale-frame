@@ -77,7 +77,23 @@ You pick a class when you start a new game, and you can change it for free at an
 | Juggernaut | Tank | Payback: what you block goes into your next hit | Drop Hammer, Bull Rush, Haul, Dig In |
 | Conductor | Tech mage | Charge: holding right click throws lightning at no cost. Every bolt leaves a charge, and the third one in a machine sets them all off. A hit with your hands or a weapon does it early and returns energy. With a weapon in one hand, all of it comes out of the free one | Arc on right click, Thunderhead, Discharge, Magnet, Rewire |
 | Ghost | Stealth | Blindside: more damage from behind or unseen, and on any part of a giant it is not using | Active Camo, Stand-in, Behind You, Chaff |
-| Runner | Speedster | Momentum: the longer you keep moving, the faster and harder you hit | Skip, Pinball, Burn Line, Overclock |
+| Runner | Speedster | Momentum: moving and hitting climb three gears. In the first, swinging no longer slows you down; in the second, your dodge cuts; in the third, every hit lands twice. Speed also recharges your energy. Dodging a blow at the last moment jumps a gear and leaves that machine open | Skip, Pinball, Burn Line, Overclock |
+
+### Two ways for a skill
+
+From rank 2 on, a skill goes one of two ways, and each way changes what it does. You pick on the skills page and can switch at any depot. So far the Conductor and the Runner have them.
+
+| Skill | One way | The other |
+| --- | --- | --- |
+| Arc | Rapid Arcs: a stream that speeds up while you hold it | Power Arcs: hold to gather, let go to put it through everything in line |
+| Thunderhead | Storm Front: hunts by itself for twice as long | One Strike: all of it at once on one spot |
+| Discharge | Cage: stops rounds and weakens blows | Blowout: all of it at once, sets off every charge |
+| Magnet | Press: holds and crushes | Flipped Poles: pulls in, then flings them at the walls |
+| Rewire | Whole Crew: everything close by, for half as long | Keeper: one machine that stays yours |
+| Skip | Skipping Stone: a hit makes the next one free and harder | Left Behind: the same cut lands again half a second later |
+| Pinball | Loose Ball: twice the hits, lighter | Last Stop: ends in one heavy blow |
+| Burn Line | Closed Circuit: draw a ring to strike what is inside | Live Wake: the line bites at what comes near |
+| Overclock | Redline: third gear throughout, kills add time | Take It Back: returns you to where and how you were |
 
 ## Combos
 
@@ -246,7 +262,8 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `maim.js` | What a boss does once its arms and legs are off |
 | `giant.js`, `choir.js`, `row.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `town.js`, `folk.js`, `lore.js` | The Landing, the people on it with their quests, and every word they say |
-| `class.js` | The six classes: their rules, their skills, and the class page |
+| `class.js` | The six classes: their rules and their skills |
+| `ways.js` | The two ways each skill can go, and the Runner's three gears |
 | `rivals.js` | The five machines that match the classes |
 | `focus.js` | Focus mode and the two clocks it needs |
 | `fight.js`, `clash.js` | Parrying, attack warnings, weak spots, impact frames |

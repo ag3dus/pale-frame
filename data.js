@@ -186,7 +186,7 @@ const SKILLS={
  decoy:{cls:'ghost',name:'Stand-in',lvl:2,cost:22,cd:10,text:r=>`Leave a copy of yourself standing there. Machines go for it for 6 seconds or ${3+r} hits. When it goes, it takes their eyes with it.`},
  behind:{cls:'ghost',name:'Behind You',lvl:3,cost:24,cd:6,text:r=>`Be behind it. Then ${round((2.4+.5*r)*100)}% damage in its back.`},
  chaff:{cls:'ghost',name:'Chaff',lvl:5,cost:24,cd:12,text:r=>`Throw a can that fills the air with foil for ${5+r} seconds. Machines inside it are blind and can't shoot.`},
- skip:{cls:'runner',name:'Skip',lvl:1,cost:11,cd:.3,text:r=>`A blink of a dash, through machines and rounds. Cuts everything it passes for ${round((1+.25*r)*100)}% damage.`},
+ skip:{cls:'runner',name:'Skip',lvl:1,cost:11,cd:.3,text:r=>`A blink of a dash, through machines and rounds. Cuts everything it passes for ${round((1+.25*r)*100)}%.`},
  pinball:{cls:'runner',name:'Pinball',lvl:2,cost:30,cd:8,text:r=>`Go from machine to machine, ${3+r} hits of ${round((1.5+.25*r)*100)}% damage. Nothing can touch you until it's over.`},
  trail:{cls:'runner',name:'Burn Line',lvl:3,cost:20,cd:9,text:r=>`For ${(4+.5*r).toFixed(1)} seconds you leave a live line on the floor behind you. ${round((.9+.25*r)*100)}% damage a second to whatever stands on it.`},
  slip:{cls:'runner',name:'Overclock',lvl:5,cost:32,cd:16,text:r=>`${(3.5+.5*r).toFixed(1)} seconds of focus that costs no stamina. Everything crawls except you.`}};
@@ -215,12 +215,15 @@ const CLASSES={
   rule:['Blindside','Hit something in the back, or before it has seen you, for 60% more. A giant has no back: hit whatever it is not using.'],
   start:[['weapon','weapon','knife'],['weapon2','weapon','needle'],['head','head','shade'],['body','body','shade'],['legs','leg','shade']]},
  runner:{name:'Runner',role:'Speedster',c:'#d9785a',skills:['skip','pinball','trail','slip'],perks:['feet','wind','driveby'],m:{hp:.88,spd:1.15,roll:.5},
-  play:'Never stand still.',up:'15% faster, dodges cost half and have no wait between them',down:'12% less health',
-  rule:['Momentum','Keep moving and it builds, faster at a sprint. Full, you are 35% faster and hit 40% harder. Stand still and it drains.'],
+  play:'Never stand still. Speed is your armor, your battery and your weapon.',up:'15% faster, dodges cost half and have no wait between them',down:'12% less health',
+  rule:['Momentum','Moving and hitting take you up three gears, standing still drops you out of them. First: swinging no longer slows you down. Second: your dodge cuts. Third: every hit lands twice. Dodge a blow at the last moment and you jump a gear, and that machine lies open.'],
   start:[['weapon','weapon','blade'],['weapon2','weapon','smg'],['head','head','hare'],['body','body','hare'],['legs','leg','hare']]}};
 // How the class rules work out. hot: where the bright mark sits on the reload bar, how wide it is, what it is worth. fury: what a point gives, how long it holds. pay: share of a hit you keep, what it is worth going back, the most you can hold (of your health)
 // bolt: a Conductor's right button. Three to a string: one from each hand, then a fat one from both, or all three from the free hand when the other holds something. every = seconds to the next, wind = the hand going back first, dmg + up for each point in Arc, jump = how many more it reaches, fall = what is left after a jump, gain = energy back, slow = how you walk meanwhile
-const RULES={bolt:{every:[.42,.42,.68],wind:[.07,.07,.24],dmg:[.5,.5,1.1],up:[.1,.1,.2],range:150,cone:.6,jump:[1,1,2],reach:72,fall:.8,gain:[1.5,1.5,3],slow:.6},hot:{at:.5,w:.17,dmg:1.35},fury:{max:10,rate:.03,dmg:.02,hold:2.6,heal:.04},pay:{take:.5,give:1.7,cap:.5,r:44},
+const RULES={bolt:{every:[.42,.42,.68],wind:[.07,.07,.24],dmg:[.5,.5,1.1],up:[.1,.1,.2],range:150,cone:.6,jump:[1,1,2],reach:72,fall:.8,gain:[1.5,1.5,3],slow:.6},
+ // the two ways of Arc. rapid: seconds between bolts at the start and once it runs, up_ = seconds until it does, charge = every nth one leaves a charge. power: t = seconds to fill, dmg = with nothing in it and with all of it, least = the least a click gathers, rest = the wait after a full one
+ rapid:{every:[.24,.11],up_:1.3,range:135,dmg:.2,up:.045,charge:3,gain:.5,slow:.72},power:{t:1.05,dmg:[.45,3],up:.6,range:200,least:.16,rest:.5,slow:.42},
+ hot:{at:.5,w:.17,dmg:1.35},fury:{max:10,rate:.03,dmg:.02,hold:2.6,heal:.04},pay:{take:.5,give:1.7,cap:.5,r:44},
  // charge: what a Conductor leaves in a machine. t = how long it stays, dmg = for each one in there, max = this many go off by themselves, fuse seconds later. r, to = how far it jumps and to how many. gain = energy back for a hit by hand, gap = at most this often
  charge:{t:6,dmg:.6,r:78,to:2,gain:4,gap:.3,max:3,fuse:.13},
  // flash: both buttons, a Conductor's power attack. wait = how long both have to be down (a quick left click while you hold the right one is still a punch), hit = when it comes down, t = the whole move, r = how wide
@@ -228,7 +231,9 @@ const RULES={bolt:{every:[.42,.42,.68],wind:[.07,.07,.24],dmg:[.5,.5,1.1],up:[.1
  // storm: strikes over so many seconds, r = round what spot, v = how fast it drifts after your aim. field: every so often it lashes the n nearest, shot = at most one round out of the air every so many seconds
  storm:{t:2.6,n:6,r:26,v:58,hit:13,dmg:.8,up:.12,range:160},field:{t:4,tup:.4,r:44,rup:3,every:.45,n:3,dmg:.9,up:.3,shot:.1},
  wire:{n:[1,1,2,2,3],near:90,t:8,tup:2,blast:2,up:.5,r:48},
- blind:1.6,mom:{up:2.6,down:1.1,dash:.15,spd:.35,dmg:.4},dig:{soak:.6,give:1.8,r:66},turned:1.9};
+ blind:1.6,
+ // mom: seconds of moving until it is full, of standing until it is gone, what a dodge, a hit and a clean miss add. at = where the three gears begin, foot = how fast you still walk in a swing, drive = what a dodge cuts for, echo = what the second hit is worth
+ mom:{up:3.2,down:1.3,dash:.1,hit:.035,miss:.34,at:[.3,.62,.92],spd:.35,dmg:.2,foot:.9,drive:.8,echo:.5},dig:{soak:.6,give:1.8,r:66},turned:1.9};
 // ---- levels. Every level gives you a bit of the first six stats by itself (own), points to put into stats where you like, and one point for a skill or an upgrade ----
 // pt = what one stat point adds. The first `soft` points in a stat count in full, the ones after that count half
 const LEVEL={points:2,soft:15};
@@ -271,7 +276,7 @@ const UPRANK=3,UPGRADES={
  clean:{cls:'ghost',name:'Clean Getaway',lvl:4,text:r=>`Scrap something with a blindside hit and you get ${8*r} energy back`},
  feet:{cls:'runner',name:'Light Feet',lvl:1,text:r=>`Momentum drains ${25*r}% slower`},
  wind:{cls:'runner',name:'Tailwind',lvl:2,text:r=>`Full momentum makes you ${5*r}% faster still`},
- driveby:{cls:'runner',name:'Drive-by',lvl:4,text:r=>`Dodging through a machine cuts it for ${50*r}% damage`}};
+ driveby:{cls:'runner',name:'Drive-by',lvl:4,text:r=>`Your dodge cuts for ${50*r}% more in second gear and up`}};
 // The pace of a fight. tempo = speed of enemy wind-ups and recoveries, crowd = share of machines per room, roll = one dodge, sta = your stamina.
 const LAST_STAGE=3; // after this one it starts over, a shift later
 const PACE={tempo:.68,foe:.85,hero:70,crowd:.7,attackers:2,roll:{t:.3,v:195,safe:.24,cost:26,wait:.62},sta:{max:100,regen:42,rest:.55},punish:1.35,kit:.95,xp:.5};
