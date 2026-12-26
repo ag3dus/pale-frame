@@ -59,6 +59,10 @@ function hangStep(e,dt){if(e.up===undefined){e.up=HANG;e.hh=e.hp}
  else if(e.st==='idle')e.up=HANG;if(!(e.up>0))e.hh=e.hp;
  e.hi=e.up>20?1:0;e.z=e.up+10;e.box=e.hi?[12,-e.up-26,-e.up+4]:undefined}
 
+// The picture of it holds only the first stretch of what it hangs from. The rest goes on up, past the edge of the screen, and trails a little behind when it moves
+function ropesUp(e,R,x,y){const O=R.im?.out.ends;if(!O||e.fall>0||e.st==='dead')return;const E=O.map(q=>[q[0]-R.im.ox,max(1,q[1])-R.im.oy-SOLE]),top=cam.y-6,q=min(1,cutDt*5);R.tx=(R.tx||0)+(((R.px===undefined?0:(e.x-R.px)/max(cutDt,.004))-(R.tx||0))*q);R.px=e.x;const lag=still?0:clamp(R.tx,-60,60)*.32,Y1=y+max(...E.map(p=>p[1]))+3;
+ for(let yb=Y1;yb>top;yb-=140)lit(x,yb,()=>{E.forEach(([a,b],i)=>{const C=i&1?CORD:PULP;for(let v=round(min(yb,y+b+3)),v1=max(floor(top),round(yb-140));v>v1;v--){const h=max(0,y+b-v),X=round(x+a+a*h*.0035-lag*(h/130)**2+sin(clock*1.1+i*1.7+h*.02)*min(1,h/90));box(LINE,X-1,v,3,1);box(C[(v+i*3)%11<1?1:0],X,v,1,1)}})},0,62,146,{ly:e.y},4)}
+
 // ---- when it lands, for the star, and where, for the floor ----
 function maulDue(e,d){const M=moveOf(e),q=paceF(e);if(e.st!=='maul')return null;let m=1e9;M.hits.forEach((h,i)=>{const t=h.t??M.hit;if(e.mw<t+(h.live||0)&&!(e.mh>>i&1)&&hitLimb(e,h))m=min(m,max(0,(M.run?max(t,M.run[0]+max(0,d-h.r*sizeF(e)-4)/M.run[2]):t)-e.mw)/q)});return m>9?null:m}
 function maulZone(e,x,y){const M=moveOf(e),k=sizeF(e),u=clamp(e.mw/M.hit,0,1),c=noGuard(e)?'#d8452e':'#d9c08a',go=M.run,A=.16+.4*u*u;if(!M.hits.length||e.mw>max(...M.hits.map(h=>h.t??M.hit))+.02)return;

@@ -372,6 +372,6 @@ let picking=false; // is the class page open
 const facePics={};
 // your rig in the starting parts of a class, drawn by the game itself
 function classPic(c,id){if(!facePics[id]){const p=S.p,keep={eq:p.eq,cls:p.cls,fist:p.fist,inv:p.inv,look:p.look},H=p.hp,Q=p.pr,n=S.id,d=rigDir,z=mk(74,80);p.eq={weapon:null,weapon2:null,legs:null,plating:null,boiler:null,module:null};p.cls=id;p.fist=0;p.look=null;for(const[k,it]of outfit(id,1))p.eq[k]=it;rigDir=0;try{stats();rigPic(z)}finally{Object.assign(p,keep);S.id=n;rigDir=d;stats();p.hp=H;p.pr=Q}facePics[id]=z}
- c.width=58;c.height=62;c.getContext('2d').drawImage(facePics[id],-8,-15)}
+ showPic(c,facePics[id],8,15,58,62)}
 // a point into a skill. A borrowed one pushes out the one that was in the slot
 function learn(k){const p=S.p;if(p.cls&&SKILLS[k].cls!==p.cls&&p.sk5!==k){if(p.sk5){p.pts+=p.sk[p.sk5]||0;delete p.sk[p.sk5];if(p.way)delete p.way[p.sk5]}p.sk5=k;five=''}p.sk[k]=(p.sk[k]||0)+1}

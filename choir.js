@@ -271,9 +271,9 @@ layers(G){const L=[],P=this.look(G),X=P.x+P.lean,Y=P.y,h=P.h,E={};for(const e of
  // Lighting a piece is what costs. So each one is kept on a shelf and lit again only when it has changed by most of a pixel (v = what its shape hangs on, in pixels), or every few frames for the lamps around it
  const mark=[G.on,G.hn,G.ph,G.lamps|0,G.hulk?1:0,G.st==='enter'?1:0].join(),blow=[P.blow*6];let nth=0;if(!bare)shelfN++;
  // one piece: x, y = where it stands, R wide to each side, U up, D_ down
- const piece=(e,x,y,R,U,D_,draw,veil_,v=[0])=>{const j=!still&&e?.fl>0?floor(clock*40)&1?1:-1:0;x=round(x);y=round(y);const a0=g.globalAlpha,me=S.p;if(veil_&&!me.over&&doing?.k!=='held'&&me.y<veil_&&abs(me.x-x)<R+4&&me.y>y-U+8&&me.y-40<y+D_)g.globalAlpha=.45;const n=nth++,k=mark+(e?.crk||0),K=shelf[n]||(shelf[n]={c:onChip(228,188),k:'',v:[]});R=min(114,ceil(R));U=min(149,ceil(U));D_=min(39,ceil(D_));
-  if(!bare&&!(e?.fl>0)&&K.k===k&&(shelfN+n)%(G.hulk?8:4)&&v.length===K.v.length&&!v.some((q,i)=>abs(q-K.v[i])>.7)){g.drawImage(K.c,x-114,y-149);towerPut(K.c,0,0,228,188,x-114,y-149)}
-  else{lit(x+j,y,()=>{if(j)g.translate(j,0);draw()},0,R,U,{ly:max(y,Y+30)},D_);if(!bare){const q=K.c.getContext('2d');q.clearRect(0,0,228,188);q.drawImage(lay,LX-R,LY-U,R*2,U+D_,114-R,149-U,R*2,U+D_);K.k=e?.fl>0?'':k;K.v=v}}
+ const piece=(e,x,y,R,U,D_,draw,veil_,v=[0])=>{const j=!still&&e?.fl>0?floor(clock*40)&1?1:-1:0;x=round(x);y=round(y);const a0=g.globalAlpha,me=S.p;if(veil_&&!me.over&&doing?.k!=='held'&&me.y<veil_&&abs(me.x-x)<R+4&&me.y>y-U+8&&me.y-40<y+D_)g.globalAlpha=.45;const n=nth++,k=mark+(e?.crk||0)+(fine?'f':''),K=shelf[n]||(shelf[n]={c:onChip(228,188),k:'',v:[]});R=min(114,ceil(R));U=min(149,ceil(U));D_=min(39,ceil(D_));
+  if(!bare&&!(e?.fl>0)&&K.k===k&&(shelfN+n)%(G.hulk?8:4)&&v.length===K.v.length&&!v.some((q,i)=>abs(q-K.v[i])>.7)){g.drawImage(K.c,x-114,y-149);towerPut(K.c,0,0,228,188,x-114,y-149);plateShow(K,x-114,y-149)}
+  else{lit(x+j,y,()=>{if(j)g.translate(j,0);draw()},0,R,U,{ly:max(y,Y+30)},D_);if(!bare){const q=K.c.getContext('2d');q.clearRect(0,0,228,188);q.drawImage(lay,LX-R,LY-U,R*2,U+D_,114-R,149-U,R*2,U+D_);plateKeep(K,114,149,228,188);K.k=e?.fl>0?'':k;K.v=v}}
   if(e?.fl>0&&!bare){g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.35;g.drawImage(lay,x+j-LX,y-LY);g.restore()}g.globalAlpha=a0},from=(x,y,f)=>()=>{g.translate(round(x),round(y));f()};
  const under=f=>within(lipPath(),f),d=G.ph||0,B=[X,Y-h];
  L.push([Y-9,()=>under(()=>piece(null,X-P.pl,Y-h-92,100,120,24,from(X-P.pl,Y-h,()=>choirPipes(P.blow)),0,blow))]);

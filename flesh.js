@@ -191,7 +191,7 @@ Object.assign(KINDS,{
   const H=[x+9.4,y+.6,z-5*fl-(ex?-3:0)];if(!lost.includes('H'))put(at([H[0],0,0])[2]+1.4,()=>face(H,K.o.hd));out.H=at(H);
   put(at([x+3,y+9,0])[2]+(K.c>0?1.6:-1.6),()=>{const P=[x+2,y+8,z-1],F=[x+4+lk,y+12,ex?1:z-13+a*.5];bar(P,F,2.6,2,K.J,{clean:1});bar(near3(P,F,.12),near3(P,F,.5),3.8,3.2,HUSK);bar(near3(P,F,.56),near3(P,F,.9),3.2,3,HUSK)});
   put(at([x-3,y-9,0])[2]+(K.c<0?1.6:-1.6),()=>{const P=[x-3,y-7,z-4],F=[x-5+lk,y-10,ex?1:z-17-a*.5];bar(P,F,3.2,2.4,K.J,{clean:1});bar(near3(P,F,.1),near3(P,F,.46),4.6,3.8,HUSK);bar(near3(P,F,.52),near3(P,F,.92),3.8,4.2,HUSK)});
-  cast([x-6,y,z],[x+6,y,z],18);out.tip=at([x,y,0])}});
+  cast([x-6,y,z],[x+6,y,z],18);out.tip=at([x,y,0]);if(!ex)out.ends=[[-12,-9],[13,-7],[-9,11],[11,10]].map(([X,Y])=>at([x+X*.95,y+Y*.8,b.room[1]-24]))}});
 
 // ===== what they are made of, what they do, and when it hurts =====
 // moves: wind = seconds it draws back, hit = the moment it lands, end = when it is itself again. r = how far, a = half the slice of floor in front, o = turned by this much, k = times its damage
