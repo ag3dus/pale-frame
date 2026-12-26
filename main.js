@@ -5,7 +5,7 @@ const frozen=()=>JSON.stringify(S,(k,v)=>k==='blow'||k==='dev'?undefined:v);
 function save(){if(!S)return;try{localStorage.setItem(SAVE,frozen())}catch(e){console.warn('could not save',e)}}
 function load(d){if(!d||d.v!==1||!d.t||d.t.length!==W*H)return false;S=d;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);if(S.zone===TOWN){const{x,y}=S.p;buildTown();S.p.x=x;S.p.y=y;penIn=false}if(S.p.over){S.p.over=0;stats();respawn()}rip=cut=null;classOff();if(S.p.cls==='mage'&&!S.p.sk.storm){S.p.sk.storm=1;S.gift4='New: your lightning is on the right button now. Key 1 calls a storm'}if(!S.yoke)giveYoke();if(!S.guise){S.guise=1;S.gift6='New on the Landing: Ansel changes how you look, every shape and every color'}unsteam();emptyBuilt();if(!S.p.up)newLevels();stats();if(!S.bio)refit();if(!S.sword)handSword();if(!S.story)S.gift3='New: people live down here. Any depot takes you to the Landing';return true}
 // saves from before stat points: skills stay as they are, every other point comes back to spend again
-function newLevels(){const p=S.p,n=LEVEL.points*(p.lvl-1);p.st={};p.up={};p.pa=null;p.sp=n;p.pts=max(0,p.lvl-Object.values(p.sk).reduce((a,b)=>a+b,0));if(n)S.gift2=`Levels give stat points now. You have ${n} saved up${TOUCH?'':'. Press K'}`}
+function newLevels(){const p=S.p,n=LEVEL.points*(p.lvl-1);p.st={};p.up={};p.pa=null;p.sp=n;p.pts=max(0,p.lvl-Object.values(p.sk).reduce((a,b)=>a+b,0));if(n)S.gift2=`Levels give stat points now. You have ${n} saved up${TOUCH&&!gpOn?'':'. Press '+btnOf('pts')}`}
 // the steam theme is gone: rename gear in older saves
 const RENAMED=[['Accumulator','Cell Pack'],['Twin Flask','Twin Cell'],['Deep Flask','Deep Cell'],['Lagged Plate','Layered Plate'],['Piston Spear','Ram Spear'],['Whiteout Valve','Arc Trail'],['Long Blade','Long Sword'],["Foreman's Fist","Foreman's Maul"]];
 function unsteam(){for(const it of[...S.p.inv,...Object.values(S.p.eq),...(S.shop||[]),...S.items.map(i=>i.it)]){if(!it)continue;for(const[a,b]of RENAMED)it.name=it.name.replace(a,b);if(it.uniq)it.text=Object.values(UNIQ).find(u=>u.uniq===it.uniq)?.text||it.text}}
@@ -28,7 +28,7 @@ $('new').onclick=()=>{if((S||stored())&&$('new').textContent==='New game'){$('ne
 const KEYS={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'},PK={KeyI:'gear',Tab:'gear',KeyB:'moves',KeyK:'skills',KeyM:'map',Escape:'menu'};
 // Every key that is down right now, by where it sits on the keyboard. What you are doing is worked out from the whole set each time it changes, so letting go of one key never cancels another,
 // and a direction you are still holding when a menu or a talk ends counts again at once. A star marks a thumb on the glass
-const heldK=new Set,isDown=(...c)=>c.some(k=>heldK.has(k))?1:0,RUNK=['Space','ShiftLeft','ShiftRight','*run'],GUARDK=['KeyC','KeyV','*par'];
+const heldK=new Set,isDown=(...c)=>c.some(k=>heldK.has(k))?1:0,RUNK=['Space','ShiftLeft','ShiftRight','*run','*prun'],GUARDK=['KeyC','KeyV','*par','*ppar'];
 function keysNow(){for(const k of'udlr')key[k]=0;if(!paused)for(const c in KEYS)if(heldK.has(c))key[KEYS[c]]=1;key.run=paused?0:isDown(...RUNK);key.par=paused?0:isDown(...GUARDK)}
 // the window lost the keyboard: whatever is let go of now, nobody will tell the game
 function dropKeys(){for(const k of heldK)if(k[0]!=='*')heldK.delete(k);keysNow()}
@@ -46,7 +46,7 @@ addEventListener('keydown',e=>{const c=e.code;if($('title').classList.contains('
  else if(c==='KeyJ'){aim.on=0;if(!e.repeat)press('l',1,'key')}else if(c==='Space')want.dash=1;else if(c==='KeyQ')want.kit=1;else if(c==='KeyE')want.use=1;else if(c==='KeyC'||c==='KeyV')want.par=1;else if(c==='ShiftLeft'||c==='ShiftRight');else if(c==='KeyF')want.cut=1;else if(c==='KeyR')want.load=1;else if(c==='KeyX')drawFists();else if(c==='KeyZ')want.foc=1;else if(c==='KeyL'){aim.on=0;if(!e.repeat)press('r',1,'key')}
  else if(/^Digit[1-5]$/.test(c))useSlot(c[5]-1);else return;e.preventDefault()});
 addEventListener('keyup',e=>{heldK.delete(e.code);shifted(e);if(e.key==='Meta')dropKeys();keysNow();if(e.code==='KeyJ')press('l',0,'key');if(e.code==='KeyL')press('r',0,'key')}); // a Mac says nothing about keys that come up while Command is down
-const point=e=>{aim.x=e.clientX/innerWidth*VW;aim.y=e.clientY/innerHeight*VH;aim.on=1;aim.t=performance.now()};
+const point=e=>{if(gpOn)return;aim.x=e.clientX/innerWidth*VW;aim.y=e.clientY/innerHeight*VH;aim.on=1;aim.t=performance.now()};
 // Left button swings every melee weapon, right button fires every gun, whichever hand holds them. Carry only one kind and both buttons use it.
 // Every way of pressing (the mouse, a key, a thumb, a controller) signs in and out under its own name. What that means is worked out again every frame, so a button that is up can never keep swinging.
 const down={l:0,r:0},holds={l:new Set,r:new Set};
@@ -70,7 +70,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)dropKeys();
 let last=0,acc=0,tick=0,saveT=0;
 const later=e=>setTimeout(()=>{throw e}),safely=f=>{try{f()}catch(e){later(e)}}; // the error still gets reported, after the frame is finished
 function frame(now){const t0=performance.now();requestAnimationFrame(frame); // booked first, so one bad frame can never stop the game
- const dt=min(.05,(now-last)/1000||0);last=now;clock+=paused?0:dt*rateNow();tick++;
+ const dt=min(.05,(now-last)/1000||0);last=now;safely(()=>gpStep(dt));clock+=paused?0:dt*rateNow();tick++;
  if($('title').classList.contains('on')){if(tick%4===0)titleArt(now/1000)}
  else if(S){if(heldK.size&&!document.hasFocus())dropKeys();cutDt=dt;grip();safely(()=>{if(freeze>0)freeze-=dt;else if(cut&&!paused){step(dt*.05);if(cut)cutStep(dt)}else if(!paused){if(slowT>0)slowT-=dt;acc+=dt*(slowT>0?.3:1)*dbg.speed;while(acc>=1/60){acc-=1/60;const w=due();note(w);step(1/60,w);if(paused||freeze>0){acc=0;break}}if((saveT+=dt)>10){saveT=0;if(!S.p.over)save()}}});
   if(!paused||tick%6===0)safely(()=>draw(paused||freeze>0?0:cut?dt*.12:slowT>0?dt*.3:dt));if(!paused)safely(()=>{hud(dt);if(tick%10===0){see();miniMap()}});safely(()=>music(paused));dbgTick(dt,performance.now()-t0)}}

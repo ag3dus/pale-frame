@@ -120,7 +120,7 @@ function cast(k){const p=S.p,r=p.sk[k]||0,s=SKILLS[k];if(!r||p.over||locked()||r
   for(const e of S.E){const dx=e.x-p.x,dy=e.y-p.y,al=dx*cos(a)+dy*sin(a),ac=abs(dy*cos(a)-dx*sin(a));if(mean(e)&&al>0&&al<len+8&&ac<FOES[e.k].r+7)hurtFoe(e,d*(2+.5*r),{from:p,sk:1,kb:150,steam:1,heavy:1,tear:1.5})}
   fx.spike(p.x,p.y,a,len);fx.shake(6);fx.kick(a+PI,6);fx.stop(.05);fx.punch(.025);fx.muzzle(p.x+cos(a)*16,p.y-GUNZ+sin(a)*16,a,1);snd('lance');snd('slam');p.vx-=cos(a)*170;p.vy-=sin(a)*170;p.ct=p.cT=.3;p.ck=''}
  if(k==='drop'){p.jump=JUMP;p.sw=-1;p.gd=0;p.inv_t=max(p.inv_t,JUMP);snd('servo');fx.dust(p.x,p.y,8)}
- if(k==='mortar'){const t=aim.on?{x:aim.x+cam.x,y:aim.y+cam.y+4}:target(150)||{x:p.x+cos(a)*70,y:p.y+sin(a)*70},q=min(150,hypot(t.x-p.x,t.y-p.y)),b=atan2(t.y-p.y,t.x-p.x);S.booms.push({x:p.x+cos(b)*q,y:p.y+sin(b)*q,sx:p.x,sy:p.y,t:.55,t0:.55,r:38+2*r,d:d*(2.8+.7*r),b:5,mine:1,sk:1});snd('thump');fx.kick(b+PI,3);p.ct=p.cT=.25;p.ck='';p.vx-=cos(b)*70;p.vy-=sin(b)*70}
+ if(k==='mortar'){const t=gpOn&&gpMark?.e?gpMark.e:aim.on?{x:aim.x+cam.x,y:aim.y+cam.y+4}:target(150)||{x:p.x+cos(a)*70,y:p.y+sin(a)*70},q=min(150,hypot(t.x-p.x,t.y-p.y)),b=atan2(t.y-p.y,t.x-p.x);S.booms.push({x:p.x+cos(b)*q,y:p.y+sin(b)*q,sx:p.x,sy:p.y,t:.55,t0:.55,r:38+2*r,d:d*(2.8+.7*r),b:5,mine:1,sk:1});snd('thump');fx.kick(b+PI,3);p.ct=p.cT=.25;p.ck='';p.vx-=cos(b)*70;p.vy-=sin(b)*70}
  if(k==='over'){p.ov=5+r;p.ct=p.cT=.34;p.ck='roar';fx.ring(p.x,p.y,30,'#ff7a2e');fx.puff(p.x,p.y,8);snd('growl')}
  return true}
 const near=()=>S.props.find(o=>!o.done&&!o.quiet&&o.q!=='dog'&&hypot(o.x-S.p.x,o.y-S.p.y)<24)||(S.zone===TOWN?someone():undefined);
@@ -310,7 +310,7 @@ function bossStep(e,dt,d,to,pw,p=S.p){
  if(mad&&!e.mad){e.mad=1;fx.ring(e.x,e.y,70,'#ff4d3a');fx.shake(8);fx.puff(e.x,e.y,20);snd('growl');toast(f.name+' goes berserk','boss')}
  if(mad&&random()<dt*14)fx.smoke(e.x+rr(-10,10),e.y-10);
  if(e.st==='intro'){if(e.tm<0)rest(.3);return}
- if(e.st!=='daze')e.flat=0;if(e.st==='rest'&&e.hp<e.mx*(TORN[e.brk||0]??-1)){e.brk=(e.brk||0)+1;e.up=0;e.st='daze';e.tm=3;e.n=0;fx.blood(e.x,e.y,random()*6,50,24);fx.shake(7);snd('growl');toast(f.name+' is torn open. Get in and pull'+(TOUCH?'':' (E)'),'boss');return}
+ if(e.st!=='daze')e.flat=0;if(e.st==='rest'&&e.hp<e.mx*(TORN[e.brk||0]??-1)){e.brk=(e.brk||0)+1;e.up=0;e.st='daze';e.tm=3;e.n=0;fx.blood(e.x,e.y,random()*6,50,24);fx.shake(7);snd('growl');toast(f.name+' is torn open. Get in and pull'+btnTip('use').replace('  ',' '),'boss');return}
  if(e.st==='daze'&&e.k!=='foreman'){if(e.tm<0)rest(.3);return}
  if(armless(e)&&maimStep(e,dt,d,to,pw,sp,mad,go,rest))return;
  if(e.k==='foreman'){

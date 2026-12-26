@@ -33,6 +33,32 @@ Progress is saved in the browser, on the device you play on.
 | Gear, moves, levels, map, menu | I, B, K, M, Esc |
 | Debug mode | ` |
 
+### Controller
+
+Plug one in or pair it, then press any button on it. The game shows the button names of Xbox, PlayStation and Nintendo controllers, and it switches back as soon as you touch the mouse or the keyboard. Rumble can be turned off on the menu page.
+
+| Action | Xbox | PlayStation |
+| --- | --- | --- |
+| Move, as fast as you push | Left stick | Left stick |
+| Aim. Left alone, you go for the nearest machine | Right stick | Right stick |
+| Lock on, or let go | Press the right stick | Press the right stick |
+| Next machine, while you are locked on | D-pad left, right | D-pad left, right |
+| Go for the head, an arm or a leg, while you are locked on | Push the right stick towards it | Push the right stick towards it |
+| Melee | RB | R1 |
+| Shoot, the other half of your combos, or a Conductor's lightning | RT | R2 |
+| Power attack or Flashover | Hold RB and RT | Hold R1 and R2 |
+| Parry, and keep holding to guard | LB | L1 |
+| Dodge, and keep holding to sprint | B | Circle |
+| Rip a part off, talk, read, use | A | Cross |
+| Dose | X | Square |
+| Slice a nearly dead machine, otherwise reload | Y | Triangle |
+| Skills 1 to 5 | LT with X, Y, A, RB, RT | L2 with Square, Triangle, Cross, R1, R2 |
+| Focus | Press the left stick | Press the left stick |
+| Put every weapon away, or take them out again | D-pad down | D-pad down |
+| Gear, map, menu | D-pad up, View, Menu | D-pad up, Create, Options |
+
+While you slice, flick the right stick and the cut goes that way. The left stick moves the point it goes through.
+
 Touch controls appear on phones and tablets.
 
 ## Classes
@@ -181,5 +207,6 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `cut.js` | Slow-motion slicing |
 | `sound.js`, `modem.js`, `music.js` | Synthesized sound effects, the machines' modem screams, and the chiptune soundtrack |
 | `ui.js`, `title.js`, `font.js` | Menus, the title screen, the pixel font of the damage numbers |
+| `pad.js` | Controllers: the buttons, locking on, menus, slicing with the sticks, rumble |
 | `guise.js` | How the mech looks apart from what it wears, and the page that changes it |
 | `main.js`, `debug.js` | Input, the main loop, saving, debug tools |

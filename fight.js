@@ -67,9 +67,9 @@ function drawGuard(p,y){if(!(p.par>PARRY.t-D.par))return;const u=.55+.45*clamp((
 function headBox(e){const o=mechOf(e),f=FOES[e.k],h=rigOf.get(e)?.head,Y=e.y+f.r-1-liftOf(e)+sinkOf(e);if(h)return{x:e.x+h[0],y:Y+h[1],w:o.hw+1,h:o.hh+1};
  if(!man(e))return{x:e.x,y:Y-o.b.z-5,w:o.hw+1,h:o.hh+1};const q=skel(skin(e),0,STAND);return{x:e.x,y:Y+3-q.h+q.top-o.hh/2,w:o.hw+1,h:o.hh+1}}
 const onHead=(e,pad=2.5)=>{const b=headBox(e);return abs(aim.x+cam.x-b.x)<b.w/2+pad&&abs(aim.y+cam.y-b.y)<b.h/2+pad};
-const headAimed=e=>LIMBS(e)&&!lost(e,'H')&&!!aim.on&&!TOUCH&&onHead(e);
+const headAimed=e=>LIMBS(e)&&!lost(e,'H')&&(gpOn?lockE===e&&lockS==='H':!!aim.on&&!TOUCH&&onHead(e));
 // what the cursor is on: the machine, the part of it, and how high off the floor that spot is. You turn to that machine and your shots climb to exactly there
-function aimLock(){if(!aim.on||TOUCH)return null;const x=aim.x+cam.x,y=aim.y+cam.y;let b=null;
+function aimLock(){if(gpOn){const m=gpMark;return m?.e&&mean(m.e)?{e:m.e,head:m.s==='H',part:m.s||null,z:max(2,m.e.y-m.y)}:null}if(!aim.on||TOUCH)return null;const x=aim.x+cam.x,y=aim.y+cam.y;let b=null;
  for(const e of S.E){if(!mean(e)||abs(e.x-x)>44||y>e.y+30||y<e.y-120||!shown(e))continue;const f=FOES[e.k],o=mechOf(e),up=e.y+f.r+(o?sinkOf(e):0)-y-(f.fly?f.boss?10:15:0),head=headAimed(e);
   if(!head){if(man(e)){if(!(abs(e.x-x)<o.W+5&&up>-4&&up<o.ll+o.th+o.hh+8))continue}else{const[w,t,b_]=beastBox(e);if(abs(e.x-x)>w+3||y<e.y+t-3||y>e.y+b_+3)continue}}if(!b||head>b.head||head===b.head&&e.y>b.e.y)b={e,head,part:head?'H':LIMBS(e)?aimedPart(e):null,z:max(2,e.y-y)}}return b}
 // where a machine will be by the time a round of yours gets there. going = machine -> [x, y, how fast it moves in x, in y]
@@ -85,6 +85,6 @@ function fly(s,dt){if(!s.D)return;const L=locks.get(s),v=hypot(s.vx,s.vy),up=s.n
 // what this hit landed on: {m: multiplier, tag}. No cursor to aim with: the heavy third swing goes for the head
 function spotOf(e,o){if(!LIMBS(e)||o.env||o.blast||o.quiet||!o.from)return null;const boss=FOES[e.k].boss;
  const at_=o.part!==undefined; // a round knows what it was aimed at. A blade goes where the cursor is
- if((at_?o.part==='H'&&!lost(e,'H'):headAimed(e))||o.fin&&(!aim.on||TOUCH)&&!lost(e,'H'))return{m:boss?SPOT.bossHead:SPOT.head,tag:'Head'};
+ if((at_?o.part==='H'&&!lost(e,'H'):headAimed(e))||o.fin&&(!aim.on||TOUCH||gpOn&&!lockS)&&!lost(e,'H'))return{m:boss?SPOT.bossHead:SPOT.head,tag:'Head'};
  if(e.st!=='idle'&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))>2.1)return{m:SPOT.back,tag:'Back'};
  const s=at_?o.part:aimedPart(e);return s==='l'||s==='r'||!man(e)&&(s==='L'||s==='R')?{m:SPOT.leg,slow:1}:null}

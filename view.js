@@ -285,7 +285,7 @@ function drawProp(o){const x=o.x,y=o.y,b=sin(clock*3)*1.2;
 const volt=(()=>{let c='',V;return()=>{const e=MECH.hero.eye;if(e!==c){c=e;const v=[1,3,5].map(i=>parseInt(e.slice(i,i+2),16)),m=max(70,...v),hex=f=>'#'+v.map(n=>clamp(round(f(n*255/m)),0,255).toString(16).padStart(2,'0')).join(''),white=k=>hex(n=>n+(255-n)*k);V={deep:hex(n=>n*.5),edge:hex(n=>n*.78),mid:white(.3),pale:white(.55),core:white(.88),light:v.map(n=>.5+n/m)}}return V}})();
 let arcs=[],pools=[],gibs=[],flashL=[],parts=[],puffs=[],rings=[],ghosts=[],beams=[],blasts=[],flashT=[],shakeN=0,freeze=0,sparksL=[],flares=[],kx=0,ky=0,zoom=0,slowT=0,hurtT=0,lowT=0;
 const numOf=new WeakMap;
-const fx={shake(n){if(!still)shakeN=max(shakeN,n)},stop(t){freeze=max(freeze,t)},hurt(){hurtT=.25;S.p.hf=.1},low(){lowT=.4},
+const fx={shake(n){buzz(n);if(!still)shakeN=max(shakeN,n)},stop(t){freeze=max(freeze,t)},hurt(){hurtT=.25;S.p.hf=.1},low(){lowT=.4},
  bits(x,y,cols,n){for(let k=0;k<n&&parts.length<800;k++){const a=random()*6.3,v=15+random()*90;parts.push({x,y,z:4+random()*8,vx:cos(a)*v,vy:sin(a)*v*.8,vz:40+random()*110,c:pick(cols),s:random()<.3?3:random()<.6?2:1})}},
  arc(x0,y0,x1,y1,own){if(arcs.length>=90)return;const n=max(2,ceil(hypot(x1-x0,y1-y0)/6)),P=[];for(let k=0;k<=n;k++){const e=k===0||k===n?0:4;P.push(x0+(x1-x0)*k/n+rr(-e,e),y0+(y1-y0)*k/n+rr(-e,e))}arcs.push({P,t:rr(.05,.12),own});if(random()<.3)fx.sparks(x1,y1,random()*6.3,2)},
  smoke(x,y,vx=0,vy=0){if(puffs.length<260)puffs.push({x,y,vx:vx+rr(-8,8),vy:vy-rr(8,24),t:0,l:rr(.5,1.1),r:rr(3,7),c:'#6b6960'})},
@@ -345,7 +345,7 @@ function drawShots(){for(const s0 of S.shots){const at_=seenAt(s0);if(!at_)conti
   const[L0,w]=s.foe?[6,3]:STREAK[s.ty]||[8,3],L=s.hot?L0*1.5+3:L0;for(let k=0;k<L;k++){g.globalAlpha=1-k/L*.8;const v=k<(w>3?3:2)?w:max(1,w-1);box(k<2?s.foe?'#f0c9a0':'#fff6dc':s.foe?'#c2542a':s.hot?k<L*.4?'#ffd88a':'#ff8a3c':s.quiet?'#8f9691':s.ty==='rail'?'#c8cfd0':'#c9a45c',s.x-c*k-v/2,y-n*k-v/2,v,v)}g.globalAlpha=1}}
 function paintAhead(ox,oy){let b=-1,m=1e9;const X=(ox+VW/2)/T/C-.5,Y=(oy+VH/2)/T/C-.5;for(let i=0;i<CW*CH;i++)if(dirty.has(i)||!chunks[i]){const d=hypot(i%CW-X,floor(i/CW)-Y);if(d<m){m=d;b=i}}if(b>=0){drawChunk(b);dirty.delete(b)}}
 function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world's
- const p=S.p,cl=(v,view,world)=>clamp(v-view/2,-12,max(-12,world+12-view)),k=min(1,rt*8),lead=aim.on&&!TOUCH?.12:0;
+ const p=S.p,cl=(v,view,world)=>clamp(v-view/2,-12,max(-12,world+12-view)),k=min(1,rt*8),lead=aim.on&&(!TOUCH||gpOn)?gpOn&&lockE?.2:.12:0;
  if(cut){const q=min(1,cutDt*9),o=cut.o;cam.x+=((p.x*.25+cut.e.x*.75)-VW/2-cam.x)*q;cam.y+=(o.y+o.core[1]+2-VH/2-cam.y)*q}else if(chat){const q=k*.55;cam.x+=((p.x+chat.at[0])/2-VW/2-cam.x)*q;cam.y+=((p.y+chat.at[1])/2+VH*(VH>VW?.1:.17)-VH/2-cam.y)*q}else{cam.x+=(cl(eye.x+(aim.x-VW/2)*lead,VW,W*T)-cam.x)*k;cam.y+=(cl(eye.y+(aim.y-VH/2)*lead,VH,H*T)-cam.y)*k}markE=paused||cut?null:ripTarget()||cutTarget();
  const f60=dt*60,r60=rt*60,ox=p.x-round(eye.x-cam.x-(random()-.5)*shakeN-kx),oy=p.y-round(eye.y-cam.y-(random()-.5)*shakeN-ky);if(dt){const k=.78**r60;kx*=k;ky*=k;zoom*=.8**r60;if(zoom<.002)zoom=0;stepWrecks(dt);trail=trail.filter(q=>(q.t-=rt)>0);stepPools(dt);stepGibs(dt);stepCrumbs(dt)}if(dt)shakeN*=.86**r60;if(shakeN<.4)shakeN=0;p.hf=(p.hf||0)-rt;surge=max(0,surge-rt);
  const vis=(x,y,m=40)=>x>ox-m&&y>oy-m&&x<ox+VW+m&&y<oy+VH+m;
@@ -378,7 +378,7 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
   if(u<.5){for(let d=0;d<26;d++)box(LINE,b.x+c*(h-d)-2,y0+n*(h-d)-2,5,5);for(let d=0;d<26;d++){const w=d<6?1+d/3:3;box(d<6?RAMP.bone[0]:RAMP.steel[d%5===0?2:0],b.x+c*(h-d)-w/2,y0+n*(h-d)-w/2,w,w)}}return(b.t-=rt)>0});
  rings=rings.filter(r=>{r.t+=dt*3.6;circ(r.x,r.y,r.r*(1-(1-min(1,r.t))**3),r.c||'#fff',2);return r.t<1});
  blasts=blasts.filter(r=>{r.t+=dt*4;const u=min(1,r.t);g.globalAlpha=1-u;disk(r.x,r.y,r.r*(1-(1-u)**3),u<.3?'#fff':u<.6?'#e3bb78':'#c9632f');g.globalAlpha=1;return r.t<1});
- if(!cut&&!dbg.see)drawLight(ox,oy);if(foc||inFocus){drawFocus(rt,ox,oy);if(foc)drawShots()}if(!cut){drawFoil(vis);drawTies();drawBolts(rt)}drawWakes(rt);drawGlints();doorLights();townTop(vis);if(!cut)drawClashes(cutDt);if(!cut&&!S.p.over)drawGuard(p,p.y-GUNZ+3);flashL=flashL.filter(q=>(q.t-=dt)>0);
+ if(!cut&&!dbg.see)drawLight(ox,oy);if(foc||inFocus){drawFocus(rt,ox,oy);if(foc)drawShots()}if(!cut){drawFoil(vis);drawTies();drawBolts(rt)}drawWakes(rt);drawGlints();if(!cut&&!chat&&!paused)drawMark();doorLights();townTop(vis);if(!cut)drawClashes(cutDt);if(!cut&&!S.p.over)drawGuard(p,p.y-GUNZ+3);flashL=flashL.filter(q=>(q.t-=dt)>0);
  puffs=puffs.filter(haze(false));
  arcs=arcs.filter(q=>{const P=q.P;for(const[w,col,al]of q.own?[[3,volt().edge,.5],[1,volt().core,1]]:[[3,'#5f97c4',.45],[1,'#e4f3ff',1]]){g.globalAlpha=al;for(let k=2;k<P.length;k+=2){const dx=P[k]-P[k-2],dy=P[k+1]-P[k-1],n=max(1,ceil(max(abs(dx),abs(dy))));for(let u=0;u<n;u++)box(col,P[k-2]+dx*u/n-(w-1)/2,P[k-1]+dy*u/n-(w-1)/2,w,w)}}g.globalAlpha=1;return(q.t-=dt)>0});
  if(!cut&&!dbg.see&&S.zone!==TOWN)drawFog(ox,oy);if(S.boss===1&&!cut&&!paused)pointAt(ox,oy);

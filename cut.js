@@ -22,7 +22,8 @@ fx.bisect=(e,a,n=1)=>{const o=bodyPic(e),lines=[];for(let k=0;k<n;k++){const b=n
 
 function startCut(e){const p=S.p,f=FOES[e.k],a=atan2(p.y-e.y,p.x-e.x),o=bodyPic(e);move(p,(e.x+cos(a)*(f.r+17)-p.x),(e.y+sin(a)*(f.r+14)-p.y),4.5);
  const T0=CUTT*(D.uniq.soft?1.5:1);cut={e,t:T0,T:T0,n:0,o,ink:inkOf(o.im),lines:[],pieces:[],age:[],flash:[],core:[o.core[0]+rr(-2,2),o.core[1]+rr(-2,2)],got:0,down:null,last:-1,z:0};cut.pieces=carve(cut.ink,[]);
- p.face=a+PI;p.sw=-1;p.pw=p.gd=p.run=p.lnd=p.par=p.pf=0;p.dash=0;hum(1,T0);p.vx=p.vy=0;letGo();if(p.camo)uncloak();for(const k in want)want[k]=0;snd('slowin');rings=[];nums=[];puffs=[];$('hud').classList.add('cutting');$('cutui').classList.add('on');$('cutui').querySelector('span').textContent=TOUCH?'Swipe to cut. Hit the lit core.':'Drag or click to cut. Hit the lit core. F to finish.'}
+ p.face=a+PI;p.sw=-1;p.pw=p.gd=p.run=p.lnd=p.par=p.pf=0;p.dash=0;hum(1,T0);p.vx=p.vy=0;letGo();if(p.camo)uncloak();for(const k in want)want[k]=0;snd('slowin');rings=[];nums=[];puffs=[];$('hud').classList.add('cutting');$('cutui').classList.add('on');cutWords()}
+const cutWords=()=>$('cutui').querySelector('span').textContent=gpOn?`Flick the right stick to cut, steer with the left. Hit the lit core. ${gpNames()[1]} to finish.`:TOUCH?'Swipe to cut. Hit the lit core.':'Drag or click to cut. Hit the lit core. F to finish.';
 const cutPoint=e=>{const x=e.clientX/innerWidth*VW,y=e.clientY/innerHeight*VH,z=1+zoom+cut.z;return[cam.x+VW/2+(x-VW/2)/z,cam.y+VH/2+(y-VH/2)/z]};
 function slash(x1,y1,x2,y2){const c=cut,o=c.o;if(c.lines.length>=CUTS)return;const L=hypot(x2-x1,y2-y1)||1,nx=-(y2-y1)/L,ny=(x2-x1)/L,l={x:nx,y:ny,c:nx*(x1-o.x)+ny*(y1-o.y)},a=atan2(y2-y1,x2-x1),mx=o.x+o.core[0],my=o.y+o.core[1],u=(mx-x1)*cos(a)+(my-y1)*sin(a),px=x1+cos(a)*u,py=y1+sin(a)*u;
  c.flash.push({x:px,y:py,a,t:.22});c.last=c.t;c.n++;snd('slice',c.n);
@@ -51,4 +52,4 @@ function drawCut(){const c=cut,o=c.o,k_=1.5/sqrt(max(1,c.lines.length)),j=still?
  if(!c.got){const x=round(o.x+c.core[0]),y=round(o.y+c.core[1]),r=4+(still?0:sin(clock*12));box('#ff9a3c',x-1,y-1,3,3);box('#fff3d0',x,y,1,1);for(const i of[-1,1])for(const k of[-1,1]){box('#ffcf8a',x+i*r-(i>0?1:0),y+k*r,2,1);box('#ffcf8a',x+i*r,y+k*r-(k>0?1:0),1,2)}}
  for(const f of c.flash){const u=f.t/.22,L=mechOf(c.e).big?90:52;g.globalAlpha=u;for(let d=-L;d<L;d++){const w=(1-abs(d)/L)*2.6*u;g.fillStyle=w>1.3?'#fffdf2':'#f0c9a0';g.fillRect(f.x+cos(f.a)*d-w/2,f.y+sin(f.a)*d-w/2,max(.6,w),max(.6,w))}}
  if(c.down&&aim.on){g.globalAlpha=.6;const x=cam.x+VW/2+(aim.x-VW/2)/(1+zoom+c.z),y=cam.y+VH/2+(aim.y-VH/2)/(1+zoom+c.z),L=hypot(x-c.down[0],y-c.down[1]),a=atan2(y-c.down[1],x-c.down[0]);for(let d=0;d<L;d+=3)box('#e9e6d8',c.down[0]+cos(a)*d,c.down[1]+sin(a)*d,1,1)}
- g.restore();g.globalAlpha=1}
+ drawPoint();g.restore();g.globalAlpha=1}
