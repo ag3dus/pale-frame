@@ -322,7 +322,7 @@ const DYES={paint:'Armor',trim:'Trim',jnt:'Joints',eyec:'Eye'};
 const EYES=[['Red','#e04a2c'],['Amber','#f0a24a'],['Yellow','#e8d24a'],['Green','#4fbf6a'],['Teal','#3fb5b5'],['Blue','#4a78e0'],['Violet','#9a5fe0'],['Pink','#e05a9a'],['White','#dfe6e4']];
 const PAINTS=[['Bone','#a9a79f'],['Ash','#7b7e75'],['Gunmetal','#565c60'],['Soot','#3d3f3d'],['Olive','#666850'],['Sand','#8c7d60'],['Rust','#7d4733'],['Oxblood','#6c2d28'],['Hazard','#a37a30'],['Navy','#3b4a63'],['Sea','#3e6663'],['Plum','#5b4560']];
 const SPOT={head:1.75,bossHead:1.4,back:1.35,leg:.9,slow:.55}; // damage by where it lands. A leg hit also slows it down
-const HARD={hp:2.5,dmg:2.75,boss:5.5,ramp:[.8,1.7,2.2,2.8],chief:[1.4,3,2.6,3.6],bite:[.75,.95,1.15,1.3],shift:16,behind:.22,brace:{hold:4,free:.08,bite:20},heave:{hold:6,free:.06,bite:45}};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
+const HARD={guns:1.15,hp:2.5,dmg:2.75,boss:5.5,ramp:[.8,1.7,2.2,2.8],chief:[1.4,3,2.6,3.6],bite:[.75,.95,1.15,1.3],shift:16,behind:.22,brace:{hold:4,free:.08,bite:20},heave:{hold:6,free:.06,bite:45}};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
 const MAXRANK=5,INV=100,KITS=3;
 // Deepwell's dive, in seconds: going down, the first trip, the trips after it, stopped under you, standing in the open, the rest at the end. spd = pixels a second under the floor
 const DIVE={down:.6,quick:.38,long:1.25,short:.8,aim:.62,up:1.05,rest:1.9,spd:125};

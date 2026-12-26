@@ -18,7 +18,7 @@ Object.assign(TEXTURES,{
  // paving, laid by somebody with small hands
  walk(){const a=grain(211,32),b=grain(212,4);return weave(['#4a4a45','#585852','#64645c','#6f6e66','#7a7970'],(x,y)=>{const i=(x+((y>>2)&1)*2)>>2,j=y>>2,e=((x+((y>>2)&1)*2)&3)===3||(y&3)===3,t=rnd(i,j,213);return e?[.42,.3+a(x,y)*.12]:[.5+(t-.5)*.06,.4+(t-.5)*.12+a(x,y)*.34+(b(x,y)-.5)*.12]},.8)},
  // what a house is standing on, once it is not standing any more
- rubble(){const s=stones(221,8),q=stones(222,4),b=grain(223,16);return weave(['#2b2a27','#3a3834','#4b4943','#5c5950','#6f6b60','#858074'],(x,y)=>{const[h,t]=s(x,y),[u,v]=q(x,y);return[h*.7+u*.3,h<.16?.06:.16+t*.4+h*.18+v*.14+(b(x,y)-.5)*.2]},2.4)},
+ rubble(){const s=stones(221,8),q=stones(222,4),b=grain(223,16);return weave(['#2b2a27','#34332f','#3f3d39','#4a4842','#55524a','#615e54'],(x,y)=>{const[h,t]=s(x,y),[u,v]=q(x,y);return[h*.7+u*.3,h<.16?.06:.16+t*.4+h*.18+v*.14+(b(x,y)-.5)*.2]},1.3)},
  lawn(){const a=grain(231,16),b=grain(232,4),d=grain(233,32);return weave(['#2a2c22','#34372a','#3f4232','#4a4c3a','#585742'],(x,y)=>[b(x,y)*.5+a(x,y)*.3,a(x,y)*.36+(b(x,y)-.5)*.4+d(x,y)*.42+.08],1.5)},
  // house against house as far as you can see, from above
  roofs(){const b=grain(241,4),P_=[];for(let j=0;j<8;j++)for(let i=0;i<8;i++)P_.push(rnd(i,j,242));
