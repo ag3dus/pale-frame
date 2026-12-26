@@ -88,29 +88,34 @@ function strikeNote(m,k,t,n,L,v){if(!(v>.002))return;const id=k+n+'|'+L.toFixed(
 // ---- decks: each song that can be heard has its own loudness and its own clock ----
 let decks=[],thumps=[];
 function newOut(m){m.out=ac.createGain();m.duck=ac.createGain();m.duck.connect(m.out);m.out.connect(mlow)}
-function newDeck(k,t){const d=SONGS[k],m={k,d,T:d?60/d.bpm/4:STEP_T,t,step:0,bar:0,heat:0,mood:'',due:'',gone:0};if(d)m.part=d.first;else Object.assign(m,{part:'groove',len:4,L:PART.groove});newOut(m);return m}
-function songBar(m){const P=m.d.parts[m.part];if(++m.bar>=P.n){m.bar=0;m.part=m.d.next[m.part]}}
-function songBeat(m,t){for(const q of m.d.parts[m.part].t){const l=q.at[(m.bar*16+m.step)%q.n];if(l)for(const[,n,L,x,v]of l){const k=v||q.v;strikeNote(m,k,t,n,L*m.T,q.g*x*(m.d.vol||1));if(k==='kick'||k==='knock'){const g_=m.duck.gain;g_.setValueAtTime(.42,t);g_.linearRampToValueAtTime(1,t+.15);if(m===song)thumps.push(t)}}}}
-function deckStep(m){if(m.d){if(m.due&&m.step%4===0){m.part=m.due;m.due='';m.bar=m.step=0;strikeNote(m,'crash',m.t,0,1,.26)}songBeat(m,m.t)}else{mout=m.out;if(m.step%4===0)turnBeat(m);songStep(m.L,m.bar,m.step,m.t);mout=null}
+function newDeck(k,t){const d=SONGS[k],m={k,d,T:d?60/d.bpm/4:STEP_T,t,step:0,bar:0,ph:0,heat:0,mood:'',due:'',gone:0};if(d)m.part=d.first;else Object.assign(m,{part:'groove',len:4,L:PART.groove});newOut(m);return m}
+function songBar(m){const P=m.d.parts[m.part];m.ph++;if(++m.bar>=P.n){m.bar=0;if(!m.d.keep)m.ph=0;m.part=m.d.next[m.part]}}
+// The songs of the stages follow the danger the way the first one does: bass and drum alone while nobody is after you, more the worse it gets, and back down at the end of the bar when it is over.
+// All their parts share one round, so the next one comes in on the coming beat without anything starting over
+function slide(m,part){const c=m.d.keep,q=m.ph%c;m.part=part;m.bar=c-q<4?q-c:q}
+function fightBeat(m){const h=heatNow(),was=m.heat,F=m.d.fight;if(h){if(!was||h>was&&F.indexOf(m.part)<h)slide(m,F[h]);m.heat=h}else if(m.step===0){if(was)slide(m,F[0]);m.heat=0}}
+function songBeat(m,t){for(const q of m.d.parts[m.part].t){const l=q.at[(m.ph*16+m.step)%q.n];if(l)for(const[,n,L,x,v]of l){const k=v||q.v;strikeNote(m,k,t,n,L*m.T,q.g*x*(m.d.vol||1));if(k==='kick'||k==='knock'||k==='boom'){const g_=m.duck.gain;g_.setValueAtTime(.42,t);g_.linearRampToValueAtTime(1,t+.15);if(m===song)thumps.push(t)}}}}
+function deckStep(m){if(m.d){if(m.d.fight&&m.step%(m.d.bpm<120?2:4)===0)fightBeat(m);if(m.due&&m.step%4===0){m.part=m.due;m.due='';m.bar=m.step=m.ph=0;strikeNote(m,'crash',m.t,0,1,.26)}songBeat(m,m.t)}else{mout=m.out;if(m.step%4===0)turnBeat(m);songStep(m.L,m.bar,m.step,m.t);mout=null}
  m.t+=m.T;if(++m.step>15){m.step=0;m.d?songBar(m):turnBar(m,heatNow())}}
 // go to another part. Hard = this very moment, and whatever was already planned is cut off: that is how a blow and a beat land together
-function cueMusic(part,hard){const m=song;if(!m?.d||!m.d.parts[part])return;if(!hard){m.due=part;return}const t=ac.currentTime,o=m.out;o.gain.cancelScheduledValues(t);o.gain.setTargetAtTime(0,t,.012);setTimeout(()=>o.disconnect(),250);newOut(m);m.t=t+.015;m.step=m.bar=0;m.part=part;m.due='';strikeNote(m,'crash',m.t,0,1,.34)}
+function cueMusic(part,hard){const m=song;if(!m?.d||!m.d.parts[part])return;if(!hard){m.due=part;return}const t=ac.currentTime,o=m.out;o.gain.cancelScheduledValues(t);o.gain.setTargetAtTime(0,t,.012);setTimeout(()=>o.disconnect(),250);newOut(m);m.t=t+.015;m.step=m.bar=m.ph=0;m.part=part;m.due='';strikeNote(m,'crash',m.t,0,1,.34)}
 // the next song starts on the next beat of this one, which keeps playing while it fades
 function handOver(k){const t=ac.currentTime,o=song,over=o&&o.k==='giant'&&S?.boss===2;let at=t+.05;if(over)cueMusic('end',1);if(o){if(!over)at=max(at,o.t+(4-o.step%4)%4*o.T);const end=over?t+3.2:at+(o.k==='title'?.5:1);o.gone=end;const g_=o.out.gain;g_.cancelScheduledValues(t);g_.setValueAtTime(1,over?t+1.4:t);g_.linearRampToValueAtTime(0,end);if(over)at=t+4}decks.push(song=newDeck(k,at));thumps=[]}
 // which song this place has
 const giantOn=()=>S.boss===3?S.gw<6.2&&inHall(S.p):S.boss===1&&!!giantNow();
-const songHere=()=>$('title').classList.contains('on')?'title':giantOn()?'giant':'one';
+const HERE={0:'one',1:'two',2:'three',[TOWN]:'town'},songHere=()=>$('title').classList.contains('on')?'title':giantOn()?'giant':HERE[S.zone]||'one';
 // how the fight with a giant is going, for its music
 const DOWNED=new Set(['fell','lie','slump','daze','down']);
 function giantMood(){const G=giantNow();return!G?S.boss===3?'wait':'gone':G.st==='enter'&&!G.met?'wait':G.st==='open'?'open':DOWNED.has(G.st)?'down':'p'+min(2,G.ph||0)}
+const FEEL={giant:giantMood,town:()=>duel?'duel':'home'};                                  // a duel in the pen brings the drums in
 // how much of it gets through the wall: menus, slow motion and dying push it under water
-function toneNow(away){if(song.k==='title')return 16000;if(S.p.over)return 260;if(away)return 420;if(cut)return 340;if(slowT>0)return 1100;if(inFocus)return 900;if(!song.d)return song.heat?16000:CALMF;return song.mood==='wait'?S.boss===3?900:2600:song.mood==='open'?2200:16000}
+function toneNow(away){if(song.k==='title')return 16000;if(S.p.over)return 260;if(away)return 420;if(cut)return 340;if(slowT>0)return 1100;if(inFocus)return 900;if(chat)return 2600;if(!song.d||song.d.fight)return song.heat?16000:CALMF;return song.mood==='wait'?S.boss===3?900:2600:song.mood==='open'?2200:16000}
 // how hard the last kick still shakes things, 0 to 1
 function thump(){if(!ac||!song?.d)return 0;const t=ac.currentTime;while(thumps.length>1&&thumps[1]<=t)thumps.shift();return thumps[0]<=t?Math.exp(-(t-thumps[0])/.14):0}
 function music(away){if(!ac||mute||ac.state!=='running'||!mbus)return;const t=ac.currentTime;let k=songHere();
  if(ovens.length){for(const q=performance.now();ovens.length&&performance.now()-q<5;)ovens.shift()();if(k==='one'&&!song)return;if(k==='one')k=song.k}  // a few sounds a frame, so the first click never stalls
  if(!song||song.k!==k)handOver(k);
- if(song.k==='giant'){const q=giantMood();if(q!==song.mood){const was=song.mood;song.mood=q;const[part,hard]=song.d.moods[q];if(was||q!=='wait')cueMusic(part,hard&&was!=='down')}}
+ const M=FEEL[song.k];if(M){const q=M();if(q!==song.mood){const was=song.mood;song.mood=q;const[part,hard]=song.d.moods[q];if(was||part!==song.part)cueMusic(part,hard&&was!=='down')}}
  const f=toneNow(away);if(f!==mcut){mcut=f;mlow.frequency.setTargetAtTime(f,t,f>5000?.12:f===CALMF?.5:.04)}
  for(const m of decks){if(m.t<t)m.t=t+.03;while(m.t<t+.16)deckStep(m)}
  decks=decks.filter(m=>!m.gone||t<m.gone||(m.out.disconnect(),false))}
