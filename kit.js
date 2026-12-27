@@ -5,7 +5,7 @@
 // It can be laid out and played (debug menu, tests) as soon as it is here. People reach it once its name is in WAY, in data.js
 function stage(k,o){const{look,lamp,lay,squads=[],minis={},keeps={},radio,textures={},built={},...z}=o;
  ZONES[k]=z;LOOKS[k]=look;LAMPC[k]=lamp;LAYOUTS[k]=M=>{levelKit(M);lay(M)};Object.assign(TEXTURES,textures);Object.assign(BUILT,built);
- for(const who of squads)SQUADS.push({z:[k],who});for(const n in minis)MINIS[n]={z:k,...minis[n]};for(const n in keeps)KEEPS[n]=[k,...keeps[n]];if(radio)RADIO[k]=radio}
+ for(const who of squads)SQUADS.push({z:[k],who});for(const n in minis)MINIS[n]={z:k,...minis[n]};for(const n in keeps)if(KEEPS[n]?.[0]!==k&&KEEPS[n])throw Error("find id taken: "+n);else KEEPS[n]=[k,...keeps[n]];if(radio)RADIO[k]=radio}
 // a kind of floor of its own. draw(c,n,x,y,X,Y,f,put,q) is what floorTile in place.js works with
 function floorKind(n,draw){const f=max(22,...Object.values(FL))+1;FL[n]=f;TILES[f]=draw;return f}
 
@@ -15,7 +15,11 @@ const PLAIN_={sz:1,tw:11,th:8,ll:16,lw:3,W:7,sw:6,sh:4,al:15,aw:3,fw:5,main:'pea
 const brain=(o={})=>(e,c)=>{const{d,to,los,chase,back}=c,F=FLESH[e.k];
  if(los&&e.wait<0&&squareOn(e,to)){const l=F.moves.map((m,i)=>i).filter(i=>{const m=F.moves[i];return d>=m.near&&d<=m.far&&(m.land||M_ok(e,i))&&!(e.cool?.[i]>S.time)});if(l.length){const i=pick(l);if(F.moves[i].cool)(e.cool||(e.cool={}))[i]=S.time+F.moves[i].cool;maul(e,i);return}}
  if(!los||d>(o.near||20))chase();else if(o.keep&&d<o.keep)back();else e.dir=turn(e,to)};
-function machine(k,o){FOES[k]=o.foe;MECH[k]={...PLAIN_,...o.look,b:{kind:k,...o.body}};KINDS[k]=o.draw;FLESH[k]={turn:3,...o.fight};
+// No body in it = it stands like a person: look is a row of MECH, blows the ones it uses, think decides, step(e,c) runs while it is in a state of its own. boss: step(e,c) is all it does
+const OWNSTEP={};
+function person_(k,o){MECH[k]=roomFor(o.look);if(o.parts&&!GUISES.some(q=>FOES[q]?.name===FOES[k].name))GUISES.push(k);if(o.blows)BLOWS[k]=o.blows;if(o.think)RIVALS[k]=o.think;if(!o.look.big){threeBuilds(k);for(const v of[k,k+'~s',k+'~b'])markedOnes(v)}}
+function machine(k,o){FOES[k]=o.foe;if(o.step)OWNSTEP[k]=o.step;if(!o.body){if(o.face)FACES[o.look.hd]=o.face;for(const[T_,q]of[[ARMS,'arm'],[HEADS,'head'],[LEGS,'legs'],[BODIES,'hull']])if(o.parts?.[q])T_[k]=o.parts[q];if(o.radio)RADIO[k]=o.radio;if(o.drop)UNIQ[k]=o.drop;if(o.heft)WEIGHT_[k]=o.heft;if(o.red)REDCUE[k]=1;person_(k,o);return}
+ MECH[k]={...PLAIN_,...o.look,b:{kind:k,...o.body}};KINDS[k]=o.draw;FLESH[k]={turn:3,...o.fight};
  RIVALS[k]=o.think||brain(o.brain);STRIDEF[k]=o.stride||18;WEIGHT_[k]=o.heft||1.5;if(o.red)REDCUE[k]=1;if(o.keeps)NOPART[k]=o.keeps;if(o.face)FACES[o.look.hd]=o.face;if(o.radio)RADIO[k]=o.radio;if(o.drop)UNIQ[k]=o.drop;
  for(const[T_,q]of[[ARMS,'arm'],[HEADS,'head'],[LEGS,'legs'],[BODIES,'hull']])if(o.parts?.[q])T_[k]=o.parts[q];
  roomFor(MECH[k]);threeBuilds(k);for(const v of[k,k+'~s',k+'~b',k+'~g'])markedOnes(v);MOOD[k]={idle:[1,0,1],stun:[.8,0,1],near:[0,0,0],far:[0,0,0],dead:[.6,0,1]}}

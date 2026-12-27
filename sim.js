@@ -259,6 +259,7 @@ function foeStep(e,dt){if(FOES[e.k].post||FOES[e.k].piece){marksOn(e,dt);e.fl-=d
  const lean=(a,b)=>{const n=d<a||!!e.bk&&d<b;if(n!==!!e.bk&&S.time>(e.bT||0)){e.bk=n;e.bT=S.time+GAIT.swap*.6}return e.bk}; // too close: step back until there is room, and do not change your mind every tick
  const back=()=>{e.dir=turn(e,to);const x=e.x,y=e.y;move(e,-cos(to)*s,-sin(to)*s,f.r);e.wk-=hypot(e.x-x,e.y-y)*gaitRate(e);if(e.wk<1)e.wk+=STRIDE*50}; // facing you, stepping away
  if(e.st==='walk'&&(p.fake==='spot'||p.fake==='friend')){if(p.fake==='spot')search(e,p,d,s,dt,chase);else if(d>34)chase();else e.dir=to;return}
+ if(OWNSTEP[e.k]?.(e,{dt,d,to,s,los,nl,p,pw,f,chase,back}))return;
  if(e.st==='walk'){
   if(e.hold&&los&&d<62){e.dir=turn(e,to);e.hs=e.hs||(random()<.5?1:-1);const a=to+e.hs*1.5,v=lean(46,54)?PI:0;move(e,(cos(a)*.45+(v?-cos(to)*.8:0))*s,(sin(a)*.45+(v?-sin(to)*.8:0))*s,f.r);e.wk+=s*.67*gaitRate(e)*(v?-1:1);if(e.wk<1)e.wk+=STRIDE*50}
   else if(e.k==='riveter'&&!shoots){if(d<24&&e.wait<0)windUp(e,.4,to);else if(d>17)chase()}
@@ -334,6 +335,7 @@ function bossStep(e,dt,d,to,pw,p=S.p){
  if(e.st==='intro'){if(e.tm<0)rest(.3);return}
  if(e.st==='daze')e.dzT=S.time;else e.flat=e.rp=0;if(e.st==='rest'&&e.hp<e.mx*(TORN[e.brk||0]??-1)&&S.time-(e.dzT??-99)>GRIP.gap){e.brk=(e.brk||0)+1;e.up=0;e.st='daze';e.tm=3;e.n=0;fx.blood(e.x,e.y,random()*6,50,24);fx.shake(7);snd('growl');{const s=ripPart(e);pullTip=toast(f.name+(s?` is torn open. Get in and pull its ${partName(e,s)} off`+btnTip('use').replace('  ',' '):' is torn open. Hit it while it is down'),'boss')}return}
  if(e.st==='daze'&&e.k!=='foreman'){if(e.tm<0)rest(.3);return}
+ if(OWNSTEP[e.k]){if(!armless(e)||!maimStep(e,dt,d,to,pw,sp,mad,go,rest))OWNSTEP[e.k](e,{dt,d,to,pw,p,sp,mad,go,rest,next,crowded});return}
  if(FLESH[e.k]){chairStep(e,dt,d,to,pw,p,sp,mad,go,rest);return}
  if(armless(e)&&maimStep(e,dt,d,to,pw,sp,mad,go,rest))return;
  if(e.k==='foreman'){

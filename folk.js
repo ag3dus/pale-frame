@@ -28,7 +28,7 @@ const TOVES=[SPOTS.tove,{u:15.7,v:18.9,d:PI,by:1}];
 const SIGNAT={pipe:[41,3.7],note:[19,3.6],card:[27,3.6],car:[38,12.6]};
 const spot=(u,v)=>({x:(TX0+u)*T,y:(TY0+v)*T});
 // the Board kept more minutes than six: somebody who had heard them all has some left to hear
-const tapesIn=t=>{if(t.tv)return;t.tv=1;if(t.q.tapes?.step){t.q.tapes.step=0;t.played=min(t.played,5)}};
+const tapesIn=t=>{if(t.tv>1)return;if(t.q.tapes?.step){t.q.tapes.step=0;t.played=min(t.played,t.tv?7:5)}t.tv=2};
 let folk=[];
 const person=(k,u,v,d)=>({...foe(k,(TX0+u)*T,(TY0+v)*T,1,0,''),folk:1,st:'walk',dir:d,d0:d,br:rnd(u,v,3)*4,w:rr(2,6),n:0});
 function folkIn(){cityIn();ZONES[S.zone].enter?.();airT=null;hangUp();folk=[];mites=[];duel=null;chat=null;$('talk').classList.remove('on');$('hud').classList.remove('talking');const t=tale();tapesIn(t);

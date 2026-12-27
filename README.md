@@ -1,6 +1,6 @@
 # Chair Nine
 
-A top-down pixel art action RPG that runs in the browser. You pilot a biomechanical mech through three generated industrial stages and a city that is still awake, take enemy machines apart, and graft their limbs onto your own frame.
+A top-down pixel art action RPG that runs in the browser. You pilot a biomechanical mech through three generated industrial stages, a harbor the sea has left, and a city that is still awake, take enemy machines apart, and graft their limbs onto your own frame.
 
 ## Play
 
@@ -161,7 +161,7 @@ Most arms end in a hand that can hold any weapon. Four of them end in a weapon i
 
 ### Giants
 
-The boss of a stage is not the last thing in its hall. When one falls, something much larger arrives. The camera leaves the player to introduce it, and nothing can touch the player until the camera is back. A giant fills a good part of the screen and is fought piece by piece. Gantry Two, in the first stage, is a freight crane on four legs:
+The boss of a stage is usually not the last thing in its hall. When one falls, something much larger arrives. The camera leaves the player to introduce it, and nothing can touch the player until the camera is back. A giant fills a good part of the screen and is fought piece by piece. Gantry Two, in the first stage, is a freight crane on four legs:
 
 - Every section has its own health: four legs, two shoulder guns, the head and the hull. Damage to a section also comes off the one bar at the top, which lists how whole each section is.
 - The corners around a section show what is being aimed at. They turn orange while that section is open and hits count for more: the head while it hangs low, and a leg that is still stuck in the floor after a stomp.
@@ -183,7 +183,7 @@ The Long Row, in the third stage, is a drill head with thirteen numbered cars be
 - The windows light up one after another before the cars fire, in the same order.
 - After each of these it lies still for a second or two with the cutter open. Hits on the head count for the most then.
 
-The Majority, in the fourth stage, comes over the wall of the hall after the Second Chair has fallen. It picks up what is left of that boss, puts it into its own chest, and the fight begins:
+The Majority, in the fifth stage, comes over the wall of the hall after the Second Chair has fallen. It picks up what is left of that boss, puts it into its own chest, and the fight begins:
 
 - It walks on two legs and has two arms that do not match. The grown one slams, the armored one sweeps, and both arms and both legs have separate health and come off separately. A lost part brings it down for a few seconds with its chest open.
 - When its chest opens on its own, it pulls the player in and snaps shut. The way out is a dodge or a parry at the last moment.
@@ -219,17 +219,30 @@ The goal of a stage is to reach the yellow door at its far end and beat what is 
 | Relay Yards | An open rail yard with freight cars, containers and signal houses | The Cut: a narrow pass with rails down the middle and a train that still runs. Step into a niche when the rails glow red. The Stacks: rows of containers under a loading crane that follows you and drops its load. The shadow on the floor and the blinking lamps show where it lands. Break the container while it stands on the floor, or the wall under one of the crane's legs, and it is done |
 | Generator Halls | Rooms full of turbines and transformers, with flooded floors and glass control rooms | The Turbine Gallery, where the lamps go out and something uses the dark. The Spillway, where cables keep falling into the water |
 | The Shaft | Caves cut by a boring machine, with lava, conveyor belts and growth on the rock | The Burn, a lava lake that throws rock. The Sorting Line, belts that end under four-column presses. The shadow on the belt and the lamps warn before each stroke, and a press goes down with the crusher behind it. Bad Ground, where the roof comes down |
+| The Drydock | A drained harbor, with ships propped up on dry salt | Inside the Tern: the way leads through a ship that has been cut in half. The Breaking Ground, where a hull stands on its last props and comes down on whatever is under it. The Basin, the widest open ground of the stage |
 
 What there is to find:
 
-- Eight named machines, two to a stage, each larger than its kind and with one move of its own.
-- Twenty-four things people left behind. Every six of them add a dose to carry.
+- Ten named machines, two to a stage, each larger than its kind and with one move of its own.
+- Thirty things people left behind. Every six of them add a dose to carry.
 - Spare plates, two to a stage. Each one adds a little hull for good.
 - Sealed lockers that open once everything around them is scrap, ordinary lockers, and vaults with no door at all.
 
 A shelter is a depot inside the stage. The last one entered is where the player returns after dying.
 
-The fourth stage, Concession Nine, is a city that nobody ever switched off. The player is taller than its houses. Buildings break in chunks, trams and cars can be crushed, and the people in the streets run. Traffic drives on the right, turns off at crossings and gives way. Drivers who see the player ahead back up, turn round or leave the car. The machines there are different: something has grown out of their armor, and no two kinds are built alike. Seven kinds walk, crawl, or hang from the wires over the street, and each has its own moves, warnings, and parts that come off. Two of them cannot be parried and announce it in red. At the far end sits the Second Chair, which has seven moves on six arms. Damage to its open chest shuts it again, a charge into a wall leaves it stunned, and once its fists are gone it fights with its own weight. What comes for it afterwards is described under [Giants](#giants).
+The machines of the Drydock work with ropes and chains:
+
+| Machine | What it does |
+| --- | --- |
+| Diver | Throws its harpoon, then has to walk over and pick it up |
+| Scaler | Hangs on the hulls and drops on you. The shadow shows where |
+| Loader | Two pincers. It grabs, and then it throws |
+| Winch | Hooks you and reels you in. Pull against it, or hit it |
+| Bell Buoy | Its bell wakes everything around it |
+
+The Harbormaster runs the harbor with an anchor on a chain: a slam, a wide swing with a safe strip close to it, and a throw that comes back.
+
+The fifth stage, Concession Nine, is a city that nobody ever switched off. The player is taller than its houses. Buildings break in chunks, trams and cars can be crushed, and the people in the streets run. Traffic drives on the right, turns off at crossings and gives way. Drivers who see the player ahead back up, turn round or leave the car. The machines there are different: something has grown out of their armor, and no two kinds are built alike. Seven kinds walk, crawl, or hang from the wires over the street, and each has its own moves, warnings, and parts that come off. Two of them cannot be parried and announce it in red. At the far end sits the Second Chair, which has seven moves on six arms. Damage to its open chest shuts it again, a charge into a wall leaves it stunned, and once its fists are gone it fights with its own weight. What comes for it afterwards is described under [Giants](#giants).
 
 Some of what breaks can be used:
 
@@ -281,7 +294,7 @@ Press Z and everything slows to a crawl except you. Swinging and shooting cost n
 
 How the mech looks is separate from what it wears, and can only be changed on the Landing. Talk to Ansel, or open the Look page there.
 
-- Head, body, shoulders, legs and each arm can take the shape of any of 21 machines or of the standard frame. Shapes keep the size of the part that is really fitted, and never change what it does.
+- Head, body, shoulders, legs and each arm can take the shape of any of 24 machines or of the standard frame. Shapes keep the size of the part that is really fitted, and never change what it does.
 - The armor, the trim, the joints and the eye have a color each, and every part can have one of its own on top of that. Colors come from a preset or from a color you pick.
 - An arm that is itself a weapon keeps its forearm, and weapons keep their colors. Lightning takes the color of the eye.
 - Every choice can be undone, and nothing costs anything.
@@ -297,7 +310,8 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `levels.js` | The layout of each stage, place by place |
 | `route.js` | What happens in each place: set pieces, named machines, finds, shelters |
 | `crane.js` | The loading crane in the first stage |
-| `city.js` | The fourth stage: streets, houses, traffic, and the people in it |
+| `dock.js` | The fourth stage: the harbor, its ships, machines and boss |
+| `city.js` | The fifth stage: streets, houses, traffic, and the people in it |
 | `flesh.js`, `maul.js` | The machines of the city: how they look, and how they move and fight |
 | `place.js` | What the stages are made of: floors, rock, and everything built on them |
 | `burst.js` | Breaking things: they fly apart into the pixels they were drawn with |

@@ -57,6 +57,7 @@ const FOLK={
   idle:['I don\'t know what we will do when they are ripe. Look at them, I suppose. I have a feeling there was more to it.','Pim talks to the beans. I have asked him to keep it positive.','You can have a go with the watering can. No? People used to queue for it.']},
  corrin:{name:'Corrin',post:'Haulage',story:[
    ['c1',t=>1,['Don\'t mind me. I am only heavy. I brought the whole north platform down here on my back, two benches at a time.','Corrin. There were two of us on the route, me and the hound. He went after a noise and I told him leave it. He never once left it.']],
+   ['c3',t=>t.beat.master,['I took two loads down to the harbor once. Coats, mostly. And I brought two loads back.','The coats stayed there.']],
    ['c2',t=>turnt(t),['My feet have stopped hurting. I looked. I am not going to look again.','Put your ear here. It isn\'t ticking. It is doing the other thing.']]],
   idle:['The benches are for waiting. People came and waited on them. I never saw what for, but they always had their coats on.','My feet hurt. I have looked, and there is nothing down there that could.','Put your hand there. No, lower. Is it ticking? It ought to be ticking.']},
  oda:{name:'Oda',post:'On the set',story:[
@@ -66,6 +67,7 @@ const FOLK={
    ['o4',t=>t.beat.deepwell,['There. Now nothing up here is holding anything shut.','Go and see Halden. I would come, but it is the stairs.']],
    ['o6',t=>t.beat.chair,['Second always sat like that. Both hands on the rests, as if the chair might leave.','We sat next to each other for eleven years. We voted the same way every time. I would rather you didn\'t ask which way.']],
    ['o5',t=>t.played>=TAPES.length,['Third chair. That was mine. I kept the minutes. I voted for all of it, and I would vote for it again.','We said we would come round and wake everybody. Then there were seven of us, and then there were four.','So I took one loose myself. It took me nine tries. You are the ninth.','Don\'t thank me. Finish it.']],
+   ['o8',t=>t.beat.master,['He wrote to me every week. The ships are ready. The ships are ready. I had a drawer for it.','I never wrote back. What would I have put.']],
    ['o7',t=>turnt(t),['So you have seen it come up through the plate. We sat in that room for four hundred days and told each other that it couldn\'t.','I said there was wind again. For about an hour I thought that was good news.','He kept his name, your headsman. I only ever heard of one other who did. Ask me about that some other time.']]],
   idle:['You can hear the wind on this frequency. There is wind again. Nobody told me when it started.','Somebody comes in and dusts the chair. I have never caught them at it.','I leave the set on. It is something to be next to.']}};
 
@@ -126,6 +128,8 @@ const TAPES=[['4TH SITTING','Present: nine.\nItem one, the second ward. Finished
  ['31ST SITTING','Present: four.\nItem one, seats. Forty-one thousand and six.\nItem two, people still in the corridor. Forty-one thousand and ten.\nItem three, the Board\'s own places. Struck out. All in favour.'],
  ['22ND SITTING','Present: eight.\nItem one, the ninth chair. Empty since the fire. It stays where it is.\nItem two, the one from the fourth ward, who had changed, and gave a name when asked. Settled at the last sitting. Nine for.\nItem three, whether the name was right. Not discussed.'],
  ['38TH SITTING','Present: two.\nItem one, something is growing between the second plate and the third. The First asks that the minutes call it rust.\nItem two, rust. Noted.'],
+ ['34TH SITTING','Present: three.\nItem one, the harbor. Eleven ships boarded. There is no water to put under them.\nItem two, the passengers have not been told. The passengers will be told to wait.'],
+ ['36TH SITTING','Present: three.\nItem one, the ships have been emptied. It took one night. Most of them did not wake.\nItem two, the harbormaster asks what he is to do now. Keep them ready.'],
  ['LAST SITTING','Present: one.\nItem one, sky. The same color as on the day it turned. There will be no more minutes about the sky.\nItem two, the way back out of the seats. Dr. Osei meant to get to it. He asked what they would be breathing.\nItem three, whoever is reading. Wake them gently. Let them be angry. None of it was done to punish them.']];
 // things on the Landing you can walk up to and read. n = lights behind the little doors
 const SIGNS={
