@@ -230,6 +230,8 @@ The goal of a stage is to reach the yellow door at its far end and beat what is 
 | The Drydock | A drained harbor, with ships propped up on dry salt | Inside the Tern: the way leads through a ship that has been cut in half. The Breaking Ground, where a hull stands on its last props and comes down on whatever is under it. The Basin, the widest open ground of the stage |
 | Intake | A white hospital where everybody was seated | The Seating Line: chairs on rails that come at you, with a warning lamp at the end of the track. Step aside, jump, or smash them. Theater One: a surgical arm hangs over the room and drops on whatever moves, until its console is broken |
 | The Garden | A park that nobody planted and somebody still waters | The Hedge: a maze that can be cut open. The pasture, where a herd of Grazers runs when it is frightened. A field of Seedheads that burst into clouds |
+| The Long Gallery | The council's courts: marble, banners, cold light | The hall of statues, with one plinth empty. The Registry, full of files. The Court, with nine high seats |
+| The Stair | A mountain above the bad air, with snow and cable cars that stopped | A bridge over a drop, past a hanging cable car. The Long Flight, a stair with a landing in the middle. The Sled Yard |
 
 What there is to find:
 
@@ -277,6 +279,10 @@ The seventh stage, the Garden, is outdoors:
 | Hedger | Still mowing its round, and mows whatever it meets |
 
 The Gardener works with a pair of shears that comes apart into two blades, and with roots that run under the ground.
+
+The eighth stage, the Long Gallery, has long halls with columns and statues to hide behind. Bailiffs hold the doorways with spears, Pages fight in pairs, Marksmen kneel and fire down the halls, Lecterns read out charges and stamp the player, and a Herald's horn hurries the machines near it. A stamp puts one skill out of use for a few seconds. The Clerk, its boss, swings a stamp as tall as he is.
+
+The ninth stage, the Stair, is cold. In the open the player slowly loses speed; fires and shelters bring it back. White Guards stand still in the snow, Empty Suits do not bleed and sometimes get up again, Sled Hounds hunt in packs, snipers lie under white cloths, and Stokers are walking stoves that warm everybody near them. The Doorman, its boss, carries a door as a shield and throws it in the second half. There is no radio on the mountain.
 
 After Intake the player's body begins to close up by itself. Outside of fights the hull slowly comes back.
 
@@ -362,6 +368,8 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `perennial.js` | The Perennial, the giant of The Garden |
 | `intake.js` | The sixth stage: the hospital, its machines and boss |
 | `garden.js` | The seventh stage: the park, its machines and boss |
+| `gallery.js` | The eighth stage: the courts, their machines and boss |
+| `stair.js` | The ninth stage: the mountain, the cold, its machines and boss |
 | `giant.js`, `choir.js`, `row.js`, `major.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `kit.js` | How a new stage, a new machine or a new giant is added: one call each |
 | `change.js` | How the player's body changes over the later stages, step by step, and the shapes it changes into |

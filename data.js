@@ -10,7 +10,7 @@ const ROCK=1,PANEL=2,CONC=3,CRATE=4,TANK=5,VEIN=6,PIPE=7,HULL=8,GATE=9,MACH=10,S
 const MAT={[ROCK]:{hp:1.5},[PANEL]:{hp:2},[CONC]:{hp:6},[CRATE]:{hp:1},[TANK]:{hp:1},[VEIN]:{hp:2},[PIPE]:{hp:1},[HULL]:{hp:Infinity},[GATE]:{hp:Infinity},[MACH]:{hp:3},[STEEL]:{hp:3.5},[FENCE]:{hp:.7},[GLASS]:{hp:.4},[MEAT]:{hp:1.2},[FUEL]:{hp:1.4},[COIL]:{hp:2.4},[STUFF]:{hp:.6}};
 
 // Stages go by name. WAY = the order you travel them in, and the only place that knows it: a stage that is not in it can't be reached. TOWN is not on the way, it lies between any two
-const TOWN='town',WAY=['yards','halls','shaft','dock','city','intake','garden'];
+const TOWN='town',WAY=['yards','halls','shaft','dock','city','intake','garden','gallery','stair'];
 const deepOf=(z=S.zone)=>{const i=WAY.indexOf(z);return i<0?ZONES[z].deep??WAY.length:i},nextStop=z=>{const n=WAY[WAY.indexOf(z)+1];return n?{z:n}:{z:WAY[0],up:1}}; // how far down it is, and where the lift goes after it: past the last one it starts over, a shift later
 // hard = this stage's own multipliers: hull of plain machines, hull of its bosses, harm done to you
 const ZONES={
