@@ -15,7 +15,7 @@ function buildZone(){
  fill(gx-2,gy-1,2,3,0);fill(gx,gy-1,2,3,GATE);M.mat('ring',AR.x+floor(AR.w/2)-6,AR.y+floor(AR.h/2)-6,0);
  const px=[AR.x+6,AR.x+AR.w-8],py=[AR.y+5,AR.y+AR.h-7];
  for(const x of px)for(const y of py)fill(x,y,2,2,CONC);
- if(z===1){fill(AR.x+11,AR.y+3,1,2,CONC);fill(AR.x+11,AR.y+AR.h-5,1,2,CONC)}
+ if(z==='halls'){fill(AR.x+11,AR.y+3,1,2,CONC);fill(AR.x+11,AR.y+AR.h-5,1,2,CONC)}
  for(const[x,y]of[[3,3],[AR.w-4,3],[3,AR.h-4],[AR.w-4,AR.h-4]])set(AR.x+x,AR.y+y,TANK);
  // a clear spot of w by h tiles, as near the middle of a room as there is one
  const spot=(r,w,h)=>{const[X,Y]=c(r);let best=1e9,A=null;for(let y=r.y+1;y<r.y+r.h-h;y++)for(let x=r.x+1;x<r.x+r.w-w;x++){const d=hypot(x+w/2-X,y+h/2-Y);if(d<best&&props.every(p=>abs(p.x/T-x-w/2)>w/2+1||abs(p.y/T-y-h/2)>h/2+1)){let ok=1;M.each(x,y,w,h,(i,j,n)=>{if(t[n]||fl[n]===FL.LAVA||fl[n]>=5&&fl[n]<=7||fl[n]>=13&&fl[n]<=16)ok=0});if(ok){best=d;A=[x,y]}}}if(!A){A=[floor(X-w/2),floor(Y-h/2)];fill(A[0],A[1],w,h,0);M.each(A[0],A[1],w,h,(i,j,n)=>{if([FL.LAVA,0].includes(fl[n]))fl[n]=FL.HALL})}return{x:(A[0]+w/2)*T,y:(A[1]+h/2)*T}};
@@ -40,8 +40,8 @@ function arenaReset(){S.arena.forEach((m,i)=>{const n=(AR.y+floor(i/AR.w))*W+AR.
 
 // sz: '' standard, 's' light, 'b' heavy
 // a number of its own for each stage. After the last stage it stays where it ended
-const byZone=l=>S.tier?l[l.length-1]:l[S.zone]??l[0],sting=e=>e.bite||HARD.dmg*byZone(HARD.bite)*pow(e.lvl);
-function foe(k,x,y,lvl,elite,sz=dbg.size??(d=>d.boss||!MECH[k]||k==='kettle'?'':random()<(elite?.12:.22)?'s':random()<(elite?.45:.28)?'b':'')(FOES[k])){const d=FOES[k],m=(elite?3.2:1)*(BUILD[sz]?.hp||1)*(d.boss?1+.12*S.tier:1);const hp=round(d.hp*pow(lvl)*m*(d.giant?HARD.boss:d.boss?HARD.boss*byZone(HARD.chief):HARD.hp*byZone(HARD.ramp)));
+const byZone=k=>(ZONES[S.tier?WAY.at(-1):S.zone].hard||ZONES[WAY[0]].hard)[k],sting=e=>e.bite||HARD.dmg*byZone('bite')*pow(e.lvl);
+function foe(k,x,y,lvl,elite,sz=dbg.size??(d=>d.boss||!MECH[k]||k==='kettle'?'':random()<(elite?.12:.22)?'s':random()<(elite?.45:.28)?'b':'')(FOES[k])){const d=FOES[k],m=(elite?3.2:1)*(BUILD[sz]?.hp||1)*(d.boss?1+.12*S.tier:1);const hp=round(d.hp*pow(lvl)*m*(d.giant?HARD.boss:d.boss?HARD.boss*byZone('chief'):HARD.hp*byZone('ramp')));
  return{k,x,y,lvl,el:elite||'',sz,hp,mx:hp,st:'idle',tm:0,wait:rr(.4,1.6),dir:random()*6,vx:0,vy:0,fl:0,wk:0,stun:0}}
 
 // ---- blocks ----
@@ -52,7 +52,7 @@ function hurtTile(x,y,d,mine){if(S.zone===TOWN)return at(x,y);
  S.hp[i]-=d;const dead=S.hp[i]<=0;fx.tile(x,y,m,dead);if(dead)lightMoved(x,y);
  if(m===HOUSE)houseHit(x,y);if(dead){S.t[i]=0;S.hp[i]=0;pathOld=true;const cx=x*T+8,cy=y*T+8;
   if(mine){S.p.smashed++;job('smash')}
-  if(m===TANK)S.booms.push({x:cx,y:cy,t:.12,r:42,d:26*pow(S.tier*HARD.shift+S.zone*4+2),b:4,env:1});
+  if(m===TANK)S.booms.push({x:cx,y:cy,t:.12,r:42,d:26*pow(S.tier*HARD.shift+deepOf()*4+2),b:4,env:1});
   if(m===VEIN)scrap(cx,cy,ri(3,6));
   if(m===CRATE){if(random()<.4)scrap(cx,cy,ri(1,3));if(random()<.1)S.items.push({k:'heal',x:cx,y:cy})}
   if(m===MACH&&random()<.5)scrap(cx,cy,ri(1,3));
@@ -60,7 +60,7 @@ function hurtTile(x,y,d,mine){if(S.zone===TOWN)return at(x,y);
   if(m===STEEL&&random()<.22)scrap(cx,cy,ri(1,2));if(m===STUFF&&random()<.14)scrap(cx,cy,1);
   if(m===GLASS)for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]])if(at(x+i,y+j)===GLASS&&random()<.7)hurtTile(x+i,y+j,rr(.15,.6),mine);
   // a built thing that goes as one: a tank car, a transformer, a sac, a lamp post
-  const b=builtOn(x,y);if(b&&!b.gone){const B=BUILT[b.k],X=(b.x+B.w/2)*T,Y=(b.y+B.h/2)*T,pw=pow(S.tier*HARD.shift+S.zone*4+2);
+  const b=builtOn(x,y);if(b&&!b.gone){const B=BUILT[b.k],X=(b.x+B.w/2)*T,Y=(b.y+B.h/2)*T,pw=pow(S.tier*HARD.shift+deepOf()*4+2);
    if(m===FUEL){b.gone=1;snd('hiss');say('fuel');for(let k=-1;k<2;k++)S.booms.push({x:X+k*27,y:Y+rr(-3,3),t:.5+(k+1)*.09,r:k?50:72,d:(k?22:40)*pw,b:12,env:1})}
    else if(m===COIL){b.gone=1;S.jets.push({x:X,y:Y,t:7});fx.ring(X,Y,40,'#8fd0ec');for(let k=0;k<7;k++)fx.arc(X,Y,X+rr(-40,40),Y+rr(-34,34));snd('buzz');snd('pop');if(!electrify(b.x,b.y))electrify(b.x+1,b.y+1)}
    else if(m===MEAT){b.gone=1;for(let k=0;k<(B.w>1?5:2);k++)fx.blood(X,Y,random()*6.3,B.w>1?16:10,12);fx.pool(X,Y+4,B.w>1?15:8);snd('tear');if(B.w>1||random()<.5)S.items.push({k:'heal',x:X,y:Y+2})}

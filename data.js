@@ -9,19 +9,23 @@ const pow=l=>1.15**(l-1);         // how hard everything scales per level
 const ROCK=1,PANEL=2,CONC=3,CRATE=4,TANK=5,VEIN=6,PIPE=7,HULL=8,GATE=9,MACH=10,STEEL=11,FENCE=12,GLASS=13,MEAT=14,FUEL=15,COIL=16,STUFF=17;
 const MAT={[ROCK]:{hp:1.5},[PANEL]:{hp:2},[CONC]:{hp:6},[CRATE]:{hp:1},[TANK]:{hp:1},[VEIN]:{hp:2},[PIPE]:{hp:1},[HULL]:{hp:Infinity},[GATE]:{hp:Infinity},[MACH]:{hp:3},[STEEL]:{hp:3.5},[FENCE]:{hp:.7},[GLASS]:{hp:.4},[MEAT]:{hp:1.2},[FUEL]:{hp:1.4},[COIL]:{hp:2.4},[STUFF]:{hp:.6}};
 
-const ZONES=[
- {name:'Relay Yards',job:'The quiet end of the line. Nobody has swept the ash out in years.',amb:'#10151a',dark:.52,
+// Stages go by name. WAY = the order you travel them in, and the only place that knows it: a stage that is not in it can't be reached. TOWN is not on the way, it lies between any two
+const TOWN='town',WAY=['yards','halls','shaft','city'];
+const deepOf=(z=S.zone)=>{const i=WAY.indexOf(z);return i<0?ZONES[z].deep??WAY.length:i},nextStop=z=>{const n=WAY[WAY.indexOf(z)+1];return n?{z:n}:{z:WAY[0],up:1}}; // how far down it is, and where the lift goes after it: past the last one it starts over, a shift later
+// hard = this stage's own multipliers: hull of plain machines, hull of its bosses, harm done to you
+const ZONES={
+ yards:{name:'Relay Yards',job:'The quiet end of the line. Nobody has swept the ash out in years.',amb:'#10151a',dark:.52,
   floor:['#4f5049','#53544c','#4a4b45'],joint:'#37382f',hi:'#5f6057',ground:['#45443b','#4c4a40','#3c3b33'],
   rock:['#6a675a','#817d6d','#434137'],panel:['#8f8d80','#a8a595','#55544a','#77756a'],accent:'#8f6d33',
-  foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2,hound:2,headsman:1,shade:1},boss:'foreman',giant:'gantry'},
- {name:'Generator Halls',job:'Where the power is made. Half the roof is down and it is still spinning.',amb:'#0f0b09',dark:.68,
+  foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2,hound:2,headsman:1,shade:1},boss:'foreman',giant:'gantry',hard:{ramp:.8,chief:1.4,bite:.75},song:'one'},
+ halls:{name:'Generator Halls',job:'Where the power is made. Half the roof is down and it is still spinning.',amb:'#0f0b09',dark:.68,
   floor:['#50473d','#554b40','#4a4239'],joint:'#352e26',hi:'#61574a',ground:['#463c32','#4e4338','#3b332a'],
   rock:['#6e5c4a','#85705a','#42372c'],panel:['#87796a','#a0917f','#4d443a','#6f6457'],accent:'#96622f',
-  foes:{tick:3,welder:3,riveter:2,kettle:2,breacher:2,bulwark:2,drone:3,longblade:2,twinblade:3,hare:2,whitehare:2,hound:2,mule:2,conductor:2,mower:2,headsman:2,shade:1},boss:'governor',giant:'choir'},
- {name:'The Shaft',job:'Nine kilometres down, where the rock itself glows.',amb:'#080706',dark:.76,
+  foes:{tick:3,welder:3,riveter:2,kettle:2,breacher:2,bulwark:2,drone:3,longblade:2,twinblade:3,hare:2,whitehare:2,hound:2,mule:2,conductor:2,mower:2,headsman:2,shade:1},boss:'governor',giant:'choir',hard:{ramp:1.7,chief:3,bite:.95},song:'two'},
+ shaft:{name:'The Shaft',job:'Nine kilometres down, where the rock itself glows.',amb:'#080706',dark:.76,
   floor:['#3f3f3c','#444440','#3a3a37'],joint:'#292925',hi:'#50504b',ground:['#33322f','#3a3935','#2b2a27'],
   rock:['#4e4c47','#66635c','#2e2c29'],panel:['#6d6b63','#84817a','#3d3c37','#595750'],accent:'#8a4a28',lava:1,
-  foes:{tick:3,welder:2,riveter:2,kettle:3,breacher:2,bulwark:2,drone:3,longblade:2,twinblade:3,hare:3,whitehare:3,hound:3,mule:3,conductor:3,mower:3,headsman:3,shade:3,bastion:2},boss:'deepwell',giant:'row'}];
+  foes:{tick:3,welder:2,riveter:2,kettle:3,breacher:2,bulwark:2,drone:3,longblade:2,twinblade:3,hare:3,whitehare:3,hound:3,mule:3,conductor:3,mower:3,headsman:3,shade:3,bastion:2},boss:'deepwell',giant:'row',hard:{ramp:2.2,chief:2.6,bite:1.15},song:'three'}};
 
 // r = body radius in px (under 8 fits a one-tile gap). mass resists knockback.
 const FOES={
@@ -280,7 +284,6 @@ const UPRANK=3,UPGRADES={
  wind:{cls:'runner',name:'Tailwind',lvl:2,text:r=>`Full momentum makes you ${5*r}% faster still`},
  driveby:{cls:'runner',name:'Drive-by',lvl:4,text:r=>`Your dodge cuts for ${50*r}% more in second gear and up`}};
 // The pace of a fight. tempo = speed of enemy wind-ups and recoveries, crowd = share of machines per room, roll = one dodge, sta = your stamina.
-const LAST_STAGE=3; // after this one it starts over, a shift later
 const PACE={tempo:.68,foe:.85,hero:70,crowd:.7,attackers:2,roll:{t:.3,v:195,safe:.24,cost:26,wait:.62},sta:{max:100,regen:42,rest:.55},punish:1.35,kit:.95,xp:.5};
 // Parry: win = seconds the guard is live, t = the whole move, arc = how far to each side it covers. stun = how long a parried machine lies open, punish = extra damage while it does.
 // boss = parries it takes to knock a boss off balance, daze = for how long. shot = damage of a returned round, as a share of yours.
@@ -305,10 +308,10 @@ const RIVAL={
  headsman:{wind:.95,next:.44,hit:1.45}};
 // Rooms with a plan: who turns up together. z = the stages it can happen in
 const SQUADS=[
- {z:[0],who:['hound','hare']},{z:[0],who:['welder','riveter','welder','tick']},{z:[0],who:['headsman','longblade']},{z:[0],who:['shade','riveter']},
- {z:[1],who:['conductor','twinblade','longblade']},{z:[1],who:['mower','hare','hound']},{z:[1,2],who:['shade','shade','welder']},{z:[1],who:['bulwark','riveter','whitehare']},{z:[1,2],who:['headsman','mower']},{z:[1],who:['mule','bulwark','tick']},
- {z:[2],who:['bastion','whitehare','riveter']},{z:[2],who:['conductor','bastion','twinblade']},{z:[2],who:['conductor','headsman','headsman']},{z:[2],who:['mower','mower','shade']},{z:[2],who:['mule','bastion','kettle']},{z:[2],who:['hound','hound','shade']},
- {z:[3],who:['drag','crawler','crawler']},{z:[3],who:['pillar','neck']},{z:[3],who:['twoup','sac']},{z:[3],who:['bloom','bloom','drag']},{z:[3],who:['neck','neck','sac']},{z:[3],who:['twoup','bloom','crawler']},{z:[3],who:['conductor','pillar']}];
+ {z:['yards'],who:['hound','hare']},{z:['yards'],who:['welder','riveter','welder','tick']},{z:['yards'],who:['headsman','longblade']},{z:['yards'],who:['shade','riveter']},
+ {z:['halls'],who:['conductor','twinblade','longblade']},{z:['halls'],who:['mower','hare','hound']},{z:['halls','shaft'],who:['shade','shade','welder']},{z:['halls'],who:['bulwark','riveter','whitehare']},{z:['halls','shaft'],who:['headsman','mower']},{z:['halls'],who:['mule','bulwark','tick']},
+ {z:['shaft'],who:['bastion','whitehare','riveter']},{z:['shaft'],who:['conductor','bastion','twinblade']},{z:['shaft'],who:['conductor','headsman','headsman']},{z:['shaft'],who:['mower','mower','shade']},{z:['shaft'],who:['mule','bastion','kettle']},{z:['shaft'],who:['hound','hound','shade']},
+ {z:['city'],who:['drag','crawler','crawler']},{z:['city'],who:['pillar','neck']},{z:['city'],who:['twoup','sac']},{z:['city'],who:['bloom','bloom','drag']},{z:['city'],who:['neck','neck','sac']},{z:['city'],who:['twoup','bloom','crawler']},{z:['city'],who:['conductor','pillar']}];
 // Guard: keep holding parry. soak = share of a blow it stops, blast = the same for explosions, sta = stamina each point of damage costs you, slow = walking speed, jolt = how long a blow shoves you, broke = seconds you reel when stamina runs out.
 const GUARD={soak:.88,blast:.5,sta:.9,slow:.42,regen:.3,jolt:.2,broke:.9};
 // Sprint: hold Shift, or keep holding dodge. spd = times walking speed, sta = stamina a second, min = what you need to start
@@ -324,7 +327,7 @@ const DYES={paint:'Armor',trim:'Trim',jnt:'Joints',eyec:'Eye'};
 const EYES=[['Red','#e04a2c'],['Amber','#f0a24a'],['Yellow','#e8d24a'],['Green','#4fbf6a'],['Teal','#3fb5b5'],['Blue','#4a78e0'],['Violet','#9a5fe0'],['Pink','#e05a9a'],['White','#dfe6e4']];
 const PAINTS=[['Bone','#a9a79f'],['Ash','#7b7e75'],['Gunmetal','#565c60'],['Soot','#3d3f3d'],['Olive','#666850'],['Sand','#8c7d60'],['Rust','#7d4733'],['Oxblood','#6c2d28'],['Hazard','#a37a30'],['Navy','#3b4a63'],['Sea','#3e6663'],['Plum','#5b4560']];
 const SPOT={head:1.75,bossHead:1.4,back:1.35,leg:.9,slow:.55}; // damage by where it lands. A leg hit also slows it down
-const HARD={guns:1.15,hp:2.5,dmg:2.75,boss:5.5,ramp:[.8,1.7,2.2,2.8],chief:[1.4,3,2.6,3.6],bite:[.75,.95,1.15,1.3],shift:16,behind:.22,brace:{hold:4,free:.08,bite:20},heave:{hold:6,free:.06,bite:45}};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
+const HARD={guns:1.15,hp:2.5,dmg:2.75,boss:5.5,shift:16,behind:.22,brace:{hold:4,free:.08,bite:20},heave:{hold:6,free:.06,bite:45}};   // difficulty: machine hull, machine damage, boss hull. ramp eases the first two zones in
 const MAXRANK=5,INV=100,KITS=3;
 // Deepwell's dive, in seconds: going down, the first trip, the trips after it, stopped under you, standing in the open, the rest at the end. spd = pixels a second under the floor
 const DIVE={down:.6,quick:.38,long:1.25,short:.8,aim:.62,up:1.05,rest:1.9,spd:125};
@@ -337,10 +340,10 @@ const RADIO={
  water:'Water carries it. Everything standing in there just found out.',
  lava:'Get out of that. Your plate melts at nine hundred and that is hotter.',
  fuel:'Tank car. Run.',
- 0:'Oda here. The Yards went quiet nine days ago and the machines kept working. There is a yellow door at the far end of it. Get to the door.',
- 1:'Generator Halls. Governor is still up, and it is still governing. Mind the shields. They drop when the machine swings, and one heavy hit knocks them aside.',
- 2:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',
- 3:'Concession Nine. Nobody ever switched it off, because nobody had to. The trams are late and the queue is moving. The yellow door is at the far end, past the big square. Watch your feet, or don\'t. They did ask us not to look down.',
+ yards:'Oda here. The Yards went quiet nine days ago and the machines kept working. There is a yellow door at the far end of it. Get to the door.',
+ halls:'Generator Halls. Governor is still up, and it is still governing. Mind the shields. They drop when the machine swings, and one heavy hit knocks them aside.',
+ shaft:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',
+ city:'Concession Nine. Nobody ever switched it off, because nobody had to. The trams are late and the queue is moving. The yellow door is at the far end, past the big square. Watch your feet, or don\'t. They did ask us not to look down.',
  trod1:'That was somebody.',trod25:'Twenty five. I am only saying the number. There used to be a book for it.',trod100:'A hundred. We always told them it would be quick.',
  flesh:'I don\'t know what that is on them. It was never on the drawings. Something in there did not stop when it was full.',
  sac:'Look up. Shoot one down and it lands on its face. Leave it and it lands on yours.',

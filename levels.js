@@ -139,4 +139,4 @@ function layShaft(M){levelKit(M);const open=new Uint8Array(W*H),CV=FL.CAVE,
 // something growing on the floor, and the sacs that stand in it
 function nestIn(M,r,big=3){const{x,y,w,h}=r;for(let g=0;g<big;g++){let X=ri(x+2,x+w-3),Y=ri(y+2,y+h-3);for(let k=0;k<26+big*4;k++){if(M.get(X,Y)===0&&M.fl[Y*W+X]===FL.CAVE)M.fl[Y*W+X]=FL.GROW;X=clamp(X+ri(-1,1),x+1,x+w-2);Y=clamp(Y+ri(-1,1),y+1,y+h-2)}}
  M.some('pods',r,big-1);M.some('pod',r,big+1);for(const s of M.st)if((s.k==='pods'||s.k==='pod')&&s.x>=x&&s.x<x+w&&s.y>=y&&s.y<y+h&&!s.l){s.l=1;M.lm.push({k:'pod',x:s.x+(s.k==='pods'?.5:0),y:s.y+(s.k==='pods'?.6:0),wx:s.x,wy:s.y})}}
-const LAYOUTS=[layYards,layHalls,layShaft];
+const LAYOUTS={yards:layYards,halls:layHalls,shaft:layShaft};

@@ -25,7 +25,7 @@ const SIGNAT={pipe:[41,3.7],note:[19,3.6],card:[27,3.6],car:[38,12.6]};
 const spot=(u,v)=>({x:(TX0+u)*T,y:(TY0+v)*T});
 let folk=[];
 const person=(k,u,v,d)=>({...foe(k,(TX0+u)*T,(TY0+v)*T,1,0,''),folk:1,st:'walk',dir:d,d0:d,br:rnd(u,v,3)*4,w:rr(2,6),n:0});
-function folkIn(){cityIn();airT=null;hangUp();folk=[];mites=[];duel=null;chat=null;$('talk').classList.remove('on');$('hud').classList.remove('talking');const t=tale();
+function folkIn(){cityIn();ZONES[S.zone].enter?.();airT=null;hangUp();folk=[];mites=[];duel=null;chat=null;$('talk').classList.remove('on');$('hud').classList.remove('talking');const t=tale();
  if(S.zone===TOWN){for(const k in SPOTS){const s=SPOTS[k];if(WORN[k])folk.push(person(k,s.u,s.v,s.d))}if(t.open)folk.find(e=>e.k==='brandt').st='idle';mitesIn();if(t.dog||t.got.dog){const e=person('biscuit',5.6,8.4,0);e.pet=1;folk.push(e)}}
  else for(const o of S.props)if(o.q==='dog'&&!o.done){const e=person('biscuit',o.x/T-TX0,o.y/T-TY0,FRONT);e.shy=o;folk.push(e)}}
 // every tick of the world: they walk to where they were going, turn to whoever is talking to them, and nobody walks through anybody
@@ -69,7 +69,7 @@ function someone(){const p=S.p;let b=null,m=1;for(const k in SPOTS){const s=SPOT
 const busy=k=>{const id=asksOf(k)[0];if(k==='brandt')return true;return!id||left(id)>0&&!(id==='spar'&&tale().open)};
 const jobOf=k=>{const D_=DEALS[k],id=asksOf(k)[0];if(!id)return D_.job;if(!busy(k)||left(id)<1)return D_.rest;return`${D_.job} ${D_.deal[tale().q[id]?.step||0]}.${QUESTS[id].find==='dog'||id==='spar'?'':` You have ${inHand(id)}.`}`};
 const dealOf=k=>{const D_=DEALS[k],id=asksOf(k)[0];if(!busy(k)||id&&left(id)<1)return'';return id&&ready(id)&&D_.hand?D_.hand:D_.deal[id?tale().q[id]?.step||0:0].split(':')[0]};
-const labelOf=o=>o.k==='core'?'Take it out':o.k==='talk'?(o.who==='oda'?'Listen to the set':'Talk to '+FOLK[o.who].name):o.k==='sign'?(o.id==='dog'?'Scratch the dog':o.id==='empty'?'Step up to the empty frame':'Look closer'):o.k==='find'?{fuse:'Take the fuses',tin:'Take the tin'}[o.q]||'':o.k==='ride'?S.away?'Ride back to '+ZONES[S.away.zone].name:S.next?.up||S.next&&!S.next.z?'Start a deeper shift':'Ride down to '+ZONES[S.next?.z??0].name:'';
+const labelOf=o=>o.k==='core'?'Take it out':o.k==='talk'?(o.who==='oda'?'Listen to the set':'Talk to '+FOLK[o.who].name):o.k==='sign'?(o.id==='dog'?'Scratch the dog':o.id==='empty'?'Step up to the empty frame':'Look closer'):o.k==='find'?{fuse:'Take the fuses',tin:'Take the tin'}[o.q]||'':o.k==='ride'?S.away?'Ride back to '+ZONES[S.away.zone].name:S.next?.up||S.next?.z===WAY[0]?'Start a deeper shift':'Ride down to '+ZONES[S.next?.z??WAY[0]].name:'';
 
 // ---- the talk box. One line at a time, whatever they have to say, then what they want ----
 let chat=null; // {k: who, e: their machine, L: lines, i: which one, n: letters shown so far, end: what happens after, pick: buttons, at: where to look}

@@ -1,6 +1,6 @@
 // ===== LIGHT: line of sight, cast shadows, wall lamps and the fog of war. Draws only, never changes the rules =====
 // you are taller than a crate: light and eyes go over low things, and through glass and wire
-const SEEOVER=new Set([CRATE,TANK,FENCE,GLASS,STUFF,MEAT]),opaque=(x,y)=>{const m=at(x,y);if(S.zone===3)return m<0||m===HULL||m===GATE||m===PANEL||m===ROCK;return m!==0&&!SEEOVER.has(m)&&!(m===STEEL&&TALL[builtOn(x,y)?.k])};
+const SEEOVER=new Set([CRATE,TANK,FENCE,GLASS,STUFF,MEAT]),opaque=(x,y)=>{const m=at(x,y);if(S.zone==='city')return m<0||m===HULL||m===GATE||m===PANEL||m===ROCK;return m!==0&&!SEEOVER.has(m)&&!(m===STEEL&&TALL[builtOn(x,y)?.k])};
 const VIEWR=250,vt=new Uint8Array(W*H);         // vt = tiles the hero can see right now
 const fogc=onChip(10,10),fg=fogc.getContext('2d'),seenC=sheet(W,H),sc=seenC.getContext('2d');
 // Fan of rays from a point, stopped by blocks. mark collects every open tile the rays cross.
@@ -35,7 +35,7 @@ function hangLamps(){mapBuilt();lamps=[];losOld=true;
  if(S.lm)S.lm.forEach((q,i)=>{const K_=LAMPK[q.k],u=rnd(q.x*3|0,q.y*3|0,71);if(!K_?.r)return;lamps.push(q.k==='wall'?wallLamp(q.x,q.y,u*40,K_.r,u<.14):{k:q.k,x:(q.x+.5)*T,y:(q.y+.5)*T,wx:q.wx??q.x,wy:q.wy??q.y,r:K_.r,c:K_.c,s:u*40,f:q.k==='mast'&&u<.2})});
  else for(const r of S.rooms){const n=r.k==='depot'?2:r.k==='vault'?1:r.w>12?2:1;for(let q=0;q<n;q++){const u=rnd(r.x+q,r.y,71);if(r.k==='room'&&u<.3)continue;lamps.push(wallLamp(r.x+floor(r.w*(n>1?q?.75:.25:.5)),r.y,u*40,r.k==='depot'?150:125,u<.5&&r.k==='room'))}}
  for(const a of[.28,.72])lamps.push({...wallLamp(floor(AR.x+AR.w*a),AR.y+1,1,210)});fogPaint()}
-const LAMPC=['216,180,132','226,158,102','222,116,76'],lampC=l=>l.c||LAMPC[S.zone];
+const LAMPC={yards:'216,180,132',halls:'226,158,102',shaft:'222,116,76'},lampC=l=>l.c||LAMPC[S.zone];
 function lampLight(l){if(l.dead)return 0;if(gloom>0){const k=lampDim(l);if(k<1)return k*.9}if(l.k==='wall'?!solid(l.wx,l.wy)||solid(l.wx,l.wy+1):(l.k==='mast'||l.k==='pod')&&!solid(l.wx,l.wy))return 0;if(l.k==='lava'||l.k==='pod'){if(!l.path){const o=new Set;l.path=litPath(fan(l.x,l.y,l.r,120,o),faces(o))}return still?.8:.78+.14*sin(clock*1.7+l.s)}if(!l.path){const o=new Set;l.path=litPath(fan(l.x,l.y,l.r,300,o,l.k==='sky'?walled:opaque),faces(o))}
  if(!l.f||still)return 1;const u=(clock+l.s*1.7)%(4.2+l.s%3),dip=(t,w)=>max(0,1-((u-t)/w)**2);return .94-.7*dip(.1,.07)-.5*dip(.3,.05)-.62*dip(.52,.12)}
 function lightMoved(x,y){losOld=true;for(const l of lamps)if(abs(l.x-x*T)<l.r+T&&abs(l.y-y*T)<l.r+T)l.path=null}

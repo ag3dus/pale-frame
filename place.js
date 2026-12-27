@@ -119,10 +119,11 @@ function builtTile(c,n,s,x,y,X,Y){const A=artOf(s),b=BUILT[s.k],i=x-s.x,j=y-s.y;
 
 // ---- one tile of the map ----
 // Floors, by number: 1 room, 2 passage, 3 boss arena, 4 open ground, 5 6 7 the three rows of a railway track, 8 platform, 9 water, 10 grating over the drop, 11 bare rock, 12 lava, 13 to 16 conveyor belt running right, left, down, up, 17 growth, 18 dirt
-const FL={ROOM:1,HALL:2,ARENA:3,OPEN:4,RAIL:5,EDGE:8,WATER:9,GRID:10,CAVE:11,LAVA:12,BELT:13,GROW:17,DIRT:18},LOOKS=[{room:'slab',open:'ash',rock:'slag',wild:1},{room:'tiles',open:'dirt',rock:'brick'},{room:'slab',open:'cave',rock:'deep',wild:1}];
+const FL={ROOM:1,HALL:2,ARENA:3,OPEN:4,RAIL:5,EDGE:8,WATER:9,GRID:10,CAVE:11,LAVA:12,BELT:13,GROW:17,DIRT:18},LOOKS={yards:{room:'slab',open:'ash',rock:'slag',wild:1},halls:{room:'tiles',open:'dirt',rock:'brick'},shaft:{room:'slab',open:'cave',rock:'deep',wild:1,dug:'CAVE'}};
 const flAt=(x,y)=>x<0||y<0||x>=W||y>=H?0:S.fl[y*W+x];
+const TILES={}; // floors that bring their own drawing, by number (floorKind in kit.js)
 function floorTile(c,n,x,y,X,Y,f){const Z=ZONES[S.zone],K_=LOOKS[S.zone],put=(k,a=1)=>{const t=tex(k),u=x*T%TX,w=y*T%TX;c.globalAlpha=a;c.drawImage(t.im,u,w,T,T,X,Y,T,T);c.globalAlpha=1;n.drawImage(t.nm,u,w,T,T,X,Y,T,T)},q=(col,a,b,w,h,p,r)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h);if(p!==undefined){n.fillStyle=NRM(p,r);n.fillRect(X+a,Y+b,w,h)}},same=(i,j)=>flAt(x+i,y+j)===f;
- if(!f||f===FL.OPEN)put(K_.open);else if(f===FL.CAVE)put('cave');else if(f===FL.DIRT)put('dirt');else if(f>=FL.ROAD)cityFloor(c,n,x,y,X,Y,f,put,q);
+ if(TILES[f])TILES[f](c,n,x,y,X,Y,f,put,q);else if(!f||f===FL.OPEN)put(K_.open);else if(f===FL.CAVE)put('cave');else if(f===FL.DIRT)put('dirt');else if(f>=FL.ROAD)cityFloor(c,n,x,y,X,Y,f,put,q);
  else if(f===FL.HALL){q(Z.floor[0],0,0,16,16,0,0);q(Z.joint,0,15,16,1);q(Z.joint,15,0,1,16);for(let k=0;k<3;k++){q(Z.joint,3+k*4,4,2,1,0,.5);q(Z.joint,5+k*4,10,2,1,0,.5);q(Z.hi,3+k*4,5,2,1,0,-.5)}}
  else if(f>=5&&f<=7){put('ballast');const top=f===5?6:0,bot=f===7?10:16;for(const a of[5]){q('#1f1d18',a,top,7,bot-top);q('#4f4436',a+1,top,5,bot-top,0,0);q('#645743',a+1,top,1,bot-top,-.5,0);q('#352d23',a+5,top,1,bot-top,.5,0);if(rnd(x,y-f,9)<.4)q('#2b251d',a+3,top+2,1,bot-top-4)}
   const r=f===5?11:f===7?3:-1;const on=S.train&&y-f+6===S.train.r;if(r>=0){q('#1a1a16',0,r-1,16,5);q(on?'#c3c6bb':'#8b8d84',0,r,16,1,0,-.7);q(on?'#8f928a':'#6c6f67',0,r+1,16,1,0,0);q(on?'#5d6059':'#4b3527',0,r+2,16,1,0,.7);q('#45463e',7,r-1,3,1);q('#45463e',7,r+3,3,1)}if(on&&f!==6&&x%2){q('#8c7a45',2,f===5?1:13,9,2,0,0)}{const a=on?max(3-x+(S.train.a??0),x-(S.train.b??60)+4):0;if(a>0){c.globalAlpha=min(.95,a*.3);q('#070705',0,0,16,16);c.globalAlpha=1}}}
@@ -138,7 +139,7 @@ function litterTile(c,n,x,y,X,Y,f){const Z=ZONES[S.zone],q=(col,a,b,w,h)=>{c.fil
  const s=rnd(x>>1,y>>1,21);if(f===1||f===3||f===8){c.globalAlpha=.24;if(s<.2)q(LINE_,0,0,16,16);else if(s<.34)q('#5b4630',rnd(x,y,22)*6,2,10,12);c.globalAlpha=1}
  if(rnd(x,y,23)<(S.zone===TOWN?rail?.05:.012:rail?.05:f===4||f===11?.09:f===19||f===20?.015:.12))for(let k=0;k<7;k++){const a=floor(rnd(x,y,k+30)*13),b=floor(rnd(x,y,k+40)*13),w=1+floor(rnd(x,y,k+50)*3);q(LINE_,a,b+1,w+1,w);q(Z.rock[k%3],a,b,w,w);n.fillStyle=NRM(-.4,-.4);n.fillRect(X+a,Y+b,1,1);n.fillStyle=NRM(.5,.5);n.fillRect(X+a+w-1,Y+b+w-1,1,1)}
  if((f===1||f===3||f===8)&&rnd(x,y,24)<(S.zone===TOWN?.03:.06)){c.fillStyle=LINE_;let a=2,b=3;for(let k=0;k<13;k++){c.fillRect(X+a,Y+round(b),1,1);if(k%4===0)c.fillRect(X+a,Y+round(b)+1,1,2);a++;b=clamp(b+rnd(x,k,y)*3-1.2,0,14)}}
- if(rnd(x,y,25)<(f===4?.05:f===1?.02:0))for(let k=0;k<5;k++)q(S.zone===0?'#6d6547':'#5c5a44',4+k*2,9-(k%2)*3,1,4+(k%2)*3)}
+ if(rnd(x,y,25)<(f===4?.05:f===1?.02:0))for(let k=0;k<5;k++)q(S.zone==='yards'?'#6d6547':'#5c5a44',4+k*2,9-(k%2)*3,1,4+(k%2)*3)}
 // Solid rock. Out in the open its corners are knocked off and stones have rolled down in front of it
 function rockTile(c,n,x,y,X,Y,m,L,U,B,R){const Z=ZONES[S.zone],K_=LOOKS[S.zone],t=tex(K_.rock),u=x*T%TX,w=y*T%TX,q=(col,a,b,w,h,p,r)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h);if(p!==undefined){n.fillStyle=NRM(p,r);n.fillRect(X+a,Y+b,w,h)}};
  const cut=(i,j)=>{if(!K_.wild)return false;const a=min(i,15-i),b=min(j,15-j),l=i<8,up=j<8;return(l?!L:!R)&&(up?!U:!B)&&a+b<3+rnd(x*2+l,y*2+up,17)*4||(!U&&j<rnd(x*16+i>>1,y,18)*2.4)||(!L&&i<rnd(x,y*16+j>>1,19)*2.4)||(!R&&15-i<rnd(x,y*16+j>>1,20)*2.4)};
@@ -147,7 +148,7 @@ function rockTile(c,n,x,y,X,Y,m,L,U,B,R){const Z=ZONES[S.zone],K_=LOOKS[S.zone],
  if(!U)for(let i=0;i<16;i++)if(!cut(i,2))q(Z.rock[1],i,2,1,1,0,-.6);
  if(!B){const h0=K_.wild?6:8;for(let i=0;i<16;i++){const h=h0+(K_.wild?rnd(x*16+i>>1,y,27)*3|0:0);for(let j=h;j<16;j++)if(!cut(i,j)){c.globalAlpha=j===h?0:.42+.02*(j-h);q('#0b0b09',i,j,1,1);c.globalAlpha=1;n.fillStyle=NRM(0,.75);n.fillRect(X+i,Y+j,1,1)}if(!cut(i,h))q(Z.rock[1],i,h,1,1,0,.35)}q(INK,K_.wild?2:0,15,K_.wild?12:16,1)}
  if(!K_.wild){if(!L)q(Z.rock[1],0,0,1,16,-.6,0);if(!R)q(Z.rock[2],15,0,1,16,.6,0)}
- if(m===VEIN)for(let i=0;i<4;i++){const a=1+floor(rnd(x,y,i+40)*11),b=1+floor(rnd(x,y,i+50)*8);q(INK,a-1,b-1,6,4);q(S.zone===2?'#f0a24e':'#a9a898',a,b,4,1,-.3,-.4);q(S.zone===2?'#c8622c':Z.accent,a,b+1,3,1);q('#5c5d52',a+3,b+1,1,1)}}
+ if(m===VEIN)for(let i=0;i<4;i++){const a=1+floor(rnd(x,y,i+40)*11),b=1+floor(rnd(x,y,i+50)*8);q(INK,a-1,b-1,6,4);q(S.zone==='shaft'?'#f0a24e':'#a9a898',a,b,4,1,-.3,-.4);q(S.zone==='shaft'?'#c8622c':Z.accent,a,b+1,3,1);q('#5c5d52',a+3,b+1,1,1)}}
 // a wire fence, or a wall of glass: you see right through both
 function screenTile(c,n,x,y,X,Y,m){const q=(col,a,b,w,h,p,r)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h);if(p!==undefined){n.fillStyle=NRM(p,r);n.fillRect(X+a,Y+b,w,h)}},wide=at(x-1,y)===m||at(x+1,y)===m||at(x,y-1)!==m&&at(x,y+1)!==m,post=(wide?x:y)%2===0;
  c.globalAlpha=.35;q(INK,0,13,16,3);c.globalAlpha=1;

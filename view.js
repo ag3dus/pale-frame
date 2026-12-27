@@ -281,7 +281,7 @@ function stepWrecks(dt){wrecks=wrecks.filter(w=>{const f=FOES[w.k],t0=w.t;w.t+=d
   w.x+=w.vx*dt;w.y+=w.vy*dt;w.vx*=.9;w.vy*=.9;if(solid(floor(w.x/T),floor(w.y/T))){w.x-=w.vx*dt*1.2;w.y-=w.vy*dt*1.2;w.vx=w.vy=0}
   if(t0<.42&&w.t>=.42){const h=f.boss?26:12;fx.dust(w.x+w.s*h*.6,w.y+4,f.boss?30:6);fx.blood(w.x+w.s*h,w.y,w.s>0?0:PI,f.boss?60:12,3);fx.pool(w.x+w.s*h,w.y+2,f.boss?40:13);snd(f.boss?'boom':'slam');fx.shake(f.boss?11:1.5)}
   if(w.t<.62)return true;
-  if(w.k==='chair'&&S.zone===3&&S.boss===3){S.body={x:w.x,y:w.y+f.r,s:w.s>0?1:-1};return false}
+  if(w.k==='chair'&&S.zone==='city'&&S.boss===3){S.body={x:w.x,y:w.y+f.r,s:w.s>0?1:-1};return false}
   const{im,ax,ay}=w.P||wreckPic(w);if(!solid(floor(w.x/T),floor(w.y/T))){jg.save();jg.imageSmoothingEnabled=false;jg.globalAlpha=.72;jg.translate(round(w.x),round(w.y+f.r-2));jg.rotate(topple(w,PI/2*w.s));jg.drawImage(im,-ax,-ay);jg.restore();scrub(w.x,w.y,f.boss?70:40)}return false})}
 // wreckage must not lie on top of walls
 function scrub(x,y,R){for(let j=floor((y-R)/T);j<=(y+R)/T;j++)for(let i=floor((x-R)/T);i<=(x+R)/T;i++)if(solid(i,j)){jg.clearRect(i*T,j*T,T,T);bitG.clearRect(i*T,j*T,T,T)}}

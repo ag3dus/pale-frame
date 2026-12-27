@@ -42,7 +42,7 @@ function maulStep(e,dt,d,to,pw,p){const f=FOES[e.k],F=FLESH[e.k],M=moveOf(e),k=s
  if(b>=M.end){e.st='walk';e.mw=0;e.wait=rr(...(F.gap||[.7,1.5]));if(f.boss){e.st='rest';e.tm=rr(.35,.8)/(e.mad?1.4:1);if(e.nxt!=null){const i=e.nxt;e.nxt=null;if(M_ok(e,i)&&d<80)maul(e,i)}}}}
 const M_ok=(e,i)=>{const M=FLESH[e.k].moves[i];return(!M.stump||lost(e,M.stump))&&M.hits.some(h=>hitLimb(e,h))};
 // the ground takes it at the same moment you would
-function maulLands(e,M,k){const h=M.hits[0]||{r:0};e.hitT=.2;if(M.throws){flingF(e,M);return}
+function maulLands(e,M,k){const h=M.hits[0]||{r:0};e.hitT=.2;if(M.land){M.land(e,M,k);return}if(M.throws){flingF(e,M);return}
  if(M.bare){fx.ring(e.x,e.y-30,60,'#ff4d3a');fx.blood(e.x,e.y,random()*6.3,50,20);fx.shake(9);ring(e,e.mad?14:10,96,FOES[e.k].dmg*sting(e)*.6,random());snd('tear');snd('wail');snd('boom');return}
  if(M.slam&&hitLimb(e,h))for(const o of M.hits.length>1&&e.k==='twoup'?[0,PI]:[0]){const x=e.x+cos(e.dir+o)*M.slam*k,y=e.y+sin(e.dir+o)*M.slam*k,big=FOES[e.k].mass>2.5;if(FOES[e.k].boss){fx.crater(x,y,21);fx.dust(x,y,26);fx.shake(M.wave?11:7);fx.stop(.04);snd('boom');circleTiles(x,y,24,9);if(M.wave)quake(x,y,M.wave[0],M.wave[1],FOES[e.k].dmg*sting(e)*.6)}fx.crater(x,y,big?15:10);fx.dust(x,y,big?16:9);fx.shake(big?6:3);snd('slam');circleTiles(x,y,big?16:12,big?5:3);if(e.mini)miniLands(e,x,y)}
  else{snd('swing');snd('lurch',1);const r=h.r*k*.62;circleTiles(e.x+cos(e.dir)*r,e.y+sin(e.dir)*r,12,2);if(e.mini&&!M.run)miniLands(e,e.x+cos(e.dir)*18,e.y+sin(e.dir)*18)}}

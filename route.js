@@ -2,43 +2,43 @@
 const PLATE_UP=.025; // each spare plate you find: this much more hull, for good
 // Things people carried. They do nothing, and nobody throws them away. Six in each stage
 const KEEPS={
- shoe:[0,'A child\'s shoe','There is a pebble in it. Somebody kept the pebble.'],
- cup:[0,'Tin cup','Dented on one side, just where a thumb would go.'],
- ticket:[0,'Season ticket','Valid from Monday. It does not say which one.'],
- glove:[0,'Left glove','The thumb has been darned twice. The second time was better.'],
- whistle:[0,'Guard\'s whistle','It still works. Nothing came.'],
- key:[0,'House key','Number 14. The house is gone. The key is in very good order.'],
- photo:[1,'A photograph','Nine people on a step, squinting. On the back it says: everyone, before.'],
- specs:[1,'Reading glasses','You held them up to your eye. You don\'t know why you did that.'],
- tin:[1,'Lunch tin','The bread has gone to dust. The note has not. It says: don\'t be late.'],
- music:[1,'Music box','It knows four notes. You knew the fifth.'],
- thermo:[1,'Thermometer','It stopped at thirty-seven.'],
- wool:[1,'Square of blanket','Grey wool, two layers. You have seen it before, on the inside of something.'],
- tooth:[2,'Milk tooth','In a matchbox, wrapped in cotton. Labelled.'],
- helmet:[2,'Pit helmet','The strap is set for a very small head.'],
- page:[2,'Page of a diary','It says the same thing eleven times. Then it says: the twelfth one went well.'],
- ring:[2,'A ring','It doesn\'t fit anything you have.'],
- brush:[2,'Toothbrush','Worn flat. Somebody kept to it for years.'],
- candle:[2,'Birthday candle','It burned for about as long as it takes to sing.'],
- number:[3,'Queue number','0009. They called it a long time ago.'],
- sign:[3,'Door sign','BACK IN FIVE MINUTES.'],
- toy:[3,'Toy soldier','Somebody painted it to look like you.'],
- form:[3,'A form','Signed in nine places. There is a small heart over the last i.'],
- brolly:[3,'Umbrella','It has not rained in here for years. Somebody still carried it.'],
- mirror:[3,'Pocket mirror','You looked in it. It is quite small. You looked in it again.']};
+ shoe:['yards','A child\'s shoe','There is a pebble in it. Somebody kept the pebble.'],
+ cup:['yards','Tin cup','Dented on one side, just where a thumb would go.'],
+ ticket:['yards','Season ticket','Valid from Monday. It does not say which one.'],
+ glove:['yards','Left glove','The thumb has been darned twice. The second time was better.'],
+ whistle:['yards','Guard\'s whistle','It still works. Nothing came.'],
+ key:['yards','House key','Number 14. The house is gone. The key is in very good order.'],
+ photo:['halls','A photograph','Nine people on a step, squinting. On the back it says: everyone, before.'],
+ specs:['halls','Reading glasses','You held them up to your eye. You don\'t know why you did that.'],
+ tin:['halls','Lunch tin','The bread has gone to dust. The note has not. It says: don\'t be late.'],
+ music:['halls','Music box','It knows four notes. You knew the fifth.'],
+ thermo:['halls','Thermometer','It stopped at thirty-seven.'],
+ wool:['halls','Square of blanket','Grey wool, two layers. You have seen it before, on the inside of something.'],
+ tooth:['shaft','Milk tooth','In a matchbox, wrapped in cotton. Labelled.'],
+ helmet:['shaft','Pit helmet','The strap is set for a very small head.'],
+ page:['shaft','Page of a diary','It says the same thing eleven times. Then it says: the twelfth one went well.'],
+ ring:['shaft','A ring','It doesn\'t fit anything you have.'],
+ brush:['shaft','Toothbrush','Worn flat. Somebody kept to it for years.'],
+ candle:['shaft','Birthday candle','It burned for about as long as it takes to sing.'],
+ number:['city','Queue number','0009. They called it a long time ago.'],
+ sign:['city','Door sign','BACK IN FIVE MINUTES.'],
+ toy:['city','Toy soldier','Somebody painted it to look like you.'],
+ form:['city','A form','Signed in nine places. There is a small heart over the last i.'],
+ brolly:['city','Umbrella','It has not rained in here for years. Somebody still carried it.'],
+ mirror:['city','Pocket mirror','You looked in it. It is quite small. You looked in it again.']};
 const kept=()=>S.kept||(S.kept={}),keptN=()=>Object.keys(kept()).filter(k=>KEEPS[k]).length;
 
 // ---- the big ones. Each sits somewhere off the way with a name of its own ----
 // k = what it is, trick: wave = its heavy blows send a shock across the floor, again = it swings once more than you expect, brood = small ones come out of it, rush = it charges three times
 const MINIS={
- shunter:{z:0,k:'breacher',n:'Old Shunter',line:'It was told to keep the line clear.',trick:'rush'},
- rownine:{z:0,k:'headsman',n:'Row Nine',line:'It never put the cleaver down.',trick:'wave'},
- warden:{z:1,k:'bastion',n:'The Night Warden',line:'Nobody told it the shift was over.',trick:'wave'},
- pair:{z:1,k:'twinblade',n:'Both Of Them',line:'They answer to one name.',trick:'again'},
- harvest:{z:2,k:'mower',n:'Long Harvest',line:'It has not looked up in years.',trick:'again'},
- sow:{z:2,k:'mule',n:'The Sow',line:'It is still carrying.',trick:'brood'},
- porter:{z:3,k:'pillar',n:'The Porter',line:'It held the door for all of them.',trick:'wave'},
- usher:{z:3,k:'neck',n:'The Usher',line:'One at a time, please.',trick:'again'}};
+ shunter:{z:'yards',k:'breacher',n:'Old Shunter',line:'It was told to keep the line clear.',trick:'rush'},
+ rownine:{z:'yards',k:'headsman',n:'Row Nine',line:'It never put the cleaver down.',trick:'wave'},
+ warden:{z:'halls',k:'bastion',n:'The Night Warden',line:'Nobody told it the shift was over.',trick:'wave'},
+ pair:{z:'halls',k:'twinblade',n:'Both Of Them',line:'They answer to one name.',trick:'again'},
+ harvest:{z:'shaft',k:'mower',n:'Long Harvest',line:'It has not looked up in years.',trick:'again'},
+ sow:{z:'shaft',k:'mule',n:'The Sow',line:'It is still carrying.',trick:'brood'},
+ porter:{z:'city',k:'pillar',n:'The Porter',line:'It held the door for all of them.',trick:'wave'},
+ usher:{z:'city',k:'neck',n:'The Usher',line:'One at a time, please.',trick:'again'}};
 const MINI={hp:4.6,dmg:1.12,scrap:5,wave:[150,105],brood:7}; // how much more hull and harm than a plain one, shock speed and reach, seconds between litters
 function big(id,x,y,l){const m=MINIS[id],e=foe(m.k,x,y,l,'','g');e.mini=id;e.hp=e.mx=round(e.hp*MINI.hp);e.dir=PI/2;return e}
 const miniNow=()=>S.E.find(e=>e.mini&&!e.dead&&(e.st!=='idle'&&hypot(e.x-S.p.x,e.y-S.p.y)<260));
@@ -55,17 +55,18 @@ function miniDown(e){const p=S.p,m=MINIS[e.mini];fx.slow(.7);fx.shake(9);fx.stop
 
 // ---- who is where ----
 // budget: how many plain machines' worth stands in a place, before the size of the room and the stage count
-function settleIn(M,z,E,spot,clearAt){const t=M.t,lv=S.tier*HARD.shift+z*4+1,bag_=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k)),bag=bag_(ZONES[z].foes),early=ZONES[z].first&&bag_(ZONES[z].first),far=x=>min(3,floor(x/(AR.x-8)*4)),weigh=k=>k==='bastion'||k==='pillar'?2.8:['breacher','bulwark','mule','hound','conductor','headsman','twoup','drag'].includes(k)?2:FLESH[k]?1.5:1.2,mild=(early||bag).filter(k=>weigh(k)<2);
+const WEIGHT_={}; // how many plain machines a new kind counts for (machine in kit.js)
+function settleIn(M,z,E,spot,clearAt){const t=M.t,deep=deepOf(z),lv=S.tier*HARD.shift+deep*4+1,bag_=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k)),bag=bag_(ZONES[z].foes),early=ZONES[z].first&&bag_(ZONES[z].first),far=x=>min(3,floor(x/(AR.x-8)*4)),weigh=k=>WEIGHT_[k]?WEIGHT_[k]:k==='bastion'||k==='pillar'?2.8:['breacher','bulwark','mule','hound','conductor','headsman','twoup','drag'].includes(k)?2:FLESH[k]?1.5:1.2,mild=(early||bag).filter(k=>weigh(k)<2);
  const place=(k,r,l,el)=>{let X,Y,g=0;do{X=ri(r.x+1,r.x+r.w-2);Y=ri(r.y+1,r.y+r.h-2)}while(!clearAt(X,Y)&&g++<60);if(clearAt(X,Y)){const e=foe(k,X*T+8,Y*T+8,l,el);E.push(e);return e}};
  const squad=()=>pick(SQUADS.filter(q=>q.z.includes(z))).who,crowd_=(r,budget,l,from)=>{let i=0;const plan=random()<.55&&!(early&&r.x<34)?squad():null;while(budget>0){const k=plan&&i<6?plan[i++%plan.length]:pick(from||(early&&r.x<34?early:bag));for(let n=k==='tick'?3:k==='hound'?2:1;n--;)place(k,r,l);budget-=weigh(k)}};
  const names=Object.keys(MINIS).filter(k=>MINIS[k].z===z).sort(()=>random()-.5);
  for(const r of M.rooms){const l=lv+far(r.x+r.w/2);
-  if(r.k==='room')crowd_(r,min(8,r.w*r.h/32+1+z*.7)*PACE.crowd,l),random()<.3&&place(pick(bag.filter(k=>k!=='tick'&&k!=='kettle'&&k!=='bastion')),r,l+1,pick(Object.keys(ELITE)));
+  if(r.k==='room')crowd_(r,min(8,r.w*r.h/32+1+deep*.7)*PACE.crowd,l),random()<.3&&place(pick(bag.filter(k=>k!=='tick'&&k!=='kettle'&&k!=='bastion')),r,l+1,pick(Object.keys(ELITE)));
   else if(r.k==='side')crowd_(r,rr(1.2,3)*PACE.crowd,l,mild);
-  else if(r.k==='hall')crowd_(r,min(8,r.w*r.h/44+1.5+z*.5)*PACE.crowd,l,r.x<50?mild:0);
+  else if(r.k==='hall')crowd_(r,min(8,r.w*r.h/44+1.5+deep*.5)*PACE.crowd,l,r.x<50?mild:0);
   else if(r.k==='den'){const m=spot(r,3,3),id=names.shift();if(id)E.push(big(id,m.x,m.y,l+1));crowd_(r,2*PACE.crowd,l,mild)}
-  else if(r.k==='arena'){for(let q=0;q<3+(z>0);q++){const s=squad(),X=ri(r.x+3,r.x+r.w-8),Y=ri(r.y+2,r.y+r.h-7);for(const k of s)place(k,{x:X,y:Y,w:8,h:7},l)||place(k,r,l)}
-   crowd_(r,(9+z*1.5)*PACE.crowd,l);for(let q=0;q<2;q++)place(pick(bag.filter(k=>k!=='tick'&&k!=='kettle'&&k!=='bastion')),r,l+1,pick(Object.keys(ELITE)));
+  else if(r.k==='arena'){for(let q=0;q<3+(deep>0);q++){const s=squad(),X=ri(r.x+3,r.x+r.w-8),Y=ri(r.y+2,r.y+r.h-7);for(const k of s)place(k,{x:X,y:Y,w:8,h:7},l)||place(k,r,l)}
+   crowd_(r,(9+deep*1.5)*PACE.crowd,l);for(let q=0;q<2;q++)place(pick(bag.filter(k=>k!=='tick'&&k!=='kettle'&&k!=='bastion')),r,l+1,pick(Object.keys(ELITE)));
    const id=names.shift();if(id){const m=spot(r,3,3);E.push(big(id,m.x,m.y,l+1))}r.n=E.filter(e=>inRoom(r,e.x/T,e.y/T)).length}}}
 // things worth finding: a locker, a sealed one that opens once everything around it is scrap (cache), something somebody carried (keep), a spare plate
 function layFinds(M,z,props,nearest){const k=kept(),left=Object.keys(KEEPS).filter(i=>KEEPS[i][0]===z&&!k[i]).sort(()=>random()-.5);let n=0;
@@ -92,7 +93,8 @@ function routeStep(dt){if(S.zone===TOWN||!S.beats)return;const p=S.p,b=p.over?un
  // the arena is empty: say so once
  for(const r of S.rooms)if(r.k==='arena'&&r.n&&!r.won&&inRoom(r,p.x/T,p.y/T)&&!stillUp(r).length){r.won=1;toast('The floor is yours','boss');snd('gate');job('arena');save()}
  if(S.dark){const q=S.dark;q.t-=dt;gloom=q.t>ROUTE.dark-.5?1:q.t<1.6?max(0,sin(q.t*23)>.1?q.t/1.6:0):1;if(q.t<=0){S.dark=null;gloom=0;snd('valve')}}else gloom=0;
- const ev=b?.ev;if(!ev||p.over||S.boss===1)return;const x=p.x/T,y=p.y/T,pw=S.tier*HARD.shift+S.zone*4+2;
+ const ev=b?.ev;if(!ev||p.over||S.boss===1)return;const x=p.x/T,y=p.y/T,pw=S.tier*HARD.shift+deepOf()*4+2;
+ if(ZONES[S.zone].events?.[ev]){ZONES[S.zone].events[ev](b,dt,pw);return}
  if(ev==='train'){const R=S.train;if(R&&!R.on&&R.t>ROUTE.cut[1])R.t=rr(...ROUTE.cut)}
  else if(ev==='dark'){if(!b.done&&x>b.at){b.done=1;S.dark={b:i,t:ROUTE.dark};snd('uncloak');snd('buzz');fx.shake(3);say('dark');for(const o of S.E)if(!o.dead&&o.st==='idle'&&inRoom(b,o.x/T,o.y/T)&&hypot(o.x-p.x,o.y-p.y)<230)o.st='walk';
    for(const s of[-1,1,2]){const q=nearTo(p.x+s*92,p.y+rr(-20,20));if(q){const e=foe('shade',q[0],q[1],pw,'','');e.st='walk';e.wait=1+s*.4;S.E.push(e)}}}}

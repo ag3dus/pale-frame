@@ -7,7 +7,7 @@ const key={},stick={x:0,y:0},want={},aim={on:0,x:0,y:0};let held=false,held2=fal
 
 function newHero(){return{x:0,y:0,hp:1e9,pr:1e9,lvl:1,xp:0,pts:0,sk:{lance:1},sp:0,st:{},up:{},inv:[],eq:{weapon:{id:1,slot:'weapon',type:'blade',name:'Issue Sword',rar:0,lvl:1,aff:[],val:10},weapon2:{id:4,slot:'weapon',type:'rivet',name:'Issue Rivet Gun',rar:0,lvl:1,aff:[],val:10},legs:null,plating:{id:2,slot:'plating',name:'Issue Hull Plate',rar:0,lvl:1,aff:[],val:30},boiler:{id:3,slot:'boiler',name:'Issue Cell Pack',rar:0,lvl:1,aff:[],val:0},module:null},ar:{},
  scrap:0,kits:KITS,smashed:0,kills:0,face:0,dash:0,dw:0,inv_t:0,vx:0,vy:0,sw:-1,hit:0,wk:0,cd:{},over:0}}
-function newGame(){S={v:1,bio:1,sword:1,yoke:1,guise:1,id:10,tier:0,zone:0,time:0,p:newHero(),won:0};stats();buildZone();stats()}
+function newGame(){S={v:1,bio:1,sword:1,yoke:1,guise:1,id:10,tier:0,zone:WAY[0],time:0,p:newHero(),won:0};stats();buildZone();stats()}
 const statN=k=>{const n=S.p.st?.[k]||0;return n<=LEVEL.soft?n:LEVEL.soft+(n-LEVEL.soft)/2},rank=k=>S.p.up?.[k]||0;
 function stats(){const p=S.p,s={},u={};for(const k in p.eq){const it=p.eq[k];if(!it)continue;for(const[a,v]of it.aff)s[a]=(s[a]||0)+v;if(it.uniq)u[it.uniq]=1}
  const g=k=>(s[k]||0)/100,L=p.lvl-1,w=p.eq.weapon,fr=frameOf(p.eq),q=k=>STATS[k].own*L+STATS[k].pt*statN(k); // q = what levels and points add to a stat
@@ -112,14 +112,14 @@ function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!sp
  if(f.boss){const more=!f.giant&&!!ZONES[S.zone].giant;S.boss=more?3:2;S.cleared=more?0:1;if(more){S.gw=PAUSE.first;S.trg=0;p.kits=max(p.kits,D.kits)}S.marks=[];S.shots=S.shots.filter(s=>!s.foe);S.E.forEach(q=>{if(q!==e&&!q.dead&&q.add){q.dead=1;fx.bits(q.x,q.y,['#cfd8d8','#ff9a4a'],12)}});
   dropItem(mkItem(e.lvl+1,0,UNIQ[e.k]),e.x,e.y);for(let k=0;k<2;k++)dropItem(mkItem(e.lvl+1,.35),e.x,e.y);if(e.k==='foreman'&&!hasYoke())dropItem(mkYoke(e.lvl+1,1),e.x,e.y);scrap(e.x,e.y,60+e.lvl*8);for(let k=0;k<3;k++)S.items.push({k:'heal',x:e.x+rr(-20,20),y:e.y+rr(-20,20)});
   fx.shake(12);fx.stop(.25);fx.slow(1.1);if(!more){setGate(0);const c=mid(AR);S.props.push({k:'lift',x:c.x,y:c.y});circleTiles(c.x,c.y,20,99)}
-  toast(f.name+' is scrap','boss');if(S.zone===3&&!more){S.won++;say('win',1)}save()}}
+  toast(f.name+' is scrap','boss');if(S.zone===WAY.at(-1)&&!more){S.won++;say('win',1)}save()}}
 function boom(b){const up=(b.z||0)>30;fx.blast(b.x,b.y-(up?b.z:0),b.r);snd('boom');circleTiles(b.x,b.y,b.r,b.b,b.mine);
  for(const e of S.E)if(!e.dead&&!(b.mine&&e.ally>0)&&(!e.box||!!e.hi===up)&&gapTo(e,b)<b.r+FOES[e.k].r)hurtFoe(e,b.env?b.d*D.env:b.d,{from:b,kb:190,heavy:1,env:b.env,blast:1,steam:1,stun:.4,tear:.7,me:b.mine,sk:b.sk});
  if(!b.mine&&hypot(S.p.x-b.x,S.p.y-b.y)<b.r)hurtHero(b.env?b.d*.55:b.d,b.x,b.y,0,0,1)}
 // a harpoon in it: it comes to you, unless it is too heavy to move
 function reel(e){const p=S.p,f=FOES[e.k],d=hypot(p.x-e.x,p.y-e.y);if(e.dead)return;e.stun=max(e.stun,f.boss?0:.7);line={e,t:f.boss?.35:.55};if(!f.boss)e.hk=.55;else{const a=atan2(e.y-p.y,e.x-p.x);p.vx+=cos(a)*min(420,d*5);p.vy+=sin(a)*min(420,d*5)}snd('reel')}
 let line=null; // the harpoon's cable, while it is pulling
-function wake(e,alone){e.st='walk';if(FLESH[e.k]&&S.zone===3&&once('flesh'))hear(RADIO.flesh,8);else if((RIVAL[e.k]||FLESH[e.k])&&RADIO[e.k]&&S.zone!==TOWN&&once(e.k))hear(RADIO[e.k],7);if(!FOES[e.k].boss){if(shown(e))fx.num(e.x,e.y-16,'!','#ff7a2e',1);if(!alone)for(const q of S.E)if(q.st==='idle'&&hypot(q.x-e.x,q.y-e.y)<60)q.st='walk'}}
+function wake(e,alone){e.st='walk';if(FLESH[e.k]&&S.zone==='city'&&once('flesh'))hear(RADIO.flesh,8);else if((RIVAL[e.k]||FLESH[e.k])&&RADIO[e.k]&&S.zone!==TOWN&&once(e.k))hear(RADIO[e.k],7);if(!FOES[e.k].boss){if(shown(e))fx.num(e.x,e.y-16,'!','#ff7a2e',1);if(!alone)for(const q of S.E)if(q.st==='idle'&&hypot(q.x-e.x,q.y-e.y)<60)q.st='walk'}}
 
 // ---- hero actions ----
 function target(R){let b=R,t=null;for(const e of S.E){if(!mean(e))continue;const d=hypot(e.x-S.p.x,e.y-S.p.y);if(hidden(e)&&d>32)continue;if(d<b&&(d<40||sees(S.p,e))){b=d;t=e}}return t}
@@ -146,7 +146,7 @@ function use(){if(giantNow()?.st==='open'&&(!heartOf()||heartBy()&&(locked()||ri
  if(o.k==='core'){const G=ownerOf({own:o.g});if(G){heartT=0;o.done=1;take({k:'pull',T:1.25,g:G.id});snd('servo');snd('growl')}return}
  if(o.k==='chest'){o.done=1;const l=S.p.lvl;for(let k=0;k<(o.vault?3:1);k++)dropItem(mkItem(l+(o.vault?1:0),o.vault?.3:.12),o.x,o.y);scrap(o.x,o.y,o.vault?40+l*6:12+l*2);if(o.vault)tapeUp();snd('chest');fx.puff(o.x,o.y,4)}
  if(o.k==='cache'){openCache(o);return}if(o.k==='keep'||o.k==='plate'){takeKeep(o);return}
- if(o.k==='lift'){S.next=S.zone<LAST_STAGE?{z:S.zone+1}:{z:0,up:1};toTown()}}
+ if(o.k==='lift'){S.next=nextStop(S.zone);toTown()}}
 function kit(){const p=S.p;if(p.over||p.kt>0||p.sw>=0||p.dash>0)return;if(p.kits<1||p.hp>=D.hp){fx.num(p.x,p.y-46,p.kits<1?'No doses left':'Hull is full','#d8a08a');snd('empty');return}p.kt=PACE.kit;snd('mag');snd('servo')} // takes a moment, and a hit stops it
 function respawn(){const p=S.p,m=mid(home());if(p.ate){p.ate=0;stats()}Object.assign(p,{x:m.x,y:m.y+14,over:0,hp:D.hp,pr:D.pr,kits:D.kits,inv_t:1.5,vx:0,vy:0,dash:0,sw:-1,ov:0,jump:0,fx:0,ct:0,cb:0,rl:0,par:0,pg:0,pf:0,gd:0,run:0,lnd:0,pw:0,mv:'',nx:'',tc:9,fs:0,heat:0,ar:{}});rip=null;cut=null;recall();classOff();S.shots=[];S.marks=[];S.clouds=[];S.booms=[];S.E.forEach(e=>{if(e.st!=='idle'&&!FOES[e.k].boss){e.st='idle';e.stun=0}});
  if(S.boss===1){const big=!!giantNow();if(big){S.boss=3;S.trg=(S.trg||0)+1}else{S.boss=0;S.tries=(S.tries||0)+1}S.E=S.E.filter(e=>!FOES[e.k].boss&&!e.add);S.props=S.props.filter(o=>o.k!=='core');quakes=[];backs=[];arenaReset()}if(S.boss===3)S.gw=PAUSE.back;save()}
@@ -155,7 +155,7 @@ function respawn(){const p=S.p,m=mid(home());if(p.ate){p.ate=0;stats()}Object.as
 let pathT=0;
 function foesStep(dt){const p=S.p;fieldStep();tiesStep(dt);
  // boss wakes when you walk in
- if(S.boss===0&&!p.over&&p.x>(AR.x+3.2)*T&&inRoom(AR,p.x/T,p.y/T)){S.boss=1;setGate(1);const k=dbg.boss||ZONES[S.zone].boss,c=mid(AR),e=foe(k,c.x+40,c.y,S.tier*HARD.shift+S.zone*4+4);circleTiles(e.x,e.y,18,99);e.hp=round(e.mx*(1-min(.4,.08*(S.tries||0))));e.st='intro'; /* it keeps some damage from each lost fight */e.tm=1.6;dbg.boss='';S.E.push(e);bossIntro(FOES[k],S.tries);snd('growl')}
+ if(S.boss===0&&!p.over&&p.x>(AR.x+3.2)*T&&inRoom(AR,p.x/T,p.y/T)){S.boss=1;setGate(1);const k=dbg.boss||ZONES[S.zone].boss,c=mid(AR),e=foe(k,c.x+40,c.y,S.tier*HARD.shift+deepOf()*4+4);circleTiles(e.x,e.y,18,99);e.hp=round(e.mx*(1-min(.4,.08*(S.tries||0))));e.st='intro'; /* it keeps some damage from each lost fight */e.tm=1.6;dbg.boss='';S.E.push(e);bossIntro(FOES[k],S.tries);snd('growl')}
  if(S.boss===3)giantWait(dt);
  if((pathT-=dt)<0||pathOld&&pathT<.22){const q=lureNow();field=findPaths(clamp(floor(q.x/T),0,W-1),clamp(floor(q.y/T),0,H-1));pathOld=false;pathT=.3}
  for(const e of S.E)if(!e.dead&&(FOES[e.k].boss||hypot(e.x-p.x,e.y-p.y)<330)){const n=S.shots.length,m=S.marks.length;foeStep(e,dt);if(e.ally>0){for(let i=n;i<S.shots.length;i++)Object.assign(S.shots[i],{foe:0,sent:1,d:S.shots[i].d*RULES.turned});for(let i=m;i<S.marks.length;i++)S.marks[i].mine=1}}
@@ -206,7 +206,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
    if(i.k==='tag'){if(d<44){const f=min(1,dt*9);i.x+=(p.x-i.x)*f;i.y+=(p.y-i.y)*f}if(d<9){tagUp();return false}return true}if(i.k==='heal'&&p.hp>=D.hp)return true;if(d<44){const f=min(1,dt*9);i.x+=(p.x-i.x)*f;i.y+=(p.y-i.y)*f}
    if(d<9){if(i.k==='scrap')p.scrap+=i.n;else p.hp=min(D.hp,p.hp+D.hp*.18);snd('coin');return false}return true});
  }
- if(w){hazardStep(dt);foesStep(dt);folkStep(dt);cityStep(dt);routeStep(dt)}if(S.zone===TOWN){penStep();duelStep(dt)}
+ if(w){hazardStep(dt);foesStep(dt);folkStep(dt);cityStep(dt);ZONES[S.zone].step?.(dt);routeStep(dt)}if(S.zone===TOWN){penStep();duelStep(dt)}
  devStep(dt,w);
  const blow=s=>S.booms.push({x:s.x,y:s.y,z:s.z,t:0,r:s.he,d:s.d,b:s.b,mine:1,hot:0});
  // shots
@@ -218,7 +218,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
  // live fields and cut cables
  const scald=(x,y,r,d,foe,env)=>{for(const e of S.E)if(!foe&&!e.dead&&!e.hi&&!(e.ally>0&&!env)&&gapTo(e,{x,y})<r+4)hurtFoe(e,d*dt,{quiet:1,steam:1,env});if(foe&&hypot(p.x-x,p.y-y)<r&&p.dash<=0)hurtHero(d*dt,x,y,1)};
  if(w){S.clouds=S.clouds.filter(c=>{scald(c.x,c.y,c.r,c.d,c.foe);if(random()<dt*80){const a=random()*6.3,b=a+rr(.5,1.6);fx.arc(c.x+cos(a)*c.r,c.y+sin(a)*c.r*.8,c.x+cos(b)*c.r*rr(.3,1),c.y+sin(b)*c.r*rr(.3,.8),!c.foe)}return(c.t-=dt)>0});
- S.jets=S.jets.filter(j=>{scald(j.x,j.y,34,9*pow(S.tier*HARD.shift+S.zone*4+2)*D.env,0,1);if(!p.over&&hypot(p.x-j.x,p.y-j.y)<36)p.pr=min(D.pr,p.pr+32*dt);if(random()<dt*40){const a=random()*6.3,d=rr(14,32);fx.arc(j.x,j.y,j.x+cos(a)*d,j.y+sin(a)*d*.8)}return(j.t-=dt)>0});
+ S.jets=S.jets.filter(j=>{scald(j.x,j.y,34,9*pow(S.tier*HARD.shift+deepOf()*4+2)*D.env,0,1);if(!p.over&&hypot(p.x-j.x,p.y-j.y)<36)p.pr=min(D.pr,p.pr+32*dt);if(random()<dt*40){const a=random()*6.3,d=rr(14,32);fx.arc(j.x,j.y,j.x+cos(a)*d,j.y+sin(a)*d*.8)}return(j.t-=dt)>0});
  S.marks=S.marks.filter(m=>{if(m.mine)return allyMark(m,dt);if(m.zap&&(m.t-=dt)<=0){zapDown(m);return false}if(m.zap)return true;const by=m.p?S.E.find(e=>FOES[e.k].boss&&!e.dead):0;if((m.t-=dt)>0){if(by&&!m.cq&&m.t<CUE.lead){m.cq=1;warn(by,1)}return true}if(m.boom)S.booms.push({x:m.x,y:m.y,t:0,r:m.r,d:m.d,b:3});else{const on=hypot(p.x-m.x,p.y-m.y)<m.r+2,met=on&&hurtHero(m.d,m.x,m.y,0,by)==='p';if(!met){if(!m.toss)fx.ring(m.x,m.y,m.r,'#c97a35');fx.shake(6);fx.crater(m.x,m.y,m.r*.55);snd('boom');snd('slam')}fx.dust(m.x,m.y,m.r*.6);for(const o of lures)if(hypot(o.x-m.x,o.y-m.y)<m.r+5)dent(o,0);for(const e of S.E)if(FOES[e.k].boss&&(e.st==='slam'||e.st==='shove')){e.hitT=.4;hitNow(e)}circleTiles(m.x,m.y,m.r-4,m.b||2);if(m.toss)crateLand(m);if(on&&!met){fx.stop(.07);fx.punch(.03)}}return false})}
  const bs=S.booms;S.booms=[];for(const b of bs)if((b.t-=b.mine||w?dt:0)<=0){boom(b);shellAfter(b)}else S.booms.push(b); // your own shells fly at your own speed
 }

@@ -112,7 +112,7 @@ const unveil=()=>{if(S.boss!==1)return null;const G=giantNow();return G?.st==='e
 function standBack(G,p){for(const k of['bolt','hit','shot','cast','cut','load','hot','par','dash','kit','use','foc'])want[k]=0;held=held2=false;key.par=0;if(inFocus)focusing(false);if(GIANTS[G.k].back)return GIANTS[G.k].back(G,p);const c=mid(AR),x=p.x-c.x,y=(p.y-c.y)*1.3,d=hypot(x,y);return d>108?[0,0]:d>1?[x/d,y/d/1.3]:[0,1]}
 // the light comes on: its name, one frame in black and white and the first beat of its music, all at once
 function reveal(G){G.met=1;const[x,y]=GIANTS[G.k].lamp(G);bossIntro(FOES[G.k],S.trg);fx.stop(.17);fx.punch(.07);if(!still)impact={x,y,a:.35,e:G,t:0,im:null}}
-function giantComes(k){const c=mid(AR),G=foe(k,c.x,c.y-34,S.tier*HARD.shift+S.zone*4+5);Object.assign(G,{id:++S.id,dir:PI/2,st:'enter',n:0,ph:0,wait:1.6,open:0});S.E.push(G);GIANTS[k].make(G);return G}
+function giantComes(k){const c=mid(AR),G=foe(k,c.x,c.y-34,S.tier*HARD.shift+deepOf()*4+5);Object.assign(G,{id:++S.id,dir:PI/2,st:'enter',n:0,ph:0,wait:1.6,open:0});S.E.push(G);GIANTS[k].make(G);return G}
 // what a hit on a section is worth. One blow across a whole row of pieces (`many`) counts in full only on the first
 function sectSpot(e){const G=ownerOf(e),K=SECT[e.k];if(!G)return null;if(K.tag)return{m:G.open>0?K.open:1,tag:G.open>0?K.tag:''};if(e.stuck)return{m:1.4,tag:'Open'};return K.plate&&e.hp>e.mx*.67?{m:K.plate}:null}
 function sectionHurt(e,d,o){const G=ownerOf(e),K=SECT[e.k];if(!G||G.st==='open')return;if(K.hp<1)d=max(0,d+min(0,e.hp));else e.hp=e.mx;const again=o.z===undefined&&G.tp!==e.id&&mine-G.tk<(K.many?.1:1e-9);if(!again){G.tk=mine;G.tp=e.id}else if(K.many)e.hp+=d*(1-K.many);G.hp-=dulled(G,d*K.take*(again?.35:1));G.hc=S.time;const q=e.hp/e.mx,s=q>.67?0:q>.34?1:2;

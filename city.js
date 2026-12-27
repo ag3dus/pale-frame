@@ -1,11 +1,11 @@
 // ===== THE CITY: the last stage. Streets, low buildings, and everybody who lives there =====
 // Everything here was built at the size of the people in it. You were not.
-ZONES[3]={name:'Concession Nine',job:'The lights are on and the trains run. Nobody outside has heard from it in years.',amb:'#0d1016',dark:.6,
+ZONES.city={name:'Concession Nine',job:'The lights are on and the trains run. Nobody outside has heard from it in years.',amb:'#0d1016',dark:.6,
  floor:['#4b4c49','#50514d','#454643'],joint:'#33342f',hi:'#5d5e58',ground:['#3b3c39','#42433f','#343531'],rock:['#6b6a63','#838178','#3f3e39'],panel:['#8d8b80','#a6a397','#52504a','#73716a'],accent:'#8a7038',
  // first = who stands about in the first streets, before it gets bad
  first:{welder:3,riveter:2,longblade:2,headsman:1,hound:1,drag:2,crawler:2,bloom:1},
- foes:{drag:4,crawler:4,neck:4,twoup:3,sac:3,bloom:3,pillar:2,longblade:1,headsman:1,mower:1,conductor:1},boss:'chair'};
-LOOKS[3]={room:'slab',open:'road',rock:'roofs'};LAMPC[3]='196,212,186';
+ foes:{drag:4,crawler:4,neck:4,twoup:3,sac:3,bloom:3,pillar:2,longblade:1,headsman:1,mower:1,conductor:1},boss:'chair',hard:{ramp:2.8,chief:3.6,bite:1.3},song:'city'};
+LOOKS.city={room:'slab',open:'road',rock:'roofs',dug:'LOT'};LAMPC.city='196,212,186';
 Object.assign(LAMPK,{lantern:{r:104},shopfront:{r:58,c:'238,196,120'}});
 const HOUSE=18;MAT[HOUSE]={hp:.9};SEEOVER.add(HOUSE); // you look right over the roofs
 Object.assign(FL,{ROAD:19,WALK:20,LOT:21,PARK:22});
@@ -90,8 +90,8 @@ function layCity(M){levelKit(M);const X1=END.x-1;M.pave(1,1,W-2,H-2,FL.WALK);M.h
  M.shelter(END,[[0,3,1,4],[END.w-1,3,1,4]]);M.lane([[END.x+END.w-1,HALF],[AR.x-1,HALF]],4,FL.ROAD);M.hold(X1-3,AVE.y,5,AVE.h)}
 // fill a plot with houses: rows with an alley between them, no two neighbours the same
 function terrace(M,x,y,w,h){let Y=y,last=-1;while(h-(Y-y)>=1){const left=h-(Y-y),H_=left>=3&&left!==5?3:left>=2?2:1;let X=x;while(X<x+w){const room=x+w-X,ks=(H_===3?[2,3,4,5]:H_===2?[2,3,4]:[1]).filter(k=>k<=room&&room-k!==1||k===room);if(!ks.length||random()<.05){X++;continue}let k=pick(ks);let v=ri(0,69);while(v%7===last)v=ri(0,69);last=v%7;if(random()<.93)M.put('b'+k+H_,X,Y,v);X+=k+(random()<.25?1:0)}Y+=H_+1}}
-LAYOUTS[3]=layCity;
-SQUADS.push({z:[3],who:['twinblade','headsman','hound']},{z:[3],who:['longblade','riveter','longblade']},{z:[3],who:['mower','mule','hound']});
+LAYOUTS.city=layCity;
+SQUADS.push({z:['city'],who:['twinblade','headsman','hound']},{z:['city'],who:['longblade','riveter','longblade']},{z:['city'],who:['mower','mule','hound']});
 
 // ===== what goes on in it. None of this is saved: whoever is out there now is out there now =====
 const PEOPLE={n:1700,see:84,walk:9,run:[17,38],calm:2.6,trip:.07,down:1.1}; // how many, how near you have to be before they run, how fast they walk and run (pixels a second), how long until they stop, how often they fall, for how long
@@ -99,7 +99,7 @@ const COAT=['#6d7a88','#93786a','#a39a63','#6f8a7a','#a18796','#b8a283','#bd6a54
 let crowd=[],cars=[],downs=[],yelpT=0,squishT=0,wadeT=0,flats=0;
 const lawful=(x,y)=>{const f=flAt(floor(x/T),floor(y/T));return!solid(floor(x/T),floor(y/T))&&(f===FL.WALK||f===FL.HALL||f===FL.PARK||f===FL.LOT)},open_=(x,y)=>!solid(floor(x/T),floor(y/T));
 const somebody=(x,y,st='walk')=>({x,y,st,a:floor(random()*4)*PI/2,t:rr(0,2),g:random()*4,c:pick(COAT),s:pick(HIDE),h:pick(HAIR),v:rr(...PEOPLE.run),small:random()<.14});
-function cityIn(){crowd=[];cars=[];downs=[];if(S.zone!==3)return;const spots=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(lawful(x*T+8,y*T+8)&&!(S.fl[y*W+x]===FL.LOT)&&(x<CITYX||random()<.3))spots.push([x,y]);
+function cityIn(){crowd=[];cars=[];downs=[];if(S.zone!=='city')return;const spots=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(lawful(x*T+8,y*T+8)&&!(S.fl[y*W+x]===FL.LOT)&&(x<CITYX||random()<.3))spots.push([x,y]);
  for(let k=0;k<PEOPLE.n&&spots.length;){const[x,y]=pick(spots);for(let n=random()<.4?1:2+floor(random()*4);n--;k++){const a=x*T+rr(-3,19),b=y*T+rr(-3,19);crowd.push(lawful(a,b)?somebody(a,b):somebody(x*T+8,y*T+8))}}
  // the queue: along the wall, out of the square and round the corner. They do not look up
  const q=S.st.find(s=>s.k==='intake');if(q&&at(q.x,q.y)===HOUSE){let x=(q.x+3)*T+4,y=(q.y+4)*T+5;for(let k=0;k<26;k++){if(open_(x,y))crowd.push({...somebody(x+rr(-.6,.6),y+rr(-.6,.6),'queue'),a:-PI/2,k});if(k<5)y+=6;else x+=k<16?6:0;if(k>=16)y+=6}}
@@ -111,7 +111,7 @@ function squish(o,by){o.st='gone';if(by){S.trod=(S.trod||0)+1;const k='trod'+S.t
 function redden(x,y){const w=1+floor(random()*3);jg.globalAlpha=.8;jg.fillStyle=pick(['#4a0f0d','#5e1512','#360b0a']);jg.fillRect(round(x)-w,round(y)-1,w*2+1,2);jg.fillRect(round(x)-1,round(y)-2,2,4);jg.globalAlpha=1}
 function flatten(c,by){c.on=0;c.st='flat';flats++;snd('crunch_');fx.bits(c.x,c.y,[c.c,'#a9a89c','#23262a'],7);fx.dust(c.x,c.y,3);if(by)fx.shake(1.1);S.p.smashed+=by?1:0;layDown({im:carPic(c,1),x:c.x,y:c.y,r:rr(-.12,.12)});if(random()<.3){fx.blast(c.x,c.y,9);fx.smoke(c.x,c.y-3)}if(random()<.7)redden(c.x+rr(-3,3),c.y+rr(-2,2))}
 // a blow that reaches the floor
-function cityHit(x,y,r){if(S.zone!==3)return;for(const o of crowd)if(o.st!=='gone'&&hypot(o.x-x,(o.y-y)*1.2)<r+2)squish(o,1);for(const c of cars)if(c.on&&hypot(c.x-x,c.y-y)<r+5)flatten(c,1)}
+function cityHit(x,y,r){if(S.zone!=='city')return;for(const o of crowd)if(o.st!=='gone'&&hypot(o.x-x,(o.y-y)*1.2)<r+2)squish(o,1);for(const c of cars)if(c.on&&hypot(c.x-x,c.y-y)<r+5)flatten(c,1)}
 let close_=[]; // everybody near enough to matter this tick
 function crowdStep(dt,F){const p=S.p;let near_=0;close_=[];for(const o of crowd){if(o.st==='gone')continue;const dx0=o.x-p.x,dy0=o.y-p.y;if(abs(dx0)>300||abs(dy0)>210)continue;close_.push(o);o.t-=dt;
   let fx0=0,fy0=0,scare=0;for(const f of F){const dx=o.x-f.x,dy=o.y-f.y;if((dx/f.rx)**2+(dy/f.ry)**2<1){squish(o,f.me);break}const d=hypot(dx,dy);if(d<f.see){const w=1-d/f.see;fx0+=dx/max(1,d)*w;fy0+=dy/max(1,d)*w;scare=max(scare,w)}}
@@ -132,8 +132,8 @@ function houseHit(x,y){const s=builtOn(x,y);if(!s||s.dn)return;const b=BUILT[s.k
 const spill=(s,n)=>{const b=BUILT[s.k];for(let k=0;k<n&&crowd.length<460;k++){const x=(s.x+rr(.2,b.w-.2))*T,y=(s.y+b.h)*T+rr(2,6);if(open_(x,y))crowd.push({...somebody(x,y,'flee'),a:PI/2+rr(-1,1),calm:rr(2,5)})}};
 function houseStep(dt){if(downs.length)downs=downs.filter(d=>{const N=d.o.length,b=BUILT[d.s.k];d.t+=dt;const want_=min(N,ceil(d.t/.42*N));while(d.n<want_){const[i,j]=d.o[d.n++],X=d.s.x+i,Y=d.s.y+j;if(at(X,Y)===HOUSE)hurtTile(X,Y,99);fx.dust(X*T+8,Y*T+8,5)}if(d.n<N)return true;fx.shake(2+N*.18);snd('crash');for(let k=0;k<b.w*2;k++)fx.dust((d.s.x+rr(0,b.w))*T,(d.s.y+b.h)*T,4);spill(d.s,1+floor(random()*2));for(let k=0;k<b.w;k++)if(random()<.6)redden((d.s.x+rr(.2,b.w-.2))*T,(d.s.y+rr(.4,b.h-.2))*T);return false})}
 // you do not go round a house. b = the block your legs ran into
-function wade(p,b,dt){if(!b||S.zone!==3||at(b[0],b[1])!==HOUSE)return;wadeT+=dt*(p.dash>0?30:p.run>0?8:3.6);p.vx*=.8;p.vy*=.8;if(random()<dt*20)fx.dust(b[0]*T+8,b[1]*T+10,2);if(wadeT>1){wadeT=0;circleTiles(p.x+(b[0]*T+8-p.x)*.8,p.y+(b[1]*T+8-p.y)*.8,p.dash>0?13:9,99,1);fx.shake(1.4)}}
-function cityStep(dt){if(S.zone!==3)return;const F=feet();for(const l of lamps)if(l.k==='lantern'&&!l.dead)for(const f of F)if(((l.x-f.x)/f.rx)**2+((l.y+4-f.y)/f.ry)**2<1){l.dead=1;snd('crunch_');fx.sparks(l.x,l.y-8,-PI/2,5);fx.bits(l.x,l.y,['#6d6f68','#23262a'],4);break}crowdStep(dt,F);carStep(dt,F);houseStep(dt)}
+function wade(p,b,dt){if(!b||S.zone!=='city'||at(b[0],b[1])!==HOUSE)return;wadeT+=dt*(p.dash>0?30:p.run>0?8:3.6);p.vx*=.8;p.vy*=.8;if(random()<dt*20)fx.dust(b[0]*T+8,b[1]*T+10,2);if(wadeT>1){wadeT=0;circleTiles(p.x+(b[0]*T+8-p.x)*.8,p.y+(b[1]*T+8-p.y)*.8,p.dash>0?13:9,99,1);fx.shake(1.4)}}
+function cityStep(dt){if(S.zone!=='city')return;const F=feet();for(const l of lamps)if(l.k==='lantern'&&!l.dead)for(const f of F)if(((l.x-f.x)/f.rx)**2+((l.y+4-f.y)/f.ry)**2<1){l.dead=1;snd('crunch_');fx.sparks(l.x,l.y-8,-PI/2,5);fx.bits(l.x,l.y,['#6d6f68','#23262a'],4);break}crowdStep(dt,F);carStep(dt,F);houseStep(dt)}
 
 // ---- how they look: three pixels wide, five high ----
 function drawSomebody(o){const x=round(o.x),y=round(o.y),h=o.small?3:4;if(o.st==='down'){box(INK,x-2,y-2,6,3);box(o.c,x-1,y-1,3,1);box(o.s,x+2,y-1,1,1);return}
@@ -141,4 +141,4 @@ function drawSomebody(o){const x=round(o.x),y=round(o.y),h=o.small?3:4;if(o.st==
  if(o.st==='walk'||run){box(o.c,x-1+s,y-1,1,1);box(INK,x+(s?-1:0),y-1,1,1)}else box(INK,x-1,y-1,2,1);if(o.look)box('#fff',x,y-h,1,1)}
 // a lamp post, as tall as three of them
 function drawPost(l){if(l.dead){box(INK,l.x-6,l.y+2,13,3);box('#6d6f68',l.x-5,l.y+3,11,1);return}const x=round(l.x),y=round(l.y)+4;box(INK,x-1,y-13,3,14);box('#6d6f68',x,y-12,1,12);box(INK,x-3,y-15,7,3);box(l.dead?'#33342f':'#e4efd8',x-2,y-14,5,1)}
-function cityLayer(L,vis){if(S.zone!==3)return;for(const o of crowd)if(o.st!=='gone'&&vis(o.x,o.y))L.push([o.y,()=>drawSomebody(o)]);for(const c of cars)if(c.on&&vis(c.x,c.y,30))L.push([c.y+2,()=>drawCar(c)]);for(const l of lamps)if(l.k==='lantern'&&vis(l.x,l.y))L.push([l.y+4,()=>drawPost(l)])}
+function cityLayer(L,vis){if(S.zone!=='city')return;for(const o of crowd)if(o.st!=='gone'&&vis(o.x,o.y))L.push([o.y,()=>drawSomebody(o)]);for(const c of cars)if(c.on&&vis(c.x,c.y,30))L.push([c.y+2,()=>drawCar(c)]);for(const l of lamps)if(l.k==='lantern'&&vis(l.x,l.y))L.push([l.y+4,()=>drawPost(l)])}

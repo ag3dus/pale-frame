@@ -11,7 +11,7 @@ const hidden=e=>(e.ck||0)>.7;
 const RIVALS={
  conductor(e,c){const{d,to,los,p,chase,back,lean}=c,K=RIVAL.conductor,hand=!lost(e,'L')||!lost(e,'R');feed(e);
   if(d<25&&e.wait<.7)windUp(e,.52,to);
-  else if(hand&&los&&d<195&&d>30&&e.wait<0&&!p.fake){e.n=2+(S.zone>1||S.tier?1:0);e.nb=0;callDown(e,K.cast,to)}
+  else if(hand&&los&&d<195&&d>30&&e.wait<0&&!p.fake){e.n=2+(deepOf()>1||S.tier?1:0);e.nb=0;callDown(e,K.cast,to)}
   else if(!los||d>K.far)chase();else if(lean(K.near,K.near+14))back();else e.dir=to},
  shade(e,c){const{d,to,s,dt,los,p,chase,f}=c,K=RIVAL.shade,rear=p.face+PI,at_=atan2(e.y-p.y,e.x-p.x),off=angDiff(at_,rear);e.pt=(e.pt||0)+dt;
   if(los&&d>20&&d<86&&e.wait<0&&(abs(off)<.8||e.pt>K.patience)&&!S.E.some(o=>o!==e&&!o.dead&&o.k==='shade'&&(o.st==='draw'||o.st==='dash'))){e.pt=0;e.shown=K.shown;windUp(e,K.draw,to,'draw','stab');snd('uncloak');return}
