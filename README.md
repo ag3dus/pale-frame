@@ -202,6 +202,8 @@ The Attending, in Intake, never touches the floor. It hangs from the ceiling by 
 
 The Perennial, in The Garden, is a stag that stood in one place for too long and grew. It lowers its head and sweeps its antlers from side to side, rears up and comes down on both front feet, and sends up roots wherever the player stands; the ground shows them first. It also charges, and when there is a wall behind the player its antlers stay stuck in it for a while. Each leg that comes off makes it sink, until it kneels and its chest is in reach.
 
+The Twins, in The Long Gallery, are two fencers who share one health bar. They salute before each pass, then lunge one after the other, cross through the player from both sides, sweep low, or jump out of sight and come down blade first. A fencer that loses its sword arm fights on with the other hand. When one falls, the other takes its sword, stops saluting and fights faster. They drop Return Salute: after a parry, the next hit does 60 percent more.
+
 No single blow of a giant takes more than two fifths of a full hull.
 
 After a defeat a giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
@@ -369,6 +371,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `intake.js` | The sixth stage: the hospital, its machines and boss |
 | `garden.js` | The seventh stage: the park, its machines and boss |
 | `gallery.js` | The eighth stage: the courts, their machines and boss |
+| `twins.js` | The Twins, the giant of The Long Gallery |
 | `stair.js` | The ninth stage: the mountain, the cold, its machines and boss |
 | `giant.js`, `choir.js`, `row.js`, `major.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `kit.js` | How a new stage, a new machine or a new giant is added: one call each |

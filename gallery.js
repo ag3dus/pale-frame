@@ -305,7 +305,7 @@ Object.assign(BUILT,{
 
 // ---- the stage ----
 stage('gallery',{name:'The Long Gallery',job:'Every case was heard. Every paper was stamped.',amb:'#3c4452',dark:.18,floor:['#b3b0a5','#c9c6ba','#96948c'],joint:'#5c5b56',hi:'#dedbd0',ground:['#54585c','#4c5054','#44484c','#3a3e42'],rock:['#77766f','#96948c','#4c4b46'],panel:['#96948c','#c9c6ba','#5c5b56','#77766f'],accent:'#7c302c',
- foes:{bailiff:3,marks:3,lectern:3,herald:2},boss:'clerk',hard:{ramp:3.6,chief:3.7,bite:1.44},deep:7,song:'two',look:{room:'tiles',open:'tiles',rock:'brick'},lamp:'210,225,255',
+ foes:{bailiff:3,marks:3,lectern:3,herald:2},boss:'clerk',giant:'twins',hard:{ramp:3.6,chief:3.7,bite:1.44},deep:7,song:'two',look:{room:'tiles',open:'tiles',rock:'brick'},lamp:'210,225,255',
  radio:'The courts. What it stamps on you stops working. I have seen what you turn into. I showed you the way and that was my part. Do not call.',
  squads:[['page','page2'],['page','page2'],['page','page2','herald'],['bailiff','marks'],['lectern','bailiff'],['page','page2','marks'],['herald','bailiff'],['marks','lectern']],
  minis:{glusher:{k:'bailiff',n:'The Usher',line:'All rise.',trick:'wave'},glcrier:{k:'herald',n:'The Crier',line:'It has your name. It will say it now.',trick:'brood'}},
