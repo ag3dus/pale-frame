@@ -48,3 +48,8 @@ function overgrow(h){const n=changeOf(),p=S.p;h.turn=n;if(!n)return;h.seam=n;if(
  if(n>3)h.jaw=1;
  if(n>4){h.ch=n>5?'bare':'ribs';h.wst='full';h.cr='hide';h.pack='none';h.hp=n>5?'bare':'belt';h.pds=all(n>5?'bare':'scrap');if(n>5)h.ac=all('hide');h.ll+=n>5?6:3;h.tw=max(7,h.tw-1);if(n>5)h.W=min(h.W+1,8);h.jt='meat'}
  if(n>5){h.hd='bare';h.hr='hide';h.jaw=0}}
+
+// ---- what it gives you. From the second step on you close up again by yourself, slowly, once it has been quiet for a while ----
+const MEND={from:2,wait:6,rate:.012,near:210};let mendT=0,mendHp=0;
+function mend(dt){const p=S.p;if(changeOf()<MEND.from||p.over)return;if(p.hp<mendHp-.01||S.boss===1||S.E.some(e=>!e.dead&&!e.ally&&e.st!=='idle'&&!FOES[e.k].post&&hypot(e.x-p.x,e.y-p.y)<MEND.near))mendT=0;else mendT+=dt;
+ if(mendT>MEND.wait&&p.hp<D.hp)p.hp=min(D.hp,p.hp+D.hp*MEND.rate*dt);mendHp=p.hp}

@@ -17,6 +17,8 @@ const FOLK={
    ['a6',t=>t.beat.chair,['Somebody brought me a piece of a chair. Good chair. Somebody had polished the rests with their sleeves.','I sanded it back. There was another chair under it.']],
    ['a4',t=>t.beat.deepwell,['Nobody ever painted the deep one. No point, they said. Who would see it.','There was a face drawn on the inside of the plate. Two eyes and a mouth, the way a child does it.']],
    ['a5',t=>gone(t),['Brandt came by to use the mirror, after. He had to stand on a crate.','He laughed so much that he had to sit down again.']],
+   ['a8',t=>t.beat.osei,['You had a dent there, on the shoulder. I was going to do it today.','I didn\'t do it. Did you do it?']],
+   ['a9',t=>t.beat.gardener,['I tried to match your color. It was darker when I came back with the brush.','I will leave the can open. You tell me when it stops.']],
    ['a7',t=>turnt(t),['You brought something in on your boots, from the city. I scraped it off the floor.','In the morning it had closed over the scratch.','Brandt asked for the mirror. I told him it was broken.']]],
   idle:['Everybody asks for the same thing first. Taller.','Most people look in the mirror once and then look at their hands.','Paint covers everything except the walk.','You want the Governor\'s shoulders, you can have the Governor\'s shoulders. I\'m not a snob.','I had red hands when I came here. It took me a week to find out it was only paint.']},
  tove:{name:'Tove',post:'The wall',story:[
@@ -24,6 +26,8 @@ const FOLK={
    ['t2',t=>t.beat.foreman,['He had two tags, the Foreman. One said FOREMAN 09. The other was sewn inside the collar.','I can\'t read the sewn one. It\'s in a child\'s writing.']],
    ['t3',t=>t.beat.deepwell,['The deep one never had a tag. I asked Halden to look twice.','He found scratches by the seat, one for every day. Then he put it down and went for a walk.']],
    ['t4',t=>(t.q.tags?.step||0)>2,['I looked at the blank one again, with a lamp behind it. It was never blank. Somebody polished the name off.','It has your stamp.']],
+   ['t7',t=>t.beat.osei,['There was a tray of tags in that place, wasn\'t there. Cut, but not stamped. He had cut them before anybody came in.','I counted what is missing here. It is the same number.']],
+   ['t8',t=>t.beat.gardener,['You smell of cut grass. I haven\'t thought about that since I had a door of my own.','He had labels, Corrin says. On sticks. Did you read them? No. I wouldn\'t have either.']],
    ['t5',t=>turnt(t),['BRANDT. LOWER ROWS. PUTS HIS TOOLS AWAY. I read it to him, and then I read it again. All night, the one line.','Around four he said it before I did.']],
    ['t6',t=>turnt(t)&&t.nights>1,['Two of the small ones I got to late. I had their tags in my hand.','So that is what they are for. And I have been hanging them on a wall.']]],
   idle:['Some have a second name scratched on the back. Small, the way you would mark a coat.','There is a blank one on the end. I hang it there so nobody has to stand next to it.','I say good night to them. It takes a while now.','Nineteen of them have the same date. I thought it was a birthday. It is only the day they were stamped.']},
@@ -68,6 +72,8 @@ const FOLK={
    ['o6',t=>t.beat.chair,['Second always sat like that. Both hands on the rests, as if the chair might leave.','We sat next to each other for eleven years. We voted the same way every time. I would rather you didn\'t ask which way.']],
    ['o5',t=>t.played>=TAPES.length,['Third chair. That was mine. I kept the minutes. I voted for all of it, and I would vote for it again.','We said we would come round and wake everybody. Then there were seven of us, and then there were four.','So I took one loose myself. It took me nine tries. You are the ninth.','Don\'t thank me. Finish it.']],
    ['o8',t=>t.beat.master,['He wrote to me every week. The ships are ready. The ships are ready. I had a drawer for it.','I never wrote back. What would I have put.']],
+   ['o9',t=>t.beat.osei,['He asked me to sit still, the first time. He had cold hands and very good manners. He said I would hear it and not feel it.','He was half right.']],
+   ['p0',t=>t.beat.gardener,['We gave him the park so he would stop asking. He wanted to know what to do with the ones that didn\'t hold.','I wrote down: compost. It was late. I thought it was a joke.']],
    ['o7',t=>turnt(t),['So you have seen it come up through the plate. We sat in that room for four hundred days and told each other that it couldn\'t.','I said there was wind again. For about an hour I thought that was good news.','He kept his name, your headsman. I only ever heard of one other who did. Ask me about that some other time.']]],
   idle:['You can hear the wind on this frequency. There is wind again. Nobody told me when it started.','Somebody comes in and dusts the chair. I have never caught them at it.','I leave the set on. It is something to be next to.']}};
 

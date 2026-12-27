@@ -173,7 +173,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
   if(p.sw>hitAt(p)-.26&&p.sw<.8&&D.w.kind!=='gun'||p.dash>0||doing&&!doing.free);else if(show)p.face=atan2(show.y-24-p.y,show.x-p.x);else if(aim.on)p.face=aimAngle(p);else{const t=busy||want.cast?target(want.cast?150:aimR):null;if(t)p.face=atan2(t.y-p.y,t.x-p.x);else if(m>.2)p.face=atan2(my,mx)}
   p.dw-=dt;p.inv_t-=dt;p.fx=(p.fx||0)-dt;p.ov=max(0,(p.ov||0)-dt);for(const k in p.cd)p.cd[k]-=dt;
   p.pow=(p.ov?1.25+.05*rk('over')+(went('over','blood')?.15:0):1)*zest();
-  p.pr=min(D.pr,p.pr+D.regen*flow()*dt);p.sr=(p.sr||0)-dt;if(p.sr<=0&&p.sw<0&&!(p.run>0))p.sta=min(D.sta,(p.sta??D.sta)+D.srg*(p.ov?1.5:1)*(p.gd>0?GUARD.regen:1)*dt);p.lnd=max(0,(p.lnd||0)-dt);p.gh=max(0,(p.gh||0)-dt);p.lst=max(0,(p.lst||0)-dt);focusStep(dt);classStep(dt,m);
+  mend(dt);p.pr=min(D.pr,p.pr+D.regen*flow()*dt);p.sr=(p.sr||0)-dt;if(p.sr<=0&&p.sw<0&&!(p.run>0))p.sta=min(D.sta,(p.sta??D.sta)+D.srg*(p.ov?1.5:1)*(p.gd>0?GUARD.regen:1)*dt);p.lnd=max(0,(p.lnd||0)-dt);p.gh=max(0,(p.gh||0)-dt);p.lst=max(0,(p.lst||0)-dt);focusStep(dt);classStep(dt,m);
   if(p.kt>0){const t0=p.kt;p.kt-=dt;const at_=u=>t0>PACE.kit*(1-u)&&p.kt<=PACE.kit*(1-u);if(at_(DOSE_IN)){p.kits--;p.hp=min(D.hp,p.hp+D.hp*.45);doseIn()}if(at_(DOSE_OUT))doseOut()}
   p.ct=max(0,(p.ct||0)-dt);p.cbt=(p.cbt||0)-dt;
   if(p.jump>0){p.jump-=dt;move(p,cos(p.face)*120*dt,sin(p.face)*120*dt,4.5);if(p.jump<=0){p.jump=0;p.lnd=LAND;dropLand()}mx=my=0}

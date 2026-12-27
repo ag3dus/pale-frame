@@ -222,11 +222,13 @@ The goal of a stage is to reach the yellow door at its far end and beat what is 
 | Generator Halls | Rooms full of turbines and transformers, with flooded floors and glass control rooms | The Turbine Gallery, where the lamps go out and something uses the dark. The Spillway, where cables keep falling into the water |
 | The Shaft | Caves cut by a boring machine, with lava, conveyor belts and growth on the rock | The Burn, a lava lake that throws rock. The Sorting Line, belts that end under four-column presses. The shadow on the belt and the lamps warn before each stroke, and a press goes down with the crusher behind it. Bad Ground, where the roof comes down |
 | The Drydock | A drained harbor, with ships propped up on dry salt | Inside the Tern: the way leads through a ship that has been cut in half. The Breaking Ground, where a hull stands on its last props and comes down on whatever is under it. The Basin, the widest open ground of the stage |
+| Intake | A white hospital where everybody was seated | The Seating Line: chairs on rails that come at you, with a warning lamp at the end of the track. Step aside, jump, or smash them. Theater One: a surgical arm hangs over the room and drops on whatever moves, until its console is broken |
+| The Garden | A park that nobody planted and somebody still waters | The Hedge: a maze that can be cut open. The pasture, where a herd of Grazers runs when it is frightened. A field of Seedheads that burst into clouds |
 
 What there is to find:
 
-- Ten named machines, two to a stage, each larger than its kind and with one move of its own.
-- Thirty things people left behind. Every six of them add a dose to carry.
+- Fourteen named machines, two to a stage, each larger than its kind and with one move of its own.
+- Forty-two things people left behind. Every six of them add a dose to carry.
 - Spare plates, two to a stage. Each one adds a little hull for good.
 - Sealed lockers that open once everything around them is scrap, ordinary lockers, and vaults with no door at all.
 
@@ -245,6 +247,32 @@ The machines of the Drydock work with ropes and chains:
 The Harbormaster runs the harbor with an anchor on a chain: a slam, a wide swing with a safe strip close to it, and a throw that comes back.
 
 The fifth stage, Concession Nine, is a city that nobody ever switched off. The player is taller than its houses. Buildings break in chunks, trams and cars can be crushed, and the people in the streets run. Traffic drives on the right, turns off at crossings and gives way. Drivers who see the player ahead back up, turn round or leave the car. The machines there are different: something has grown out of their armor, and no two kinds are built alike. Seven kinds walk, crawl, or hang from the wires over the street, and each has its own moves, warnings, and parts that come off. Two of them cannot be parried and announce it in red. At the far end sits the Second Chair, which has seven moves on six arms. Damage to its open chest shuts it again, a charge into a wall leaves it stunned, and once its fists are gone it fights with its own weight. What comes for it afterwards is described under [Giants](#giants).
+
+The sixth stage, Intake, is the hospital. Its machines hold on to what they catch:
+
+| Machine | What it does |
+| --- | --- |
+| Orderly | Grabs and holds. Moving, rolling or hitting it breaks the hold |
+| Surgeon | Cuts a part off you and runs. Scrap it to get the part back. It comes back by itself after a while |
+| Gurney | Drives into you and carries you along |
+| Drip | Refills the machines around it for as long as its bags last |
+| Vacancy | An empty chair. Do not stand next to it |
+
+Dr. Osei fights with a bone saw as tall as you are. If he takes one of your arms he uses it.
+
+The seventh stage, the Garden, is outdoors:
+
+| Machine | What it does |
+| --- | --- |
+| Grazer | Peaceful until something frightens the herd. Then all of them run |
+| Stalker | Waits in the grass and pounces |
+| Rooted | Stands among the dead ones and holds you by the legs |
+| Seedhead | Bursts into a cloud that hurts for a while |
+| Hedger | Still mowing its round, and mows whatever it meets |
+
+The Gardener works with a pair of shears that comes apart into two blades, and with roots that run under the ground.
+
+After Intake the player's body begins to close up by itself. Outside of fights the hull slowly comes back.
 
 Some of what breaks can be used:
 
@@ -296,7 +324,7 @@ Press Z and everything slows to a crawl except you. Swinging and shooting cost n
 
 How the mech looks is separate from what it wears, and can only be changed on the Landing. Talk to Ansel, or open the Look page there.
 
-- Head, body, shoulders, legs and each arm can take the shape of any of 24 machines or of the standard frame. Shapes keep the size of the part that is really fitted, and never change what it does.
+- Head, body, shoulders, legs and each arm can take the shape of any of 29 machines or of the standard frame. Shapes keep the size of the part that is really fitted, and never change what it does.
 - The armor, the trim, the joints and the eye have a color each, and every part can have one of its own on top of that. Colors come from a preset or from a color you pick.
 - An arm that is itself a weapon keeps its forearm, and weapons keep their colors. Lightning takes the color of the eye.
 - Every choice can be undone, and nothing costs anything.
@@ -324,6 +352,8 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
 | `maim.js` | What a boss does once its arms and legs are off |
 | `tern.js` | The Tern, the giant of the Drydock |
+| `intake.js` | The sixth stage: the hospital, its machines and boss |
+| `garden.js` | The seventh stage: the park, its machines and boss |
 | `giant.js`, `choir.js`, `row.js`, `major.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `kit.js` | How a new stage, a new machine or a new giant is added: one call each |
 | `change.js` | How the player's body changes over the later stages, step by step, and the shapes it changes into |
