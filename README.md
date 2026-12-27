@@ -326,6 +326,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `cut.js` | Slow-motion slicing |
 | `sound.js`, `modem.js` | Synthesized sound effects, the machines' modem screams, and the dial-up voices of the people (every letter is sent as five bits of two-tone chatter) |
 | `songs.js`, `music.js` | The songs as written notes, and the player that moves between them in time |
+| `offer.js` | The signs next to a machine you can rip a part off or slice, and the marks on the ones that are ready |
 | `ui.js`, `menu.js`, `title.js`, `font.js` | The screen during play, the menu pages, the title screen, the pixel font of the damage numbers |
 | `binds.js` | What every key and button does, and the page where that can be changed |
 | `pad.js` | Controllers: the buttons, locking on, menus, slicing with the sticks, rumble |
