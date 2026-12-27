@@ -265,8 +265,9 @@ function ikBossDraw(L,e){if(e.dead)return;
 // ---- furniture ----
 const IK_RED=['#8f4438','#7a3630','#592722','#3d1a17'];
 Object.assign(BUILT,{
- ikSeat:{w:1,h:1,m:STUFF,d(P,v){P.q(LINE,2,0,12,12);P.q(IK_RED[1],3,1,10,10);P.q(IK_RED[0],3,1,10,2,0,-.5);P.q('#a08d6c',3,5,10,2);P.q(LINE,0,8,16,7);P.q(IK_RED[0],1,9,14,2,0,-.5);P.q(IK_RED[2],1,11,14,3);for(const x of[0,13]){P.q(GUNM[2],x,6,3,6);P.q('#a9a79f',x,6,3,2)}P.q(GUNM[3],3,14,2,2);P.q(GUNM[3],11,14,2,2)}},
- ikBed:{w:3,h:2,m:STUFF,d(P,v){P.q(LINE,0,3,48,27);P.q(GUNM[1],1,4,46,19);P.q('#d9d8ce',2,5,44,16,0,-.3);P.q('#f0efe6',3,7,11,11,0,-.5);P.q(v%3?'#7c938c':'#b9bcb2',17,5,29,16);P.q('#5f7670',17,5,2,16);for(const x of[24,38]){P.q('#a08d6c',x,4,3,19)}P.q(PALE[1],1,4,2,19);P.q(PALE[1],45,4,2,19);P.q(GUNM[3],2,23,44,4);for(const x of[3,42])P.q(GUNM[2],x,27,3,5);if(v%4===1){P.q('#6d2620',26,9,9,6);P.q('#6d2620',33,13,5,4)}}},
+ // Built at the size of the people who waited on them: somebody in the city is four dots tall, so a seat is three and a cot is five. You walk through a ward like through a flower bed
+ ikSeat:{w:1,h:1,m:STUFF,d(P,v){P.q(LINE,0,2,16,13);P.q(GUNM[1],1,3,14,11,0,-.3);P.q(GUNM[3],1,13,14,1);for(const y of[4,9])for(let i=0;i<4;i++){const x=1+i*4;if((v*7+i+y)%9===0)continue;P.q(IK_RED[2],x,y,3,4);P.q(IK_RED[0],x,y,3,1,0,-.5);P.q('#a08d6c',x,y+2,3,1)}}},
+ ikBed:{w:3,h:2,m:STUFF,d(P,v){P.q(LINE,0,3,48,27);P.q(GUNM[1],1,4,46,21,0,-.3);P.q(GUNM[3],1,25,46,4);for(const x of[3,42])P.q(GUNM[2],x,27,3,5);for(let r=0;r<2;r++)for(let i=0;i<8;i++){const x=3+i*5+(i>3?2:0),y=6+r*10,k=(v*5+i*3+r*7)%11;P.q(LINE,x-1,y-1,5,9);P.q('#e6e4da',x,y,3,7,0,-.3);P.q('#fbfaf2',x,y,3,2,0,-.5);if(k>1)P.q(k%3?'#7c938c':'#b9bcb2',x,y+3,3,4);if(k===2)P.q('#6d2620',x,y+3,3,3);if(k===5)P.q('#c79a78',x+1,y+1,1,1)}}},
  ikCab:{w:2,h:2,m:STEEL,d(P,v){P.q(LINE,0,0,32,31);P.q(PALE[1],1,1,30,9,0,-.6);P.q(PALE[2],1,11,30,19);for(const y of[12,18,24]){P.q(LINE,3,y+5,26,1);P.q(PALE[1],3,y,26,4);P.q(GUNM[2],12,y+1,8,2);P.q('#f0efe6',5,y+1,5,2)}if(v%3===1){P.q(LINE,3,18,26,6);P.q('#e6e2d0',6,16,9,6)}}},
  ikDesk:{w:4,h:2,m:STEEL,d(P,v){P.q(LINE,0,2,64,29);P.q('#c6cbc1',1,3,62,12,0,-.6);P.q('#66706a',1,15,62,15);P.q('#8a3a30',1,18,62,2);for(let x=8;x<60;x+=18){P.q(LINE,x,22,1,8)}P.q(LINE,8,0,14,10);P.q('#39504c',9,1,12,7);P.q('#9fd6cf',10,2,6,1);P.q('#f0efe6',34,6,9,6);P.q('#f0efe6',46,8,9,5);P.q('#8a3a30',28,6,3,4)}}});
 
@@ -329,7 +330,7 @@ function ikLayer(L,vis){const D_=ikS(),p=S.p;
 
 // ---- the stage ----
 stage('intake',{name:'Intake',job:'Everybody came through here once. Nobody was asked to wait.',amb:'#26343a',dark:.3,floor:['#c8ccc2','#d3d6cc','#bcc3ba'],joint:'#8b928a',hi:'#dfe2d8',ground:['#c8ccc2','#d3d6cc','#bcc3ba'],rock:['#6f7a75','#8a9690','#3f4a46'],panel:['#aeb5ab','#c6cbc1','#66706a','#89928a'],accent:'#8a3a30',
- foes:{orderly:3,surgeon:3,gurney:2,drip:2,vacancy:2,tick:1},boss:'osei',hard:{ramp:3.1,chief:3.4,bite:1.34},deep:3,song:'two',look:{room:'tiles',open:'tiles',rock:'slab'},lamp:'226,240,236',
+ foes:{orderly:3,surgeon:3,gurney:2,drip:2,vacancy:2,tick:1},boss:'osei',giant:'attending',hard:{ramp:3.1,chief:3.4,bite:1.34},deep:3,song:'two',look:{room:'tiles',open:'tiles',rock:'slab'},lamp:'226,240,236',
  radio:'Intake. I know the door sticks, do not ask me how. I did not like it here the first time. Keep moving and do not sit down.',
  squads:[['orderly','surgeon'],['gurney','drip'],['orderly','drip','orderly'],['surgeon','surgeon'],['vacancy','vacancy','orderly'],['drip','surgeon','tick'],['gurney','orderly']],
  minis:{matron:{k:'orderly',n:'Matron',line:'Visiting hours are over. They were over when you came in.',trick:'rush'},bed9:{k:'gurney',n:'Bed Nine',line:'The chart says discharged. The bed has not heard.',trick:'again'}},

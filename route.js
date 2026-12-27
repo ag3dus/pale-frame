@@ -21,7 +21,7 @@ const KEEPS={
  brush:['shaft','Toothbrush','Worn flat. Somebody kept to it for years.'],
  candle:['shaft','Birthday candle','It burned for about as long as it takes to sing.'],
  number:['city','Queue number','0009. They called it a long time ago.'],
- sign:['city','Door sign','BACK IN FIVE MINUTES.'],
+ sign:['city','Inspection card','From the seal over the east gate. Good. Good. Good. Good. The last box is empty.'],
  toy:['city','Toy soldier','Somebody painted it to look like you.'],
  form:['city','A form','Signed in nine places. There is a small heart over the last i.'],
  brolly:['city','Umbrella','It has not rained in here for years. Somebody still carried it.'],

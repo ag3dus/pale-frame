@@ -129,7 +129,7 @@ const TAGS=[['MARIT OLSSON','signals','Hums when it is cold.'],['J. ABARA','weld
 // The Board's own papers, in the order they turn up
 const TAPES=[['4TH SITTING','Present: nine.\nItem one, the second ward. Finished by noon, children first.\nItem two, noise from the second ward. The Board will meet in another building.'],
  ['11TH SITTING','Present: nine.\nItem one, the porters ask what the seats are for. Refused.\nItem two, the porters. Added to Thursday.'],
- ['19TH SITTING','Present: nine.\nItem one, sky. No change, and none to be expected in the life of anybody in this room.\nItem two, the store. Four hundred days.\nItem three, whether to say so. Nine against.'],
+ ['19TH SITTING','Present: nine.\nItem one, sky. No change, and none to be expected in the life of anybody in this room.\nItem two, the seal over Concession Nine. It will not hold. The ninth chair asked for how long.\nItem three, whether to tell them. Nine against.'],
  ['26TH SITTING','Present: seven.\nItem one, Dr. Osei reports that it holds. The oldest has gone three winters without food or a cough.\nHe was asked whether she knows. He said she hums.'],
  ['31ST SITTING','Present: four.\nItem one, seats. Forty-one thousand and six.\nItem two, people still in the corridor. Forty-one thousand and ten.\nItem three, the Board\'s own places. Struck out. All in favour.'],
  ['22ND SITTING','Present: eight.\nItem one, the ninth chair. Empty since the fire. It stays where it is.\nItem two, the one from the fourth ward, who had changed, and gave a name when asked. Settled at the last sitting. Nine for.\nItem three, whether the name was right. Not discussed.'],

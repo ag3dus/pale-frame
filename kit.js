@@ -32,7 +32,7 @@ const GIANT_={
  goto(G,s,t,o){G.st=s;G.n=0;G.tm=t;G.hot=0;Object.assign(G,o)},
  warnAt(G,x,y,z,ok){G.gx=[x,y,z];warn(G,ok)},
  turnUp(G){if(G.ph<2&&G.hp<G.mx*[.66,.33][G.ph]){G.ph++;this.goto(G,'roar',.5);return true}return false},
- step(G,dt,pw,p=S.p){const me=S.p,sp=[1,1.12,1.25][G.ph],dx=p.x-G.x,dy=p.y-G.y;G.tm-=dt*sp;G.wait-=dt*sp;G.open=max(0,G.open-dt);G.at+=dt*(G.st==='enter'&&S.trg?HURRY:1);
+ step(G,dt,pw,p=S.p){pw=min(pw,D.hp*.4);const me=S.p,sp=[1,1.12,1.25][G.ph],dx=p.x-G.x,dy=p.y-G.y;G.tm-=dt*sp;G.wait-=dt*sp;G.open=max(0,G.open-dt);G.at+=dt*(G.st==='enter'&&S.trg?HURRY:1);
   this[G.st](G,dt,pw,{p,sp,dx,dy,d:hypot(dx,dy)});this.always?.(G,dt);this.place(G);if(G.dead||me.over||G.st==='enter')return;
   for(const[x,y,rx,ry]of this.solid?.(G)||[]){const a=(me.x-x)/rx,b=(me.y-y)/ry,q=hypot(a,b);if(q<1&&q>.01)move(me,a/q*(1-q)*rx*.4,b/q*(1-q)*ry*.4,4.5)}},
  fling(x,y,v=250){const p=S.p,a=atan2(p.y-y,p.x-x);p.vx+=cos(a)*v;p.vy+=sin(a)*v},

@@ -198,6 +198,10 @@ The giants are drawn by the same rules as the machines of normal size: flat plat
 
 The Tern, in the Drydock, is the other half of the ship the player has just walked through, grown into a giant sea bird. The bow is its beak and the sides of the hull are its shoulders. It walks on four legs and throws its two anchors on their chains. An anchor that has struck the floor is stuck for a moment and can be cut loose, and every leg that comes off brings the body lower. When it kneels to bite and misses, the open beak is in reach.
 
+The Attending, in Intake, never touches the floor. It hangs from the ceiling by its own spine, and the player can walk underneath it. It has six arms: a hand that comes down flat, a saw that sweeps the floor, two needles that stab wherever the player goes, and two claws that make the ground jump on both sides. Every arm that comes off lets it hang lower, until the open chest is in reach. It also swings through the room, and needs a moment to stop.
+
+No single blow of a giant takes more than two fifths of a full hull.
+
 After a defeat a giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
 
 ### How strength grows
@@ -352,6 +356,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
 | `maim.js` | What a boss does once its arms and legs are off |
 | `tern.js` | The Tern, the giant of the Drydock |
+| `attending.js` | The Attending, the giant of Intake |
 | `intake.js` | The sixth stage: the hospital, its machines and boss |
 | `garden.js` | The seventh stage: the park, its machines and boss |
 | `giant.js`, `choir.js`, `row.js`, `major.js` | The giants: sections with their own health, their moves, and how they are drawn |

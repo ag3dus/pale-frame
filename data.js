@@ -343,7 +343,7 @@ const RADIO={
  yards:'Oda here. The Yards went quiet nine days ago and the machines kept working. There is a yellow door at the far end of it. Get to the door.',
  halls:'Generator Halls. Governor is still up, and it is still governing. Mind the shields. They drop when the machine swings, and one heavy hit knocks them aside.',
  shaft:'That is the Shaft under you. Everything we run starts here. Go and switch it off.',
- city:'Concession Nine. Nobody ever switched it off, because nobody had to. The trams are late and the queue is moving. The yellow door is at the far end, past the big square. Watch your feet, or don\'t. They did ask us not to look down.',
+ city:'Concession Nine. It is the last place where the air was kept out. You never asked me if it held. Everybody else does. The trams are late and the queue is moving. The yellow door is at the far end, past the big square. Watch your feet, or don\'t. They did ask us not to look down.',
  trod1:'That was somebody.',trod25:'Twenty five. I am only saying the number. There used to be a book for it.',trod100:'A hundred. We always told them it would be quick.',
  flesh:'I don\'t know what that is on them. It was never on the drawings. Something in there did not stop when it was full.',
  sac:'Look up. Shoot one down and it lands on its face. Leave it and it lands on yours.',
