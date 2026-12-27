@@ -473,7 +473,7 @@ const CHESTS={
  // a dog's chest: deep, bone down the middle, ribs showing
  brisket:{f:[1.06,1,.84,.56,.3],r:'flesh',d(B,c){const{x,y,w,h,z,A}=c;B.R(x-w*.53,y,w*1.06,1.6*z,A,{clean:1});for(let j=3*z;j<h*.86;j+=2*z)for(const s of[-1,1])for(let i=0;i<w*(.44-.3*j/h);i++)B.dot(x-.5+s*(z+i),y+j-i*.3,RAMP.bone[i<z?0:1]);for(let j=1.6*z;j<h;j++)B.R(x-z*.75,y+j,1.5*z,1,flat3(RAMP.bone),{clean:1})}},
  // a bedroll across the shoulders and a pouch on each side
- saddle:{f:[.96,1.06,1.06,1,.9],d(B,c){const{x,y,w,h,z,D}=c;CHESTS.saddle.bk(B,c);for(const s of[-1,1])B.R(x+s*w*.31-w*.17,y+h*.5,w*.34,h*.5,RAMP.olive,{clean:1});B.R(x-.5,y+2*z,1,h-2*z,D,{clean:1})},bk(B,c){const{x,y,w,z}=c;B.R(x-w*.56,y-1.6*z,w*1.12,2.8*z,RAMP.tan,{clean:1});for(const s of[-1,1])B.R(x+s*w*.32-.5,y-1.6*z,1,2.8*z,INKY,{clean:1})}},
+ saddle:{f:[.96,1.06,1.06,1,.9],d(B,c){const{x,y,w,h,z,D}=c;CHESTS.saddle.bk(B,c);for(const s of[-1,1])B.R(x+s*w*.31-w*.17,y+h*.5,w*.34,h*.5,RAMP.olive,{clean:1});B.R(x-.5,y+2*z,1,h-2*z,D,{clean:1})},bk(B,c){const{x,y,w,z}=c;B.R(x-w*.44,y,w*.88,1.6*z,RAMP.olive,{clean:1});for(const s of[-1,1])B.R(x+s*w*.26-.5,y,1,1.6*z,INKY,{clean:1})}},
  // a radiator
  grille:{f:[1.02,1.08,1.08,1.02,.9],d(B,c){const{x,y,w,h,z,A}=c,v=round(w*.7),u=round(h*.66);B.R(x-v/2-z*.6,y+z*.4,v+1.2*z,u+1.2*z,flat3(RAMP.haz),{clean:1});B.R(x-v/2,y+z,v,u,INKY,{clean:1});for(let i=z;i<v-z*.5;i+=2*z)B.R(x-v/2+i,y+z,z>1?1.4:1,u,[A[0],A[0],A[0],A[1]],{clean:1})}},
  // narrow, with a stole that hangs to the knees
@@ -504,7 +504,7 @@ const PACKS={
  // wing cases
  shell(B,{x,y,w,h,z,A,D},v){if(v===2)B.F(x-w*.42,y-2*z,w*.7,h+6*z,[.4,.8,1,1,.9,.5],A);else{B.F(x,y-2.4*z,w*1.3,h+(v?7:3)*z,[.5,.9,1,1,.94,.6],v?A:D);if(v)B.R(x-.5,y-2*z,1,h+6*z,INKY,{clean:1})}},
  // a crate and a roll on top of it, roped down
- load(B,{x,y,w,h,z},v){const T=RAMP.tan,O=RAMP.olive;if(v===2){B.R(x-w/2-5.4*z,y-2*z,6*z,h+2*z,T);B.R(x-w/2-5*z,y-5*z,5.4*z,3*z,O,{clean:1});B.R(x-w/2-3*z,y-5*z,1,h+5*z,INKY,{clean:1})}else{B.R(x-w*.62,y-5*z,w*1.24,3.4*z,O,{clean:1});B.R(x-w*.5,y-2*z,w,h+(v?1:0)*z,T);if(v)for(const s of[-1,1])B.R(x+s*w*.28-.5,y-5*z,1,h+5*z,INKY,{clean:1})}},
+ load(B,{x,y,w,h,z},v){const T=RAMP.tan,O=RAMP.olive;if(v===2){B.R(x-w/2-4.4*z,y+z,5*z,h,T);B.R(x-w/2-4*z,y-z,4.4*z,2.4*z,O,{clean:1});B.R(x-w/2-2.4*z,y-z,1,h+2*z,INKY,{clean:1})}else if(v===1){const W=round(w*.62),X=x-W/2,Y=y+1.6*z,H=round(h*.8);B.R(X-1,Y-1,W+2,H+2,INKY,{clean:1});B.R(X,Y,W,H,T);B.R(X,Y,W,2*z,O,{clean:1});B.R(X,Y+2*z,W,1,INKY,{clean:1});B.R(x-.5,Y,1,H,INKY,{clean:1})}}, // it stays between the shoulders and under the head
  // two exhaust pipes
  stacks(B,{x,y,w,h,z},v){const r=RAMP.dark,one=(X,Y,l)=>{B.R(X-1.4*z,Y,2.8*z,l,r,{clean:1});B.R(X-1.4*z,Y,2.8*z,z,INKY,{clean:1});B.R(X-1.4*z,Y+2.4*z,2.8*z,z,RAMP.haz,{clean:1})};if(v===2){one(x-w/2-3.4*z,y-5*z,h+4*z);one(x-w/2-.8*z,y-7*z,h+6*z)}else for(const s of[-1,1])one(x+s*w*.42,y-6.6*z,h+(v?5:2)*z)},
  // a plate that stands behind the head like a saint's
@@ -570,7 +570,7 @@ const PADS={
  // spines
  quills(B,{x,y,w,h,s,C,z,TR}){const X=x+w/2;for(const[a,b]of[[-.6,-7],[3,-6.4],[6.4,-3]])B.S(X+s*a*z*.3,y+z,X+s*a*z,y+b*z,2.2*z,1,TR||RAMP.bone,{clean:1});B.F(X,y-z*.4,w,h+z,[.7,1,1,.7],C,{clean:1})},
  // a crate, strapped on
- crate(B,{x,y,w,h,C,z,TR}){const X=round(x-z);B.R(X,y-4*z,w+2*z,h+4*z,RAMP.tan,{clean:1});B.R(X,y-4*z,w+2*z,z,flat3(RAMP.tan),{clean:1});B.R(X,y-2*z,w+2*z,1,INKY,{clean:1});B.R(x+w/2-z*.5,y-4*z,z,h+4*z,TR||RAMP.dark,{clean:1});B.R(x,y+h-z,w,2*z,C,{clean:1})},
+ crate(B,{x,y,w,h,C,z,TR}){const X=round(x-z*.5),W=w+z;B.R(X,y-2*z,W,h+2*z,RAMP.tan,{clean:1});B.R(X,y-2*z,W,z,flat3(RAMP.tan),{clean:1});B.R(X,y-.4*z,W,1,INKY,{clean:1});B.R(x+w/2-z*.5,y-2*z,z,h+2*z,TR||RAMP.dark,{clean:1});B.R(x,y+h-z,w,2*z,C,{clean:1})},
  // a pipe that opens upward, on a square block
  stack(B,{x,y,w,h,s,C,z,TR}){const X=x+w/2+s*z;B.S(X,y,X+s*2.4*z,y-6*z,3*z,3*z,RAMP.dark,{clean:1});B.R(X+s*2.4*z-2*z,y-7*z,4*z,1.4*z,RAMP.steel,{clean:1});B.R(X+s*2.4*z-z,y-7*z,2*z,z*.8,INKY,{clean:1});B.R(x-z*.4,y-z,w+z*.8,h+2*z,C,{c:s<0?[z,0,0,0]:[0,z,0,0]});B.R(x-z*.4,y+h*.5,w+z*.8,z,TR||RAMP.haz,{clean:1})},
  // two blades that stand up beside the head
