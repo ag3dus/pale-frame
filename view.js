@@ -290,7 +290,7 @@ const inkCut=im=>{const c=mk(im.width,im.height),x=c.getContext('2d');x.drawImag
 function layDown(q){const d=inkCut(q.im);bitG.imageSmoothingEnabled=false;for(const[im,a,b,o]of[[d,-1,0,.8],[d,1,0,.8],[d,0,-1,.8],[d,0,1.4,.9],[q.im,0,0,1]]){bitG.save();bitG.globalAlpha=o;bitG.translate(round(q.x)+a,round(q.y)+b);bitG.rotate(q.r);bitG.drawImage(im,-im.width/2,-im.height/2);bitG.restore()}}
 function drawBearing(x,y,a,L){g.globalAlpha=.7;for(let d=16;d<L;d+=9)box('#c9b68a',x+cos(a)*d,y+sin(a)*d,2,1);g.globalAlpha=1} // where the guns are about to sweep
 // the key to press, over the heart of a giant that lies open
-function heartSign(){const o=heartOf();if(!o||doing)return;const x=round(o.x),y=round(o.y-SIGN.up+(still?0:sin(clock*5)*1.6));if(!eyesOnly())plateAt('heart',tiny('use'),labelOf(o),x,y-17,clock%4);
+function heartSign(){const o=heartOf();if(!o||doing)return;const x=round(o.x),y=round(o.y-SIGN.up+(still?0:sin(clock*5)*1.6));if(!eyesOnly())tagAt('heart',tiny('use'),labelOf(o),round(x-tagW(tiny('use'),labelOf(o))/2),y-11);
  for(let k=0;k<5;k++){box(INK,x-6+k,y+2+k,13-k*2,2)}for(let k=0;k<4;k++)box('#e8b45a',x-4+k,y+2+k,9-k*2,1)}
 const SIGN={up:60};
 function drawProp(o){const x=o.x,y=o.y,b=sin(clock*3)*1.2;
