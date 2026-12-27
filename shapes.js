@@ -508,7 +508,7 @@ const PACKS={
  // two exhaust pipes
  stacks(B,{x,y,w,h,z},v){const r=RAMP.dark,one=(X,Y,l)=>{B.R(X-1.4*z,Y,2.8*z,l,r,{clean:1});B.R(X-1.4*z,Y,2.8*z,z,INKY,{clean:1});B.R(X-1.4*z,Y+2.4*z,2.8*z,z,RAMP.haz,{clean:1})};if(v===2){one(x-w/2-3.4*z,y-5*z,h+4*z);one(x-w/2-.8*z,y-7*z,h+6*z)}else for(const s of[-1,1])one(x+s*w*.42,y-6.6*z,h+(v?5:2)*z)},
  // a plate that stands behind the head like a saint's
- nimbus(B,{x,y,w,z,A,D},v){if(v===2){B.R(x-w/2-1.4*z,y-9*z,1.8*z,12*z,A,{clean:1});return}const W=max(13*z,w*1.1);B.F(x,y-10*z,W,12*z,[.42,.76,.94,1,1,.94,.8],v?A:D);for(const s of[-1,1])for(const q of[.24,.42])B.S(x+s*W*q*.5,y-2*z,x+s*W*q,y-8*z,1,1,INKY,{clean:1})},
+ nimbus(B,{x,y,w,h,z,A,D},v){if(v===2){B.R(x-w/2-1.4*z,y-9*z,1.8*z,12*z,A,{clean:1});return}if(v===1){const W=max(8*z,w*.8);B.F(x,y+z,W,h-z,[.7,1,1,.9,.6],D,{clean:1});for(const s of[-1,0,1])B.R(x+s*W*.26-z*.5,y+2.4*z,z,h-4.4*z,INKY,{clean:1});return}const W=max(13*z,w*1.1);B.F(x,y-10*z,W,12*z,[.42,.76,.94,1,1,.94,.8],D);for(const s of[-1,1])for(const q of[.24,.42])B.S(x+s*W*q*.5,y-2*z,x+s*W*q,y-8*z,1,1,INKY,{clean:1})},
  // a drilling frame
  derrick(B,{x,y,w,h,z},v){const r=RAMP.steel,X=v===2?x-w/2-2.6*z:x,q=v===2?2.4*z:w*.5;for(const s of[-1,1])B.S(X+s*q,y+(v===1?h:2*z),X+s*z*.8,y-10*z,1.4*z,1.2*z,r,{clean:1});for(const u of[.3,.62])B.R(X-q*(1-u),y+2*z-12*z*u,2*q*(1-u),z*.8,r,{clean:1})},
  // a beam across the shoulders, as if it had been nailed up

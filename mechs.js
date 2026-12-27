@@ -193,7 +193,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
    if(shut)R(tx-cw*.3,top+z,cw*.45,o.th*.6,D,{clean:1});else if(dir!==1)n.d(B,{x:tx+turned,y:top,w:cw,h:o.th,z,A,D,J,TR,eye,hot,H:hip-top});
    else{const X=tx+turned,at_=y=>round(X+(tx-X)*clamp((y-top-o.th*.6)/max(1,hip-top-o.th*.6),0,1)); // the back turns and sways with the chest, and the spine runs from there down to the hips
     if(!n.spine)for(let j=round(top+o.th*.75);j<hip-z;j++){const b=floor((j-top)/z)%2;R(at_(j)-z,j,2*z,1,b?RAMP.meat.map(()=>RAMP.meat[3]):RAMP.bone,{clean:1})}
-    n.bk?.(B,{x:X,at:at_,y:top,w:o.tw,h:o.th,z,A,D,J,TR,eye,H:hip-top});packed(1,X)}}
+    n.bk?.(B,{x:X,at:at_,y:top,w:o.tw,h:o.th,z,A,D,J,TR,eye,H:hip-top});over(()=>packed(1,X))}} // from behind, what it carries and its head each keep a dark edge of their own, or they melt into the back
   if(lost.includes('A'))for(const q of[1,-1]){const x=tx+q*(o.W+.5)*(tq&&q>0?.8:1),y=top+o.sh-1,e=y+o.al*.42,h=y+o.al,C=q>0&&tq?deep(RAMP[o.pr?.[1]||o.main]):RAMP[o.pr?.[0]||o.main];S(x,y,x+q*z,e,o.aw,o.aw,C);R(x+q*z-o.aw/2+.5,e-z,max(2,o.aw-1),2*z,J,{clean:1});S(x+q*z,e+z,x+q*1.6*z,h,o.fw,max(2,o.fw-z),C);R(x+q*1.6*z-o.fw/2+.5,h,max(2,o.fw-1),2*z,J)}
   // the plate over each shoulder goes with the arm it covers: arm 0 is the weapon side. An arm that is gone took its plate along
   const pad=q=>{const near=(dir===1?q>0:q<0)?0:1,i=P.sw?1-near:near;if(lost.includes(i?'L':'R')&&!lost.includes('A')){const v=SH&&SH[near],X=tx+(v?v[0]:q*o.W*.9)*.8;R(X-z,top+(v?v[1]:0),2*z,3*z,M,{clean:1});dot(X,top+(v?v[1]:0)+z,RAMP.bone[0]);dot(X-1,top+(v?v[1]:0)+2*z,BLOOD[2]);return}
@@ -201,7 +201,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
    PADS[o.pds?.[i]||o.pd||'wedge'](B,{x:round(x+e),y:yy,w:sw,h:H,s:v&&sx?Math.sign(sx):q,C,z,TR,k3:K0[3]});
    if(o.seam&&i&&!fs){const Q=RAMP.meat,X=tx+(sx||0)*.66,n=min(o.seam,3);for(let j=0;j<o.th*.8;j++)for(let k=0;k<(n>1?2:1);k++)dot(X+sin(j*1.7)*.7+(k?-Math.sign(sx||q):0),top+j+(k?1:0),Q[j%3===1?0:k?3:1])}};
   if(!only)(tq?[1,-1]:SH&&SH[0][1]*(dir===1?-1:1)>0?[1,-1]:[-1,1]).forEach(pad); // the shoulder nearer to you goes on last
-  if(show('head')){const hx=round((tq?tx+U*.35:cx+round(U*.6))-o.hw/2+(tq?1.5*z:0));if(look==='l')mirror(2*hx+o.hw-1);head(hx,look?look==='r'||look==='l':tq);mirror(null)}
+  if(show('head')){const hx=round((tq?tx+U*.35:cx+round(U*.6))-o.hw/2+(tq?1.5*z:0));if(look==='l')mirror(2*hx+o.hw-1);const top_=()=>head(hx,look?look==='r'||look==='l':tq);dir===1?over(top_):top_();mirror(null)}
  }
  return done(white)}
 let poseN=0;

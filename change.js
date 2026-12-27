@@ -51,5 +51,5 @@ function overgrow(h){const n=changeOf(),p=S.p;h.turn=n;if(!n)return;h.seam=n;if(
 
 // ---- what it gives you. From the second step on you close up again by yourself, slowly, once it has been quiet for a while ----
 const MEND={from:2,wait:6,rate:.012,near:210};let mendT=0,mendHp=0;
-function mend(dt){const p=S.p;if(changeOf()<MEND.from||p.over)return;if(p.hp<mendHp-.01||S.boss===1||S.E.some(e=>!e.dead&&!e.ally&&e.st!=='idle'&&!FOES[e.k].post&&hypot(e.x-p.x,e.y-p.y)<MEND.near))mendT=0;else mendT+=dt;
- if(mendT>MEND.wait&&p.hp<D.hp)p.hp=min(D.hp,p.hp+D.hp*MEND.rate*dt);mendHp=p.hp}
+function mend(dt){const p=S.p;const V=D.uniq?.visit,own=changeOf()>=MEND.from;if(!own&&!V||p.over)return;if(p.hp<mendHp-.01||S.boss===1||S.E.some(e=>!e.dead&&!e.ally&&e.st!=='idle'&&!FOES[e.k].post&&hypot(e.x-p.x,e.y-p.y)<MEND.near))mendT=0;else mendT+=dt;
+ if(mendT>(V?3:MEND.wait)&&p.hp<D.hp)p.hp=min(D.hp,p.hp+D.hp*((own?MEND.rate:0)+(V?.01:0))*dt);mendHp=p.hp}
