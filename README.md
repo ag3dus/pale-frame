@@ -202,9 +202,9 @@ The Attending, in Intake, never touches the floor. It hangs from the ceiling by 
 
 The Perennial, in The Garden, is a stag that stood in one place for too long and grew. It lowers its head and sweeps its antlers from side to side, rears up and comes down on both front feet, and sends up roots wherever the player stands; the ground shows them first. It also charges, and when there is a wall behind the player its antlers stay stuck in it for a while. Each leg that comes off makes it sink, until it kneels and its chest is in reach.
 
-The Twins, in The Long Gallery, are two fencers who share one health bar. They salute before each pass, then lunge one after the other, cross through the player from both sides, sweep low, or jump out of sight and come down blade first. A fencer that loses its sword arm fights on with the other hand. When one falls, the other takes its sword, stops saluting and fights faster. They drop Return Salute: after a parry, the next hit does 60 percent more.
+The Twins, in The Long Gallery, are two fencers in black and gold who share one health bar. Each holds a tower shield that stops hits from the front until it is smashed off. They salute before each pass, then lunge one after the other, cross through the player from both sides, sweep low, or jump out of sight and come down blade first. A fencer that loses its sword arm fights on with the other hand. When one falls, the other takes its sword, stops saluting and fights faster. They drop Return Salute: after a parry, the next hit does 60 percent more.
 
-The Porter, on The Stair, walks on its knuckles and carries a load of ice on its back. It brings down one fist or both, drags an arm across the floor, butts with its tusks, throws blocks off its own load and shakes ice loose from above. The arms and the load can be broken off, and without arms it fights on with its head. It drops Handle With Care: a dose heals a third more.
+The Porter, on The Stair, walks on its knuckles and carries a load of ice on its back. It brings down one fist or both, drags an arm across the floor, butts with its head, throws blocks off its own load and shakes ice loose from above. The arms and the load can be broken off, and without arms it fights on with its head. It drops Handle With Care: a dose heals a third more.
 
 No single blow of a giant takes more than two fifths of a full hull.
 
@@ -373,6 +373,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `intake.js` | The sixth stage: the hospital, its machines and boss |
 | `garden.js` | The seventh stage: the park, its machines and boss |
 | `gallery.js` | The eighth stage: the courts, their machines and boss |
+| `sleek.js` | Plates, limbs and paint shared by the redrawn giants |
 | `twins.js` | The Twins, the giant of The Long Gallery |
 | `porter.js` | The Porter, the giant of The Stair |
 | `stair.js` | The ninth stage: the mountain, the cold, its machines and boss |

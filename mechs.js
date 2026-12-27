@@ -175,12 +175,17 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   const on=()=>bolted(H,N,DG?[mix_(kx,fx_,.6),gy-DG[1]+K*DG[0]]:E,A_);if(shinNear){thigh(H,N,A_);low();foot();on();knee(N,A_,JJ)}else{foot();low();thigh(H,N,A_);on();knee(N,A_,JJ)}};
  // the head. A boss has its own; everything else wears one from shapes.js
  const head=(x,sd)=>{const w=o.hw,h=o.hh,A=RAMP[o.hr||o.main],e=o.eye,long=LONGNOSE[big&&o.hb||o.hd]||[0,0],y=top-h-z+1+(o.low?round(h*.4):0);
-  R(x+w/2-z,y+h-1,2*z,2*z+1,M,{clean:1});dot(x+w/2-z,y+h,J[0]);
+  if(dir!==1||lost.includes('H')){R(x+w/2-z,y+h-1,2*z,2*z+1,M,{clean:1});dot(x+w/2-z,y+h,J[0])}
   if(lost.includes('H')){dot(x+w/2-z,y+h-2,RAMP.bone[0]);dot(x+w/2,y+h-2,BLOOD[2]);dot(x+w/2-1,y+h-1,BLOOD[0]);return}
   const view=look?look==='b'?1:look==='f'?0:2:dir;
   const a=faceOf(big&&o.hb||o.hd),C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':e,E:off?'#2c2620':hot?'#fff':coreOf(e),k:K0[3],t:(TR||A)[0],j:J[1],o:LINE,b:RAMP.bone[0],m:M[1]};const V=a.v[view],dn=round(h*long[0]),end=view===1?h*(1-long[1]):h;if(long[1]&&view!==1)V.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')for(const[p,q]of[[1,0],[-1,0],[0,1]])if((V[j+q]?.[i+p]||'.')==='.')dot(x+i+p,y+j+q+dn,LINE)}); // what hangs over the chest keeps its own dark edge
   V.forEach((r,j)=>{if(j>=end)return;for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(x+i,y+j+dn,C[r[i]])});
   if(o.cords&&view!==1)for(const s of[-1,1])for(let j=-1;j<3*z;j++)dot(x+w/2-.5+s*(z+j*.5),y+h+j,M[j&1?0:1]);if(o.jaw&&view!==1)jawArt(dot,x,y,V,h,z)};
+ // from behind, the neck is a guard of plate: it starts under the back of the skull, gets wider and ends on the shoulders or on what the machine carries. No bare joint, no gap
+ const nape=x=>{const w=o.hw,V=faceOf(big&&o.hb||o.hd).v[1],y0=top-o.hh-z+1+(o.low?round(o.hh*.4):0),end=min(V.length,ceil(o.hh*(1-(LONGNOSE[big&&o.hb||o.hd]||[0,0])[1])));let e=0,W=0;for(let j=0;j<end;j++){const u=V[j].search(/[^.]/);if(u<0)continue;const n=V[j].trimEnd().length-u-(V[j].length-V[j].replace(/\.+$/,'').length);e=j;W=max(W,n)}
+  let a=e;while(a>1){const t=V[a-1].replace(/^\.+|\.+$/g,'').length;a--;if(t>=W*.8)break}
+  const y=y0+a+1,low=show('body')?napeTo():top+z,D=deep(RAMP[o.main]),n=clamp(round(W*.8),4*z,o.tw*.85),H=max(2*z,low-y+z);over(()=>{B.F(x+w/2,y,n+z,H,[.72,.78,.9,1],D,{clean:1})})};
+ let napeTo=()=>top+z;
  const skirt=()=>{if(o.lw)return;for(let i=-3;i<=3;i++){const L=6+round(rnd(i+9,1,5)*11);for(let j=0;j<L;j++)for(let u=0;u<(i&1?2:1);u++)dot(cx+u+i*2.6+sin(j*.5+i+P.ph*12+cr)*1.3,hip+1+j,j%5===4?RAMP.bone[1]:M[(i&1?1:2)-(u?0:1)+(j>L*.7?1:0)])}R(cx-6,hip-1,12,3,M)};
  { // dir 2 is a three-quarter turn: same build, head and hatch swung right, far side foreshortened, legs striding
   const q0=dir===1?-1:1,TW=P.tw,K=TW===undefined?0:TW+(tq?CHEST:0),SH=TW===undefined?null:shoulders(dir,TW,o.W),shut=!!SH&&tq&&(K<.2||K>2.9),sg=SH?tq?clamp((1.571-K)/.72,-1.6,2.4)*o.tw*.14:-sin(TW)*o.tw*.34:tq?o.tw*.14:-round(s*.8*z)*(dir===1?-1:1),cw=SH?o.tw-round((tq?1-sin(clamp(K,0,PI)):1-cos(TW))*o.tw*.3):o.tw; // SH = shoulders set by a pose, shut = the chest faces away, cw = how wide it looks
@@ -188,6 +193,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   const chin=()=>{if(lost.includes('H')||!show('head'))return 0;const n=big&&o.hb||o.hd,l=LONGNOSE[n]||[0,0],j=max(...faceOf(n).v.map((V,i)=>{const e=i===1?o.hh*(1-l[1]):99;let j=V.length-1;while(j>0&&(j>=e||!/[^.]/.test(V[j])))j--;return j}));return top-o.hh-z+1+(o.low?round(o.hh*.4):0)+j+round(o.hh*l[0])};
   const packed=(v,x,d=0)=>PACKS[o.pack||'none'](B,{x,y:top+d,w:o.tw,h:max(o.th*.5,o.th-d),hw:o.hw,z,A,D:deep(A),J,F,M,TR,eye},v);
   let drop=0;if(show('body')&&o.pack&&o.pack!=='none'&&o.pack!=='stacks'){const low=chin();if(low)for(let i=0;i<4;i++){const t=B.topOf(()=>packed(1,cx,drop));if(t>low+1)break;drop+=low+2-t}} // the same from every side
+  if(dir===1)napeTo=()=>max(top+z,o.pack&&o.pack!=='none'&&o.pack!=='stacks'?min(top+o.th*.6,B.topOf(()=>packed(1,cx,drop))+z):0);
   if(show('body')&&dir!==1)packed(dir,tq?tx:cx,drop);
   if(show('legs')||only==='leg')for(const q of only==='leg'?[-1]:tq?[1,-1]:[1,-1].sort((a,b)=>(gait(a).f-gait(b).f)*(dir?-1:1))){if(lost.includes(q*q0<0?'l':'r')){const X=cx+q*(o.tw*.25+o.lw*.35)-o.lw/2;R(X,hip-1,o.lw,4*z,M,{clean:1});dot(X+1,hip+4*z-1,RAMP.bone[0]);dot(X,hip+4*z-1,BLOOD[0]);dot(X+1,hip+4*z,BLOOD[2])}else over(()=>leg(q,LA))}
   if(show('body'))skirt();
@@ -213,7 +219,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
    B.tagged(i+1,()=>PADS[o.pds?.[i]||o.pd||'wedge'](B,{x:round(x+e)+mv,y:yy,w:sw,h:H,s:v&&sx?Math.sign(sx):q,C,z,TR,k3:K0[3]}));
    if(o.seam&&i&&!fs){const Q=RAMP.meat,X=tx+(sx||0)*.66,n=min(o.seam,3);for(let j=0;j<o.th*.8;j++)for(let k=0;k<(n>1?2:1);k++)dot(X+sin(j*1.7)*.7+(k?-Math.sign(sx||q):0),top+j+(k?1:0),Q[j%3===1?0:k?3:1])}};
   if(!only)(tq?[1,-1]:SH&&SH[0][1]*(dir===1?-1:1)>0?[1,-1]:[-1,1]).forEach(pad); // the shoulder nearer to you goes on last
-  if(show('head')){const hx=round((tq?tx+U*.35:cx+round(U*.6))-o.hw/2+(tq?1.5*z:0));if(look==='l')mirror(2*hx+o.hw-1);const top_=()=>head(hx,look?look==='r'||look==='l':tq);dir===1?over(top_):top_();mirror(null)}
+  if(show('head')){const hx=round((tq?tx+U*.35:cx+round(U*.6))-o.hw/2+(tq?1.5*z:0));if(look==='l')mirror(2*hx+o.hw-1);if(dir===1&&!lost.includes('H'))nape(hx);const top_=()=>head(hx,look?look==='r'||look==='l':tq);dir===1?over(top_):top_();mirror(null)}
  }
  return done(white)}
 let poseN=0;
