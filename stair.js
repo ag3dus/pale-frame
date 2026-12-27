@@ -309,7 +309,7 @@ function srLayer(L,vis){const D_=srS(),p=S.p;
 
 // ---- the stage ----
 stage('stair',{name:'The Stair',job:'The air is clean up here. Somebody still minds the door.',amb:'#465364',dark:.12,floor:['#80878e','#8d949b','#6e757c'],joint:'#454a51',hi:'#c3cbd0',ground:SR_SN,rock:['#5f656c','#7c8288','#454a51'],panel:['#7c8288','#aeb8bf','#454a51','#5f656c'],accent:'#9a4038',
- foes:{whiteg:3,empty:3,sled:3,sniper:2,stove:2},boss:'doorman',hard:{ramp:3.8,chief:3.2,bite:1.55},deep:8,song:'three',look:{room:'slab',open:'ash',rock:'slag',wild:1},lamp:'130,145,172',
+ foes:{whiteg:3,empty:3,sled:3,sniper:2,stove:2},boss:'doorman',giant:'porter',hard:{ramp:3.8,chief:3.2,bite:1.55},deep:8,song:'three',look:{room:'slab',open:'ash',rock:'slag',wild:1},lamp:'130,145,172',
  squads:[['whiteg','empty'],['sled','sled'],['sled','sled','sled'],['sniper','whiteg'],['stove','empty','empty'],['empty','empty'],['whiteg','whiteg'],['sniper','sled','sled']],
  minis:{srnight:{k:'whiteg',n:'Night Porter',line:'No arrivals after dark. It is always after dark somewhere.',trick:'again'},srboiler:{k:'stove',n:'Old Boiler',line:'It was told to keep them warm.',trick:'wave'}},
  keeps:{srticket:['Lift ticket','One way. Up.'],srmitten:['Mitten','Child size. The other one is not here.'],srguests:['Guest list','Every name ticked. None ticked out.'],srflask:['Flask','Half full. Frozen solid.'],srbadge:['Staff badge','DOOR. No name.'],srrope:['Rope end','Cut from above.']},

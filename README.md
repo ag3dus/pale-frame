@@ -204,6 +204,8 @@ The Perennial, in The Garden, is a stag that stood in one place for too long and
 
 The Twins, in The Long Gallery, are two fencers who share one health bar. They salute before each pass, then lunge one after the other, cross through the player from both sides, sweep low, or jump out of sight and come down blade first. A fencer that loses its sword arm fights on with the other hand. When one falls, the other takes its sword, stops saluting and fights faster. They drop Return Salute: after a parry, the next hit does 60 percent more.
 
+The Porter, on The Stair, walks on its knuckles and carries a load of ice on its back. It brings down one fist or both, drags an arm across the floor, butts with its tusks, throws blocks off its own load and shakes ice loose from above. The arms and the load can be broken off, and without arms it fights on with its head. It drops Handle With Care: a dose heals a third more.
+
 No single blow of a giant takes more than two fifths of a full hull.
 
 After a defeat a giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
@@ -372,6 +374,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `garden.js` | The seventh stage: the park, its machines and boss |
 | `gallery.js` | The eighth stage: the courts, their machines and boss |
 | `twins.js` | The Twins, the giant of The Long Gallery |
+| `porter.js` | The Porter, the giant of The Stair |
 | `stair.js` | The ninth stage: the mountain, the cold, its machines and boss |
 | `giant.js`, `choir.js`, `row.js`, `major.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `kit.js` | How a new stage, a new machine or a new giant is added: one call each |

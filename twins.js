@@ -37,7 +37,7 @@ giant('twins',{foe:{name:'The Twins',hp:6400,dmg:16,xp:560,line:'One of them was
   solid:G=>G.T.filter(t=>t.h<20).map(t=>[t.x,t.y-2,21,10]),
   uses:(G,e)=>!e||G.bz.includes(e.part),
   frame(G){return[clamp((G.x-eye.x)*.4,70-VW/2,VW/2-70),clamp((G.y-104-eye.y)*.72,40-VH/2,VH/2-50)]},
-  gaze:G=>[G.x,G.y-66],lamp:G=>[G.x,G.y-130],
+  gaze:G=>[G.x,G.y-96],lamp:G=>[G.x,G.y-130],
   // pull a body towards a pose. Q is any part of [aside, down, hand x, hand y, tip x, tip y, and the same for the second sword]
   to(t,Q,dt,k=9){const u=min(1,dt*k);Q.forEach((v,i)=>{if(v!==null)t.q[i]=mix(t.q[i],v,u)})},
   // blade from the hand to a spot on the floor, no longer than it is
@@ -150,8 +150,9 @@ function twTop(X,Y,m,s,A){const{P,S_,cd,ln,J,B,W,bar,on,seam,vent,bolt}=twKit(X,
   // a fencer's mask: one closed face of old bone, long and narrow, ending in a point. Nothing on it but the eyes
   S_([[0,-186],[-8,-182],[-11,-170],[-9,-156],[-5,-144],[0,-135],[5,-144],[9,-156],[11,-170],[8,-182]],W,{s:19,cut:.5,run:.1});ln(0,-160,0,-139,W[2],1);
   for(const k of[-1,1]){S_([[k*11,-171],[k*13,-160],[k*9,-147],[k*5,-141],[k*8,-154]],B,{cut:.5});for(let i=0;i<3;i++)ln(k*3,-153+i*4,k*(6-i),-155+i*4,W[3],1)}
-  // the helmet over it, drawn down between the eyes
-  S_([[0,-196],[-8,-191],[-13,-180],[-13,-169],[-6,-170],[0,-159],[6,-170],[13,-169],[13,-180],[8,-191]],B,{cut:.52,run:.1});ln(0,-194,0,-164,B[0],1);for(const k of[-1,1]){seam(B,[k*4,-192],[k*6,-181],[k*13,-178]);seam(B,[k*6,-181],[k*4,-169]);bolt(k*10,-174,B)}
+  // the helmet over it: flat planes and hard corners, a low flat top, a narrow comb from the brow to the back
+  for(const k of[-1,1]){S_([[k*1,-199],[k*3,-198],[k*16,-186],[k*16,-168],[k*7,-169],[k*1,-160]],B,{cut:.5,run:.1});S_([[k*9,-192],[k*16,-186],[k*16,-168],[k*11,-169],[k*9,-182]],z8NVY,{bare:1,cut:.5});seam(B,[k*3,-181],[k*9,-183],[k*15,-181]);seam(B,[k*9,-182],[k*11,-170]);bolt(k*6,-187,B);S_([[k*13,-174],[k*18,-172],[k*17,-160],[k*12,-150],[k*11,-162]],B,{cut:.5})}
+  S_([[-2,-203],[2,-203],[3.5,-178],[0,-159],[-3.5,-178]],W,{cut:.5,run:0});
   for(const k of[-1,1]){S_([[k*1.5,-160],[k*4,-167],[k*11,-170],[k*10,-164],[k*4,-160]],z8VOID,{flat:1});ln(k*4,-163,k*9,-167,A.dead?'#3a1512':'#c8261a',2);if(!A.dead)ln(k*6,-164,k*8,-166,'#ff8a5a',1)}}
 // the arm without a sword hangs too low, and its fingers are knives
 function twFree(X,Y,m){const{P,S_,cd,ln,J,B,W,bar,on,seam,vent,bolt}=twKit(X,Y,m);

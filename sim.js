@@ -174,7 +174,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
   p.dw-=dt;p.inv_t-=dt;p.fx=(p.fx||0)-dt;p.ov=max(0,(p.ov||0)-dt);for(const k in p.cd)p.cd[k]-=dt;
   p.pow=(p.ov?1.25+.05*rk('over')+(went('over','blood')?.15:0):1)*zest();
   mend(dt);p.pr=min(D.pr,p.pr+D.regen*flow()*dt);p.sr=(p.sr||0)-dt;if(p.sr<=0&&p.sw<0&&!(p.run>0))p.sta=min(D.sta,(p.sta??D.sta)+D.srg*(p.ov?1.5:1)*(p.gd>0?GUARD.regen:1)*dt);p.lnd=max(0,(p.lnd||0)-dt);p.gh=max(0,(p.gh||0)-dt);p.lst=max(0,(p.lst||0)-dt);focusStep(dt);classStep(dt,m);
-  if(p.kt>0){const t0=p.kt;p.kt-=dt;const at_=u=>t0>PACE.kit*(1-u)&&p.kt<=PACE.kit*(1-u);if(at_(DOSE_IN)){p.kits--;p.hp=min(D.hp,p.hp+D.hp*.45);doseIn()}if(at_(DOSE_OUT))doseOut()}
+  if(p.kt>0){const t0=p.kt;p.kt-=dt;const at_=u=>t0>PACE.kit*(1-u)&&p.kt<=PACE.kit*(1-u);if(at_(DOSE_IN)){p.kits--;p.hp=min(D.hp,p.hp+D.hp*(D.uniq.care?.6:.45));doseIn()}if(at_(DOSE_OUT))doseOut()}
   p.ct=max(0,(p.ct||0)-dt);p.cbt=(p.cbt||0)-dt;
   if(p.jump>0){p.jump-=dt;move(p,cos(p.face)*120*dt,sin(p.face)*120*dt,4.5);if(p.jump<=0){p.jump=0;p.lnd=LAND;dropLand()}mx=my=0}
   if(doing){if(doing.free&&want.dash&&p.dw<=0&&fresh())doing=null;else{if(!doing.free)mx=my=0;doStep(dt);if(S.p!==p||p.over)return}}
