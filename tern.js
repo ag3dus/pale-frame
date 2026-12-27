@@ -78,11 +78,11 @@ giant('tern',{foe:{name:'The Tern',hp:2300,dmg:13,xp:430,line:'It has waited for
     const f=F(i),e=E['tleg'+i],Q=[f[0],f[1]-v[2]-f[2]],K=[(H[0]+Q[0])/2+m*(b?28:25)+m*v[3]*10,min(H[1]-(b?26:14),Q[1]-62)+v[3]*8],x=(min(H[0],K[0],Q[0])+max(H[0],K[0],Q[0]))/2,bt=max(Q[1],H[1])+9,t=min(H[1],K[1]-34),y=max(bt-38,min(bt-14,t+148)),R=max(abs(H[0]-x),abs(K[0]-x),abs(Q[0]-x))+30;
     L.push([b?min(f[1],v[1]-14):max(f[1],v[1]+6),()=>put(e,x,y,()=>tnLeg(H,K,Q,m,[1,.5,.2][e?.crk||0],b,i),R,y-t+4,bt-y+2)])}
    const hide=!p.over&&abs(p.x-X)<64&&p.y<v[1]+2&&p.y-40>Y-150+low;
-   L.push([v[1]+1,()=>{if(hide)g.globalAlpha=.55;put(E.tcab0,X,Y-32+low,()=>tnHull(at_,gp,G,E),114,149,30);g.globalAlpha=1}]);
-   L.push([v[1]+3,()=>{if(hide)g.globalAlpha=.6;put(E.tmaw0,X,Y-24+low,()=>tnBeak(at_,gp,G,E),62,138,30);g.globalAlpha=1}]);
+   L.push([v[1]+1,()=>{put(E.tcab0,X,Y-32+low,()=>tnHull(at_,gp,G,E),114,149,30);g.globalAlpha=1}]);
+   L.push([v[1]+3,()=>{put(E.tmaw0,X,Y-24+low,()=>tnBeak(at_,gp,G,E),62,138,30);g.globalAlpha=1}]);
    const an=i=>{const[x,y,z]=A(i),h=at_(i?50:-50,-98),held=G.held===i,yy=y-z-(held?22:0)-(held?0:v[2]),r_=held&&z>40&&G.n>0?clock*14%6.283:held?atan2(h[0]-x,-(h[1]-yy)):sin(clock*1.7+i*2)*.06,r=dkRingAt(x,yy,r_);if(held&&z>4){g.globalAlpha=.4;oval(x,y+3,8+14*(1-min(1,z/160)),4+6*(1-min(1,z/160)),INK,1);g.globalAlpha=1}dkChain(h[0],h[1],r[0],r[1],held?7:2);put(E['tanchor'+i],x,yy+20,()=>dkAnchor(x,yy,r_),44,66,24)};
    for(const i of[0,1])if(G.an[i]){const held=G.held===i;L.push([held?max(v[1]+5,A(i)[1]+4):v[1]+4,()=>an(i)])}
-   return L}}});
+   if(hide)seeMe(L,v[1]+4);return L}}});
 
 // ---- how it looks. A sea bird made out of a bow: the prow is its beak, the two sides of the hull are its shoulders, the frames of the ship stand up behind it ----
 // one leg: H, K, F = hip, knee, foot on the screen, m = side, q = how whole, b = the far pair

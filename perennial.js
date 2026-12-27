@@ -83,8 +83,8 @@ giant('perennial',{foe:{name:'The Perennial',hp:2000,dmg:15,xp:520,line:'They cu
     const f=v.slice(6+i*3,9+i*3),e=E['pleg'+i],Q=[f[0],f[1]-f[2]],K=[(H[0]+Q[0])/2+m*(b?17:19)+m*v[3]*12,(H[1]+Q[1])/2-(b?12:18)-f[2]*.3],xs=[H[0],K[0],Q[0]],x=(min(...xs)+max(...xs))/2,bt=max(Q[1],H[1])+12,t=min(H[1],K[1]-26)-12,y=max(bt-38,min(bt-14,t+148));
     L.push([b?min(f[1],v[1]-18):max(f[1],v[1]+6),()=>put(e,x,y,()=>perLeg(H,K,Q,m,b,i+30,e?.crk||0),max(...xs)-x+30,y-t+4,bt-y+2)])}
    const hide=!p.over&&abs(p.x-X)<74&&p.y<v[1]+2&&p.y-40>Y-150;
-   L.push([v[1]-1,()=>{if(hide)g.globalAlpha=.5;put(E.pchest0,X,Y-36,()=>perBody(X,Y),114,149,39);g.globalAlpha=1}]);
-   L.push([v[1]+(v[4]>.5?20:7),()=>{if(hide&&v[4]<.5)g.globalAlpha=.55;const q=[E.pant0,E.pant1,E.pskull0].find(e=>e?.fl>0);put(q||null,X+hx,Y+hy-low-100,()=>perHead(X+hx,Y+hy-low,G.an,E),114,149,39);g.globalAlpha=1}]);return L}}});
+   L.push([v[1]-1,()=>{put(E.pchest0,X,Y-36,()=>perBody(X,Y),114,149,39);g.globalAlpha=1}]);
+   L.push([v[1]+(v[4]>.5?20:7),()=>{const q=[E.pant0,E.pant1,E.pskull0].find(e=>e?.fl>0);put(q||null,X+hx,Y+hy-low-100,()=>perHead(X+hx,Y+hy-low,G.an,E),114,149,39);g.globalAlpha=1}]);if(hide)seeMe(L,v[1]+21);return L}}});
 
 // ---- how it looks: bark and moss over plate, a deer's skull for a face ----
 const BRK=['#8a7460','#64513f','#43352b','#2a211c'],MOS=['#8f9266','#656a47','#454a34','#2c3024'];

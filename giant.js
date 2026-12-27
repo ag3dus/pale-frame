@@ -11,6 +11,11 @@ function slabOf(P,r,o={}){let y0=1e9,y1=-1e9;for(const p of P){y0=min(y0,p[1]);y
  for(let k=0;k<n;k++){const[x,w,y]=R[k],p=R[k-1],q=R[k+1];g.fillStyle=W_>7&&r[3]?r[3]:r[2];if(!q)g.fillRect(x,y,w,1);else{if(q[0]>x)g.fillRect(x,y,min(w,q[0]-x),1);if(q[0]+q[1]<x+w)g.fillRect(max(x,q[0]+q[1]),y,min(w,x+w-q[0]-q[1]),1)}
   g.fillStyle=r[0];if(w>2)g.fillRect(far?x+w-1:x,y,1,1);if(!p)g.fillRect(x,y,w,1);else{if(p[0]>x)g.fillRect(x,y,min(w,p[0]-x),1);if(p[0]+p[1]<x+w-1)g.fillRect(max(x,p[0]+p[1]),y,min(w,x+w-p[0]-p[1]),1)}}
  if(o.s!==undefined)for(let i=0,N=min(9,A/150);i<N;i++){const q=R[floor(rnd(i,o.s,1)*n)],x=q[0]+1+floor(rnd(i,o.s,2)*max(1,q[1]-2)),u=rnd(i,o.s,3);g.fillStyle=u<.55?RUST[0]:u<.8?RUST[2]:r[0];g.fillRect(x,q[2],1,1);if(u<.18)g.fillRect(x,q[2],1,2+(u*20|0))}}
+// a giant never goes see-through. When you stand behind it, your outline shows on top of it
+function seeMe(L,y){L.push([y,()=>{if(!stood||S.p.over>0)return;g.save();g.globalAlpha=.3;drawRig(stood.x,stood.y+3,stood.V,stood.fr,stood.H,true);g.restore()}])}
+// the same for a giant whose pieces find out while they are drawn that one of them covers you
+let covered=0;
+function peek(L){const T_=[];seeMe(T_,1e6);covered=0;L.push([1e6,()=>{if(covered)T_[0][1]();covered=0}])}
 function strokeOf(x0,y0,x1,y1,c,w=1){g.fillStyle=c;const n=max(1,ceil(max(abs(x1-x0),abs(y1-y0))));for(let k=0;k<=n;k++)g.fillRect(round(x0+(x1-x0)*k/n-(w-1)/2),round(y0+(y1-y0)*k/n-(w-1)/2),w,w)}
 // a hose or a tendon: dark edge, light along the top
 function cord(x0,y0,x1,y1,sag,r,w=3){const n=max(2,ceil(hypot(x1-x0,y1-y0)/1.5)),P=[];for(let k=0;k<=n;k++){const u=k/n;P.push([round(x0+(x1-x0)*u),round(y0+(y1-y0)*u+sin(u*PI)*sag)])}g.fillStyle=LINE;for(const[x,y]of P)g.fillRect(x-(w>>1)-1,y-(w>>1)-1,w+2,w+2);g.fillStyle=r[1];for(const[x,y]of P)g.fillRect(x-(w>>1),y-(w>>1),w,w);g.fillStyle=r[0];P.forEach(([x,y],i)=>{if(i%5<4)g.fillRect(x-(w>>1),y-(w>>1),1,1)})}
@@ -300,10 +305,10 @@ layers(G){const P=this.look(G),E={},L=[],p=S.p,{X,Y,h,l}=P;for(const e of partsO
  const d=G.ph||0,hx=X+l,hy=Y-h,eh=E.ghull0;
  // the air behind a leg that comes down
  if(G.st==='stomp'&&!paused&&(G.n===2||G.n===3&&G.tm>GAN.stomp.stuck*(G.left>0?.55:1.15)-.09)){const[x,y,z]=P.F[G.leg];L.push([y-1,()=>{const q=G.n===2?1:.5;for(let k=0;k<58;k+=2){g.globalAlpha=.3*q*(1-k/58);const w=13-k*.16;box('#cfc7ab',x-w,y-z-20-k,w*2,2)}g.globalAlpha=1}])}
- L.push([Y+8,()=>{if(over(hx,62,hy-100,hy)&&p.y<Y+8)g.globalAlpha=.5;const im=giantPic('hull'+d+(G.load??3),150,128,()=>{g.translate(0,-8);gantryHull(d,G.load??3)});
+ if(over(hx,62,hy-100,hy)&&p.y<Y+8)seeMe(L,Y+9);L.push([Y+8,()=>{const im=giantPic('hull'+d+(G.load??3),150,128,()=>{g.translate(0,-8);gantryHull(d,G.load??3)});
   put(eh,hx,hy-30,()=>{gantryMast(round(hx)+45,round(hy)-54+round(45*P.rl),P.bd);rolled(im,round(hx)-75,round(hy)+8-128,P.rl);for(let i=0;i<4;i++)if(!G.on[i])gantryStump(flat_(P.H[i]),legSide(i));for(const i of[0,1]){const e=E['ggun'+i];if(e){const q=jit(e);gantryGun(hx+(i?52:-52)+q,Y-2-h-46+(i?52:-52)*P.rl,P.ga[i],G.hot===i+1&&!paused,i?1:-1)}else for(let k=0;k<5;k++)box(RAMP.flesh[k%3],hx+(i?52:-52)-5+k*2,Y-2-h-40-k%2*3,2,4)}if(G.st==='open')gantryCore(hx,hy-26,G)},92,96,38);g.globalAlpha=1}]);
  {const[cx,cy,cz]=P.cab,x=cx,y=cy-cz,e=E.gcab0,eb=P.eye>.6?2:P.eye>.05?1:0,jb=round(clamp(P.jaw,0,1)*4),im=giantPic('cab'+eb+jb+d,64,76,()=>{g.translate(0,-28);gantryCab([0,.4,1][eb],jb/4,d)});
-  L.push([Y+cy-Y+4,()=>{if(over(x,24,y-40,y+16)&&p.y<cy+4)g.globalAlpha=.6;put(e,x,y,()=>{for(const[a,b,r,w]of[[-13,-9,RAMP.flesh,3],[13,9,RAMP.flesh,3],[-5,-4,RAMP.steel,3],[5,4,RAMP.steel,3],[0,0,RAMP.soot,5]])cord(hx+a,hy-9,x+b,y-32,5,r,w);g.drawImage(im,round(x)-32,round(y)+28-76)},34,72,30);g.globalAlpha=1}])}
+  L.push([Y+cy-Y+4,()=>{put(e,x,y,()=>{for(const[a,b,r,w]of[[-13,-9,RAMP.flesh,3],[13,9,RAMP.flesh,3],[-5,-4,RAMP.steel,3],[5,4,RAMP.steel,3],[0,0,RAMP.soot,5]])cord(hx+a,hy-9,x+b,y-32,5,r,w);g.drawImage(im,round(x)-32,round(y)+28-76)},34,72,30);g.globalAlpha=1}])}
  // the crane hook: it hangs under the belly until it is used
  {const busy=G.st==='sweep'&&G.n<3||hypot(P.hk[0]-X,P.hk[1]-Y-10)>16;if(busy||h>38){const sway=still?0:sin(clock*2.3)*2,q=busy?P.hk:[X+l+sway,Y+10,max(8,h-20)],[x,y]=flat_(q),x0=X+l,y0=Y+4-h;
   if(G.st==='sweep'&&G.n===1&&!paused){L.push([q[1]-1,()=>{for(let k=0;k<26;k++){const a=G.a+G.sd*k*.034,[u,v]=this.hookAt(G,a,GAN.sweep.R);if((G.a-(PI/2+G.sd*(PI/2+.35)))*-G.sd<k*.034)break;g.globalAlpha=.34*(1-k/26);const w=9-k*.24;box('#cfc7ab',u-w/2,v-12-w/2,w,w)}g.globalAlpha=1}])}

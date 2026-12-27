@@ -192,7 +192,7 @@ floor(G){const{Q}=this.look(G);
  for(let i=LR.n;i>=0;i--){if(!G.on[i])continue;const[x,y,z]=Q[i];if(z<-8)continue;const k=clamp(1-z/150,.25,1);g.globalAlpha=.5*k;oval(x,y+4,(i?23:30)*(1.15-.25*k),(i?13:17)*(1.15-.25*k),INK,1);g.globalAlpha=1}},
 layers(G){const{jaw,spin,eye:lamp_,Q}=this.look(G),L=[],E={};for(const e of partsOf(G))E[e.part]=e;if(!bare)rowN++;
  // one piece, kept on a shelf: it is lit again when its picture has changed, or now and then for the lamps it passes
- const put=(n,e,q,R,U,D_,k,draw,every_)=>{const[x,y,z]=[round(q[0]),round(q[1]),q[2]],j=!still&&e?.fl>0?floor(clock*40)&1?1:-1:0,Y=round(y-z),cutAt=z<-2?y+7:0;L.push([y+(z>40?8:0),()=>{const me=S.p,a0=g.globalAlpha,f=()=>{if(!me.over&&doing?.k!=='held'&&me.y<y-5&&me.y>Y-(n?42:58)&&abs(me.x-x)<(n?21:30))g.globalAlpha=.5;const K=rowShelf[n]||(rowShelf[n]={c:onChip(R*2,U+D_),k:'',r:R});
+ const put=(n,e,q,R,U,D_,k,draw,every_)=>{const[x,y,z]=[round(q[0]),round(q[1]),q[2]],j=!still&&e?.fl>0?floor(clock*40)&1?1:-1:0,Y=round(y-z),cutAt=z<-2?y+7:0;L.push([y+(z>40?8:0),()=>{const me=S.p,a0=g.globalAlpha,f=()=>{if(!me.over&&doing?.k!=='held'&&me.y<y-5&&me.y>Y-(n?42:58)&&abs(me.x-x)<(n?21:30))covered=1;const K=rowShelf[n]||(rowShelf[n]={c:onChip(R*2,U+D_),k:'',r:R});
   if(!bare&&!(e?.fl>0)&&K.k===k&&(rowN+n)%every_)g.drawImage(K.c,x-R,Y-U),towerPut(K.c,0,0,R*2,U+D_,x-R,Y-U);
   else{lit(x+j,Y,()=>{g.translate(x+j,Y);draw()},0,R,U,{ly:y},D_);if(!bare){const v=K.c.getContext('2d');v.clearRect(0,0,R*2,U+D_);v.drawImage(lay,LX-R,LY-U,R*2,U+D_,0,0,R*2,U+D_);K.k=e?.fl>0?'':k}}
   if(e?.fl>0&&!bare){g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.35;g.drawImage(lay,LX-R,LY-U,R*2,U+D_,x+j-R,Y-U,R*2,U+D_);g.restore()}g.globalAlpha=a0};
@@ -200,7 +200,7 @@ layers(G){const{jaw,spin,eye:lamp_,Q}=this.look(G),L=[],E={};for(const e of part
  for(const c of G.ch)c.ids.forEach((i,k)=>{if(Q[i][2]<-40&&c.lead||!G.on[i])return;const A=round(this.lie_(G,Q,c,k)/(PI/16)),a=A*PI/16,e=E[i],q=e?.crk||0,n=c.ids.length,front=!c.lead&&k===0,rear=k===n-1&&(i!==LR.n),wk=Q[i][2]>8?0:c.d/26+k*1.7,st=(c.sp||0)>170?8:20,s=floor(((wk/6.283)%1+1)%1*st),th=s/st*6.283,bob=still||Q[i][2]>8?0:abs(sin(wk))*2.2,on=G.lt[i]>0?2:G.nm[i]>0?1:0,num=max(0,G.nm[i]);
   put(i,e,[Q[i][0],Q[i][1],Q[i][2]+bob],54,72,39,[A,q,th.toFixed(1),on,num,front?1:0,rear?1:0].join(),()=>{const F=rowAt(a),far_=cos(a)>0?-1:1,arm=m=>rowArm(F,m,sin(th+(m>0?PI:0)),max(0,cos(th+(m>0?PI:0))),0);arm(far_);rowBody(a,q,i*3,front?1:0,rear?1:0);rowLens(a,on);if(q<2)rowNumber(...rowWin(a),num,on);arm(-far_)},7)});
  {const c=G.ch[0],z=Q[0][2],va=abs(c.vz)>24?atan2(sin(c.a)*150-c.vz,cos(c.a)*150):c.a,A=round(va/(PI/16)),a=A*PI/16,sp=round(spin*7),j=round(jaw*8);if(z>-44)put(0,E[0],[Q[0][0],Q[0][1]+.5,z],74,92,32,[A,sp,j,round(lamp_*4)].join(),()=>rowHead(a,sp/7,j/8,lamp_,40),5)}
- if(G.gl>0&&!bare)for(const q of[G.gx,G.g2])if(q)glints.push([q[0],q[1]-q[2],G.gl,G.gc]);if(!bare)for(const c of G.ch)if(c.gl>0)glints.push([c.x,c.y-c.z-34,c.gl,G.gc]);return L},
+ if(G.gl>0&&!bare)for(const q of[G.gx,G.g2])if(q)glints.push([q[0],q[1]-q[2],G.gl,G.gc]);if(!bare)for(const c of G.ch)if(c.gl>0)glints.push([c.x,c.y-c.z-34,c.gl,G.gc]);if(!bare)peek(L);return L},
 draw(G){for(const q of this.layers(G).sort((a,b)=>a[0]-b[0]))q[1]()},
 secs(G){const E={};for(const e of partsOf(G))E[e.part]=e;let s='';for(let i=1;i<=LR.n;i++)s+=!G.on[i]?'x':S.time-(E[i]?.hc??-9)<.16?'h':''+(E[i]?.crk||0);return'Row '+s},
 // it all lies where it stopped

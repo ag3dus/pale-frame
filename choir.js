@@ -271,7 +271,7 @@ layers(G){const L=[],P=this.look(G),X=P.x+P.lean,Y=P.y,h=P.h,E={};for(const e of
  // Lighting a piece is what costs. So each one is kept on a shelf and lit again only when it has changed by most of a pixel (v = what its shape hangs on, in pixels), or every few frames for the lamps around it
  const mark=[G.on,G.hn,G.ph,G.lamps|0,G.hulk?1:0,G.st==='enter'?1:0].join(),blow=[P.blow*6];let nth=0;if(!bare)shelfN++;
  // one piece: x, y = where it stands, R wide to each side, U up, D_ down
- const piece=(e,x,y,R,U,D_,draw,veil_,v=[0])=>{const j=!still&&e?.fl>0?floor(clock*40)&1?1:-1:0;x=round(x);y=round(y);const a0=g.globalAlpha,me=S.p;if(veil_&&!me.over&&doing?.k!=='held'&&me.y<veil_&&abs(me.x-x)<R+4&&me.y>y-U+8&&me.y-40<y+D_)g.globalAlpha=.45;const n=nth++,k=mark+(e?.crk||0),K=shelf[n]||(shelf[n]={c:onChip(228,188),k:'',v:[]});R=min(114,ceil(R));U=min(149,ceil(U));D_=min(39,ceil(D_));
+ const piece=(e,x,y,R,U,D_,draw,veil_,v=[0])=>{const j=!still&&e?.fl>0?floor(clock*40)&1?1:-1:0;x=round(x);y=round(y);const a0=g.globalAlpha,me=S.p;if(veil_&&!me.over&&doing?.k!=='held'&&me.y<veil_&&abs(me.x-x)<R+4&&me.y>y-U+8&&me.y-40<y+D_)covered=1;const n=nth++,k=mark+(e?.crk||0),K=shelf[n]||(shelf[n]={c:onChip(228,188),k:'',v:[]});R=min(114,ceil(R));U=min(149,ceil(U));D_=min(39,ceil(D_));
   if(!bare&&!(e?.fl>0)&&K.k===k&&(shelfN+n)%(G.hulk?8:4)&&v.length===K.v.length&&!v.some((q,i)=>abs(q-K.v[i])>.7)){g.drawImage(K.c,x-114,y-149);towerPut(K.c,0,0,228,188,x-114,y-149)}
   else{lit(x+j,y,()=>{if(j)g.translate(j,0);draw()},0,R,U,{ly:max(y,Y+30)},D_);if(!bare){const q=K.c.getContext('2d');q.clearRect(0,0,228,188);q.drawImage(lay,LX-R,LY-U,R*2,U+D_,114-R,149-U,R*2,U+D_);K.k=e?.fl>0?'':k;K.v=v}}
   if(e?.fl>0&&!bare){g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.35;g.drawImage(lay,x+j-LX,y-LY);g.restore()}g.globalAlpha=a0},from=(x,y,f)=>()=>{g.translate(round(x),round(y));f()};
@@ -291,7 +291,7 @@ layers(G){const L=[],P=this.look(G),X=P.x+P.lean,Y=P.y,h=P.h,E={};for(const e of
  const[hx,hy,hz_]=P.hd,q=[X+hx,Y+hy-hz_],roll=clamp(1-(hz_-1)/40,0,1)*clamp(abs(hx)/40,0,1),nx=X+Math.sign(hx)*27*roll,ny=Y-h-116,dn=hz_<22&&G.st!=='enter'; // roll = the head hangs over one shoulder, and its neck with it, so what is behind the doors stays in sight
  L.push([Y+26,()=>under(()=>piece(null,(nx+q[0])/2,max(ny,q[1])+4,abs(nx-q[0])/2+24,abs(ny-q[1])+22,8,()=>{for(let i=-2;i<3;i++)cord(nx+i*mix(8,4,roll),ny,q[0]+i*5,q[1]-8,abs(i)*2+2,i%2?RAMP.flesh:RAMP.soot,4)},0,[nx-q[0],ny-q[1],roll*8]))]);
  L.push([dn?Y+hy+3:Y+30,()=>(dn?f=>f():under)(()=>piece(E.cface0,q[0],q[1]+8,34,118,26,from(q[0],q[1],()=>choirHead(P.eye,P.jaw,d)),dn?Y+hy+3:Y+30,[P.eye*6,P.jaw*22]))]);
- if(G.gl>0&&!bare)for(const q of[G.gx,G.g2])if(q)glints.push([q[0],q[1]-q[2],G.gl,G.gc]);return L},
+ if(G.gl>0&&!bare)for(const q of[G.gx,G.g2])if(q)glints.push([q[0],q[1]-q[2],G.gl,G.gc]);if(!bare)peek(L);return L},
 draw(G){for(const q of this.layers(G).sort((a,b)=>a[0]-b[0]))q[1]()},
 secs(G){const E=partsOf(G),s=(k,i)=>{const e=E.find(e=>e.k===k&&e.part===i);return!e?'x':S.time-(e.hc??-9)<.16?'h':''+(e.crk||0)};return'Hands '+s('chand',0)+s('chand',1)+'|Arms '+s('cfore',0)+s('cfore',1)},
 // the last voice stops. What is left of it stays where it fell, half out of its hole

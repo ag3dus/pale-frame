@@ -88,11 +88,11 @@ giant('attending',{foe:{name:'The Attending',hp:2400,dmg:14,xp:480,line:'It is r
     const a=v.slice(5+i*4,9+i*4),e=E['aarm'+i],busy=atBusy(G,i),c=cos(a[3]),s=sin(a[3]),n=AT.len[i],tip=[a[0],a[1]-a[2]-v[2]],w=[tip[0]-c*n,tip[1]-s*n],dx=w[0]-q[0],dy=w[1]-q[1],d=hypot(dx,dy)||1,h=sqrt(max(80,AT.L*AT.L-d*d/4)),k=i>3?-.9:-.2,el=[(q[0]+w[0])/2+m*h*(i>3?.55:.9),(q[1]+w[1])/2+h*k],z=busy?max(v[1]+5,a[1]+4):v[1]+(b?-9:5);
     if(busy&&a[2]>4){const f=min(1,a[2]/150);L.push([v[1]-60,()=>{g.globalAlpha=.4;oval(a[0],a[1]+3,8+14*(1-f),4+6*(1-f),INK,1);g.globalAlpha=1}])}
     L.push([min(z,v[1]+(b?-9:5)),()=>span(e,[q,el],13,()=>atUpper(q,el,m,b,i*7,e?.crk||0))]);L.push([z+.1,()=>span(e,[el,w,tip,[el[0]+m*9,el[1]-20]],15,()=>atFore(el,w,m,AT.tool[i],b,i*7,a[3],e?.crk||0))])}
-   L.push([v[1]-1,()=>{if(hide)g.globalAlpha=.5;put(null,X,Y-180,()=>attSpine(X,Y),24,116,8);put(E.achest0,X+atSway*.6,Y-28,()=>attBody(X,Y),66,146,39);put(null,X+atSway*.3,Y-140,()=>attTop(X,Y),114,68,14);g.globalAlpha=1}]);
-   L.push([v[1],()=>{if(hide)g.globalAlpha=.6;put(E.aface0,X+atSway*.35,Y-120,()=>attHead(X,Y),42,125,10);g.globalAlpha=1}]);return L}}});
+   L.push([v[1]-1,()=>{put(null,X,Y-180,()=>attSpine(X,Y),24,116,8);put(E.achest0,X+atSway*.6,Y-28,()=>attBody(X,Y),66,146,39);put(null,X+atSway*.3,Y-140,()=>attTop(X,Y),114,68,14);g.globalAlpha=1}]);
+   L.push([v[1],()=>{put(E.aface0,X+atSway*.35,Y-120,()=>attHead(X,Y),42,125,10);g.globalAlpha=1}]);if(hide)seeMe(L,v[1]+1);return L}}});
 
 // ---- how it looks: a surgeon made of folded plate. Everything hangs from the ceiling, so it swings from the top: atSway = how far its feet are behind ----
-const WHT=['#e4e7df','#b4bab2','#7f8781','#4c5450'],TEA=['#7ba8a4','#4a7774','#315250','#1f3433'],HOLE=['#4a1c1a','#2e1110','#190b0a','#0d0605'];
+const WHT=['#8c8b7e','#5e5f57','#3d3f3b','#252725'],TEA=['#456361','#2a4443','#1a2d2d','#0f1b1c'],DRY=['#7a2420','#571a18','#3a1211','#230b0b'],HOLE=['#4a1c1a','#2e1110','#190b0a','#0d0605'];
 let atSway=0;
 // a set of brushes around one point: single plates, mirrored pairs, lines, cables
 const gKit=(X,Y,lean=0)=>{const at_=(x,y)=>[X+x+lean*(y+290)/290,Y+y],T_=Q=>Q.map(([x,y])=>at_(x,y)),S_=(Q,r,o)=>slabOf(T_(Q),r,o),pr=(Q,r,o={})=>{S_(Q,r,{...o,m:-1});S_(mirP(Q),r,{...o,m:1,s:o.s===undefined?undefined:o.s+7})},ln=(x0,y0,x1,y1,c,w)=>{for(const m of[-1,1])strokeOf(...at_(m*x0,y0),...at_(m*x1,y1),c,w)},cd=(x0,y0,x1,y1,s,r,w)=>{for(const m of[-1,1])cord(...at_(m*x0,y0),...at_(m*x1,y1),s,r,w)};return{at_,S_,pr,ln,cd}};
@@ -116,24 +116,26 @@ function attSpine(X,Y){const{at_,S_,cd}=gKit(X,Y,atSway),dk=RAMP.soot;
  cd(8,-290,14,-178,6,dk,3);cd(3,-290,5,-178,2,SINW,3);for(let i=0;i<11;i++){const y=-286+i*11;S_([[-7,y],[7,y],[4,y+9],[-4,y+9]],WHT,{s:i,cut:.55});for(const m of[-1,1])S_([[m*5,y+1],[m*15,y-3],[m*6,y+6]],GUNM,{flat:1})}}
 function attBody(X,Y){const{at_,S_,pr,ln,cd}=gKit(X,Y,atSway),dk=RAMP.soot;
  // coat tails: long blades, the far ones dark
- pr([[-12,-84],[-28,-92],[-46,-52],[-50,-6],[-38,-26],[-20,-46]],deep(TEA),{s:20,cut:.6});pr([[-4,-74],[-17,-88],[-27,-52],[-26,4],[-15,-16],[-5,-38]],WHT,{s:22,cut:.58,run:.2});ln(12,-70,20,-14,WHT[2]);
+ pr([[-12,-84],[-28,-92],[-46,-52],[-50,-6],[-38,-26],[-20,-46]],deep(TEA),{s:20,cut:.6});pr([[-4,-74],[-17,-88],[-27,-52],[-26,4],[-15,-16],[-5,-38]],WHT,{s:22,cut:.58,run:.2});ln(12,-70,20,-14,WHT[2]);S_([[5,-74],[17,-86],[25,-56],[24,-30],[19,-44],[16,-22],[12,-46],[8,-40]],DRY,{s:23,cut:.55});S_([[-13,-60],[-24,-58],[-26,-20],[-21,-32],[-18,-14]],DRY,{s:25,cut:.55});
  // the open chest
  S_([[-36,-156],[36,-156],[34,-116],[18,-78],[0,-66],[-18,-78],[-34,-116]],HOLE,{cut:.7});for(let i=0;i<4;i++)cd(4+i*2,-152+i*3,8+i*3,-82,4-i,i%2?SINW:RAMP.flesh,3);
  for(let i=0;i<5;i++){const w=33-i*4,y=-140+i*13;pr([[-w,y-6],[-w-3,y+1],[-w*.6,y+8],[-6,y+5],[-w*.6,y+3]],PALE,{cut:.6})}
  {const[x,y]=at_(0,-112);hub(x,y,8,['#ffcf8a','#e07a30','#8f3a1c','#3a1610'],0);box('#ffe9bf',x-3,y-6,4,3);for(const m of[-1,1]){cord(x+m*8,y-2,...at_(m*26,-134),4,SINW,2);cord(x+m*7,y+4,...at_(m*18,-90),3,SINW,2)}}
  pr([[-14,-160],[-32,-170],[-42,-140],[-37,-104],[-22,-74],[-27,-110]],WHT,{s:26,cut:.6,run:.2});pr([[-37,-128],[-45,-134],[-41,-98],[-26,-74],[-34,-104]],TEA,{s:28});for(const m of[-1,1])cube(...at_(m*30,-92),2)}
 function attTop(X,Y){const{at_,pr,ln,cd}=gKit(X,Y,atSway),dk=RAMP.soot;
- pr([[-20,-164],[-42,-186],[-78,-198],[-112,-186],[-90,-172],[-76,-146],[-52,-136],[-34,-146]],WHT,{s:30,cut:.54,run:.36});pr([[-40,-188],[-78,-202],[-116,-188],[-96,-186],[-74,-191],[-46,-180]],TEA,{s:32,cut:.6});ln(44,-172,82,-178,WHT[2]);ln(60,-190,60,-142,WHT[2]);ln(80,-184,74,-152,WHT[2]);
+ pr([[-20,-164],[-42,-186],[-78,-198],[-112,-186],[-90,-172],[-76,-146],[-52,-136],[-34,-146]],WHT,{s:30,cut:.54,run:.36});pr([[-40,-186],[-76,-197],[-100,-201],[-112,-190],[-99,-189],[-111,-172],[-93,-181],[-74,-187],[-46,-178]],TEA,{s:32,cut:.6});pr([[-50,-188],[-59,-206],[-65,-192]],WHT,{cut:.5});pr([[-73,-195],[-85,-207],[-88,-198]],WHT,{cut:.5});ln(44,-172,82,-178,WHT[2]);
  cd(20,-150,58,-146,8,SINW,3);cd(18,-144,50,-138,8,dk,2);for(const m of[-1,1]){const[x,y]=at_(m*40,-160);box('#1b1a16',x-4,y-4,8,8);box(MUST[1],x-3,y-3,6,6);box(MUST[0],x-3,y-3,6,2);box(MUST[2],x-3,y+2,6,1)} // no pure black round it: on a plate this big that would cut the light into squares
 }
-function attHead(X,Y){const{at_,S_,pr,ln}=gKit(X,Y,atSway),dk=RAMP.soot,B_=['#121512','#121512','#121512','#121512'];
+function attHead(X,Y){const{at_,S_,pr,ln}=gKit(X,Y,atSway),dk=RAMP.soot,B_=['#0c0d0c','#0c0d0c','#0c0d0c','#0c0d0c'];
  for(let i=-2;i<3;i++)cord(...at_(i*3,-176),...at_(i*6,-150),0,i&1?SINW:dk,3);
- // a narrow skull, the brow drawn down between the eyes
- pr([[0,-208],[-10,-205],[-16,-194],[-14,-176],[-9,-160],[0,-152]],WHT,{s:40,cut:.55,run:.15});
- for(const m of[-1,1]){S_([[m*2,-184],[m*4,-190],[m*15,-196],[m*15,-187],[m*8,-181]],B_,{flat:1});strokeOf(...at_(m*5,-186),...at_(m*13,-192),'#5fb8c4',3);strokeOf(...at_(m*6,-187),...at_(m*12,-191),'#dffaff',1)}
- // a cap tied flat over it, its two ends hanging off the back
- pr([[-14,-198],[-22,-190],[-27,-168],[-21,-174],[-16,-186]],deep(TEA),{s:45});S_([[-17,-196],[-15,-205],[-8,-211],[8,-211],[15,-205],[17,-196],[7,-198],[0,-193],[-7,-198]],TEA,{s:42,cut:.52,run:.05});ln(3,-209,9,-199,TEA[2]);
- // one lamp on a bent arm over the left eye
- cord(...at_(12,-206),...at_(25,-200),-6,GUNM,2);{const[x,y]=at_(25,-196);slabOf([[x-5,y-4],[x+5,y-4],[x+3,y+5],[x-3,y+5]],GUNM);box('#dffaff',x-2,y+3,4,3)}
- // the mask: folded plate over the mouth, tied at the sides
- pr([[0,-178],[-12,-181],[-14,-172],[-8,-157],[0,-150]],TEA,{s:44,cut:.55,run:.1});for(const y of[-173,-167,-161])ln(1,y+3,12-(y+173)*.4,y,TEA[3]);ln(12,-179,17,-186,dk[1],1)}
+ // a hood of the coat's cloth, its ends in points
+ pr([[-4,-218],[-16,-208],[-25,-190],[-31,-160],[-24,-168],[-22,-148],[-15,-164],[-13,-190]],deep(TEA),{s:45,cut:.55});
+ // a long skull, all brow and jaw
+ pr([[0,-210],[-9,-206],[-16,-194],[-14,-178],[-10,-162],[-6,-146],[0,-138]],WHT,{s:40,cut:.55,run:.15});
+ S_([[-17,-196],[-13,-207],[0,-216],[13,-207],[17,-196],[7,-193],[0,-182],[-7,-193]],TEA,{s:42,cut:.52,run:.05});
+ // two pairs of eyes, the lower ones smaller
+ for(const m of[-1,1]){S_([[m*2,-183],[m*4,-189],[m*15,-195],[m*14,-187],[m*7,-181]],B_,{flat:1});strokeOf(...at_(m*5,-185),...at_(m*12,-190),'#b8261c',2);strokeOf(...at_(m*7,-186),...at_(m*11,-189),'#ff9a6a',1);S_([[m*3,-178],[m*10,-182],[m*9,-176],[m*4,-174]],B_,{flat:1});strokeOf(...at_(m*5,-177),...at_(m*8,-179),'#d8402c',1)}
+ // the mask was tied over its mouth. The mouth came through
+ pr([[-3,-174],[-12,-177],[-15,-168],[-10,-152],[-5,-144],[-7,-158]],TEA,{s:44,cut:.55,run:.1});S_([[-6,-170],[6,-170],[7,-156],[3,-143],[0,-139],[-3,-143],[-7,-156]],HOLE,{flat:1});
+ pr([[-7,-171],[-3.5,-171],[-4.5,-155]],PALE,{flat:1});S_([[-2.5,-171],[2.5,-171],[0,-161]],PALE,{flat:1});pr([[-5.5,-143],[-2,-140],[-3,-151]],PALE,{flat:1});
+ S_([[-5,-146],[5,-146],[3,-132],[1,-140],[-1,-126],[-3,-138]],DRY,{flat:1});ln(12,-176,17,-184,dk[1],1)}

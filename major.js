@@ -328,7 +328,7 @@ layers(G){const L=[],P=this.look(G),Y=P.y,b=this.base(P),X=b[0],B=[b[0],b[1]-b[2
  const st=[d,on,G.on,G.lg,G.bk,G.got,intro?1:0].join();let nth=0;if(!bare)majN++;
  // one piece on the shelf: x, y = where it stands, R wide to each side, U up, D_ down. It is lit again only when its shape has changed (v), or every few frames
  const piece=(e,x,y,R,U,D_,draw,deep_,v='')=>{const j=!still&&e?.fl>0?floor(clock*40)&1?1:-1:0,a0=g.globalAlpha,n=nth++,k=st+(e?.crk||0)+v,K=majShelf[n]||(majShelf[n]={c:onChip(228,188),k:''});x=round(x);y=round(y);R=min(114,ceil(R));U=min(149,ceil(U));D_=min(39,ceil(D_));
-  if(deep_&&!me.over&&!intro&&doing?.k!=='held'&&me.y<deep_&&abs(me.x-x)<R+3&&me.y>y-U+8&&me.y-40<y+D_)g.globalAlpha=.45;
+  if(deep_&&!me.over&&!intro&&doing?.k!=='held'&&me.y<deep_&&abs(me.x-x)<R+3&&me.y>y-U+8&&me.y-40<y+D_)covered=1;
   if(!bare&&!(e?.fl>0)&&K.k===k&&(majN+n)%4){g.drawImage(K.c,x-114,y-149);towerPut(K.c,0,0,228,188,x-114,y-149)}
   else{lit(x+j,y,()=>{g.translate(x+j,y);draw()},0,R,U,{ly:max(y,Y+20)},D_);if(!bare){const q=K.c.getContext('2d');q.clearRect(0,0,228,188);q.drawImage(lay,LX-R,LY-U,R*2,U+D_,114-R,149-U,R*2,U+D_);K.k=e?.fl>0?'':k}}
   if(e?.fl>0&&!bare){g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.35;g.drawImage(lay,x+j-LX,y-LY);g.restore()}g.globalAlpha=a0};
@@ -361,7 +361,7 @@ layers(G){const L=[],P=this.look(G),Y=P.y,b=this.base(P),X=b[0],B=[b[0],b[1]-b[2
  {const n=this.neck(P),part=E.mhead0,e=P.eye>.6?2:P.eye>.05?1:0,j=k6(clamp(P.jaw,0,1));spot(Y+12,part,'head'+[e,j,d],n[0],n[1]-n[2],30,42,34,()=>majHead([0,.4,1][e],j/6,d))}
  // it does not stay in there
  if(P.sec>.2){const c=flat_(this.chest(P)),s=flat_(P.sl),part=E.mheart0,z=max(Y+13,P.sl[1]),l=G.st==='lunge'?1:0;limb(z,part,'neck',c,[s[0],s[1]+4],22,(a,b)=>{const m=[(a[0]+b[0])/2+7,(a[1]+b[1])/2-4];spineOf(a,m,b)},l?0:z);spot(z+(l?26:.2),part,'sec'+l,s[0],s[1],24,24,30,()=>{if(l)for(const m of[-1,1])slabOf([[m*2,8],[m*11,4],[m*13,15],[m*5,21]],BONY,{m,cut:.6});majSecond(0,0,1,1,1)},l?0:z)}
- if(G.gl>0&&!bare&&G.gx)glints.push([G.gx[0],G.gx[1]-G.gx[2],G.gl,G.gc]);return L},
+ if(G.gl>0&&!bare&&G.gx)glints.push([G.gx[0],G.gx[1]-G.gx[2],G.gl,G.gc]);if(!bare)peek(L);return L},
 draw(G){for(const q of this.layers(G).sort((a,b)=>a[0]-b[0]))q[1]()},
 secs(G){const E=partsOf(G),s=(k,i)=>{const e=E.find(e=>e.k===k&&e.part===i);return!e?'x':S.time-(e.hc??-9)<.16?'h':''+(e.crk||0)};return'Arms '+s('mfist',0)+s('mclaw',1)+'|Legs '+s('mleg',0)+s('mleg',1)+(G.ph>0?'|Back '+s('mback',0)+s('mback',1):'')},
 // whoever was in there lets go of whoever was next to them
