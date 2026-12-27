@@ -25,7 +25,7 @@ const MECH={
  whitehare:{sz:-1,tw:7,th:7,ll:18,lw:3,W:5,sw:4,sh:3,al:13,aw:2,fw:3,main:'pearl',jt:'joint',eye:'#e8452e',bl:'bRed',wp:'pistol',hd:'hare2',ch:'ruff',wst:'bare',hp:'bell',pd:'feathers',fa:'sleeve',lg:'hakama',pack:'ribbons'},
  headsman:{sz:0.4,tw:10,th:8,ll:17,lw:3,W:6,sw:5,sh:3,al:14,aw:3,fw:4,main:'dark',jt:'joint',eye:'#e08a34',bl:'orange',wp:'cleaver',hd:'cap',ch:'collar',hp:'pouch',pd:'mantle',fa:'shackle',lg:'shackled',pack:'box'},
  mower:{tw:8,th:8,ll:20,lw:3,W:5,sw:4,sh:3,al:15,aw:3,fw:3,main:'sea',jt:'joint',eye:'#d9502e',bl:'bRed',wp:'reaper',hd:'prong',ch:'hollow',wst:'cord',hp:'bones',pd:'horn',fa:'hook',lg:'stilt',pack:'beam'},
- bastion:{sz:1,tw:10,th:8,ll:17,lw:4,W:7,sw:5,sh:3,al:13,aw:3,fw:4,main:'matte',jt:'steel',eye:'#e08a34',bl:'orange',arm:'fist',hd:'notch',ch:'cask',wst:'full',hp:'skirt',pd:'tower',fa:'turret',lg:'bastion',pack:'flag'},
+ bastion:{sz:1,tw:10,th:8,ll:17,lw:4,W:7,sw:5,sh:3,al:13,aw:3,fw:4,main:'matte',jt:'steel',eye:'#e08a34',bl:'orange',arm:'fist',hd:'notch',ch:'cask',wst:'full',hp:'skirt',pd:'tower',fa:'turret',lg:'bastion',pack:'block'},
  conductor:{tw:10,th:8,ll:18,lw:3,W:7,sw:5,sh:3,al:14,aw:3,fw:3,main:'slate',jt:'joint',eye:'#7fc9c6',bl:'bTeal',arm:'palm',hd:'tower',ch:'column',hp:'box',pd:'insulator',fa:'coils',lg:'insulated',pack:'rod'},
  shade:{sz:-1,tw:7,th:7,ll:17,lw:3,W:5,sw:4,sh:3,al:13,aw:2,fw:3,main:'soot',jt:'dark',eye:'#4a78e0',bl:'bBlue',wp:'knife',hd:'cat',ch:'shroud',wst:'bare',hp:'tails',pd:'rag',fa:'wrap',lg:'ragged',pack:'plug'},
  // no body like yours. This is what their parts look like on you; b is the machine itself, drawn in beasts.js: z = how high its hips ride, L = hips to shoulders, w = half the gap between its legs, room = [width, height, how much of that is below its feet], long = how far it reaches from its middle
@@ -139,7 +139,8 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   kf=kf_;ku=ku_;if(DG)[kf,,ku]=joint2([0,0,Uh],[DG[0],0,DG[1]],U0*.44,U0*.44,1);
   // the plates over the two bones. H, N, E = hip, knee, ankle
   const thigh=(H,N,A_)=>{const dx=N[0]-H[0],dy=N[1]-H[1];S(H[0],H[1]-1,H[0]+dx*.3,H[1]-1+dy*.3,max(2,w-(big?1:0)),max(2,w-(big?1:0)),M,{clean:1});S(H[0]+dx*.18,H[1]+dy*.18,N[0],N[1]-z*.5,t0,t1,o.lt?legRamp(RAMP[o.lt],A_===r1?0:1):A_);if(V.slot&&dy>4)S(H[0]+dx*V.slot[0],H[1]+dy*V.slot[0],H[0]+dx*V.slot[1],H[1]+dy*V.slot[1],1,1,deep(A_),{clean:1})},
-   shin=(N,E,A_)=>{const dx=E[0]-N[0],dy=E[1]-N[1],at_=u=>[N[0]+dx*u,N[1]+dy*u];if(dy<1&&!tq)return;S(N[0],N[1],N[0]+dx*.24,N[1]+dy*.24,max(2,w-1),max(2,w-1),LJ,{clean:1});S(N[0]+dx*.14,N[1]+dy*.14+z*.5,E[0]-dx*.06,E[1]-z*.5,s0,s1,V.bare?LJ:A_);
+   shin=(N,E,A_)=>{const dx=E[0]-N[0],dy=E[1]-N[1],at_=u=>[N[0]+dx*u,N[1]+dy*u];if(dy<1&&!tq){S(...N,...E,max(2,w-1),max(2,w-1),LJ,{clean:1});return}S(N[0],N[1],N[0]+dx*.24,N[1]+max(z,dy*.24),max(2,w-1),max(2,w-1),LJ,{clean:1}); // the joint shows between the plates, so the leg is one piece in every step
+     S(N[0]+dx*.14,N[1]+dy*.14+z*.5,E[0]-dx*.06,E[1]-z*.5,s0,s1,V.bare?LJ:A_);
      if(V.cuff){const a=at_(V.cuff[0]);S(...a,E[0],E[1]-z*.4,max(2,w+V.cuff[1]*z),max(2,w+V.cuff[2]*z),A_)}
      if(dy>4*z||tq){for(const b of V.band||[]){const[x,y]=at_(b);R(x-(w+V.s[0]*z)/2-.5,y,w+V.s[0]*z+1,z>1?2:1,[A_[0],A_[0],A_[1],A_[2]],{clean:1});R(x-(w+V.s[0]*z)/2,y+z,w+V.s[0]*z,1,deep(A_),{clean:1})}
       if(V.rung)for(const b of[.3,.52,.74]){const[x,y]=at_(b);R(x-w*.28,y,max(1,w*.56),big?2:1,[K0[3],K0[3],K0[3],K0[3]],{clean:1})}

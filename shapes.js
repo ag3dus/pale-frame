@@ -495,8 +495,8 @@ const PACKS={
  sheaths(B,{x,y,w,h,z},v){const r=RAMP.dark;if(v===2){B.S(x-w/2,y+h,x-w/2-4*z,y-6*z,1.6*z,1.6*z,r,{clean:1});B.S(x-w/2-2.8*z,y-3.4*z,x-w/2-4*z,y-6*z,1.6*z,1.6*z,RAMP.red,{clean:1})}else for(const s of[-1,1]){B.S(x-s*w*.4,y+h,x+s*(w*.5+1.6*z),y-6.4*z,1.7*z,1.7*z,r,{clean:1});B.S(x+s*(w*.5+.2*z),y-4*z,x+s*(w*.5+1.6*z),y-6.4*z,1.7*z,1.7*z,RAMP.red,{clean:1})}},
  // one long sheath
  sheath(B,{x,y,w,h,z},v){const r=RAMP.dark;if(v===2)B.S(x-w/2-1.6*z,y-5*z,x-w/2-4.4*z,y+h+5*z,2*z,1.4*z,r,{clean:1});else B.S(x+w*.5+2*z,y-5.4*z,x-w*.45,y+h+(v?3:0)*z,2*z,1.5*z,r,{clean:1})},
- // a mast with two discs and a spark at its end
- rod(B,{x,y,w,h,z,A,eye},v){const X=v===2?x-w/2-2*z:x+(v?1:-1)*w*.52,t=y-10*z;B.R(X-z*.5,t+z,z,h+9*z,RAMP.joint,{clean:1});for(const q of[2.4,5])B.R(X-2*z,t+q*z,4*z,1.2*z,RAMP.pale,{clean:1});B.R(X-z*.5,t,z,z,[eye,eye,eye,eye],{clean:1});if(v===2)B.R(X-z,y+h*.3,3*z,2*z,A,{clean:1})},
+ // a transformer: a box with three cooling discs round it
+ rod(B,{x,y,w,h,z,A,D,eye},v){if(v===0)return;const W=v===2?4*z:round(w*.6),X=v===2?x-w/2-2*z:x;B.R(X-W/2,y-z,W,h+z,D);for(const q of[.2,.5,.8])B.R(X-W/2-(v===2?0:z*.5),y-z+(h+z)*q-z*.5,W+(v===2?0:z),z,RAMP.pale,{clean:1});B.R(X-z*.5,y-2*z,z,z,[eye,eye,eye,eye],{clean:1})},
  // a cable reel
  reel(B,{x,y,w,h,z,A},v){if(v===2){B.R(x-w/2-4*z,y,4*z,h,RAMP.orange,{clean:1});for(const q of[-4.6,-.6])B.R(x-w/2+q*z,y-1.4*z,1.2*z,h+2.8*z,A,{clean:1})}else if(v===1){const d=round(min(w,h+2*z));B.F(x,y-z,d,d,DISC,A,{clean:1});B.F(x,y-z+1.4*z,d-3*z,d-2.8*z,DISC,RAMP.orange,{clean:1});B.R(x-z,y-z+d/2-z,2*z,2*z,INKY,{clean:1})}},
  // spines down its back
@@ -513,8 +513,8 @@ const PACKS={
  derrick(B,{x,y,w,h,z},v){const r=RAMP.steel,X=v===2?x-w/2-2.6*z:x,q=v===2?2.4*z:w*.5;for(const s of[-1,1])B.S(X+s*q,y+(v===1?h:2*z),X+s*z*.8,y-10*z,1.4*z,1.2*z,r,{clean:1});for(const u of[.3,.62])B.R(X-q*(1-u),y+2*z-12*z*u,2*q*(1-u),z*.8,r,{clean:1})},
  // a beam across the shoulders, as if it had been nailed up
  beam(B,{x,y,w,h,z},v){const r=RAMP.tan;if(v===2)B.R(x-w/2-2*z,y,2.6*z,2.6*z,r,{clean:1});else B.R(x-w*.5-7*z,y+.4*z,w+14*z,2*z,r,{clean:1});if(v===1)B.R(x-z,y-4*z,2*z,h+4*z,r,{clean:1})},
- // a small flag on a pole
- flag(B,{x,y,w,h,z,TR},v){const X=v===2?x-w/2-1.6*z:x+(v?1:-1)*(w*.5+z),s=v===2||!v?-1:1,L=TR||RAMP.rust;B.R(X-z*.5,y-10*z,z,h+10*z,RAMP.steel,{clean:1});for(let i=0;i<5*z;i++)for(let j=0;j<4.6*z-(i>3*z?z:0);j++)B.dot(X+s*(z*.5+i),y-9.6*z+j+i*.3,L[j===0?0:i>3*z?2:1])},
+ // a squat power pack with two slots in it
+ block(B,{x,y,w,h,z,A,D},v){if(v===2){B.R(x-w/2-3*z,y,4*z,h+z,A);B.R(x-w/2-2.4*z,y+h*.4,2*z,z,INKY,{clean:1})}else if(v===1){B.R(x-w*.42,y-z,w*.84,h+z,D,{c:[z,z,0,0]});for(const s of[-1,1])B.R(x+s*w*.2-z,y+1.4*z,2*z,z,INKY,{clean:1})}},
  // the plate it hides behind
  wall(B,{x,y,w,h,z,A,D},v){if(v===2)B.R(x-w/2-2.6*z,y-3*z,3*z,h+7*z,A);else B.R(x-w*.66,y-3*z,w*1.32,h+(v?6:2)*z,v?A:D,{c:[2*z,2*z,v?z:0,v?z:0]})},
  // two ribbons
@@ -537,6 +537,8 @@ const HIPS={
  bones(B,c){const{X,y,H,z}=c;for(const s of[-1,1])B.S(X,y+z,X+s*(H+z),y-3*z,2.4*z,1.4*z,RAMP.bone,{clean:1});B.R(X-z*.75,y-z,1.5*z,4*z,RAMP.bone,{clean:1})}};
 // ---- shoulders. x = left edge, w = width, y = top, h = height, s = which way out is, C = its paint ----
 const PADS={
+ // a plain round cap
+ cap(B,{x,y,w,h,C,z,TR}){B.F(x+w/2,y-z,w+z,h+1.6*z,[.6,.92,1,1,.86],C,{clean:1});B.R(x,y+h-.4*z,w,z*.8,TR||deep(C),{clean:1})},
  wedge(B,{x,y,w,h,s,C,z,TR,k3}){B.R(x,y,w,h,C,{c:s<0?[0,z,w*.5,0]:[z,0,0,w*.5]});B.R(s<0?x:x+w-ceil(w*.35),y-z+(z>1?1:0),ceil(w*.35),z,TR||C,{clean:1});if(TR)B.R(s<0?x:x+1,y,w-1,1,TR,{clean:1});if(w>3)B.dot(x+w/2,y+h*.45,k3)},
  // two gas bottles in a rack
  bottles(B,{x,y,w,h,C,z,TR}){for(const i of[-1,1]){const X=x+w/2+i*1.9*z;B.F(X,y-5*z,3.4*z,h+6*z,[.5,.9,1,1,1,1],C,{clean:1});B.R(X-1.7*z,y-2*z,3.4*z,z,TR||RAMP.haz,{clean:1})}B.R(x-z*.6,y+h-z,w+1.2*z,1.8*z,RAMP.dark,{clean:1})},
