@@ -11,7 +11,9 @@ const joint2=(P,Q,a,b,way)=>{const dx=Q[0]-P[0],dz=Q[2]-P[2],d=clamp(hypot(dx,dz
 function beastArt(k,code,white,off,lost=''){
  const o=MECH[k],b=o.b,q=b.k||1,[yw,ph_,g2,am_,cr_,st_,hd_,ex,lk,rl]=code.split('.').map(Number),A_=yw/YAWS*PI*2,c=cos(A_),n=sin(A_),ph=ph_/PHASES,ga=g2/2,am=am_/3,cr=cr_/4,st=st_/2,hd=hd_/3;
  const W_=ceil(b.room[0]*q/2)*2,H_=ceil(b.room[1]*q),ox=W_/2,oy=H_-ceil(b.room[2]*q),rc=cos(rl*PI/8),rs=sin(rl*PI/8),zc=b.z*.9,zl=mix(zc,b.lie||3,min(1,abs(rl)/4)),B=shaper(painter(W_,H_)),{dot,R,S,over,done}=B,A=RAMP[o.main],J=RAMP[o.jt],M=RAMP.flesh,BN=RAMP.bone,far=v=>v<-1?deep:v=>v;
- const parts=[],seg=[],roll=v=>rl?[v[0],v[1]*rc-(v[2]-zc)*rs,max(0,zl+v[1]*rs+(v[2]-zc)*rc)]:v, // rl = how far it has fallen over, in eighths of a half turn
+ // the whole body can lean from a point of its own: a = how far its front is up, x and z = the point, dx and dz = how far that point has moved. unlean = where a spot in the world is for something that leans
+ const lean={a:0,x:0,z:0,dx:0,dz:0},leant=v=>{const C=cos(lean.a),N=sin(lean.a),X=v[0]-lean.x,Z=v[2]-lean.z;return[lean.x+lean.dx+X*C-Z*N,v[1],max(0,lean.z+lean.dz+X*N+Z*C)]},unlean=v=>{const C=cos(lean.a),N=sin(lean.a),X=v[0]-lean.x-lean.dx,Z=v[2]-lean.z-lean.dz;return[lean.x+X*C+Z*N,v[1],lean.z-X*N+Z*C]};
+ const parts=[],seg=[],roll=v=>lean.a||lean.dx||lean.dz?leant(v):rl?[v[0],v[1]*rc-(v[2]-zc)*rs,max(0,zl+v[1]*rs+(v[2]-zc)*rc)]:v, // rl = how far it has fallen over, in eighths of a half turn
   at=v_=>{const v=roll(v_);return[ox+(v[0]*c-v[1]*n)*q,oy+(v[0]*n+v[1]*c)*FLOOR*q-v[2]*q,v[0]*n+v[1]*c]},put=(d,f)=>parts.push([d,f]),
   // a bone with armour on it, between two joints
   bar=(P,Q,w0,w1,r,o_)=>{const a=at(P),b=at(Q);S(a[0],a[1],b[0],b[1],max(1,w0*q),max(1,w1*q),r,o_)},cast=(P,Q,w)=>seg.push([P,Q,w*q]),
@@ -26,7 +28,7 @@ function beastArt(k,code,white,off,lost=''){
  // where foot i is: 0 left hind, 1 right hind, 2 left fore, 3 right fore. Forward of its hip, and up
  const step_=(i,z)=>{const u=(ph+lerp3(GAITS.off[i],ga))%1,d=lerp3(GAITS.duty,ga),s=u<d?.5-u/d:-.5+ease((u-d)/(1-d),0,1),h=u<d?0:sin((u-d)/(1-d)*PI);return[am*lerp3(GAITS.reach,ga)*z*s,am*lerp3(GAITS.lift,ga)*z*h]};
  const gone=i=>lost.includes('lrLR'[i]),NAME='lrLR';
- KINDS[b.kind]({o,b,ph,ga,am,cr,st,hd,ex,lk,c,n,A,J,M,BN,at,put,bar,hull,dotAt,face,cast,step:step_,gone,out,NAME,far,B,q,off,lost});
+ KINDS[b.kind]({o,b,ph,ga,am,cr,st,hd,ex,lk,c,n,A,J,M,BN,at,put,bar,hull,dotAt,face,cast,step:step_,gone,out,NAME,far,B,q,off,lost,lean,leant,unlean});
  parts.sort((a,b)=>a[0]-b[0]).forEach(p=>over(p[1]));
  const im=done(white);im.ox=ox;im.oy=oy;im.out=out;im.seg=seg.map(([P_,Q_,w])=>{const P=roll(P_),Q=roll(Q_),a=[(P[0]*c-P[1]*n)*q,(P[0]*n+P[1]*c)*FLOOR*q],b=[(Q[0]*c-Q[1]*n)*q,(Q[0]*n+Q[1]*c)*FLOOR*q];return[a[0],a[1],P[2]*q,b[0],b[1],Q[2]*q,w]});return im}
 

@@ -40,7 +40,7 @@ function maulStep(e,dt,d,to,pw,p){const f=FOES[e.k],F=FLESH[e.k],M=moveOf(e),k=s
  const last=max(...M.hits.map(h=>(h.t??M.hit)+(h.live||.07)),M.run?.[1]||0);
  if(e.st==='maul'&&b>last+.05){e.st='rest';e.tm=9}
  if(b>=M.end){e.st='walk';e.mw=0;e.wait=rr(...(F.gap||[.7,1.5]));if(f.boss){e.st='rest';e.tm=rr(.35,.8)/(e.mad?1.4:1);if(e.nxt!=null){const i=e.nxt;e.nxt=null;if(M_ok(e,i)&&d<80)maul(e,i)}}}}
-const M_ok=(e,i)=>FLESH[e.k].moves[i].hits.some(h=>hitLimb(e,h));
+const M_ok=(e,i)=>{const M=FLESH[e.k].moves[i];return(!M.stump||lost(e,M.stump))&&M.hits.some(h=>hitLimb(e,h))};
 // the ground takes it at the same moment you would
 function maulLands(e,M,k){const h=M.hits[0]||{r:0};e.hitT=.2;if(M.throws){flingF(e,M);return}
  if(M.bare){fx.ring(e.x,e.y-30,60,'#ff4d3a');fx.blood(e.x,e.y,random()*6.3,50,20);fx.shake(9);ring(e,e.mad?14:10,96,FOES[e.k].dmg*sting(e)*.6,random());snd('tear');snd('wail');snd('boom');return}
@@ -97,16 +97,15 @@ function bareStep(e,M,b,dt,d,to,p){if(b<BARE.from){e.h0=e.hp;return false}e.op=m
 function flingF(e,M){const p=quarry(e),n=M.throws+(e.mad?2:0),m=tipOf.get(e),pw=FOES[e.k].dmg*sting(e);snd('tear');snd('whip');fx.blood(e.x,e.y,e.dir,20,60);for(let i=0;i<n;i++){const L=.5+i*.16,x=p.x+(p.ux||0)*L+(i?rr(-46,46):0),y=p.y+(p.uy||0)*L+(i?rr(-40,40):0);mark(x,y,20,.85+i*.13,pw*.8,{b:4,arc:1,meat:1,sx:m?m[0]:e.x,sy:m?m[1]:e.y-70})}}
 function chairStep(e,dt,d,to,pw,p,sp,mad,go,rest){
  if(e.st==='maul'||e.st==='rest'&&e.mw>0){maulStep(e,dt,d,to,pw,p);return}
- if(e.st==='drop'||e.st==='bounce'){maimStep(e,dt,d,to,pw,sp,mad,go,rest);return} // its fists are gone: it throws its weight around
+ e.up=0; // too much meat to jump, with or without its fists
  if(e.st!=='rest'){rest(.4);return}
  if(d<27&&!p.fake&&!(p.dash>0)&&!p.over)move(S.p,cos(to)*(27-d)*.18,sin(to)*(27-d)*.18,4.5); // you can't stand inside it
  const v=FLESH.chair.turn*dt*(mad?1.3:1);e.dir+=clamp(angDiff(to,e.dir),-v,v);
  if(d>44){const x=e.x,y=e.y;go(to,FOES.chair.spd*sp*(d>120?1.35:1));e.stp=(e.stp||0)+hypot(e.x-x,e.y-y);if(e.stp>21){e.stp=0;snd('stomp');fx.shake(1.6);const a=random()*6.3;fx.dust(e.x+cos(a)*24,e.y+12+sin(a)*14,3)}}
  if(e.tm>=0||abs(angDiff(to,e.dir))>.6)return;
- if(armless(e)&&e.last!==9&&random()<.62){e.last=9;if(!legsOf(e)&&random()<.5){e.st='bounce';e.n=0;e.tm=e.tw=.6/sp;e.ba=to;snd('servo');snd('growl')}else dropStart(e,sp);return}
- const L=[],near_=d<66;if(near_){L.push(0,1,2,3);if(d<40)L.push(3,2)}else if(d<115)L.push(5,4,5);else L.push(4,5);if(!M_ok(e,0)&&!M_ok(e,1)||!near_)L.push(4);
- if((mad||e.hp<e.mx*.75)&&d<130&&(e.opT||0)<S.time){e.opT=S.time+(mad?13:19);e.n=6}else{let i,q=0;do i=pick(L);while((i===e.last||FLESH.chair.moves[i].hits.length&&!M_ok(e,i))&&q++<12);e.n=i}
- e.last=e.n;e.nxt=e.n===0&&random()<(mad?.8:.45)?1:e.n===1&&mad&&random()<.6?2:e.n===3&&mad&&random()<.5?0:null;maul(e,e.n)}
+ const bare_=armless(e);let L=[];const near_=d<66;if(near_){L.push(0,1,2,3,8,9);if(d<40)L.push(3,2);if(bare_&&!(lost(e,'l')&&lost(e,'r')))L.push(7,7)}else if(d<115)L.push(5,4,5);else L.push(4,5);if(bare_||!near_)L.push(4);L=L.filter(i=>!FLESH.chair.moves[i].hits.length||M_ok(e,i));
+ if((mad||e.hp<e.mx*.75)&&d<130&&(e.opT||0)<S.time){e.opT=S.time+(mad?13:19);e.n=6}else{let i,q=0;do i=pick(L);while(i===e.last&&q++<12);e.n=i}
+ e.last=e.n;e.nxt=e.n===0&&random()<(mad?.8:.45)?1:e.n===1&&mad&&random()<.6?2:e.n===3&&mad&&random()<.5?0:e.n===8&&random()<(mad?.8:.5)?9:e.n===9&&random()<(mad?.8:.5)?8:null;maul(e,e.n)}
 // something this big gets thin when you are behind it, so you never lose yourself
 function thinOut(e,R){const p=S.p,b=mechOf(e).b,k=b.k||1,hid=p.y<e.y+2&&p.y>e.y-(b.z+b.top)*k*.95&&abs(p.x-e.x)<b.long*k+4;return R.ve=(R.ve??1)+((hid?.42:1)-(R.ve??1))*(1-Math.exp(-(cutDt||.016)*9))}
 // a lump in the air: round, wet, a cord trailing off it

@@ -138,14 +138,18 @@ Object.assign(KINDS,{
   put(at([X-6,3,0])[2]+(K.n<0?3:.6),()=>{G.cord([[X-4,2,z+4],[X-6,4,z+7.4],[X-8,6-lk,z+6]],2.4,2,PULP);face([X-9,6.6-lk,z+5.6],'slit',2.4)});
   const H=[X+13.4,sin(ph*PI*2)*am,z+1.6-cr*2-w*v*1.4];if(!lost.includes('H'))put(at([X+13,0,0])[2]+.8,()=>{bar([X+7,0,z+1],H,4,3.2,PULP,{clean:1});G.cord([[X+7,3,z+2],[X+10,2.6,z+3],H],1.2);face([H[0]+1.4,H[1],H[2]+.6],K.o.hd)});else put(at([X+9,0,0])[2]+.5,()=>G.ball([X+9,0,z],2.8,CORD));out.H=at([H[0]+1.4,H[1],H[2]]);out.tip=at([X+17,0,z-1]);cast([X-8,0,z],[X+10,0,z],9)},
 
- // It grew over its own chair, and the chair gets carried. Four arms to walk on, two to vote with. mv 0 = right fist, 1 = left fist, 2 = both, 3 = right arm flat round, 4 = it runs, 5 = it throws some of itself, 6 = the chest opens
- chair(K){const{b,ph,am,cr,st,hd,ex,lk,at,put,bar,hull,face,cast,out,lost}=K,G=gore(K),m=FLESH.chair.moves[ex],t=st*2/FT,[w,v]=m&&t?swingF(m,t):[0,0],br=sin(hd*PI)*1.1,L_=lk*1.5,op=ex===6?w*min(1,t/m.wind):0,dash=ex===4?w:0,
-  zs=30*(1-.3*cr)+am*abs(sin(ph*PI*2))*1.6-dash*3-(ex===2?w*max(0,v)*5:0),X=ex<4?w*v*5:dash*4,tilt=(ex<3?w*v*5:ex===5?w*v*3:0)+dash*5-op*4;
+ // It grew over its own chair, and the chair gets carried. Four arms to walk on, two to vote with. mv 0 = right fist, 1 = left fist, 2 = both, 3 = right arm flat round, 4 = it runs, 5 = it throws some of itself, 6 = the chest opens.
+ // Without its fists: 7 = it stands up on its hind legs and falls on you, 8 and 9 = the cords in its right and left stump come out and go round like a whip. It never leaves the floor
+ chair(K){const{b,ph,am,cr,st,hd,ex,lk,at,put,bar,hull,face,cast,out,lost}=K,G=gore(K),m=FLESH.chair.moves[ex],t=st*2/FT,[w,v]=m&&t?swingF(m,t):[0,0],br=sin(hd*PI)*1.1,L_=lk*1.5,op=ex===6?w*min(1,t/m.wind):0,dash=ex===4?w:0,up_=ex===7?w*max(0,-v):0,dn=ex===7?w*max(0,v):0,sunk=lost.includes('l')&&lost.includes('r')?.42:0,
+  zs=30*(1-.3*cr-sunk)+am*abs(sin(ph*PI*2))*1.6-dash*3-(ex===2?w*max(0,v)*5:0),X=ex<4?w*v*5:dash*4,tilt=(ex<3?w*v*5:ex===5?w*v*3:0)+dash*5-op*4;
+  if(ex===7&&m)Object.assign(K.lean,{a:up_*.52-dn*.78,x:-9,z:zs,dx:dn*13-up_*5,dz:up_*6-dn*(zs-12)});const LN=K.lean.a||K.lean.dx,W=LN?K.unlean:q=>q;
   // what carries it
-  [[1,-1,0],[1,1,.5],[-1,-1,.62],[-1,1,.12]].forEach(([e,s,o])=>{const nm=e<0?(s<0?'l':'r'):'',P=[e*9,s*11,zs+2],[f,h]=stepOfF(ph,o,max(am,dash),24+dash*22),F=[e*(25+cr*6)+f,s*(28+cr*5),h*1.2+1.2],E=[e*(21+cr*4)+f*.4,s*(27+cr*4),zs+15-cr*9+h*.5],D=at([(P[0]+F[0])/2,(P[1]+F[1])/2,0])[2];
+  [[1,-1,0],[1,1,.5],[-1,-1,.62],[-1,1,.12]].forEach(([e,s,o])=>{const nm=e<0?(s<0?'l':'r'):'',P=[e*9,s*11,zs+2],[f,h]=stepOfF(ph,o,max(am,dash),24+dash*22);let F=[e*(25+cr*6)+f,s*(28+cr*5),h*1.2+1.2],E=[e*(21+cr*4)+f*.4,s*(27+cr*4),zs+15-cr*9+h*.5];
+   if(LN){const Q=K.leant(P),k=e>0?up_:0,j=e>0?dn:0;F=near3(near3(F,[Q[0]+15,s*17,Q[2]-19],k),[50,s*33,1.2],j);E=near3(near3(E,[Q[0]+17,s*22,Q[2]+3],k),[31,s*37,17],j);if(e<0)E=[E[0]-up_*3-dn*2,E[1],mix(E[2],13,dn)];F=W(F);E=W(E)}
+   const D=at([(P[0]+F[0])/2,(P[1]+F[1])/2,0])[2];
    if(nm&&lost.includes(nm)){put(D,()=>{G.ball(P,5.4,CORD);G.cord([P,[P[0]+e*3,P[1]+s*5,P[2]-6],[P[0]+e*3,P[1]+s*6,P[2]-13]],2.4,1.2)});out[nm]=at(P);return}
    put(D,()=>{G.limb(P,near3(P,E,.7),E,5,4.2,{n:4,s:e+s});bar(E,F,4,3,K.J,{clean:1});bar(near3(E,F,.06),near3(E,F,.52),7,6,HUSK);bar(near3(E,F,.56),near3(E,F,.94),5.4,4.4,HUSK);G.ball(E,4.4);G.cord([near3(E,F,.02),near3(E,F,.4).map((q,i)=>i===1?q+s*3:q),near3(E,F,.9)],1.6,1)});
-   put(D+.6,()=>{for(const u of[-.9,0,.9])bar([F[0],F[1],F[2]+2],[F[0]+e*4.6*cos(u)-0,F[1]+s*3+u*4.4,max(.5,F[2])],2.6,1.8,K.J,{clean:1})});cast(P,E,8);cast(E,F,6);if(nm)out[nm]=at(P)});
+   put(D+.6,()=>{for(const u of[-.9,0,.9])bar([F[0],F[1],F[2]+2],LN?W([K.leant(F)[0]+e*4.6*cos(u),F[1]+s*3+u*4.4,max(.5,K.leant(F)[2])]):[F[0]+e*4.6*cos(u)-0,F[1]+s*3+u*4.4,max(.5,F[2])],2.6,1.8,K.J,{clean:1})});cast(P,E,8);cast(E,F,6);if(nm)out[nm]=at(P)});
   // under the seat: what hangs out of it
   put(at([-6,0,0])[2]-2,()=>{for(const k of[-1,0,1])G.cord([[-4,k*7,zs],[-8,k*8,zs*.55],[-13-k*k*3,k*9+sin(ph*PI*2+k)*2-L_,zs*.16],[-24,k*11+sin(ph*PI*2+k-1)*3-L_,.5]],3,1.2,k?CORD:PULP)});
   put(at([0,0,0])[2]-.5,()=>{hull([-13,0,zs],[13,0,zs],[3.4,15],[3.4,15],RAMP.slate);bar([13,-14,zs+1],[13,14,zs+1],2,2,RAMP.haz,{clean:1})});
@@ -174,6 +178,9 @@ Object.assign(KINDS,{
    if(ex===6){F=near3(F,[6,s*46,4],w);E=near3(E,[0,s*43,zs+22],w)}
    if(ex===4){F=near3(F,[26+sin(ph*PI*2)*3,s*20,zs+8],w);E=near3(E,[14,s*34,zs+22],w)}
    const D=at([(P[0]+F[0])/2,(P[1]+F[1])/2,0])[2]+(K.c*s>0?3:-1.5);
+   // torn off: what is left in there can still hit you
+   if(lost.includes(nm)&&ex===(s>0?8:9)){const u_=min(1.1,(v+1)/2),g_=mix(2.35,-1.5,u_),late=sin(clamp(u_,0,1)*PI),C=k=>Array.from({length:10},(_,i)=>{const u=i/9,a=g_+u*(1.25*late+k*.16)+(1-w)*u*.8,R=u*(64+k*3)*w;return[P[0]*(1-u*.7)+cos(a)*R,s*(17*(1-u*.8)+sin(a)*R)+(1-w)*u*s*6,mix(P[2],9+k*2-u*3,1-(1-u)**1.7)-(1-w)*u*8]}),A1=C(0),A2=C(1);
+    put(at([P[0]+cos(g_)*26,s*(8+sin(g_)*26),0])[2]+2,()=>{G.ball(P,8.4);G.cord(A2,4,1.6,PULP);G.cord(A1,5.2,2.4);G.ball(A1[9],4.6*w+1);G.ball(A2[9],3.4*w+.6,CORD);for(const i of[3,5,7])G.ball(A1[i],3.4-i*.2,PULP,1)});cast(A1[1],A1[5],4);cast(A1[5],A1[9],4);out[nm]=at(P);if(!out.tip)out.tip=at(A1[9]);continue}
    if(lost.includes(nm)){put(at([P[0],P[1],0])[2],()=>{G.ball(P,8);G.ball([P[0]+2,P[1]+s*5,P[2]-3],4.6,CORD);G.cord([[P[0]+2,P[1]+s*6,P[2]-4],[P[0]+3,P[1]+s*9,P[2]-12],[P[0]+3,P[1]+s*8,P[2]-19]],2.6,1.2)});out[nm]=at(P);continue}
    put(D,()=>{G.limb(P,E,F,9.4*big,7.4*big,{n:7,s:s*3,mid:.1});G.scrap([mix(P[0],E[0],.4),mix(P[1],E[1],.6)+s*2,mix(P[2],E[2],.4)+6],11,9,[0,s*.7,.7]);G.scrap([mix(E[0],F[0],.35),mix(E[1],F[1],.4)+s*4,mix(E[2],F[2],.35)+3],8,8,[.2,s,.2]);if(s>0)G.hose([P[0]+1,P[1]+6,P[2]+3],[E[0]+9,E[1]+8,E[2]+8],near3(E,F,.6))});
    put(D+1.4,()=>F[2]>12?G.fist(F,8.6*big):G.hand([F[0],F[1],F[2]+1],[1,-s*.1,-.1],7.6*big,{n:4,w:.95}));put(D+1.2,()=>G.cord([[F[0]-3,F[1]-s*6,F[2]+6],[F[0],F[1]+s*3,F[2]+7],[F[0]-1,F[1]+s*7,F[2]+2]],2,1.4));cast(P,E,13);cast(E,F,12);out[nm]=at(P);if(s>0||!out.tip)out.tip=at([F[0]+5,F[1],F[2]+2])}
@@ -197,7 +204,8 @@ Object.assign(KINDS,{
 // moves: wind = seconds it draws back, hit = the moment it lands, end = when it is itself again. r = how far, a = half the slice of floor in front, o = turned by this much, k = times its damage
 // run = [from, to, speed] it throws itself forward, slam = the floor breaks this far ahead, near and far = when it picks this one
 const FLESH={
- chair:{turn:2.2,moves:[{wind:.78,hit:.94,end:1.55,near:0,far:62,hits:[{r:62,a:.46,k:1.15,by:'R'}],slam:46},{wind:.62,hit:.78,end:1.4,near:0,far:62,hits:[{r:62,a:.46,k:1.05,by:'L'}],slam:46},{wind:1.05,hit:1.22,end:2.3,near:0,far:60,hits:[{r:58,a:.95,k:1.4}],slam:44,wave:[125,120]},{wind:.78,hit:.94,end:1.6,near:0,far:58,hits:[{r:58,a:1.45,k:1,by:'R'}]},{wind:.85,hit:1,end:2.3,near:60,far:400,hits:[{r:30,a:PI,k:1.2,live:.95}],run:[.92,1.95,205],wall:1},{wind:.8,hit:.96,end:1.5,near:40,far:400,hits:[],throws:3},{wind:1.35,hit:1.45,end:3.1,near:0,far:400,hits:[{r:46,a:PI,k:1.5}],bare:1,red:1}]},
+ chair:{turn:2.2,moves:[{wind:.78,hit:.94,end:1.55,near:0,far:62,hits:[{r:62,a:.46,k:1.15,by:'R'}],slam:46},{wind:.62,hit:.78,end:1.4,near:0,far:62,hits:[{r:62,a:.46,k:1.05,by:'L'}],slam:46},{wind:1.05,hit:1.22,end:2.3,near:0,far:60,hits:[{r:58,a:.95,k:1.4}],slam:44,wave:[125,120]},{wind:.78,hit:.94,end:1.6,near:0,far:58,hits:[{r:58,a:1.45,k:1,by:'R'}]},{wind:.85,hit:1,end:2.3,near:60,far:400,hits:[{r:30,a:PI,k:1.2,live:.95}],run:[.92,1.95,205],wall:1},{wind:.8,hit:.96,end:1.5,near:40,far:400,hits:[],throws:3},{wind:1.35,hit:1.45,end:3.1,near:0,far:400,hits:[{r:46,a:PI,k:1.5}],bare:1,red:1},
+  {wind:1.08,hit:1.24,end:2.9,near:0,far:66,hits:[{r:62,a:.8,k:1.5}],slam:46,wave:[125,120]},{wind:.8,hit:.98,end:1.75,near:0,far:70,hits:[{r:70,a:1.5,k:1.05}],stump:'R'},{wind:.8,hit:.98,end:1.75,near:0,far:70,hits:[{r:70,a:1.5,k:1.05}],stump:'L'}]},
  drag:{turn:2.6,moves:[{wind:.78,hit:.94,end:1.85,near:0,far:34,hits:[{r:33,a:.62,k:1.25,by:'R'}],slam:21},{wind:.7,hit:.84,end:1.9,near:40,far:92,hits:[{r:19,a:PI,k:1,live:.34}],run:[.74,1.12,205]}]},
  bloom:{turn:3,moves:[{wind:1.05,hit:1.1,end:1.1,near:0,far:26,hits:[{r:40,a:PI,k:1.7}],burst:1}]},
  twoup:{turn:2,moves:[{wind:.66,hit:.8,end:1.55,near:0,far:31,hits:[{r:33,a:.6,k:1.1,by:'R'},{r:33,a:.6,o:PI,k:1.1,by:'L'}],slam:20},{wind:.8,hit:.92,end:2.1,near:0,far:40,hits:[{r:30,a:PI,k:.8},{t:1.2,r:30,a:PI,k:.8}],spin:[.86,1.44,2]}]},
