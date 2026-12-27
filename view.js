@@ -415,7 +415,9 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
 // something very big is in the room: the camera takes a few steps back
 let farOut=1,bars=0; // bars = how far the black ones above and below are in
 function stepBack(v){const w=VW,h=VH,x=cam.x+w/2,y=cam.y+h/2;farOut=v;size();cam={x:x-VW/2,y:y-VH/2};aim.x*=VW/w;aim.y*=VH/h}
-function size(){const w=innerWidth,h=innerHeight;if(!w||!h)return;const s=max(1,min(w/(w<560?205:340),h/(w<560?300:205))/farOut),d=devicePixelRatio||1;VW=ceil(w/s);VH=ceil(h/s);K=max(1,ceil(d<1.5?s*d:s));{const v=d<1.5?'':'pixelated';if(cv.style.imageRendering!==v)cv.style.imageRendering=v} // a sharp screen blows the last step up by itself, with hard edges: a quarter of the dots and less to push
+// the letters are cut from squares: a size where every square covers whole pixels of the screen looks sharp. If one is near, take it
+function typeSize(d=devicePixelRatio||1){for(const[k,z,q,lo,hi]of[['--t',15,10,14,17],['--T',20,10,18.5,22],['--P',21,21,19,25]]){const v=max(1,round(z/q*d))*q/d;document.documentElement.style.setProperty(k,(v>=lo&&v<=hi?v:z)+'px')}}
+function size(){const w=innerWidth,h=innerHeight;if(!w||!h)return;typeSize();const s=max(1,min(w/(w<560?205:340),h/(w<560?300:205))/farOut),d=devicePixelRatio||1;VW=ceil(w/s);VH=ceil(h/s);K=max(1,ceil(d<1.5?s*d:s));{const v=d<1.5?'':'pixelated';if(cv.style.imageRendering!==v)cv.style.imageRendering=v} // a sharp screen blows the last step up by itself, with hard edges: a quarter of the dots and less to push
  for(const c of[scene,dk,fogc]){c.width=VW;c.height=VH}out.canvas.width=VW*K;out.canvas.height=VH*K;if(S)cam={x:S.p.x-VW/2,y:S.p.y-VH/2}}
 // ---- map ----
 // the page: only the part you know, as large as it fits, with the names of the places you have been in
