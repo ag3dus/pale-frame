@@ -42,16 +42,17 @@ PADS.none=(B,{x,y,w,h,s,C,z})=>{const d=max(3,round(w*.8))+z,X=x+w/2;B.R(s>0?X-d
 MECH.own={...MECH.hero,ch:'crop',wst:'one',hp:'belt',pd:'wedge',fa:'plain',lg:'plain'};
 // how big a picture a body needs, and how big its head is
 const coreOf=(C=>c=>C[c]||(C[c]=shadesOf(c)[0]))({}); // the bright spot in an eye: the eye's own color, a little lighter
-const roomFor=o=>{if(!o.big){const f=faceOf(o.hd,o.gr);o.hw=f.w;o.hh=f.h;o.h=o.ll+o.th+o.hh+8;o.w=2*(o.W+o.sw+7)}else{const f=faceOf(o.hb||o.hd,o.hg);o.hw=f.w;o.hh=f.h}return o};
+const roomFor=o=>{if(!o.big){const f=faceOf(o.hd);o.hw=f.w;o.hh=f.h;o.h=o.ll+o.th+o.hh+8;o.w=2*(o.W+o.sw+7)}else{const f=faceOf(o.hb||o.hd);o.hw=f.w;o.hh=f.h}return o};
 for(const k in MECH)roomFor(MECH[k]);
 // Every kind comes off the line in three builds: ~s is a light one, ~b a heavy one. The parts you take off it are as light or as heavy as it was
+// A head is always drawn at the size it was made in: stretched by a pixel or two it sits crooked
 const BUILD={s:{k:.86,sz:-1,n:'Light',hp:.8,spd:1.12,dmg:.9,str:.93,rt:1.08},b:{k:1.17,sz:1,n:'Heavy',hp:1.3,spd:.9,dmg:1.12,str:1.1,rt:.93},g:{k:1.42,sz:2,n:'Huge',hp:1.3,spd:.86,dmg:1.12,str:1.1,rt:.93}}; // ~g: only the ones with a name are this big
-const threeBuilds=k=>{for(const b in BUILD){const o=MECH[k],B=BUILD[b],q=MECH[k+'~'+b]={...o,sz:(o.sz||0)+B.sz,gr:min(1,B.sz)};for(const n of['tw','th','ll','W','al','sw','sh'])q[n]=max(2,round(o[n]*B.k));if(B.sz>0){q.lw++;q.fw++;q.aw=min(4,o.aw+1)}else q.fw=max(2,o.fw-1);if(o.b)q.b={...o.b,k:B.k};roomFor(q)}};
+const threeBuilds=k=>{for(const b in BUILD){const o=MECH[k],B=BUILD[b],q=MECH[k+'~'+b]={...o,sz:(o.sz||0)+B.sz};for(const n of['tw','th','ll','W','al','sw','sh'])q[n]=max(2,round(o[n]*B.k));if(B.sz>0){q.lw++;q.fw++;q.aw=min(4,o.aw+1)}else q.fw=max(2,o.fw-1);if(o.b)q.b={...o.b,k:B.k};roomFor(q)}};
 for(const k of Object.keys(MECH))if(k!=='hero'&&!MECH[k].big)threeBuilds(k);
 // GUISES = every machine whose shapes you can wear. guise(f, w) = the shapes of w in the size of the part f. A boss's shapes come in everybody's size, and a boss's part takes the heavy build of the others
 const GUISES=['own',...Object.keys(MECH).filter(k=>k!=='hero'&&k!=='own'&&!k.includes('~'))],GUISED={},sizeOf=f=>MECH[f]?.big?'~b':(/~[sb]/.exec(f||'')||[''])[0];
 function guise(f,w){if(!GUISES.includes(w))return MECH[f];const z=sizeOf(f),q=MECH[w];if(!q.big)return MECH[w+z];if(MECH[f]?.big)return q;
- return GUISED[w+z]||(GUISED[w+z]={...MECH['own'+z],...Object.fromEntries(['hd','ch','wst','hp','pd','fa','lg','pack','main','eye','bl'].map(n=>[n,q[n]]))})}
+ return GUISED[w+z]||(GUISED[w+z]={...MECH['own'+z],...Object.fromEntries(['hd','ch','wst','hp','pd','fa','lg','pack','main','eye','bl'].map(n=>[n,q[n]])),...q.hs?{hd:q.hs}:{}})}
 // marked machines wear their own colours, so you can pick them out of a crowd
 const markedOnes=k=>{MECH[k+'+fast']={...MECH[k],main:'orange',jt:'joint',eye:'#4fbf6a',bl:'bGreen'};MECH[k+'+volatile']={...MECH[k],main:'plum',jt:'joint',eye:'#3fb5b5',bl:'bTeal'};MECH[k+'+plated']={...MECH[k],main:'pearl',jt:'joint',eye:'#4a78e0',bl:'bBlue'}};
 for(const k of Object.keys(MECH))if(k!=='hero'&&!MECH[k].big)markedOnes(k);
@@ -171,7 +172,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   R(x+w/2-z,y+h-1,2*z,2*z+1,M,{clean:1});dot(x+w/2-z,y+h,J[0]);
   if(lost.includes('H')){dot(x+w/2-z,y+h-2,RAMP.bone[0]);dot(x+w/2,y+h-2,BLOOD[2]);dot(x+w/2-1,y+h-1,BLOOD[0]);return}
   const view=look?look==='b'?1:look==='f'?0:2:dir;
-  const a=faceOf(big&&o.hb||o.hd,big?o.hg:o.gr),C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':e,E:off?'#2c2620':hot?'#fff':coreOf(e),k:K0[3],t:(TR||A)[0],j:J[1],o:LINE,b:RAMP.bone[0],m:M[1]};const V=a.v[view],dn=round(h*long[0]),end=view===1?h*(1-long[1]):h;if(long[1]&&view!==1)V.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')for(const[p,q]of[[1,0],[-1,0],[0,1]])if((V[j+q]?.[i+p]||'.')==='.')dot(x+i+p,y+j+q+dn,LINE)}); // what hangs over the chest keeps its own dark edge
+  const a=faceOf(big&&o.hb||o.hd),C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':e,E:off?'#2c2620':hot?'#fff':coreOf(e),k:K0[3],t:(TR||A)[0],j:J[1],o:LINE,b:RAMP.bone[0],m:M[1]};const V=a.v[view],dn=round(h*long[0]),end=view===1?h*(1-long[1]):h;if(long[1]&&view!==1)V.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')for(const[p,q]of[[1,0],[-1,0],[0,1]])if((V[j+q]?.[i+p]||'.')==='.')dot(x+i+p,y+j+q+dn,LINE)}); // what hangs over the chest keeps its own dark edge
   V.forEach((r,j)=>{if(j>=end)return;for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(x+i,y+j+dn,C[r[i]])});
   if(o.cords&&view!==1)for(const s of[-1,1])for(let j=-1;j<3*z;j++)dot(x+w/2-.5+s*(z+j*.5),y+h+j,M[j&1?0:1]);if(o.jaw&&view!==1)jawArt(dot,x,y,V,h,z)};
  const skirt=()=>{if(o.lw)return;for(let i=-3;i<=3;i++){const L=6+round(rnd(i+9,1,5)*11);for(let j=0;j<L;j++)for(let u=0;u<(i&1?2:1);u++)dot(cx+u+i*2.6+sin(j*.5+i+P.ph*12+cr)*1.3,hip+1+j,j%5===4?RAMP.bone[1]:M[(i&1?1:2)-(u?0:1)+(j>L*.7?1:0)])}R(cx-6,hip-1,12,3,M)};

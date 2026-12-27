@@ -11,7 +11,20 @@ Object.assign(FACES,{dome:`
 14kkkkk43 112222233 1114kkkk4
 .14444423 .12222233 .11144444
 .22222233 .22222233 .12222223
-..433334. ..433334. ..433334.`,harbor:`
+..433334. ..433334. ..433334.`,harbors:`
+...11tt22.. ...11122... ....11tt22.
+.1111t2222. .111112222. ..1111tt222
+11111111222 11111112222 .1111111122
+ttttttttttt ttttttttttt .tttttttttt
+.4kk414kk4. .o11112223. .o1124kkkk4
+.1kEk1kEk3. .o14444433. .o112kkkEk2
+.114k1k423. .o11112223. .o11224kk4.
+.o11k4k23o. .o14444433. .o1o1222k2.
+.ooooooooo. .o11112223. .o1ooooooo.
+.ob3b3b3bo. .m11122233m .mob3b3b3bo
+.ob4b4b4bo. .m1o4o4o3m. .mob4b4b4bo
+..b4b4b4b.. ..112222... ...b4b4b4b.
+...b4b4b... ...12223... ....b4b4b..`,harbor:`
 ......1ttt2...... ......1112....... .......1ttt......
 .....11ttt22..... .....111222...... .....1111ttt22...
 ..1111111112222.. ..1111112222222.. ...1111111112222.
@@ -35,7 +48,7 @@ ttttttttttttttttt ttttttttttttttttt .tttttttttttttttt
 ..o.b4b4b4b4b.o.. ....oo11233oo.... .....b4b4b4b4b...`});
 const DK_LOOK_DIVER={sz:.6,tw:12,th:9,ll:15,lw:4,W:7,sw:5,sh:3,al:14,aw:3,fw:4,main:'sea',jt:'joint',eye:'#e8b45a',wp:'spear',hd:'dome',ch:'cask',wst:'full',hp:'skirt',pd:'ball',fa:'cuffs',lg:'pillar',pack:'box'};
 const DK_LOOK_SCALER={sz:-.5,tw:7,th:8,ll:24,lw:2,W:5,sw:4,sh:2,al:18,aw:2,fw:3,main:'rust',jt:'pale',eye:'#4fbf6a',arm:'claw',hd:'hood',ch:'hollow',wst:'cord',hp:'pouch',pd:'rag',fa:'hook',lg:'stilt',pack:'reel'};
-const DK_LOOK_MASTER={sz:4.4,w:112,h:114,tw:22,th:19,ll:32,lw:7,W:16,sw:12,sh:8,al:34,aw:6,fw:9,hw:17,hh:21,main:'slate',jt:'joint',tr:'red',eye:'#e8b45a',pack:'none',arm:'fist',slit:2,big:1,hd:'harbor',ch:'stole',wst:'full',hp:'coat',pd:'flare',fa:'bell',lg:'ram',hr:'bone',cr:'dark'};
+const DK_LOOK_MASTER={sz:4.4,w:112,h:114,tw:22,th:19,ll:32,lw:7,W:16,sw:12,sh:8,al:34,aw:6,fw:9,hw:17,hh:21,main:'slate',jt:'joint',tr:'red',eye:'#e8b45a',pack:'none',arm:'fist',slit:2,big:1,hd:'harbor',hs:'harbors',ch:'stole',wst:'full',hp:'coat',pd:'flare',fa:'bell',lg:'ram',hr:'bone',cr:'dark'};
 
 // ---- what the stage keeps between ticks. Saved with the game, so numbers and ids only ----
 const dkS=()=>S.dk||(S.dk={sp:[],hk:[],hold:null,lurk:DK_LURK.map(q=>[...q]),tip:0,t:0,d:0});

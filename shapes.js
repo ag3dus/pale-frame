@@ -392,14 +392,9 @@ ee14k43ee 122222233 12222ee4k
 .1kkkk3. .122223. .122kkkk
 ..1233.. ..1233.. ..12333.`};
 
-// A head in another size: the row or column that looks most like its neighbour goes, or comes twice, so the eye stays the eye. gr = -1 light, 1 heavy, 2 on a frame that carries boss parts
 // heads with something long in front: how much of them hangs down over the chest, and how much the body hides from behind
 const LONGNOSE={deepwell:[.55,.6],deepbit:[0,.6]};
-const HEADSIZE=[.86,1,1.16,1.32];
-function resize(rows,w,h){let P=rows.map(r=>[...r]);const flip=Q=>Q[0].map((_,i)=>Q.map(r=>r[i])),v=c=>c==='.'?3:/[eEk]/.test(c)?4:1,
-  one=(Q,n)=>{let b=0,m=1e9;const W_=Q[0].length;for(let i=0;i<W_-1;i++){let t=abs(i-(W_-2)/2)*.12;for(const r of Q)if(r[i]!==r[i+1])t+=max(v(r[i]),v(r[i+1]));else if(/[eEk]/.test(r[i]))t+=1.2;if(t<m){m=t;b=i}}return Q.map(r=>n<0?[...r.slice(0,b),...r.slice(b+1)]:[...r.slice(0,b+1),...r.slice(b)])};
- while(P[0].length!==w)P=one(P,w-P[0].length);P=flip(P);while(P[0].length!==h)P=one(P,h-P[0].length);return flip(P).map(r=>r.join(''))}
-const faceOf=(()=>{const C={};return(n,gr=0)=>C[n+gr]||(C[n+gr]=(()=>{const r=FACES[n].trim().split('\n').map(l=>l.split(' ')),w=max(...r.map(q=>max(...q.map(s=>s.length)))),h=r.length,v=[0,1,2].map(i=>r.map(q=>q[i].padEnd(w,'.')));if(!gr)return{w,h,v};const k=HEADSIZE[gr+1],W_=round(w*k),H_=round(h*k);return{w:W_,h:H_,v:v.map(q=>resize(q,W_,H_))}})())})();
+const faceOf=(()=>{const C={};return n=>C[n]||(C[n]=(()=>{const r=FACES[n].trim().split('\n').map(l=>l.split(' ')),w=max(...r.map(q=>max(...q.map(s=>s.length))));return{w,h:r.length,v:[0,1,2].map(i=>r.map(q=>q[i].padEnd(w,'.')))}})())})();
 // ---- the tools a body is drawn with: painter() in mechs.js, plus these three ----
 // spine of numbers read at any point between 0 and 1
 const along=(L,v)=>{v=clamp(v,0,1)*(L.length-1);const i=min(L.length-2,floor(v));return L[i]+(L[i+1]-L[i])*(v-i)};
