@@ -3,11 +3,11 @@
 // 1-4 = armour, light to deep. e = the eye, E = its bright core, k = the socket round it, t = trim, j = joint, o = a hole, b = bone, m = muscle
 const FACES={
  mask:`
-111111222 ..11122.. ..1112.11
-122222223 .1122223. .112231kk
-1kkkkkkk3 .1222223. .122231kk
-1keEeeek3 .1444443. .144431eE
-1kkkkkkk3 .1222223. .122231kk
+111111222 111111222 ..1112.11
+122222223 122222223 .112231kk
+1kkkkkkk3 122222223 .122231kk
+1keEeeek3 144444443 .144431eE
+1kkkkkkk3 122222223 .122231kk
 .1222223. .1222223. .122231.2
 .1222233. .1222233. ..12233.2
 ..12233.. ..12233.. ...1233.3
@@ -117,9 +117,9 @@ const FACES={
 .112222233. .112222233. ..112222233
 11eE222Ee33 11222222233 .1122222eE3
 12222222233 12222222233 .1222222233
-mb.b.b.b.bm .122222223. .mm.b.b.b.b
-mmb.b.b.bmm .mm22222mm. .mmmb.b.b.b
-.mmmmmmmmm. ..mmmmmmm.. ..mmmmmmmm.`,
+mb.b.b.b.bm m122222223m .mm.b.b.b.b
+mmb.b.b.bmm mmm22222mmm .mmmb.b.b.b
+.mmmmmmmmm. .mmmmmmmmm. ..mmmmmmmm.`,
  // a face set into the back of a chair
  seat:`
 1.......3 1.......3 1........
@@ -494,7 +494,7 @@ const PACKS={
  // two sheaths, crossed
  sheaths(B,{x,y,w,h,z},v){const r=RAMP.dark;if(v===2){B.S(x-w/2,y+h,x-w/2-4*z,y-6*z,1.6*z,1.6*z,r,{clean:1});B.S(x-w/2-2.8*z,y-3.4*z,x-w/2-4*z,y-6*z,1.6*z,1.6*z,RAMP.red,{clean:1})}else for(const s of[-1,1]){B.S(x-s*w*.4,y+h,x+s*(w*.5+1.6*z),y-6.4*z,1.7*z,1.7*z,r,{clean:1});B.S(x+s*(w*.5+.2*z),y-4*z,x+s*(w*.5+1.6*z),y-6.4*z,1.7*z,1.7*z,RAMP.red,{clean:1})}},
  // one long sheath
- sheath(B,{x,y,w,h,z},v){const r=RAMP.dark;if(v===2)B.S(x-w/2-1.6*z,y-5*z,x-w/2-4.4*z,y+h+5*z,2*z,1.4*z,r,{clean:1});else B.S(x+w*.5+2*z,y-5.4*z,x-w*.45,y+h+(v?3:0)*z,2*z,1.5*z,r,{clean:1})},
+ sheath(B,{x,y,w,h,z},v){const r=RAMP.dark;if(v===2)B.S(x-w/2-1.6*z,y-5*z,x-w/2-4.4*z,y+h+5*z,2*z,1.4*z,r,{clean:1});else{const s=v?-1:1;B.S(x+s*(w*.5+2*z),y-5.4*z,x-s*w*.45,y+h+(v?3:0)*z,2*z,1.5*z,r,{clean:1})}},
  // a transformer: a box with three cooling discs round it
  rod(B,{x,y,w,h,z,A,D,eye},v){if(v===0)return;const W=v===2?4*z:round(w*.6),X=v===2?x-w/2-2*z:x;B.R(X-W/2,y-z,W,h+z,D);for(const q of[.2,.5,.8])B.R(X-W/2-(v===2?0:z*.5),y-z+(h+z)*q-z*.5,W+(v===2?0:z),z,RAMP.pale,{clean:1});B.R(X-z*.5,y-2*z,z,z,[eye,eye,eye,eye],{clean:1})},
  // a cable reel
@@ -507,8 +507,8 @@ const PACKS={
  load(B,{x,y,w,h,z},v){const T=RAMP.tan,O=RAMP.olive;if(v===2){B.R(x-w/2-4.4*z,y+z,5*z,h,T);B.R(x-w/2-4*z,y-z,4.4*z,2.4*z,O,{clean:1});B.R(x-w/2-2.4*z,y-z,1,h+2*z,INKY,{clean:1})}else if(v===1){const W=round(w*.62),X=x-W/2,Y=y+1.6*z,H=round(h*.8);B.R(X-1,Y-1,W+2,H+2,INKY,{clean:1});B.R(X,Y,W,H,T);B.R(X,Y,W,2*z,O,{clean:1});B.R(X,Y+2*z,W,1,INKY,{clean:1});B.R(x-.5,Y,1,H,INKY,{clean:1})}}, // it stays between the shoulders and under the head
  // two exhaust pipes
  stacks(B,{x,y,w,h,z},v){const r=RAMP.dark,one=(X,Y,l)=>{B.R(X-1.4*z,Y,2.8*z,l,r,{clean:1});B.R(X-1.4*z,Y,2.8*z,z,INKY,{clean:1});B.R(X-1.4*z,Y+2.4*z,2.8*z,z,RAMP.haz,{clean:1})};if(v===2){one(x-w/2-3.4*z,y-5*z,h+4*z);one(x-w/2-.8*z,y-7*z,h+6*z)}else for(const s of[-1,1])one(x+s*w*.42,y-6.6*z,h+(v?5:2)*z)},
- // a plate that stands behind the head like a saint's
- nimbus(B,{x,y,w,h,z,A,D},v){if(v===2){B.R(x-w/2-1.4*z,y-9*z,1.8*z,12*z,A,{clean:1});return}if(v===1){const W=max(8*z,w*.8);B.F(x,y+z,W,h-z,[.7,1,1,.9,.6],D,{clean:1});for(const s of[-1,0,1])B.R(x+s*W*.26-z*.5,y+2.4*z,z,h-4.4*z,INKY,{clean:1});return}const W=max(13*z,w*1.1);B.F(x,y-10*z,W,12*z,[.42,.76,.94,1,1,.94,.8],D);for(const s of[-1,1])for(const q of[.24,.42])B.S(x+s*W*q*.5,y-2*z,x+s*W*q,y-8*z,1,1,INKY,{clean:1})},
+ // a flat box with three slots, below the collar. From the front there is nothing of it to see
+ nimbus(B,{x,y,w,h,z,A,D},v){if(v===0)return;if(v===2){B.R(x-w/2-2*z,y+z,3*z,h-z,A);for(const q of[.4,.65])B.R(x-w/2-2*z,y+z+(h-z)*q,1.6*z,1,INKY,{clean:1});return}const W=max(8*z,w*.8);B.F(x,y+z,W,h-z,[.7,1,1,.9,.6],D,{clean:1});for(const s of[-1,0,1])B.R(x+s*W*.26-z*.5,y+2.4*z,z,h-4.4*z,INKY,{clean:1})},
  // a drilling frame
  derrick(B,{x,y,w,h,z},v){const r=RAMP.steel,X=v===2?x-w/2-2.6*z:x,q=v===2?2.4*z:w*.5;for(const s of[-1,1])B.S(X+s*q,y+(v===1?h:2*z),X+s*z*.8,y-10*z,1.4*z,1.2*z,r,{clean:1});for(const u of[.3,.62])B.R(X-q*(1-u),y+2*z-12*z*u,2*q*(1-u),z*.8,r,{clean:1})},
  // a beam across the shoulders, as if it had been nailed up
