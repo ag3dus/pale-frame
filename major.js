@@ -54,8 +54,8 @@ function majFist(c,a,q,on){const L=[[0,0,0,23],[-13,5,4,13],[12,6,4,14],[0,12,6,
  for(let j=0;j<7;j++)L.push([rr_(j,81,-17,17),rr_(j,82,-13,6),17,rr_(j,83,3,5.4),j%3?PULP:CORD]);heap(L,{s:11});for(const[x,y,b]of tips)slabOf([[x-3.4,y-2],[x+3.4,y-2],[x+2.4+sin(b)*6,y+5],[x+sin(b)*10,y+11],[x-2.4+sin(b)*6,y+5]],BONY,{cut:.6});
  cord(-18,-6,16,-2,9,CORD,3);cord(-10,-14,12,8,5,CORD,2);if(q>.34)chip_(15,-10,7,7,.7,76);if(q>.6)chip_(-17,-9,8,6,-.6,77);lostHead(1,-3,...MAJH[3],on>4)}
 
-// ---- the trunk. op = how far the ribs stand open, got = has it taken the other one in, d = how much of the machine half is shot away, on = how many are awake, sw = how hard it breathes ----
-function majTrunk(op,got,d,on,sw){const r=BONY,dk=RAMP.soot,gr=got?1:0;
+// ---- the trunk, without the chest. got = has it taken the other one in, d = how much of the machine half is shot away, on = how many are awake, sw = how hard it breathes ----
+function majTrunk(got,d,on,sw){const r=BONY,dk=RAMP.soot,gr=got?1:0;
  // hips, and what hangs between them
  slabOf([[-24,-10],[24,-10],[27,2],[14,11],[-14,11],[-27,2]],dk);slabOf([[-10,-6],[10,-6],[12,4],[5,18],[-5,18],[-12,4]],r,{s:41,cut:.66,run:.2});slabOf([[12,-8],[27,-9],[29,3],[17,8]],r,{s:42});cube(0,2,3);
  // the waist: cords down to the hips
@@ -67,14 +67,59 @@ function majTrunk(op,got,d,on,sw){const r=BONY,dk=RAMP.soot,gr=got?1:0;
  if(d>0){heap([[33,-74,2,9],[40,-66,1,7],[28,-64,3,6,CORD],[36,-58,2,6]],{s:33});cord(20,-86,44,-60,4,CORD,2)}if(d>1)heap([[16,-84,2,9],[24,-90,3,7],[12,-74,2,7,CORD],[20,-54,3,8],[27,-46,2,6]],{s:34});
  coil([30,-96],[46,-66],[18,-20],9,7,{t:9,f:1,w:2,n:26});duct([-30,-104],[-4,-114],[24,-98],4);duct([-46,-70],[-62,-46],[-28,-26],4);duct([-22,-30],[-34,-12],[-20,2],4);
  chip_(-36,-98,9,7,-.4,45);chip_(-50,-74,7,9,-.2,46);chip_(-26,-50,7,6,.3,47);if(got){chip_(-14,-96,8,6,.2,48);chip_(-44,-44,7,7,.5,49)}
- lostHead(-31,-78,...MAJH[4],on>5);lostHead(-40,-60,...MAJH[5],on>1,1);if(got)lostHead(-20,-34,...MAJH[0],on>3,1);
- majRibs(op,got,on,sw)}
-// the ribs. Shut, they lock like fingers. Open, there is room for somebody in there, and once it has eaten there is somebody
-function majRibs(op,got,on,sw){const x=-3,y=-60,w=4+17*op,h=24+5*op;if(op>.04){const n=round(h);g.fillStyle=LINE;for(let j=-n-1;j<=n+1;j++){const q=(w+2)*sqrt(max(0,1-(j/(n+2))**2));g.fillRect(round(x-q),round(y+j),round(q*2),1)}for(let j=-n;j<=n;j++){const q=w*sqrt(max(0,1-(j/(n+1))**2));g.fillStyle=j&3?'#2a0d0e':'#3b1314';g.fillRect(round(x-q),round(y+j),round(q*2),1)}
-  if(op>.3){heap([[x-w*.55,y-h*.5,0,6*op,RAWR],[x+w*.5,y-h*.42,0,6*op,RAWR],[x-w*.5,y+h*.5,0,7*op,RAWR],[x+w*.45,y+h*.55,0,6*op,RAWR]],{s:2});if(got)majSecond(x,y-1-sw,op,on)}}
- for(let i=0;i<5;i++)for(const m of[-1,1]){const Y=y-20+i*10+(m>0?0:4),a=[x+m*(13+12*op),Y-3],b=[x+m*mix(-3,24+(i&1)*4,op),Y+mix(5,-9+i*3,op)],F=alongOf(a,b);plateOn(F,m,[[-.25,-4],[.2,-4.6],[.8,-2.6],[1.12,0],[.8,2.4],[.1,4]],BONY,{cut:.6});cord(a[0]+m*5,a[1]-1,a[0]-m*2,a[1],0,CORD,3)}}
-// the one it took in, from the front, as far out as the ribs let it: an egg of a head on a red neck
-function majSecond(x,y,op,on){const k=clamp(op,0,1),r=round(6+5*k);cord(x-7,y+17,x-1,y+5,-2,CORD,4);cord(x+8,y+18,x+2,y+5,2,CORD,4);slabOf([[x-r*.6,y-r*1.2],[x+r*.5,y-r*1.25],[x+r,y-r*.3],[x+r*.8,y+r*.7],[x,y+r*1.3],[x-r*.85,y+r*.7],[x-r,y-r*.3]],BONY,{s:3,cut:.68,run:.2});box(LINE,x-4,y-5,7,8);box(on?'#ff4d3a':'#3a1a14',x-3,y-4,5,6);if(on)box('#ffb9a8',x-2,y-3,2,2)}
+ lostHead(-31,-78,...MAJH[4],on>5);lostHead(-40,-60,...MAJH[5],on>1,1);if(got)lostHead(-20,-34,...MAJH[0],on>3,1);}
+// ---- the chest. Shut, the ribs lock like fingers over a seam that will not heal. Then it tears: the skin peels back in flaps, the ribs fold out like legs, threads of it stretch and snap,
+// and behind them is a throat with teeth, sacs that fill and empty, and guts that will not stay in. op = how far open, got = has it eaten, on = is anyone awake in there, w8 = 0 to 7, where it is in its squirming ----
+const FLAPS=['#d08a7c','#a34a45','#6c2529','#3c1217'],GUTS=['#d9a08f','#a9665c','#733639','#43191f'],PUS=['#e0c592','#b07f55','#744533','#3f211c'],GUM=['#c65f58','#8c2f31','#571b20','#2e0d12'],SPIT=['#ecd3c4','#b98377'],GULLET=['#b34a45','#8f3032','#6b1e23','#4a1418','#300c10','#1c070a','#0c0304'].map(c=>c);
+// where the tear runs: an oval that nobody measured. a = the way out from the middle, k = 1 on the edge
+const tornAt=(a,k,w,h)=>{const q=1+.09*sin(a*3+.7)+.06*sin(a*7+2)+.045*sin(a*12+4.4);return[cos(a)*w*q*k,sin(a)*h*q*k]};
+// a rib: bent, thick where it comes out, worn to a point, with a light edge along the top
+function ribOf(P,C,Q,w0,w1){const N=max(6,ceil((hypot(P[0]-C[0],P[1]-C[1])+hypot(Q[0]-C[0],Q[1]-C[1]))/1.4)),L=[];for(let i=0;i<=N;i++){const u=i/N;L.push([(1-u)**2*P[0]+2*u*(1-u)*C[0]+u*u*Q[0],(1-u)**2*P[1]+2*u*(1-u)*C[1]+u*u*Q[1],mix(w0,w1,u**.8)])}
+ for(const[e,c]of[[2,LINE],[0,BONY[2]]]){g.fillStyle=c;for(const[x,y,w]of L){const W_=max(1,round(w+e));g.fillRect(round(x-W_/2),round(y-W_/2),W_,W_)}}
+ L.forEach(([x,y,w],i)=>{const W_=max(1,round(w)),X=round(x-W_/2),Y=round(y-W_/2);g.fillStyle=BONY[i%7===5&&W_>2?2:1];g.fillRect(X,Y,W_,max(1,W_-2));g.fillStyle=BONY[0];g.fillRect(X,Y,max(1,W_-1),1)})}
+// a string of something, one pixel thick, that hangs
+function thread(x0,y0,x1,y1,sag,c=SPIT){const n=max(2,ceil(hypot(x1-x0,y1-y0)));for(let k=0;k<=n;k++){const u=k/n;g.fillStyle=c[k%5===2?0:1];g.fillRect(round(x0+(x1-x0)*u),round(y0+(y1-y0)*u+sin(u*PI)*sag),1,1)}}
+// a tube with rings in it, along points. r = how thick
+const tubeOf=(L,r,R=GUTS,z=0)=>{const o=[];for(let i=0;i<L.length-1;i++){const[a,b]=[L[i],L[i+1]],n=max(1,round(hypot(b[0]-a[0],b[1]-a[1])/(r*.62)));for(let k=0;k<n;k++)o.push([mix(a[0],b[0],k/n),mix(a[1],b[1],k/n),z+o.length*.02,r*(1+.1*sin(o.length*1.9)),R])}return o};
+const bendOf=(P,C,D_,Q,n=9)=>Array.from({length:n+1},(_,i)=>{const u=i/n,v=1-u;return[0,1].map(j=>v**3*P[j]+3*v*v*u*C[j]+3*v*u*u*D_[j]+u**3*Q[j])});
+// the inside: folds that crawl down into the dark, lit at the rim
+function gulletOf(w,h,cy,w8){const X=ceil(w*1.25)+2,Y=ceil(h*1.25)+2,m=mk(X*2,Y*2),px=m.px,C=GULLET.map(inkNo),wet=inkNo('#e08d7f'),line_=inkNo(LINE);for(let j=0;j<Y*2;j++)for(let i=0;i<X*2;i++){const x=i+.5-X,y=j+.5-Y,a=atan2(y/h,x/w),e=1+.09*sin(a*3+.7)+.06*sin(a*7+2)+.045*sin(a*12+4.4),t=hypot(x/w,y/h)/e;if(t>1.07)continue;if(t>1){px[j*X*2+i]=line_;continue}
+  const y2=y-cy*(1-t),b=atan2(y2/h,x/w),s=hypot(x/w,y2/h),f=(s*5.4+w8/8+.32*sin(b*4+s*6)+.16*sin(b*9-s*4))%1,d=clamp((1-s)*9.5+(y<0?1.2:0)*(1-t*.6)-.6,0,6);let k=floor(d+(rnd(i>>1,j>>1,77)-.5)*.7);if(f<.2)k=min(6,k+2);else if(f>.8&&k<6)k=max(0,k-(k>3?2:1));px[j*X*2+i]=f>.86&&s>.42&&rnd(i,j>>1,78)<.2?wet:C[clamp(k,0,6)]}
+ g.drawImage(m,-X,-Y)}
+function majMaw(op,got,on,w8){const a_=w8/8*PI*2,o=min(1,op),w=3+20*o+(op>1?2:0),h=22+9*o,S=(k,p=0)=>sin(a_*k+p);
+ if(op>.04){
+  // skin, peeled back: raw side up, veins in it
+  for(const[a,l,b]of[[-2.62,25,.36],[-1.98,15,.3],[-1.05,17,.34],[-.42,24,.36],[.3,22,.34],[2.72,24,.36],[3.35,17,.28]]){const n=5,L=l*o*(1+.05*S(1,a)),V=[tornAt(a-b,.94,w,h)];for(let i=0;i<=n;i++){const u=i/n,c=a-b+2*b*u,[x,y]=tornAt(c,1,w,h),q=L*(.62+.38*sin(u*PI))*(i&1?1:.72+.2*rnd(i,round(a*9),58));V.push([x+cos(a)*q,y+sin(a)*q*.75+4*o])}V.push(tornAt(a+b,.94,w,h));slabOf(V,FLAPS,{cut:.6,run:.1,s:round(a*9)});
+   if(o>.4){const[x,y]=tornAt(a,1,w,h),v=(u,k)=>[x+cos(a)*L*u-sin(a)*k,y+sin(a)*L*.75*u+cos(a)*k+4*o*u];for(const[u0,k0,u1,k1]of[[0,0,.8,1],[.3,.4,.7,-4],[.42,.6,.85,5]]){const[p0,p1]=[v(u0,k0),v(u1,k1)];strokeOf(...p0,...p1,FLAPS[2])}const[p0,p1]=[v(.1,-5),v(.6,-6)];strokeOf(...p0,...p1,FLAPS[0]);const e=v(.95,0);if(sin(a)>-.5)thread(...e,e[0],e[1]+5+3*S(1,a),0,[GUM[0],GUM[1]])}}
+  gulletOf(w,h,7,w8);
+  // what lives on the walls: sacs that breathe on the left, blisters on the right
+  if(o>.3){const q=clamp((o-.25)/.6,0,1),i1=1+.16*S(1),i2=1+.16*S(1,2.4),L=[[-w*.62,-h*.34,2,6.4*q*i1,GUM],[-w*.44,-h*.6,1,4.6*q*i2,GUM],[-w*.7,-h*.02,1,5*q*i2,FLAPS],[w*.6,-h*.5,1,4.4*q*i1,GUM],[-w*.6,h*.36,2,5.6*q*i1,GUM],[w*.62,h*.44,1,5*q*i2,FLAPS]];for(let i=0;i<9;i++)L.push([w*(.5+.3*rnd(i,3,61))*(i<6?1:-1),h*(i<6?-.28+.09*i:.1+.12*(i-6))+rr_(i,62,-2,2),3+i*.1,(1.7+2*rnd(i,5,63))*q*(1+.14*S(1,i)),PUS]);heap(L,{s:3});
+   for(const[x0,y0,x1,y1,c]of[[-w*.8,-h*.2,-3,3,4],[w*.8,-h*.12,4,2,5],[-w*.66,h*.5,-4,8,-4],[w*.6,h*.56,5,9,-3]])cord(x0,y0,x1,y1,c+S(1,x0)*1.5,CORD,2)}
+  // teeth, in two rows. No two the same, and some are gone
+  for(const[n,k0,l,z]of[[19,.74,5.4,1],[24,.99,8.6,0]])for(let i=0;i<n;i++){if(rnd(i,n,64)<.12)continue;const a=(i+.5*z)/n*PI*2+rr_(i,n,-.05,.05),b=tornAt(a,k0,w,h),q=l*(.6+.6*rnd(i,n,65))*min(1,o*1.5),c=[b[0]-cos(a)*q+S(1,i)*.5,b[1]-sin(a)*q*1.05],t=1.7-z*.5,dx=-sin(a)*t,dy=cos(a)*t,R=z?[BONY[1],BONY[2],BONY[3],BONY[3]]:BONY;if(q>1.6)slabOf([[b[0]-dx,b[1]-dy],[b[0]+dx,b[1]+dy],[c[0]+dx*.25,c[1]+dy*.25],[c[0]-dx*.25,c[1]-dy*.25]],R,{cut:.7})}
+  if(got&&o>.3)majSecond(S(1)*1.6,-1+S(2)*.8,op,on);
+  else if(o>.4){const q=1+.12*max(0,S(1)),r=5.6*min(1,o)*q;cord(-w*.7,-1,-3,7,3,CORD,2);cord(w*.7,2,3,8,3,CORD,2);cord(-2,-h*.5,0,5,2,CORD,2);heap([[-1,9,3,r,GUM],[r*.55,6.5,3,r*.62,GUM],[-r*.6,11,3,r*.55,CORD]],{s:6})}
+  // the lip of it
+  {const L=[],n=30;for(let i=0;i<n;i++){const a=i/n*PI*2,[x,y]=tornAt(a,1.03,w,h);if(rnd(i,7,66)<.1)continue;L.push([x,y,i&1?1:0,(1.6+1.7*rnd(i,8,67))*(.5+.5*o)*(1+.08*S(1,i)),i%3?GUM:FLAPS])}heap(L,{s:12})}
+  // guts, over the edge and hanging
+  if(o>.35){const q=clamp((o-.35)/.55,0,1),d=S(1)*2*q,e=S(1,1.7)*1.7*q,Y=h*.66;heap([...tubeOf(bendOf([-15,Y-9],[-31,Y+6*q],[-28+d,Y+31*q],[-13+d,Y+25*q]),3.3,GUTS,0),...tubeOf(bendOf([-13+d,Y+25*q],[-3+d,Y+21*q],[-13,Y+7*q],[-5,Y-3]),3.1,GUTS,.7),...tubeOf(bendOf([-7,Y+1],[-14+e,Y+20*q],[6+e,Y+25*q],[8+e,Y+13*q]),2.7,FLAPS,1.6),...tubeOf(bendOf([8+e,Y+13*q],[10+e,Y+5*q],[3,Y+4*q],[3,Y-4]),2.6,FLAPS,1.9),...tubeOf(bendOf([15,Y-9],[29,Y+2*q],[25+e,Y+20*q],[16+e,Y+15*q]),2.8,GUTS,1),...tubeOf(bendOf([16+e,Y+15*q],[9+e,Y+11*q],[12,Y+1*q],[9,Y-4]),2.6,GUTS,1.5)],{s:15});
+   heap([[-24+d,Y+13*q,6,2.4*q+.5,PUS],[-9+d,Y+23*q,6,1.9*q+.4,PUS],[23+e,Y+9*q,6,2*q+.5,GUM]],{s:16});for(const[x,y,l]of[[-20+d,Y+27*q,9],[-1+e,Y+21*q,6],[18+e,Y+17*q,8]])thread(x,y,x,y+l*q,0,[GUM[0],GUM[1]])}}
+ else{for(let i=0;i<11;i++){const y=-21+i*4.2;box(LINE,-5+(i&1),y-1,9,6);box(GUM[1+(i&1)],-4+(i&1),y,7,4);box(GUM[0],-3+(i%3),y,2,1)}}
+ // ribs: six a side. Each comes out of its own hole
+ for(let i=0;i<6;i++)for(const m of[-1,1]){const y=-h*.8+i*h*.3+(m>0?0:2.5),u=o*(1+.03*S(1,i+m)),b=tornAt(m>0?asin_(y/h):PI-asin_(y/h),1.06,w,h),P=[m*max(abs(b[0]),4+7*o)+m*1.5,y],Q=[mix(-m*(3.4-(i&1)),P[0]+m*(20+(i&1)*6-abs(i-2.4)*1.6),u),mix(y+4.6,y-13+i*4.6,u)],C=[mix(m*11,P[0]+m*(13+(i&1)*3),u),mix(y-3,y+(i<3?5:8)-2,u)];
+  heap([[P[0],P[1],0,3.4,CORD],[P[0]+m*2.6,P[1]-1.6,.6,2.4,GUM],[P[0]+m*1.4,P[1]+2.2,.8,2.2,FLAPS]],{s:i});ribOf(P,C,Q,5,1.5);
+  if(o>.5&&(i+(m>0?1:0))%3===0){const v=[mix(C[0],Q[0],.45),mix(C[1],Q[1],.45)];thread(...v,v[0]+S(1,i)*1.4,v[1]+6+3*rnd(i,m+2,68),0);box(GUM[1],v[0]-1,v[1]+1,2,3)}}
+ // threads from one side to the other: they stretch, sag, and go one after another. What is left hangs from the top and drips
+ if(op>.04)for(let i=0;i<9;i++){const at_=.34+.1*(i*4%9),yy=-.78+i*.19,L=tornAt(PI-asin_(yy),1,w,h),R=tornAt(asin_(yy+.08*S(0,i*2)),1,w,h);if(o<at_)thread(L[0],L[1],R[0],R[1],2+o*9+(i%3)*2,i%2?SPIT:[GUM[0],GUM[1]]);else if(i<6){const x=mix(L[0],R[0],.12+.15*i),t=tornAt(-PI/2+(i-2.5)*.33,.97,w,h),l=(5+9*rnd(i,4,69))*(.75+.25*((w8/8+i*.37)%1));thread(t[0],t[1],t[0]+S(1,i)*.9,t[1]+l,0);box(SPIT[0],t[0]+S(1,i)*.9,t[1]+l,1,2)}}}
+// what holds that head when it comes out: three wet ropes twisted round a backbone that is far too long
+function spineOf(P,C,Q){const l=hypot(P[0]-C[0],P[1]-C[1])+hypot(Q[0]-C[0],Q[1]-C[1]),N=max(8,round(l/2.6)),L=[],V=[],f=u=>[(1-u)**2*P[0]+2*u*(1-u)*C[0]+u*u*Q[0],(1-u)**2*P[1]+2*u*(1-u)*C[1]+u*u*Q[1]];
+ for(let i=0;i<=N;i++){const u=i/N,[x,y]=f(u),[X,Y]=f(min(1,u+.02)),[X0,Y0]=f(max(0,u-.02)),d=hypot(X-X0,Y-Y0)||1,nx=-(Y-Y0)/d,ny=(X-X0)/d,R=mix(8.5,5,u);for(let k=0;k<3;k++){const a=u*l/15+k*2.094,o=sin(a)*R;L.push([x+nx*o,y+ny*o,cos(a)*R,mix(3.9,2.7,u)*(1+.14*sin(i*1.7+k)),[GUM,FLAPS,CORD][k]])}if(i%5===2)V.push([x,y,nx,ny,mix(6.5,4,u)])}
+ heap(L,{s:41});for(const[x,y,nx,ny,r]of V){slabOf([[x-nx*r,y-ny*r-2],[x+nx*r,y+ny*r-2],[x+nx*r*.7,y+ny*r*.7+3],[x,y+5],[x-nx*r*.7,y-ny*r*.7+3]],BONY,{cut:.6});for(const m of[-1,1])strokeOf(x+m*nx*r,y+m*ny*r,x+m*nx*(r+4),y+m*ny*(r+4)-3,BONY[1])}
+ for(const u of[.3,.55,.8]){const[x,y]=f(u);thread(x+5,y+3,x+5,y+11,0,[GUM[0],GUM[1]])}}
+const asin_=v=>atan2(v,sqrt(max(1e-4,1-v*v)));
+// the one it took in, from the front, as far out as the ribs let it: an egg of a head on a red neck, held by everything around it
+function majSecond(x,y,op,on,out){const k=clamp(op,0,1),r=round(6+5*k);if(out){for(const[u,l,b]of[[-7,9,-2],[-3,14,2],[4,11,-2],[8,7,2]])cord(x+u,y+4,x+u*1.15,y+r+l,b,CORD,2);heap([[x-8,y+4,0,4,GUM],[x+8,y+5,0,3.6,FLAPS],[x-6,y-9,0,4,CORD],[x+7,y-8,0,3.6,GUM]],{s:4})}else heap([[x-5*k,y+18*k+2,0,6*k+1.5,GUM],[x+6*k,y+19*k+2,0,6.4*k+1.5,GUM],[x,y+13*k+3,1,5.4*k+1.5,FLAPS],[x-9*k,y+12*k,-.5,3.6*k+1,CORD],[x+10*k,y+12*k,-.5,3.4*k+1,CORD]],{s:4});
+ if(!out){cord(x-7*k,y+17*k,x-1,y+5,-2,CORD,3);cord(x+8*k,y+18*k,x+2,y+5,2,CORD,3)}slabOf([[x-r*.6,y-r*1.2],[x+r*.5,y-r*1.25],[x+r,y-r*.3],[x+r*.8,y+r*.7],[x,y+r*1.3],[x-r*.85,y+r*.7],[x-r,y-r*.3]],BONY,{s:3,cut:.68,run:.2});strokeOf(x+r*.2,y-r*1.1,x+r*.45,y-r*.5,BONY[3]);box(GUM[1],x-r*.7,y-r*.9,2,4);box(GUM[0],x-r*.7,y-r*.9,1,2);box(LINE,x-4,y-5,7,8);box(on?'#ff4d3a':'#3a1a14',x-3,y-4,5,6);if(on)box('#ffb9a8',x-2,y-3,2,2);thread(x-2,y+r*1.2,x-2.5,y+r*1.2+5*k,0)}
 // ---- shoulders ----
 function majShoulder(m,d){if(m>0){slabOf([[-13,-10],[4,-19],[22,-17],[30,-4],[25,9],[6,11],[-9,6]],BONY,{s:51,cut:.6,run:.35});slabOf([[16,-16],[35,-26],[40,-20],[27,-3]],BONY,{s:52,cut:.5});strokeOf(-4,2,24,-3,BONY[3]);cube(8,-5,3);box(BONY[3],19,2,3,3);if(d>0)heap([[-6,3,2,7],[3,9,3,6,CORD],[-11,-4,1,6]],{s:35})}
  else{heap([[0,0,0,21],[-14,-6,2,15],[10,-9,1,14],[-7,-17,2,12],[-20,6,3,11],[4,12,4,12],[-13,-15,13,6],[-24,-4,12,6,CORD],[8,-19,10,6],[-3,6,17,6],[14,3,12,6,CORD]],{s:23});cord(-26,2,14,-14,-12,CORD,3);cord(-18,14,16,4,-10,CORD,2);chip_(-22,-15,9,7,-.7,53);chip_(4,-22,8,6,.15,54);duct([-28,4],[-34,-26],[-4,-24],4)}}
@@ -204,8 +249,8 @@ sweep(G,dt,pw,{p}){const K=MJ.sweep,i=G.si,W=G.W[i],m=majSide(i),a0=i?-.42:PI+.4
  else{this.pose(G,dt,{h:32,bow:.7,lean:cos(G.a)*16,hd:[0,-18],jaw:0});W[2]+=((i?24:0)-W[2])*min(1,dt*9);if(G.tm<=0)this.calm(G)}},
 // the ribs open and it breathes in: you, the people in the street, their cars. Then they shut
 maw(G,dt,pw,{p}){const K=MJ.maw,cx=G.x-3+G.lean,cy=G.y+36,me=S.p;this.gait(G,dt,pw,0,0,G.n===3?1:0);this.ease_(G,dt,p);
- if(G.n===0){this.pose(G,dt,{h:17,bow:.92,lean:0,hd:[0,-4],jaw:.7,op:1},6);if(G.tm<=0){G.n=1;G.tm=G.T=K.T;G.open=K.T;snd('growl');snd('wail');fx.shake(5)}}
- else if(G.n===1){this.pose(G,dt,{h:17+sin(G.at*9)*1.2,bow:.92,op:1.08,jaw:1,hd:[sin(G.at*5)*3,0]},9);G.lean=sin(G.at*31)*.8;const d=hypot(me.x-cx,me.y-cy),a=atan2(cy-me.y,cx-me.x);if(!me.over&&!(me.dash>0)&&d>6){const f=K.pull*clamp(1.35-d/240,.5,1.15);move(me,cos(a)*f*dt,sin(a)*f*dt,4.5)}
+ if(G.n===0){this.pose(G,dt,{h:17,bow:.92,lean:0,hd:[0,10],jaw:.7,op:1},6);if(G.tm<=0){G.n=1;G.tm=G.T=K.T;G.open=K.T;snd('growl');snd('wail');fx.shake(5)}}
+ else if(G.n===1){this.pose(G,dt,{h:17+sin(G.at*9)*1.2,bow:.92,op:1.08,jaw:1,hd:[sin(G.at*5)*3,12]},9);G.lean=sin(G.at*31)*.8;const d=hypot(me.x-cx,me.y-cy),a=atan2(cy-me.y,cx-me.x);if(!me.over&&!(me.dash>0)&&d>6){const f=K.pull*clamp(1.35-d/240,.5,1.15);move(me,cos(a)*f*dt,sin(a)*f*dt,4.5)}
   for(let k=0;k<2;k++)if(random()<dt*60){const b=random()*6.3,r=rr(60,150),x=cx+cos(b)*r,y=cy+abs(sin(b))*r*.8;if(!solid(floor(x/T),floor(y/T)))puffs.push({x,y,vx:(cx-x)*2.1,vy:(cy-y)*2.1,t:0,l:.42,r:rr(1.5,3.5),c:ZONES[S.zone].rock[1],lo:true})}
   if(S.zone===3){for(const o of crowd){if(o.st==='gone')continue;const X=cx-o.x,Y=cy-o.y,r=hypot(X,Y*1.15);if(r>165)continue;const v=(150-r*.5)*dt;o.x+=X/r*v;o.y+=Y/r*v;o.st='flee';o.calm=2;o.a=atan2(-Y,-X);if(r<15){squish(o);G.ate=(G.ate||0)+1}}for(const o of cars){if(!o.on)continue;const X=cx-o.x,Y=cy-o.y,r=hypot(X,Y);if(r>140)continue;o.v=0;o.x+=X/r*62*dt;o.y+=Y/r*62*dt;if(r<22)flatten(o)}}
   if(G.tm<CUE.lead&&!G.hot){G.hot=1;this.warnAt(G,cx,cy,30,1)}if(G.tm<=0){G.n=2;G.tm=K.snap}}
@@ -302,7 +347,8 @@ layers(G){const L=[],P=this.look(G),Y=P.y,b=this.base(P),X=b[0],B=[b[0],b[1]-b[2
   spot(z+.2,part,'paw'+i+a+c,W_[0],W_[1],44,44,46,()=>majPaw(a/6,c/6,m))}
  for(const i of[0,1]){const m=majSide(i),part=E['mleg'+i],[H,K,F]=this.legOf(P,i).map(flat_),r3=v=>round(v/2)*2,k=[r3(K[0]-H[0]),r3(K[1]-H[1])],f=[r3(F[0]-H[0]),r3(F[1]-H[1])],x0=min(0,k[0],f[0])-26,x1=max(0,k[0],f[0])+26,y0=min(0,k[1],f[1])-16,y1=max(0,k[1],f[1])+14,w=x1-x0,h=y1-y0,key='leg'+i+[...k,...f]+q_(part);
   L.push([min(P.F[i][1],Y+6)+i*.1,()=>piece(part,H[0]+x0+w/2,H[1]+y1-12,w/2+1,h-11,13,()=>{const im=majPic(key,w,h,-x0,-y0,()=>majLeg([0,0],k,f,m,G.lg[i]?q_(part):.2,m+2));g.drawImage(im,-(w>>1),12-h)},0,key)])}
- {const op=round(clamp(P.op,0,1.2)*8),sw=round(P.sw*2),out=P.sec>.35?1:0,heart=E.mheart0,part=heart?.fl>0?heart:E.mbody0,key='trunk'+[op,sw,out,G.got,d,on];spot(Y+8,part,key,B[0],B[1],72,122,26,()=>{majOut=out;try{majTrunk(op/8,G.got,d,on,sw/2)}finally{majOut=0}})}
+ {const op=round(clamp(P.op,0,1.2)*12),sw=round(P.sw*2),out=P.sec>.35?1:0,heart=E.mheart0,part=heart?.fl>0?heart:E.mbody0,w8=op>1?floor((still?0:G.at)*(G.st==='maw'?11:7))%8:0;spot(Y+8,part,'trunk'+[sw,G.got,d,on],B[0],B[1],72,122,26,()=>majTrunk(G.got,d,on,sw/2));
+  spot(Y+8.1,part,'maw'+[op,w8,out,G.got,on>0],B[0]-3,B[1]-60,58,48,76,()=>majMaw(op/12,G.got&&!out,on>0,w8))}
  // what is left of the other one, on its way in
  if(G.has===1){const c=this.chest(P),u=P.in_,w=flat_(P.W[1]),x=mix(w[0],c[0],u),y=mix(w[1]+30,c[1]-c[2],u),im=chairPic(S.body?.s).im,k=mix(.8,.34,u),a=PI/2+(still?0:sin(G.at*7)*.1*(1-u));L.push([u>0?Y+9:max(Y+9.5,P.W[1][1]-1),()=>{const put=()=>lit(x,y+40,()=>{g.translate(round(x),round(y));g.rotate(round(a*8)/8);g.drawImage(im,-round(im.width*k/2),-round(im.height*k/2),round(im.width*k),round(im.height*k))},0,80,120,{ly:Y+20},38);if(u>0){const p=new Path2D,r=21,q=34;p.ellipse(round(c[0]),round(c[1]-c[2]),r+30*(1-u),q+30*(1-u),0,0,6.3);within(p,put)}else put()}])}
  const arm=[0,1].map(i=>this.arm(P,i)),fa=arm.map(q=>q.map(flat_));
@@ -314,7 +360,7 @@ layers(G){const L=[],P=this.look(G),Y=P.y,b=this.base(P),X=b[0],B=[b[0],b[1]-b[2
  else spot(Y+11,null,'stl'+d,fa[0][0][0],fa[0][0][1],50,36,40,()=>{majShoulder(-1,d);majStump(-16,12,-1,14)});
  {const n=this.neck(P),part=E.mhead0,e=P.eye>.6?2:P.eye>.05?1:0,j=k6(clamp(P.jaw,0,1));spot(Y+12,part,'head'+[e,j,d],n[0],n[1]-n[2],30,42,34,()=>majHead([0,.4,1][e],j/6,d))}
  // it does not stay in there
- if(P.sec>.2){const c=flat_(this.chest(P)),s=flat_(P.sl),part=E.mheart0,z=max(Y+13,P.sl[1]),l=G.st==='lunge'?1:0;limb(z,part,'neck',c,[s[0],s[1]+4],22,(a,b)=>{const m=[(a[0]+b[0])/2+7,(a[1]+b[1])/2-4];heap(strand(a,m,b,10,6.4,3,{s:41,k:4}),{s:41});coil(a,m,b,8,5,{t:9,f:1,w:2,n:22});cord(a[0]-6,a[1],b[0]-3,b[1],5,CORD,2)},l?0:z);spot(z+(l?26:.2),part,'sec'+l,s[0],s[1],24,24,30,()=>{if(l)for(const m of[-1,1])slabOf([[m*2,8],[m*11,4],[m*13,15],[m*5,21]],BONY,{m,cut:.6});majSecond(0,0,1,1)},l?0:z)}
+ if(P.sec>.2){const c=flat_(this.chest(P)),s=flat_(P.sl),part=E.mheart0,z=max(Y+13,P.sl[1]),l=G.st==='lunge'?1:0;limb(z,part,'neck',c,[s[0],s[1]+4],22,(a,b)=>{const m=[(a[0]+b[0])/2+7,(a[1]+b[1])/2-4];spineOf(a,m,b)},l?0:z);spot(z+(l?26:.2),part,'sec'+l,s[0],s[1],24,24,30,()=>{if(l)for(const m of[-1,1])slabOf([[m*2,8],[m*11,4],[m*13,15],[m*5,21]],BONY,{m,cut:.6});majSecond(0,0,1,1,1)},l?0:z)}
  if(G.gl>0&&!bare&&G.gx)glints.push([G.gx[0],G.gx[1]-G.gx[2],G.gl,G.gc]);return L},
 draw(G){for(const q of this.layers(G).sort((a,b)=>a[0]-b[0]))q[1]()},
 secs(G){const E=partsOf(G),s=(k,i)=>{const e=E.find(e=>e.k===k&&e.part===i);return!e?'x':S.time-(e.hc??-9)<.16?'h':''+(e.crk||0)};return'Arms '+s('mfist',0)+s('mclaw',1)+'|Legs '+s('mleg',0)+s('mleg',1)+(G.ph>0?'|Back '+s('mback',0)+s('mback',1):'')},
@@ -322,8 +368,8 @@ secs(G){const E=partsOf(G),s=(k,i)=>{const e=E.find(e=>e.k===k&&e.part===i);retu
 burst(G){const x=G.x+G.lean,y=G.y;S.body=null;const out=(im,a,v,z,big)=>gibs.push({x:x+cos(a)*18,y:y+10+sin(a)*10,z,im,vx:cos(a)*v,vy:sin(a)*v*.6,vz:rr(90,180),r:0,vr:rr(-7,7),...(big?{big:1}:{bit:1})});
  if(G.on[0])out(majOff('fist'),2.7,90,40,1);if(G.on[1])out(majOff('claw'),.4,90,44,1);for(const i of[0,1])if(G.bk[i]&&G.uo>.5)out(majOff('back',i),i?.9:2.2,100,60,1);out(majOff('head'),1.4,60,50,1);
  for(let k=0;k<12;k++)out(majBit(k),rr(.1,3),rr(60,160),rr(20,90));for(let k=0;k<6;k++)out(majOff('lost',k),rr(.1,3),rr(40,120),rr(20,80));for(let k=0;k<10;k++)fx.blast(x+rr(-60,60),y-rr(-10,90),rr(14,28));fx.blood(x,y+10,PI/2,200,60);for(const[a,b,r]of[[0,20,44],[-46,34,26],[50,30,24]])fx.pool(x+a,y+b,r);fx.shake(16);snd('tear');snd('boom')}};
-let majOut=0,majN=0;const majShelf=[],majPics=new Map; // majOut = the Second is outside the ribs just now
-function majPic(id,w,h,ax,ay,draw){let c=majPics.get(id);if(c)return c;if(majPics.size>260)majPics.clear();c=mk(w,h);const G=g;g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(ax,ay);try{draw()}finally{g=G}majPics.set(id,c);return c}
+let majN=0;const majShelf=[],majPics=new Map;
+function majPic(id,w,h,ax,ay,draw){let c=majPics.get(id);if(c)return c;if(majPics.size>360)majPics.clear();c=mk(w,h);const G=g;g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(ax,ay);try{draw()}finally{g=G}majPics.set(id,c);return c}
 const majBit=k=>giantPic('mbit'+k%5,20,18,()=>k%5<3?slabOf([[[-8,-13],[5,-15],[8,-5],[-4,-2]],[[-7,-9],[6,-14],[8,-4],[-5,-2]],[[-5,-14],[6,-12],[7,-6],[-2,-2],[-8,-6]]][k%5],BONY,{s:k}):heap([[-2,-8,0,6],[4,-7,1,4.4],[-5,-4,2,3.4,CORD]],{s:k}));
 // a part of it as it lies on the ground
 const majOff=(k,i=0)=>giantPic('moff'+k+i%6,k==='fist'?104:k==='lost'?24:72,k==='fist'?124:k==='lost'?24:k==='head'?60:104,()=>{if(k==='fist'){majGrownFore([-4,-102],[2,-54],.5,0);g.translate(2,-46);majFist(.5,0,.3,0)}else if(k==='claw'){majPlateFore([-3,-90],[2,-44],1,.5);g.translate(2,-40);majClaw(PI/2,.4,1)}else if(k==='back'){const m=majSide(i);majBack([-m*8,-86],[m*6,-64],[0,-40],m,.5);g.translate(0,-38);majPaw(PI/2,.5,m)}else if(k==='head'){g.translate(0,-20);majHead(0,.3,1)}else lostHead(0,-12,...MAJH[i%6],0)});
