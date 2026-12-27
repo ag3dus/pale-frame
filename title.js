@@ -1,5 +1,5 @@
 // ===== TITLE: the name, and nothing else =====
-// Fifteen high, cut from plate with a straight edge: no letter has a round corner. N and E are wider, so both words come out as wide as each other.
+// Fifteen high, cut from plate with a straight edge: no letter has a round corner. The E stands right under the R. NINE has wider Ns, a wider I (the small i) and wider gaps, so both words come out as wide as each other.
 // The slit in the A is a visor with the light still on
 const TYPE={
  C:['XXXXXXXXXXX','XXXXXXXXXXX','XXXXXXXXXXX','XXX........','XXX........','XXX........','XXX........','XXX........','XXX........','XXX........','XXX........','XXX........','XXXXXXXXXXX','XXXXXXXXXXX','XXXXXXXXXXX'],
@@ -8,14 +8,15 @@ const TYPE={
  I:['XXX','XXX','XXX','XXX','XXX','XXX','XXX','XXX','XXX','XXX','XXX','XXX','XXX','XXX','XXX'],
  R:['XXXXXXXXXXX','XXXXXXXXXXX','XXXXXXXXXXX','XXX.....XXX','XXX.....XXX','XXX.....XXX','XXXXXXXXXXX','XXXXXXXXXXX','XXXXXXXXXXX','XXX.XXXX...','XXX..XXXX..','XXX...XXXX.','XXX....XXXX','XXX.....XXX','XXX.....XXX'],
  N:['XXXX........XXX','XXXXX.......XXX','XXXXX.......XXX','XXXXXX......XXX','XXXXXXX.....XXX','XXXXXXXX....XXX','XXX.XXXXX...XXX','XXX..XXXXX..XXX','XXX..XXXXX..XXX','XXX...XXXXX.XXX','XXX....XXXXXXXX','XXX.....XXXXXXX','XXX......XXXXXX','XXX.......XXXXX','XXX.......XXXXX'],
- E:['XXXXXXXXXXXXXXX','XXXXXXXXXXXXXXX','XXXXXXXXXXXXXXX','XXX............','XXX............','XXX............','XXXXXXXXXXXXX..','XXXXXXXXXXXXX..','XXXXXXXXXXXXX..','XXX............','XXX............','XXX............','XXXXXXXXXXXXXXX','XXXXXXXXXXXXXXX','XXXXXXXXXXXXXXX']};
+ E:['XXXXXXXXXXX','XXXXXXXXXXX','XXXXXXXXXXX','XXX........','XXX........','XXX........','XXXXXXXXX..','XXXXXXXXX..','XXXXXXXXX..','XXX........','XXX........','XXX........','XXXXXXXXXXX','XXXXXXXXXXX','XXXXXXXXXXX'],
+ i:['XXXX','XXXX','XXXX','XXXX','XXXX','XXXX','XXXX','XXXX','XXXX','XXXX','XXXX','XXXX','XXXX','XXXX','XXXX']};
 let sign=null; // the letters, drawn once
-function cutSign(){const L=['CHAIR','NINE'],w=51*2,h=35*2,m=mk(w,h),c=m.getContext('2d'),col=['#dedbce','#cfcdc4','#bab7aa','#a9a79f','#93917f','#7d7b6e'],q=(k,x,y,a=1,b=1)=>{c.fillStyle=k;c.fillRect(x,y,a,b)};let n=0;
- L.forEach((word,R)=>{let X=0;for(const ch of word){const G=TYPE[ch],on=(i,j)=>G[j]?.[i]==='X',ox=X*2,oy=R*40;n++;
+function cutSign(){const L=[['CHAIR',1],['NiNE',2]],w=51*2,h=35*2,m=mk(w,h),c=m.getContext('2d'),col=['#dedbce','#cfcdc4','#bab7aa','#a9a79f','#93917f','#7d7b6e'],q=(k,x,y,a=1,b=1)=>{c.fillStyle=k;c.fillRect(x,y,a,b)};let n=0;
+ L.forEach(([word,gap],R)=>{let X=0;for(const ch of word){const G=TYPE[ch],on=(i,j)=>G[j]?.[i]==='X',ox=X*2,oy=R*40;n++;
   for(let j=0;j<15;j++)for(let i=0;i<G[0].length;i++)if(on(i,j)){const x=ox+i*2,y=oy+j*2,r=(a,b=0)=>rnd(i+a+n*31,j+b,28+n);q(col[min(5,floor(j/15*5+r(3)*.9))],x,y,2,2);
    if(!on(i,j-1))q('#f0ede0',x,y,2,1);if(!on(i-1,j))q('#dedbce',x,y,1,2);if(!on(i,j+1))q('#4a4a46',x,y+1,2,1);if(!on(i+1,j))q('#66655b',x+1,y,1,2);
    if(r(9)<.05)q('#3a3a34',x+(r(5)<.5?0:1),y+1);if(j&&!on(i,j-1)&&r(17)<.2)for(let k=0;k<2+r(21)*5;k++)if(on(i,j+(k>>1)))q(k%2?'#7b452c':'#93583a',x+1,y+k)}
-  X+=G[0].length+1}});
+  X+=G[0].length+gap}});
  return{m,w,h,eye:[29*2,6,2,10]}}
 function titleArt(t){const a=$('art'),iw=innerWidth,ih=innerHeight;sign||=cutSign();const{m,w,h,eye:[ex,ey,ew,eh]}=sign,s=max(1,floor(min(iw/(w+20),ih/(h*2.05)))),W_=ceil(iw/s),H_=ceil(ih/s);if(a.width!==W_||a.height!==H_){a.width=W_;a.height=H_}
  const c=a.getContext('2d'),x=round((W_-w)/2),y=round(H_*.43-h/2),q=(k,X,Y,p=1,r=1)=>{c.fillStyle=k;c.fillRect(round(X),round(Y),p,r)},T_=still?0:t;q('#0d0e0b',0,0,W_,H_);
