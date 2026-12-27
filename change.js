@@ -21,9 +21,9 @@ FACES.bare=`
 CHESTS.ribs={f:[1.04,1.08,.94,.74,.56],r:'meat',d(B,c){const{x,y,w,h,z,TR}=c,K=RAMP.scrap,M=RAMP.meat;B.R(x-w*.52,y,w*.32,h*.62,K,{c:[0,0,0,z]});B.R(x+w*.26,y+z,w*.26,h*.4,deep(K),{clean:1});for(let j=2*z;j<h;j+=2*z)for(const s of[-1,1])for(let i=1;i<w*.26;i++)B.dot(x-.5+s*i,y+j+i*.3,M[3]);for(let j=0;j<h;j++)B.dot(x-.5,y+j,M[0])},bk(B,c){spineArt(B,c);B.R(c.x+c.w*.12,c.y+c.z,c.w*.36,c.h*.5,RAMP.scrap,{clean:1})}};
 CHESTS.bare={f:[1.02,1.1,.98,.76,.58],r:'hide',d(B,c){const{x,y,w,h,z}=c,H_=RAMP.hide,M=RAMP.meat,cy=y+h*.62;
  for(const s of[-1,1]){for(let i=1;i<w*.44;i++)B.dot(x-.5+s*i,y+h*.36+sin(i/(w*.44)*PI)*z,H_[3]);for(let i=1;i<w*.3;i++)B.dot(x-.5+s*(i+z),y+z*.6,H_[0]);for(const u of[.6,.8])for(let i=0;i<w*.14;i++)B.dot(x-.5+s*(w*.42-u*2-i),y+h*u+i*.4,M[2])}
- const q=RAMP.core,r=1.7*z;for(let j=-3*z;j<=3*z;j++)for(let i=-3*z;i<=3*z;i++){const d=hypot(i,j);if(d<=r+z*.9)B.dot(x-.5+i,cy+j,d>r?M[3]:i+j<-z?q[0]:i+j>z?q[2]:q[1])}},bk:(B,c)=>spineArt(B,c)};
+ const q=RAMP.core,r=1.7*z;for(let j=-3*z;j<=3*z;j++)for(let i=-3*z;i<=3*z;i++){const d=hypot(i,j);if(d<=r+z*.9)B.dot(x-.5+i,cy+j,d>r?M[3]:i+j<-z?q[0]:i+j>z?q[2]:q[1])}},bk:(B,c)=>spineArt(B,c),spine:1};
 // plates of bone, one for each turn of the spine, wider between the shoulders
-function spineArt(B,{x,y,h,z,H}){for(let j=-z;j<h+H-z*2;j+=2*z){const w=j<h*.6?1.6*z:z*.7;B.R(x-w,y+j,w*2,z,RAMP.bone,{clean:1});B.R(x-w,y+j+z,w*2,z,flat3(RAMP.hide).map(()=>RAMP.meat[3]),{clean:1})}}
+function spineArt(B,{x,y,h,z,H,at}){for(let j=-z;j<h+H-z*2;j+=2*z){const w=j<h*.6?1.6*z:z*.7;if(at)x=at(y+j);B.R(x-w,y+j,w*2,z,RAMP.bone,{clean:1});B.R(x-w,y+j+z,w*2,z,flat3(RAMP.hide).map(()=>RAMP.meat[3]),{clean:1})}}
 HIPS.bare=(B,{X,y,H,z})=>{const K=RAMP.hide;B.F(X,y-3*z,H*2+z*.6,4*z,[.8,1,.96,.7],K,{clean:1});for(const s of[-1,1])for(let j=0;j<3*z;j++)B.dot(X-.5+s*(H*.82-j*.8),y-2*z+j,K[3])};
 PADS.bare=(B,{x,y,w,h,s,z,C})=>{const K=C[2]===C[3]?deep(RAMP.hide):RAMP.hide;B.F(x+w/2,y,w,h+1.6*z,[.62,1,1,.8,.5],K,{clean:1});B.S(x+w/2+s*z*.6,y+z,x+w/2+s*z*.2,y+h+z*.6,1,1,[K[2],K[2],K[2],K[2]],{clean:1})};
 PADS.scrap=(B,o)=>{PADS.bare(B,o);const{x,y,w,h,s,z,C}=o;B.R(s<0?x-z*.5:x+w*.4,y-z*.6,w*.62,h*.7,C,{c:s<0?[z,0,0,z]:[0,z,z,0]})};

@@ -139,7 +139,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   kf=kf_;ku=ku_;if(DG)[kf,,ku]=joint2([0,0,Uh],[DG[0],0,DG[1]],U0*.44,U0*.44,1);
   // the plates over the two bones. H, N, E = hip, knee, ankle
   const thigh=(H,N,A_)=>{const dx=N[0]-H[0],dy=N[1]-H[1];S(H[0],H[1]-1,H[0]+dx*.3,H[1]-1+dy*.3,max(2,w-(big?1:0)),max(2,w-(big?1:0)),M,{clean:1});S(H[0]+dx*.18,H[1]+dy*.18,N[0],N[1]-z*.5,t0,t1,o.lt?legRamp(RAMP[o.lt],A_===r1?0:1):A_);if(V.slot&&dy>4)S(H[0]+dx*V.slot[0],H[1]+dy*V.slot[0],H[0]+dx*V.slot[1],H[1]+dy*V.slot[1],1,1,deep(A_),{clean:1})},
-   shin=(N,E,A_)=>{const dx=E[0]-N[0],dy=E[1]-N[1],at_=u=>[N[0]+dx*u,N[1]+dy*u];if(dy<1&&!tq)return;S(N[0]+dx*.14,N[1]+dy*.14+z*.5,E[0]-dx*.06,E[1]-z*.5,s0,s1,V.bare?LJ:A_);
+   shin=(N,E,A_)=>{const dx=E[0]-N[0],dy=E[1]-N[1],at_=u=>[N[0]+dx*u,N[1]+dy*u];if(dy<1&&!tq)return;S(N[0],N[1],N[0]+dx*.24,N[1]+dy*.24,max(2,w-1),max(2,w-1),LJ,{clean:1});S(N[0]+dx*.14,N[1]+dy*.14+z*.5,E[0]-dx*.06,E[1]-z*.5,s0,s1,V.bare?LJ:A_);
      if(V.cuff){const a=at_(V.cuff[0]);S(...a,E[0],E[1]-z*.4,max(2,w+V.cuff[1]*z),max(2,w+V.cuff[2]*z),A_)}
      if(dy>4*z||tq){for(const b of V.band||[]){const[x,y]=at_(b);R(x-(w+V.s[0]*z)/2-.5,y,w+V.s[0]*z+1,z>1?2:1,[A_[0],A_[0],A_[1],A_[2]],{clean:1});R(x-(w+V.s[0]*z)/2,y+z,w+V.s[0]*z,1,deep(A_),{clean:1})}
       if(V.rung)for(const b of[.3,.52,.74]){const[x,y]=at_(b);R(x-w*.28,y,max(1,w*.56),big?2:1,[K0[3],K0[3],K0[3],K0[3]],{clean:1})}
@@ -190,11 +190,13 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   if(show('body')){const n=CHESTS[o.ch||'crop'],D=deep(A),turned=SH?clamp(sg,-1.8*z,1.8*z):sg;
    B.F(tx,top,cw,o.th,n.f,n.r?RAMP[n.r]:A);
    if(shut)R(tx-cw*.3,top+z,cw*.45,o.th*.6,D,{clean:1});else if(dir!==1)n.d(B,{x:tx+turned,y:top,w:cw,h:o.th,z,A,D,J,TR,eye,hot,H:hip-top});
-   else{for(let j=top+o.th*.75;j<hip-z;j+=2*z)R(cx-z,j,2*z,z,RAMP.bone,{clean:1});n.bk?.(B,{x:cx,y:top,w:o.tw,h:o.th,z,A,D,J,TR,eye,H:hip-top});packed(1,SH?cx+sg:cx)}}
+   else{const X=tx+turned,at_=y=>round(X+(tx-X)*clamp((y-top-o.th*.6)/max(1,hip-top-o.th*.6),0,1)); // the back turns and sways with the chest, and the spine runs from there down to the hips
+    if(!n.spine)for(let j=round(top+o.th*.75);j<hip-z;j++){const b=floor((j-top)/z)%2;R(at_(j)-z,j,2*z,1,b?RAMP.meat.map(()=>RAMP.meat[3]):RAMP.bone,{clean:1})}
+    n.bk?.(B,{x:X,at:at_,y:top,w:o.tw,h:o.th,z,A,D,J,TR,eye,H:hip-top});packed(1,X)}}
   if(lost.includes('A'))for(const q of[1,-1]){const x=tx+q*(o.W+.5)*(tq&&q>0?.8:1),y=top+o.sh-1,e=y+o.al*.42,h=y+o.al,C=q>0&&tq?deep(RAMP[o.pr?.[1]||o.main]):RAMP[o.pr?.[0]||o.main];S(x,y,x+q*z,e,o.aw,o.aw,C);R(x+q*z-o.aw/2+.5,e-z,max(2,o.aw-1),2*z,J,{clean:1});S(x+q*z,e+z,x+q*1.6*z,h,o.fw,max(2,o.fw-z),C);R(x+q*1.6*z-o.fw/2+.5,h,max(2,o.fw-1),2*z,J)}
   // the plate over each shoulder goes with the arm it covers: arm 0 is the weapon side. An arm that is gone took its plate along
   const pad=q=>{const near=(dir===1?q>0:q<0)?0:1,i=P.sw?1-near:near;if(lost.includes(i?'L':'R')&&!lost.includes('A')){const v=SH&&SH[near],X=tx+(v?v[0]:q*o.W*.9)*.8;R(X-z,top+(v?v[1]:0),2*z,3*z,M,{clean:1});dot(X,top+(v?v[1]:0)+z,RAMP.bone[0]);dot(X-1,top+(v?v[1]:0)+2*z,BLOOD[2]);return}
-   const fs=tq&&q>0,sw0=o.psw?.[i]||o.sw,sh0=o.psh?.[i]||o.sh,sw=fs?ceil(sw0*.7):sw0+(tq?z:0),v=SH&&SH[near],sx=v?v[0]*(tq?fs?1.17:1.33:1):q*o.W*(fs?.88:1),x=tx+sx-sw0/2,ty_=v?round(v[1]):q*round(s*.7*z)*(dir===1?-1:1),C0=RAMP[o.pr?.[i]||o.main],C=fs||v&&!tq&&v[1]<-2?deep(C0):C0,H=sh0+z,yy=top-z+ty_,e=v?clamp(sx/3,-1,1)*z:q<0?-z:z;
+   const fs=tq&&q>0,sw0=o.psw?.[i]||o.sw,sh0=o.psh?.[i]||o.sh,sw=fs?ceil(sw0*.7):sw0+(tq?z:0),v=SH&&SH[near],sx=v?v[0]*(tq?fs?1.17:1.33:1):q*o.W*(fs?.88:1),x=tx+sx-sw0/2,ty_=v?round(v[1]):q*round(s*.7*z)*(dir===1?-1:1),C0=RAMP[o.pr?.[i]||o.main],C=fs||v&&!tq&&v[1]<-2||dir===1&&k==='hero'&&o.ga?.[i+2]?deep(C0):C0,H=sh0+z,yy=top-z+ty_,e=v?clamp(sx/3,-1,1)*z:q<0?-z:z;
    PADS[o.pds?.[i]||o.pd||'wedge'](B,{x:round(x+e),y:yy,w:sw,h:H,s:v&&sx?Math.sign(sx):q,C,z,TR,k3:K0[3]});
    if(o.seam&&i&&!fs){const Q=RAMP.meat,X=tx+(sx||0)*.66,n=min(o.seam,3);for(let j=0;j<o.th*.8;j++)for(let k=0;k<(n>1?2:1);k++)dot(X+sin(j*1.7)*.7+(k?-Math.sign(sx||q):0),top+j+(k?1:0),Q[j%3===1?0:k?3:1])}};
   if(!only)(tq?[1,-1]:SH&&SH[0][1]*(dir===1?-1:1)>0?[1,-1]:[-1,1]).forEach(pad); // the shoulder nearer to you goes on last
