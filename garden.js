@@ -287,7 +287,7 @@ function gdLayer(L,vis){const D=gdS(),p=S.p;
 
 // ---- the stage ----
 stage('garden',{name:'The Garden',job:'Nobody planted this. Somebody waters it.',amb:'#4a5048',dark:.1,floor:['#958763','#a3946f','#867957'],joint:'#6b6146',hi:'#b5a67f',ground:GD_GR,rock:['#7a6a55','#94836a','#4a4034'],panel:['#8a8568','#a39d7c','#55523f','#6f6b52'],accent:'#7a3b34',
- foes:{stalker:2,rooted:2,puffer:2,hedger:2,tick:2},boss:'gardener',hard:{ramp:3.4,chief:3.6,bite:1.4},deep:6,song:'three',look:{room:'dirt',open:'dirt',rock:'growth'},lamp:'255,240,200',
+ foes:{stalker:2,rooted:2,puffer:2,hedger:2,tick:2},boss:'gardener',giant:'perennial',hard:{ramp:3.4,chief:3.6,bite:1.4},deep:6,song:'three',look:{room:'dirt',open:'dirt',rock:'growth'},lamp:'255,240,200',
  radio:'The air there reads worse than anywhere I have a number for. And everything on the picture looks so healthy.',
  squads:[['stalker','stalker','tick'],['hedger','stalker'],['rooted','puffer','puffer'],['hedger','rooted'],['stalker','stalker','hedger'],['puffer','rooted','stalker']],
  minis:{gd_tom:{k:'hedger',n:'Old Tom',line:'Forty years on the same verge.',trick:'again'},gd_lame:{k:'stalker',n:'The Lame One',line:'It learned to wait longer than the others.',trick:'again'}},

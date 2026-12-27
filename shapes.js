@@ -477,7 +477,7 @@ const CHESTS={
  // a radiator
  grille:{f:[1.02,1.08,1.08,1.02,.9],d(B,c){const{x,y,w,h,z,A}=c,v=round(w*.7),u=round(h*.66);B.R(x-v/2-z*.6,y+z*.4,v+1.2*z,u+1.2*z,flat3(RAMP.haz),{clean:1});B.R(x-v/2,y+z,v,u,INKY,{clean:1});for(let i=z;i<v-z*.5;i+=2*z)B.R(x-v/2+i,y+z,z>1?1.4:1,u,[A[0],A[0],A[0],A[1]],{clean:1})}},
  // narrow, with a stole that hangs to the knees
- stole:{f:[.74,.9,.78,.6,.5],d(B,c){const{x,y,w,h,z,H,TR}=c;for(const s of[-1,1]){const L=H+(s<0?6:4.4)*z,X=x+s*w*.2-w*.14;B.R(X,y,w*.28,L,TR||RAMP.pale,{clean:1});B.R(X,y+L-2*z,w*.28,z,RAMP.haz,{clean:1})}},bk(B,c){const{x,y,w,z,TR}=c;B.R(x-w*.34,y-z*.6,w*.68,1.8*z,TR||RAMP.pale,{clean:1})}},
+ stole:{f:[.74,.9,.78,.6,.5],d(B,c){const{x,y,w,h,z,H,TR}=c;for(const s of[-1,1]){const L=H+(s<0?6:4.4)*z,X=x+s*w*.2-w*.14;B.R(X,y,w*.28,L,TR||RAMP.pale,{clean:1});B.R(X,y+L-2*z,w*.28,z,RAMP.haz,{clean:1})}},bk(B,c){const{x,y,w,z,TR}=c;B.R(x-w*.18,y-z*.6,w*.36,1.8*z,TR||RAMP.pale,{clean:1})}},
  // a hull: two heavy belts of plate, bolted over a third
  hull:{f:[.9,1.1,1.14,1.08,.86],d(B,c){const{x,y,w,h,z,A,D}=c;B.F(x,y+h*.1,w*.78,h*.4,[.86,1,1,.94],A,{clean:1});B.R(x-w*.46,y+h*.56,w*.92,z*.8,[D[3],D[3],D[3],D[3]],{clean:1});B.F(x,y+h*.62,w*.62,h*.3,[1,1,.8],A,{clean:1});for(const s of[-1,1])for(const u of[.2,.38])B.R(x+s*w*.3-z*.5,y+h*u,z,z,[D[3],D[3],D[3],D[3]],{clean:1})}},
  // plain ones, for the people on the Landing
@@ -490,27 +490,28 @@ const PACKS={
  plug(B,{x,y,w,h,z,J,F},v){if(v===2)for(let i=0;i<6*z;i++)B.R(x-w/2-i*.5,y+1-i*.8,2*z,1,i<2*z?J:F,{clean:1});else if(v===1)B.R(x-1.5*z,y-z,3*z,h*.7+z,F,{c:[z,z,0,0]})},
  box(B,{x,y,w,h,z,A,D},v){if(v===2)B.R(x-w/2-3*z,y+1,4*z,h*.8,A);else if(v===1)B.R(x-w*.36,y,w*.72,h*.75,D)},
  sac(B,{x,y,w,M},v){if(v===2)B.R(x-w/2-6,y-3,9,11,M,{c:[3,2,3,2]});else B.R(x-6,y-(v?4:5),12,12,M,{c:[3,3,3,3]})},
- fins(B,{x,y,w,h,z,A,D},v){if(v===2)for(const i of[0,1])B.S(x-w/2+.5,y+1+i*2.4*z,x-w/2-5*z+i*z,y-2.6*z+i*3.4*z,2*z,z,A);else for(const i of[-1,1])v?B.S(x+i*z,y+h*.6,x+i*(w*.5+z),y-4.4*z,2.4*z,z,A):B.S(x+i*w*.3,y,x+i*(w*.5+z),y-4.4*z,2*z,z,D)},
- // two sheaths, crossed
- sheaths(B,{x,y,w,h,z},v){const r=RAMP.dark;if(v===2){B.S(x-w/2,y+h,x-w/2-4*z,y-6*z,1.6*z,1.6*z,r,{clean:1});B.S(x-w/2-2.8*z,y-3.4*z,x-w/2-4*z,y-6*z,1.6*z,1.6*z,RAMP.red,{clean:1})}else for(const s of[-1,1]){B.S(x-s*w*.4,y+h,x+s*(w*.5+1.6*z),y-6.4*z,1.7*z,1.7*z,r,{clean:1});B.S(x+s*(w*.5+.2*z),y-4*z,x+s*(w*.5+1.6*z),y-6.4*z,1.7*z,1.7*z,RAMP.red,{clean:1})}},
- // one long sheath
- sheath(B,{x,y,w,h,z},v){const r=RAMP.dark;if(v===2)B.S(x-w/2-1.6*z,y-5*z,x-w/2-4.4*z,y+h+5*z,2*z,1.4*z,r,{clean:1});else{const s=v?-1:1;B.S(x+s*(w*.5+2*z),y-5.4*z,x-s*w*.45,y+h+(v?3:0)*z,2*z,1.5*z,r,{clean:1})}},
+ // two upright vanes between the shoulders
+ fins(B,{x,y,w,h,z,A},v){if(v===0)return;if(v===2){B.R(x-w/2-2.4*z,y,3*z,h*.8,A);return}for(const s of[-1,1])B.R(x+s*w*.22-1.2*z,y,2.4*z,h*.85,A,{clean:1})},
+ // two sheaths side by side, straight down the back
+ sheaths(B,{x,y,w,h,z},v){if(v===0)return;const one=X=>{B.R(X-z,y,2*z,h+z,RAMP.dark,{clean:1});B.R(X-z,y,2*z,z,RAMP.red,{clean:1})};if(v===2)one(x-w/2-1.4*z);else for(const s of[-1,1])one(x+s*1.7*z)},
+ // one long sheath, straight down the back
+ sheath(B,{x,y,w,h,z},v){if(v===0)return;const X=v===2?x-w/2-1.6*z:x;B.R(X-1.3*z,y,2.6*z,h+2*z,RAMP.dark,{clean:1});B.R(X-1.3*z,y,2.6*z,1.4*z,RAMP.steel,{clean:1})},
  // a transformer: a box with three cooling discs round it
  rod(B,{x,y,w,h,z,A,D,eye},v){if(v===0)return;const W=v===2?4*z:round(w*.6),X=v===2?x-w/2-2*z:x;B.R(X-W/2,y-z,W,h+z,D);for(const q of[.2,.5,.8])B.R(X-W/2-(v===2?0:z*.5),y-z+(h+z)*q-z*.5,W+(v===2?0:z),z,RAMP.pale,{clean:1});B.R(X-z*.5,y-2*z,z,z,[eye,eye,eye,eye],{clean:1})},
  // a cable reel
  reel(B,{x,y,w,h,z,A},v){if(v===2){B.R(x-w/2-4*z,y,4*z,h,RAMP.orange,{clean:1});for(const q of[-4.6,-.6])B.R(x-w/2+q*z,y-1.4*z,1.2*z,h+2.8*z,A,{clean:1})}else if(v===1){const d=round(min(w,h+2*z));B.F(x,y-z,d,d,DISC,A,{clean:1});B.F(x,y-z+1.4*z,d-3*z,d-2.8*z,DISC,RAMP.orange,{clean:1});B.R(x-z,y-z+d/2-z,2*z,2*z,INKY,{clean:1})}},
- // spines down its back
- spines(B,{x,y,w,h,z},v){for(let i=0;i<3;i++)if(v===2)B.S(x-w/2+z,y+i*2.6*z+z,x-w/2-(4.4-i*.6)*z,y+i*2.6*z-3*z,2*z,1,RAMP.bone,{clean:1});else if(v===1)B.F(x,y-2*z+i*3*z,3*z,3*z,[.3,.7,1],RAMP.bone,{clean:1})},
+ // three bone plates down its back
+ spines(B,{x,y,w,h,z},v){for(let i=0;i<3;i++)if(v===2)B.S(x-w/2+z,y+i*2.6*z+z,x-w/2-(4.4-i*.6)*z,y+i*2.6*z-3*z,2*z,1,RAMP.bone,{clean:1});else if(v===1)B.R(x-(2-i*.5)*z,y+z+i*2.6*z,(4-i)*z,1.6*z,RAMP.bone,{clean:1})},
  // wing cases
  shell(B,{x,y,w,h,z,A,D},v){if(v===2)B.F(x-w*.42,y-2*z,w*.7,h+6*z,[.4,.8,1,1,.9,.5],A);else{B.F(x,y-2.4*z,w*1.3,h+(v?7:3)*z,[.5,.9,1,1,.94,.6],v?A:D);if(v)B.R(x-.5,y-2*z,1,h+6*z,INKY,{clean:1})}},
  // a crate and a roll on top of it, roped down
  load(B,{x,y,w,h,z},v){const T=RAMP.tan,O=RAMP.olive;if(v===2){B.R(x-w/2-4.4*z,y+z,5*z,h,T);B.R(x-w/2-4*z,y-z,4.4*z,2.4*z,O,{clean:1});B.R(x-w/2-2.4*z,y-z,1,h+2*z,INKY,{clean:1})}else if(v===1){const W=round(w*.62),X=x-W/2,Y=y+1.6*z,H=round(h*.8);B.R(X-1,Y-1,W+2,H+2,INKY,{clean:1});B.R(X,Y,W,H,T);B.R(X,Y,W,2*z,O,{clean:1});B.R(X,Y+2*z,W,1,INKY,{clean:1});B.R(x-.5,Y,1,H,INKY,{clean:1})}}, // it stays between the shoulders and under the head
  // two exhaust pipes
- stacks(B,{x,y,w,h,z},v){const r=RAMP.dark,one=(X,Y,l)=>{B.R(X-1.4*z,Y,2.8*z,l,r,{clean:1});B.R(X-1.4*z,Y,2.8*z,z,INKY,{clean:1});B.R(X-1.4*z,Y+2.4*z,2.8*z,z,RAMP.haz,{clean:1})};if(v===2){one(x-w/2-3.4*z,y-5*z,h+4*z);one(x-w/2-.8*z,y-7*z,h+6*z)}else for(const s of[-1,1])one(x+s*w*.42,y-6.6*z,h+(v?5:2)*z)},
+ stacks(B,{x,y,w,h,z},v){const r=RAMP.dark,one=(X,Y,l)=>{B.R(X-1.4*z,Y,2.8*z,l,r,{clean:1});B.R(X-1.4*z,Y,2.8*z,z,INKY,{clean:1});B.R(X-1.4*z,Y+2.4*z,2.8*z,z,RAMP.haz,{clean:1})};if(v===2)one(x-w/2-1.4*z,y-6.6*z,h+5*z);else for(const s of[-1,1])one(x+s*w*.42,y-6.6*z,h+(v?5:2)*z)},
  // a flat box with three slots, below the collar. From the front there is nothing of it to see
  nimbus(B,{x,y,w,h,z,A,D},v){if(v===0)return;if(v===2){B.R(x-w/2-2*z,y+z,3*z,h-z,A);for(const q of[.4,.65])B.R(x-w/2-2*z,y+z+(h-z)*q,1.6*z,1,INKY,{clean:1});return}const W=max(8*z,w*.8);B.F(x,y+z,W,h-z,[.7,1,1,.9,.6],D,{clean:1});for(const s of[-1,0,1])B.R(x+s*W*.26-z*.5,y+2.4*z,z,h-4.4*z,INKY,{clean:1})},
- // a drilling frame
- derrick(B,{x,y,w,h,z},v){const r=RAMP.steel,X=v===2?x-w/2-2.6*z:x,q=v===2?2.4*z:w*.5;for(const s of[-1,1])B.S(X+s*q,y+(v===1?h:2*z),X+s*z*.8,y-10*z,1.4*z,1.2*z,r,{clean:1});for(const u of[.3,.62])B.R(X-q*(1-u),y+2*z-12*z*u,2*q*(1-u),z*.8,r,{clean:1})},
+ // a pump: a steel cylinder in a housing, no higher than the collar
+ derrick(B,{x,y,w,h,z,A,D},v){if(v===0)return;const r=RAMP.steel;if(v===2){B.R(x-w/2-3*z,y+z*.6,4*z,h,D);B.R(x-w/2-2.6*z,y+z*.6,1.6*z,h,r,{clean:1});return}const W=round(w*.66);B.R(x-W/2,y+z*.6,W,h,D,{c:[z,z,0,0]});B.R(x-1.5*z,y+z*.6,3*z,h,r,{clean:1});for(const q of[.36,.7])B.R(x-1.5*z,y+z*.6+h*q,3*z,z*.7,INKY,{clean:1})},
  // a beam across the shoulders, as if it had been nailed up
  beam(B,{x,y,w,h,z},v){const r=RAMP.tan;if(v===2)B.R(x-w/2-2*z,y,2.6*z,2.6*z,r,{clean:1});else B.R(x-w*.5-7*z,y+.4*z,w+14*z,2*z,r,{clean:1});if(v===1)B.R(x-z,y-4*z,2*z,h+4*z,r,{clean:1})},
  // a squat power pack with two slots in it

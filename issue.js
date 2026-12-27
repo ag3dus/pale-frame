@@ -64,7 +64,7 @@ function mendParts(o,n=0){if(!o||typeof o!=='object'||n>6)return;if(typeof o.fro
 
 // ---- what the pieces do. Each of these is asked at the moment it matters ----
 // on what is left of a blow
-function padded(d){const p=S.p;let k=1;if(tr('jacket')&&D.arms.some(A=>{const st=A.w.mag&&armState(A.i);return st&&(st.sw>=0||st.rl>0)}))k*=1-tr('jacket')/100;
+function padded(d){const p=S.p;let k=1;if(D.uniq?.root&&hypot(p.vx,p.vy)<14&&!(p.dash>0))k*=.7;if(tr('jacket')&&D.arms.some(A=>{const st=A.w.mag&&armState(A.i);return st&&(st.sw>=0||st.rl>0)}))k*=1-tr('jacket')/100;
  if(tr('siege'))k*=1-tr('siege')/100*(1-clamp(p.hp/D.hp,0,1));if(tr('race'))k*=1-tr('race')/100*momGear();if(tr('felt')&&S.time<(p.feltT||0))k*=1-tr('felt')/100;return d*k}
 // a blow has come in, blocked or not
 function answered(by,stopped){const p=S.p;if(tr('ballast'))p.pr=min(D.pr,p.pr+tr('ballast'));if(stopped&&D.uniq.doorstop&&!(S.time<(p.drT||0))){p.drT=S.time+.7;ownQuake(p,D.dmg*D.skill)}

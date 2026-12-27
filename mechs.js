@@ -106,8 +106,8 @@ const hipX=o=>o.tw*.17+o.lw*.5,footX=(o,z,P)=>P.ph>=0?(o.lw+z)/2+(o.low?.12*o.tw
 // PAD = rows under the sole line, so a foot can step towards you. base = the height to line a sprite up by
 const PAD=9,base=im=>im.base||im.height;
 const c32=inkNo; // a color as one number, looked up once
-function painter(w,h,bs){let px=Array(w*h).fill(null),px2=null,part=0,L_=w,T_=h,R_=-1,B_=-1; // L_ to B_ = the box that has paint in it
- let mir=null;const mirror=v=>mir=v,dot=(x,y,c)=>{x=round(x);y=round(y);if(mir!==null)x=mir-x;if(x>=0&&y>=0&&x<w&&y<h){px[y*w+x]=c;if(x<L_)L_=x;if(x>R_)R_=x;if(y<T_)T_=y;if(y>B_)B_=y}};
+function painter(w,h,bs){let px=Array(w*h).fill(null),px2=null,part=0,own=null,tag=0,L_=w,T_=h,R_=-1,B_=-1; // own = which pixels belong to a shoulder plate, L_ to B_ = the box that has paint in it
+ let mir=null;const mirror=v=>mir=v,dot=(x,y,c)=>{x=round(x);y=round(y);if(mir!==null)x=mir-x;if(x>=0&&y>=0&&x<w&&y<h){px[y*w+x]=c;if(own)own[y*w+x]=tag;if(x<L_)L_=x;if(x>R_)R_=x;if(y<T_)T_=y;if(y>B_)B_=y}};
  // one armour plate, row by row: L and Q hold where each row starts and ends. The shade line runs corner to corner
  const fill=(y,L,Q,r,o={})=>{part++;const H=L.length;let x=1e9,e_=-1e9;for(let j=0;j<H;j++){x=min(x,L[j]);e_=max(e_,Q[j])}const W=e_-x+1;
   for(let j=0;j<H;j++)for(let i=L[j]-x;i<=Q[j]-x;i++){const l=i===L[j]-x,e=i===Q[j]-x,up=j===0||i<L[j-1]-x||i>Q[j-1]-x,dn=j===H-1||i<L[j+1]-x||i>Q[j+1]-x;
@@ -118,12 +118,15 @@ function painter(w,h,bs){let px=Array(w*h).fill(null),px2=null,part=0,L_=w,T_=h,
  const R=(x,y,W,H,r,o={})=>{x=round(x);y=round(y);W=round(W);H=round(H);const[a,b,c,d]=(o.c||[0,0,0,0]).map(round),L=[],Q=[];for(let j=0;j<H;j++){L.push(x+max(0,a-j,c-(H-1-j)));Q.push(x+W-1-max(0,b-j,d-(H-1-j)))}fill(y,L,Q,r,o)};
  // a tapered plate between two joints, at any angle
  const S=(x0,y0,x1,y1,w0,w1,r,o={})=>{part++;const dx=x1-x0,dy=y1-y0,V_=abs(dy)>=abs(dx),n=max(1,round(V_?abs(dy):abs(dx)));for(let j=0;j<=n;j++){const t=j/n,wf=w0+(w1-w0)*t,X=x0+dx*t,Y=y0+dy*t,a=round((V_?X:Y)-wf/2),w=max(1,round((V_?X:Y)+wf/2)-a);for(let i=0;i<w;i++){let k=w<2?r[1]:i===0?r[0]:i===w-1?r[2]:r[1];if(!o.clean){if(j===0&&i<w-1)k=r[0];if(j===n)k=i===w-1?r[3]:r[2];if(j&&rnd(i+part*7,j,part)<.03)k=RUST[(i+j)%3]}V_?dot(a+i,Y,k):dot(X,a+i,k)}}};
- const done=(white)=>{const c=mk(w,h),q=c.getContext('2d'),im=q.createImageData(w,h),D_=new Uint32Array(im.data.buffer),wh=c32('#e9e6d8'),ln=white?wh:c32(LINE),on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&px[j*w+i];for(let j=max(0,T_-1);j<=min(h-1,B_+1);j++)for(let i=max(0,L_-1);i<=min(w-1,R_+1);i++){const v=px[j*w+i];if(v)D_[j*w+i]=white?wh:c32(v);else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)||on(i-1,j-1)||on(i+1,j-1)||on(i-1,j+1)||on(i+1,j+1))D_[j*w+i]=ln}q.putImageData(im,0,0);c.base=bs||h;return c};
+ const done=(white)=>{const c=mk(w,h),q=c.getContext('2d'),im=q.createImageData(w,h),D_=new Uint32Array(im.data.buffer),wh=c32('#e9e6d8'),ln=white?wh:c32(LINE),on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&px[j*w+i];for(let j=max(0,T_-1);j<=min(h-1,B_+1);j++)for(let i=max(0,L_-1);i<=min(w-1,R_+1);i++){const v=px[j*w+i];if(v)D_[j*w+i]=white?wh:c32(v);else if(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)||on(i-1,j-1)||on(i+1,j-1)||on(i-1,j+1)||on(i+1,j+1))D_[j*w+i]=ln}q.putImageData(im,0,0);c.base=bs||h;if(own)c.pads=[1,2].map(n=>cutOut(n,D_,ln));return c};
+ // the shoulder plate once more on its own, with the dark edge it has where nothing is behind it. It goes over the arm that hangs from it
+ const cutOut=(n,D_,ln)=>{let l=w,t=h,r=-1,b=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(own[j*w+i]===n&&px[j*w+i]){if(i<l)l=i;if(i>r)r=i;if(j<t)t=j;if(j>b)b=j}if(r<0)return null;l=max(0,l-1);t=max(0,t-1);r=min(w-1,r+1);b=min(h-1,b+1);
+  const W=r-l+1,H=b-t+1,c=mk(W,H),q=c.getContext('2d'),im=q.createImageData(W,H),O=new Uint32Array(im.data.buffer),on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&own[j*w+i]===n&&px[j*w+i];for(let j=t;j<=b;j++)for(let i=l;i<=r;i++){const k=j*w+i;if(on(i,j)||D_[k]===ln&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)))O[(j-t)*W+i-l]=D_[k]}q.putImageData(im,0,0);return{im:c,x:l,y:t}},tagged=(n,fn)=>{own=own||new Uint8Array(w*h);tag=n;fn();tag=0};
  // draw one part on its own, then lay it over the rest with a dark edge, so two limbs that cross stay two limbs
  const over=fn=>{const old=px,b=[L_,T_,R_,B_],nu=px=px2||Array(w*h).fill(null);px2=null;L_=w;T_=h;R_=B_=-1;fn();const on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&nu[j*w+i],l=max(0,L_-1),r=min(w-1,R_+1),t=max(0,T_-1),e=min(h-1,B_+1);
-  for(let j=t;j<=e;j++)for(let i=l;i<=r;i++){const n=j*w+i;if(nu[n])old[n]=nu[n];else if(old[n]&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)))old[n]=LINE}
+  for(let j=t;j<=e;j++)for(let i=l;i<=r;i++){const n=j*w+i;if(nu[n]){old[n]=nu[n];if(own&&!tag)own[n]=0}else if(old[n]&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)))old[n]=LINE}
   for(let j=t;j<=e;j++)nu.fill(null,j*w+l,j*w+r+1);px=old;px2=nu;L_=min(L_,b[0]);T_=min(T_,b[1]);R_=max(R_,b[2]);B_=max(B_,b[3])};
- return{dot,R,S,fill,done,over,mirror}}
+ return{dot,R,S,fill,done,over,mirror,tagged}}
 // dir: 0 front, 1 back, 2 three-quarter (facing right)
 // look: the head can turn on its own. f = to the front, b = away, r / l = right / left. only = draw just the head, the body, the legs or one leg, for pictures of loose parts
 // What it is made of is in shapes.js. The paint of each piece: hr head, cr chest and hips, lr and lj legs, pr[0] and pr[1] the shoulders. Left out, it is all in the main colour
@@ -198,7 +201,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   // the plate over each shoulder goes with the arm it covers: arm 0 is the weapon side. An arm that is gone took its plate along
   const pad=q=>{const near=(dir===1?q>0:q<0)?0:1,i=P.sw?1-near:near;if(lost.includes(i?'L':'R')&&!lost.includes('A')){const v=SH&&SH[near],X=tx+(v?v[0]:q*o.W*.9)*.8;R(X-z,top+(v?v[1]:0),2*z,3*z,M,{clean:1});dot(X,top+(v?v[1]:0)+z,RAMP.bone[0]);dot(X-1,top+(v?v[1]:0)+2*z,BLOOD[2]);return}
    const fs=tq&&q>0,sw0=o.psw?.[i]||o.sw,sh0=o.psh?.[i]||o.sh,sw=fs?ceil(sw0*.7):sw0+(tq?z:0),v=SH&&SH[near],sx=v?v[0]*(tq?fs?1.17:1.33:1):q*o.W*(fs?.88:1),x=tx+sx-sw0/2,ty_=v?round(v[1]):q*round(s*.7*z)*(dir===1?-1:1),C0=RAMP[o.pr?.[i]||o.main],C=fs||v&&!tq&&v[1]<-2||dir===1&&k==='hero'&&o.ga?.[i+2]?deep(C0):C0,H=sh0+z,yy=top-z+ty_,e=v?clamp(sx/3,-1,1)*z:q<0?-z:z;
-   PADS[o.pds?.[i]||o.pd||'wedge'](B,{x:round(x+e),y:yy,w:sw,h:H,s:v&&sx?Math.sign(sx):q,C,z,TR,k3:K0[3]});
+   B.tagged(i+1,()=>PADS[o.pds?.[i]||o.pd||'wedge'](B,{x:round(x+e),y:yy,w:sw,h:H,s:v&&sx?Math.sign(sx):q,C,z,TR,k3:K0[3]}));
    if(o.seam&&i&&!fs){const Q=RAMP.meat,X=tx+(sx||0)*.66,n=min(o.seam,3);for(let j=0;j<o.th*.8;j++)for(let k=0;k<(n>1?2:1);k++)dot(X+sin(j*1.7)*.7+(k?-Math.sign(sx||q):0),top+j+(k?1:0),Q[j%3===1?0:k?3:1])}};
   if(!only)(tq?[1,-1]:SH&&SH[0][1]*(dir===1?-1:1)>0?[1,-1]:[-1,1]).forEach(pad); // the shoulder nearer to you goes on last
   if(show('head')){const hx=round((tq?tx+U*.35:cx+round(U*.6))-o.hw/2+(tq?1.5*z:0));if(look==='l')mirror(2*hx+o.hw-1);const top_=()=>head(hx,look?look==='r'||look==='l':tq);dir===1?over(top_):top_();mirror(null)}

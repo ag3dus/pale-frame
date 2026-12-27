@@ -101,12 +101,14 @@ function gunArt(px,type,hot){const st=RAMP.steel,dk_=RAMP.dark,ol=RAMP.olive,run
 }
 // two-piece arm from a shoulder to the grip: bare muscle, then plate. up = elbow above the shoulder, like a spider's leg
 // An arm of the front pair and what it holds, each at its own depth: 0 is the body, more is nearer to you
-function frontArm(put,H,i,{dir,far,arm,hold,fist,jt,w}){const h=H[i],z=h.z??0;let za=dir===2?far?z>2?3:-4:5:z>(dir===1?-3:-2)?4-i*.1:-4+i*.1; // it is in front of the body when it is nearer to you than the chest is
+function padOver(im,i,x,y,flip){const q=im.pads?.[i];if(q)blit(q.im,x+(flip?im.width-q.x-q.im.width:q.x),y+q.y,flip)}
+function frontArm(put,H,i,{dir,far,arm,hold,fist,jt,w,pad}){const h=H[i],z=h.z??0;let za=dir===2?far?z>2?3:-4:5:z>(dir===1?-3:-2)?4-i*.1:-4+i*.1; // it is in front of the body when it is nearer to you than the chest is
  if(fist)put(za+.05,fist);else if(h.type){const zw=dir===2?h.zw<-2.5?-5:far?za+.1:4.9:h.zw>(dir===1?-3:-1.5)?dir===1&&h.zw>14?4.3:3.8:-4.2;put(zw,hold);
   if(zw>0&&za<0)za=4-i*.1; // the weapon is in front of you, so the hand on it is too
   if(zw<0&&za>0&&!h.built)put(za-.04,()=>{wcut=gripped(H,i);hold();wcut=null}); // the blade goes behind you, the part in your hand does not
   if(h.built){if(zw>0)za=max(za,zw)+.02} // the forearm lies over the end of the blade it grew
-  else if(zw>za)put(zw+.02,()=>knuckles(h.x,h.y,jt,w))}put(za,arm)} // the weapon lies over the arm: the fingers still close round it
+  else if(zw>za)put(zw+.02,()=>knuckles(h.x,h.y,jt,w))}
+ if(za<0||!pad)return put(za,()=>arm(0));const zu=dir===2?za-.2:3.7-i*.02;put(zu,()=>{arm(1);pad()});put(za,()=>{arm(2);if(h.y>=h.E[1])pad()})} // the upper arm hangs under its shoulder plate however far it swings, and so does what sticks up from a forearm that hangs down // the weapon lies over the arm: the fingers still close round it
 // a shoulder plate on its own, for the back pair and for loose arms: [picture, how far its middle is from the left and the top]
 const padPics=new Map;
 function padPic(n,r,w,h,s,tr){const id=[n,r[1],w,h,s,tr?.[1]].join();let q=padPics.get(id);if(q)return q;if(padPics.size>200)padPics.clear();const W_=w+30,H_=h+34,B=shaper(painter(W_,H_));PADS[n](B,{x:15,y:16,w,h,s,C:r,z:1,TR:tr,k3:RAMP.joint[3]});q=[B.done(),15+w/2,16+h/2];padPics.set(id,q);return q}
@@ -130,7 +132,7 @@ function drawRig(x,y,V,fr,H,white){const dir=V.dir,q=skel('hero',dir,fr),o=q.o,l
    if(!E.back)put(Z-.03,()=>{const a=at_(i-2),k=dir===2?.1:dir?.02:.24;strut([a[0]+(X-a[0])*k,a[1]+1],h.S,j_)});put(Z,()=>{half(1);if(!E.back)backPad(...h.S,near?p0:deep(p0),dir===2?-m:Math.sign(h.S[0]-X)||1,tr,o.pds[i]||'wedge',o.psw[i]||o.sw,(o.psh[i]||o.sh)+1)});
    put(Q,()=>{half(2);if(!h.type)return;if(h.type==='fist'){fistArt(h.x,h.y,h.a,c_,w>4,h.hot,h.calm,fa);return}wdim=near?0:1;if(h.type==='claw')clawArt(h.x,h.y,h.a,c_,j_,w>4,0);else{const hot_=h.hot;h.hot=0;hold();h.hot=hot_;if(!h.built)knuckles(h.x,h.y,j_,w)}wdim=0});return} // only the front pair flashes white when it lands
   // seen from behind, the pair on your back is the near one and the front pair lies in its shade
-  frontArm(put,H,i,{dir,far,hold,jt,w,arm:()=>bone(at_(i),h.E,h.dim?deep(c):c,jt,bd,0),fist:h.type==='fist'?()=>fistArt(h.x,h.y,h.a,h.dim?deep(c):c,w>4,h.hot,h.calm,fa):h.type==='palm'?()=>palmArt(h.x,h.y,h.a,h.dim?deep(c):c,h.up,h.hot):h.type==='claw'?()=>clawArt(h.x,h.y,h.a,h.dim?deep(c):c,jt,w>4,h.hot):null})});
+  frontArm(put,H,i,{dir,far,hold,jt,w,pad:()=>padOver(im,i,round(x-im.width/2),round(y-base(im)+3),V.flip),arm:n=>bone(at_(i),h.E,h.dim?deep(c):c,jt,bd,n),fist:h.type==='fist'?()=>fistArt(h.x,h.y,h.a,h.dim?deep(c):c,w>4,h.hot,h.calm,fa):h.type==='palm'?()=>palmArt(h.x,h.y,h.a,h.dim?deep(c):c,h.up,h.hot):h.type==='claw'?()=>clawArt(h.x,h.y,h.a,h.dim?deep(c):c,jt,w>4,h.hot):null})});
  L.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]())}
 // ---- how you are put together. Every piece brings its own shape and its own size ----
 // The frame spreads and grows to carry the biggest thing bolted to it, and small parts let it shrink. FRAME = -2 (all small) to 4 (carrying boss parts), 0 = the issue rig

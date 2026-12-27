@@ -200,6 +200,8 @@ The Tern, in the Drydock, is the other half of the ship the player has just walk
 
 The Attending, in Intake, never touches the floor. It hangs from the ceiling by its own spine, and the player can walk underneath it. It has six arms: a hand that comes down flat, a saw that sweeps the floor, two needles that stab wherever the player goes, and two claws that make the ground jump on both sides. Every arm that comes off lets it hang lower, until the open chest is in reach. It also swings through the room, and needs a moment to stop.
 
+The Perennial, in The Garden, is a stag that stood in one place for too long and grew. It lowers its head and sweeps its antlers from side to side, rears up and comes down on both front feet, and sends up roots wherever the player stands; the ground shows them first. It also charges, and when there is a wall behind the player its antlers stay stuck in it for a while. Each leg that comes off makes it sink, until it kneels and its chest is in reach.
+
 No single blow of a giant takes more than two fifths of a full hull.
 
 After a defeat a giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
@@ -357,6 +359,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `maim.js` | What a boss does once its arms and legs are off |
 | `tern.js` | The Tern, the giant of the Drydock |
 | `attending.js` | The Attending, the giant of Intake |
+| `perennial.js` | The Perennial, the giant of The Garden |
 | `intake.js` | The sixth stage: the hospital, its machines and boss |
 | `garden.js` | The seventh stage: the park, its machines and boss |
 | `giant.js`, `choir.js`, `row.js`, `major.js` | The giants: sections with their own health, their moves, and how they are drawn |
