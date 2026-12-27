@@ -102,7 +102,7 @@ const z8HOLE=['#4a1c1a','#2e1110','#190b0a','#0d0605'];
 // ---- how it looks: black iron and ice, its load tied down on its back ----
 const vI=['#8498a0','#5a6d75','#3d4c53','#253036'];
 function poBlock(x,y,r,s,u){const P=[],n=7,a0=s+u*2.2;for(let i=0;i<n;i++){const a=a0+i/n*6.283,q=r*(.78+rnd(i,s,4)*.32);P.push([x+cos(a)*q,y+sin(a)*q*.86])}plateC(P,vI,{sd:s});strokeOf(x-r*.4,y-r*.2,x+r*.1,y+r*.3,'#a9bcc4');strokeOf(x+r*.1,y+r*.3,x+r*.5,y-r*.1,vI[3])}
-function poStump(X,Y,m){const k=cKit(X,Y,1)[m>0?'R':'L'];k.lim([56,-150],[76,-126],12,9,cN);eRag(k,74,-128,18,30,5);eTend(k,[64,-138],[84,-118],10,3);k.ln('#8498a0',2,[70,-132],[74,-104])}
+const poStump=(X,Y,m)=>eStump(cKit(X,Y,1)[m>0?'R':'L'],[56,-150],[76,-122],14,42,5);
 function poLeg(k,H,A){const x=A[0]-H[0],y=A[1]-H[1],l=hypot(x,y)||1,b=clamp(sqrt(max(0,1764-l*l/4)),3,26),N=[(H[0]+A[0])/2+b*abs(y)/l,(H[1]+A[1])/2-b*x/l*.6];cLeg(k,H,N,A,13,cB,cN,{f:.95})}
 // the load: blocks of ice strapped into one. n = how many it still has to throw, q = how cracked
 function poLoad(X,Y,n,q){const K=cKit(X,Y,1);if(n>0){K.S_([[-40,n>1?-230:-196],[40,n>1?-230:-196],[52,-196],[46,-150],[-46,-150],[-52,-196]],cN);K.two(k=>{if(n>2){k.S_([[2,-250],[14,-262],[26,-250],[24,-226],[2,-224]],vI);k.S_([[22,-244],[34,-252],[44,-234],[38,-222],[24,-224]],vI)}if(n>1)k.S_([[2,-228],[40,-226],[50,-206],[46,-190],[2,-190]],vI);

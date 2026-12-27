@@ -1,7 +1,7 @@
 // ===== THE MAJORITY: what comes over the wall in the city once the Second Chair is down. Half of it is still a machine. The other half has been taking people in =====
 // Nobody in the game ever says what it is. It picks up what is left of the Second Chair and puts it where the rest of them are
 // ---- the drawing: white plates over red joints, as on everything else here, and a heap of lumps that has closed over one side ----
-const BONY=['#e2decf','#b9b5a6','#858177','#524f48'],DUCT=['#5d605b','#3b3d39','#232522','#121311'],RAWR=['#7d2c27','#4e191a','#2c0f11','#170809'];
+const BONY=cW,DUCT=['#5d605b','#3b3d39','#232522','#121311'],RAWR=['#7d2c27','#4e191a','#2c0f11','#170809'];
 // a heap: lumps that run into each other, lit from the top left, with a dark crease wherever one goes behind another. L = [x, y, z, r, colors]
 const heapZ=new Float32Array(260*220),heapN=new Int16Array(260*220);
 function heap(L,o={}){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y,,r]of L){x0=min(x0,x-r);y0=min(y0,y-r);x1=max(x1,x+r);y1=max(y1,y+r)}x0=floor(x0)-2;y0=floor(y0)-2;const w=min(260,ceil(x1)+3-x0),h=min(220,ceil(y1)+3-y0),n=w*h,m=mk(w,h),px=m.px,line_=inkNo(LINE),wet=inkNo(WET),s_=o.s||0;heapZ.fill(-1e9,0,n);heapN.fill(-1,0,n);
@@ -26,51 +26,15 @@ function lostHead(x,y,name,eye,on,flip,dark){const a=faceOf(name),A=dark?deep(BO
  const V=a.v[1]&&flip!==undefined?a.v[2]:a.v[0];V.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')box(LINE,(flip?X+a.w-1-i:X+i)-1,Y+j-1,3,3)});V.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')box(C[r[i]]||A[2],flip?X+a.w-1-i:X+i,Y+j,1,1)})}
 
 // ---- its legs: what is left of the machine it was. H, K, F = hip, knee, foot on the screen. m = side, q = how whole ----
-function majLeg(H,K,F,m,q,s=0){const r=BONY,dk=RAMP.soot,T_=alongOf(H,K),A=[F[0],F[1]-7],N=alongOf(K,A);
- plateOn(T_,m,[[-.05,-6],[1,-5],[1,5],[-.05,6]],dk);sinew(T_,m,.02,.22,6);if(q>.34)plateOn(T_,m,[[.14,-9],[.5,-12],[.92,-9],[.98,3],[.8,9],[.18,9]],r,{s:s+1,cut:.68,run:.3});else sinew(T_,m,.3,.8,7);
- plateOn(N,1,[[0,-5],[1,-4],[1,4],[0,5]],dk);sinew(N,m,.06,.3,5);plateOn(N,m,[[.16,-8],[.3,-11],[.84,-13],[.96,-9],[.96,9],[.84,12],[.3,9]],r,{s:s+2,cut:.7,run:.25});strokeOf(...N.at(N.L*.36,-3*m),...N.at(N.L*.86,-4*m),r[3]);strokeOf(...N.at(N.L*.66,-11*m),...N.at(N.L*.66,10*m),r[2]);
- slabOf([[K[0]-8,K[1]-8],[K[0]+7,K[1]-9],[K[0]+9,K[1]+2],[K[0]+3,K[1]+9],[K[0]-5,K[1]+8]],r,{s:s+4,cut:.65});box(r[3],K[0]-1,K[1]-2,3,3);
- {const[x,y]=F;for(const k of[-1,1])slabOf([[x+k*3,y-7],[x+k*11,y-6],[x+k*17,y+3],[x+k*15,y+7],[x+k*8,y+6],[x+k*2,y+1]],r,{m:k,cut:.6,run:.2});slabOf([[x-5,y-7],[x+5,y-7],[x+6,y+5],[x+3,y+10],[x-3,y+10],[x-6,y+5]],r,{cut:.65,run:.1,s:s+6});slabOf([[x-9,y-12],[x+9,y-12],[x+11,y-5],[x-11,y-5]],GUNM,{cut:.7,run:.1})}
- // what is climbing up it
- coil(H,[K[0]+m*4,K[1]],[F[0],F[1]-4],10,12,{t:q>.67?11:15,f:s*1.7,w:2,n:34});if(q<=.67)coil(H,K,F,9,11,{t:17,f:s+2,w:2,n:34});for(const k of[-1,1])cord(F[0]+k*6,F[1]+2,F[0]+k*(19+s%3*2),F[1]+7,-3,CORD,2)}
-function majStump(x,y,m,r=11){heap([[x,y,0,r],[x+m*r*.5,y+r*.4,2,r*.7],[x-m*2,y+r*.7,3,r*.55,CORD],[x+m*r*.2,y-r*.4,3,r*.5]],{s:9});cord(x+m*4,y+r*.6,x+m*9,y+r*2,2,CORD,2);cord(x-m*3,y+r*.7,x-m*4,y+r*2.3,1,CORD,2)}
-
 // ---- the arm it was built with: plates, a black elbow, a hand with three claws ----
-function majPlateUpper(S,E,m,q){const F=alongOf(S,E),r=BONY;plateOn(F,1,[[0,-6],[1,-5],[1,5],[0,6]],RAMP.soot);sinew(F,m,.08,.3,6);sinew(F,m,.86,1,5);if(q>.34)plateOn(F,m,[[.22,-8],[.4,-11],[.86,-9],[.9,5],[.72,9],[.26,8]],r,{s:61,cut:.68,run:.3});else sinew(F,m,.3,.9,7);strokeOf(...F.at(F.L*.34,-2*m),...F.at(F.L*.8,-2*m),r[3]);coil(S,E,E,8,8,{t:7,f:m,w:2,n:18})}
-function majPlateFore(E,W,m,q){const F=alongOf(E,W),r=BONY;plateOn(F,1,[[0,-6],[1,-5],[1,5],[0,6]],RAMP.soot);sinew(F,m,.06,.26,5);plateOn(F,m,[[.16,-7],[.32,-14],[.8,-12],[.95,-8],[.95,8],[.7,11],[.2,8]],r,{s:63,cut:.66,run:.35});if(q>.34){plateOn(F,m,[[.12,9],[-.22,17],[-.1,20],[.46,16],[.62,9]],r,{s:64,cut:.5});strokeOf(...F.at(F.L*.4,-4*m),...F.at(F.L*.86,-4*m),r[3])}strokeOf(...F.at(F.L*.72,-11*m),...F.at(F.L*.72,9*m),r[2]);hub(...E,6,RAMP.soot,0);cube(E[0],E[1],3)}
 // a = the way it points, c = shut (0 to 1)
-function majClaw(a,c,m){const F=(u,v)=>[cos(a)*u-sin(a)*v,sin(a)*u+cos(a)*v],dk=RAMP.soot,r=BONY;for(const[v,k]of[[-7,1],[0,.35],[7,-1]]){const s=(1-c)*v*.9,A=F(7,v),B=F(18,v+s*.7),C=F(28-c*7,v+s*.3-v*c*.6);for(const[P,Q,w]of[[A,B,6],[B,C,5]]){strokeOf(...P,...Q,LINE,w+2);strokeOf(...P,...Q,dk[1],w);strokeOf(P[0]-1,P[1]-1,Q[0]-1,Q[1]-1,dk[0],2)}const D_=alongOf(B,C);plateOn(D_,1,[[.2,-3],[.9,-2.4],[1.25,0],[.9,2.4],[.2,3]],r,{cut:.6})}
- slabOf([F(-5,-9),F(6,-11),F(12,-7),F(12,7),F(6,11),F(-5,9)],r,{s:66,cut:.6,run:.3,m});box(RAMP.soot[2],F(5,0)[0]-2,F(5,0)[1]-2,4,4)}
-
 // ---- the arm it grew. q = how whole, on = who is in there is awake ----
 const MAJH=[['dome','#5f8fe0'],['slit','#e04a2c'],['lens','#f0a24a'],['cap','#e8452e'],['egg','#4a78e0'],['lamp','#cfe05a']];
-function majGrownUpper(S,E,q,on){const C=[(S[0]+E[0])/2-9,(S[1]+E[1])/2-6];heap(strand(S,C,E,19,17,4,{s:3,k:4}),{s:3});coil(S,C,E,15,14,{t:8,f:.5,w:3,n:26});if(q>.34)chip_(S[0]-13,S[1]-9,9,8,-.5,71);if(q>.6)chip_(mix(S[0],E[0],.55)-6,mix(S[1],E[1],.55)-2,7,9,.3,72);lostHead(mix(S[0],E[0],.62)+8,mix(S[1],E[1],.62)-3,...MAJH[0],on>1);
- if(q<.67)heap([[mix(S[0],E[0],.4)+4,mix(S[1],E[1],.4)+3,2,7,RAWR],[mix(S[0],E[0],.5)+7,mix(S[1],E[1],.5)+8,3,5,RAWR]],{s:5})}
-function majGrownFore(E,W,q,on){const C=[(E[0]+W[0])/2-11,(E[1]+W[1])/2];heap(strand(E,C,W,17,22,5,{s:7,k:5}),{s:7});coil(E,C,W,14,18,{t:10,f:2.2,w:3,n:32});coil(E,C,W,15,19,{t:7,f:4.6,w:2,n:28});duct([E[0]-14,E[1]-6],[C[0]-27,C[1]-8],[W[0]-17,W[1]-10]);
- if(q>.34)chip_(mix(E[0],W[0],.2)-15,mix(E[1],W[1],.2)-2,8,10,-.35,73);if(q>.6){chip_(mix(E[0],W[0],.62)+13,mix(E[1],W[1],.62)-3,7,10,.5,74);chip_(mix(E[0],W[0],.8)-19,mix(E[1],W[1],.8)-2,8,9,-.6,75)}
- lostHead(mix(E[0],W[0],.42)+4,mix(E[1],W[1],.42),...MAJH[1],on>2);lostHead(mix(E[0],W[0],.78)-4,mix(E[1],W[1],.78)-2,...MAJH[2],on>3);if(q<.67)heap([[mix(E[0],W[0],.5)-6,mix(E[1],W[1],.5)+2,2,8,RAWR],[mix(E[0],W[0],.6)-2,mix(E[1],W[1],.6)+7,3,6,RAWR]],{s:5})}
 // the hand at the end of it: five fingers as thick as you. c = shut, a = how far it is turned
-function majFist(c,a,q,on){const L=[[0,0,0,23],[-13,5,4,13],[12,6,4,14],[0,12,6,15]],tips=[];for(let i=0;i<5;i++){const k=(i-2)/2,x=k*21,y=10+(1-abs(k))*6,b=a+k*(.5-.3*c),l=mix(13.5,7,c);let X=x,Y=y;for(let j=0;j<3;j++){L.push([X,Y,10+j*(c>.5?3:-1),8.6-j*1.3]);if(j)L.push([X+sin(b)*l*-.45,Y-cos(b)*l*.45,14,4.4-j*.4,CORD]);X+=sin(b)*l*(c>.6?-.4*j+.3:1);Y+=cos(b)*l*(c>.6?.72:1)}if(c<.6)tips.push([X-sin(b)*l*.5,Y-cos(b)*l*.5,b])}
- for(let j=0;j<7;j++)L.push([rr_(j,81,-17,17),rr_(j,82,-13,6),17,rr_(j,83,3,5.4),j%3?PULP:CORD]);heap(L,{s:11});for(const[x,y,b]of tips)slabOf([[x-3.4,y-2],[x+3.4,y-2],[x+2.4+sin(b)*6,y+5],[x+sin(b)*10,y+11],[x-2.4+sin(b)*6,y+5]],BONY,{cut:.6});
- cord(-18,-6,16,-2,9,CORD,3);cord(-10,-14,12,8,5,CORD,2);if(q>.34)chip_(15,-10,7,7,.7,76);if(q>.6)chip_(-17,-9,8,6,-.6,77);lostHead(1,-3,...MAJH[3],on>4)}
-
 // ---- the trunk, without the chest. got = has it taken the other one in, d = how much of the machine half is shot away, on = how many are awake, sw = how hard it breathes ----
-function majTrunk(got,d,on,sw){const r=BONY,dk=RAMP.soot,gr=got?1:0;
- // hips, and what hangs between them
- slabOf([[-24,-10],[24,-10],[27,2],[14,11],[-14,11],[-27,2]],dk);slabOf([[-10,-6],[10,-6],[12,4],[5,18],[-5,18],[-12,4]],r,{s:41,cut:.66,run:.2});slabOf([[12,-8],[27,-9],[29,3],[17,8]],r,{s:42});cube(0,2,3);
- // the waist: cords down to the hips
- for(let i=-3;i<4;i++)cord(i*6,-34,i*6.5,-7,0,i%2?CORD:SINW,4);
- // the side that grew
- const S=sw*1.4,B=[[-24,-62,0,21],[-36,-76,3,17],[-19,-40,1,15],[-42,-58,2,13],[-12,-82,2,15],[-30,-92,0,15],[-46,-88,2,12],[-12,-22,1,10],[-26,-24,0,9],[4,-88,-2,13]].map(([x,y,z,q,R])=>[x-gr*(x<-20?4:1),y-S*(y<-50?1:.4),z,q+gr*2.2+S*.4,R]);for(let i=0;i<(got?26:15);i++)B.push([rr_(i,91,-54,-6)-gr*3,rr_(i,92,-98,-22),12+rr_(i,93,0,5),rr_(i,94,3.4,got?8:6),rnd(i,5,95)<.25?CORD:PULP]);heap(B,{s:21});
- // the side that did not
- slabOf([[2,-94],[30,-97],[47,-86],[44,-62],[33,-40],[16,-30],[6,-40]],d>1?GUNM:r,{s:43,cut:.62,run:.35});if(d<2)slabOf([[10,-34],[30,-38],[27,-22],[14,-16]],r,{s:44,cut:.7});strokeOf(26,-94,20,-42,r[3]);strokeOf(40,-80,24,-70,r[2]);cube(36,-88,3);box(r[3],32,-60,3,3);box(r[3],26,-48,3,3);
- if(d>0){heap([[33,-74,2,9],[40,-66,1,7],[28,-64,3,6,CORD],[36,-58,2,6]],{s:33});cord(20,-86,44,-60,4,CORD,2)}if(d>1)heap([[16,-84,2,9],[24,-90,3,7],[12,-74,2,7,CORD],[20,-54,3,8],[27,-46,2,6]],{s:34});
- coil([30,-96],[46,-66],[18,-20],9,7,{t:9,f:1,w:2,n:26});duct([-30,-104],[-4,-114],[24,-98],4);duct([-46,-70],[-62,-46],[-28,-26],4);duct([-22,-30],[-34,-12],[-20,2],4);
- chip_(-36,-98,9,7,-.4,45);chip_(-50,-74,7,9,-.2,46);chip_(-26,-50,7,6,.3,47);if(got){chip_(-14,-96,8,6,.2,48);chip_(-44,-44,7,7,.5,49)}
- lostHead(-31,-78,...MAJH[4],on>5);lostHead(-40,-60,...MAJH[5],on>1,1);if(got)lostHead(-20,-34,...MAJH[0],on>3,1);}
 // ---- the chest. Shut, the ribs lock like fingers over a seam that will not heal. Then it tears: the skin peels back in flaps, the ribs fold out like legs, threads of it stretch and snap,
 // and behind them is a throat with teeth, sacs that fill and empty, and guts that will not stay in. op = how far open, got = has it eaten, on = is anyone awake in there, w8 = 0 to 7, where it is in its squirming ----
-const FLAPS=['#d08a7c','#a34a45','#6c2529','#3c1217'],GUTS=['#d9a08f','#a9665c','#733639','#43191f'],PUS=['#e0c592','#b07f55','#744533','#3f211c'],GUM=['#c65f58','#8c2f31','#571b20','#2e0d12'],SPIT=['#ecd3c4','#b98377'],GULLET=['#b34a45','#8f3032','#6b1e23','#4a1418','#300c10','#1c070a','#0c0304'].map(c=>c);
+const FLAPS=['#a8705f','#84403a','#5a2426','#33110f'],GUTS=['#b07f6c','#8a4e45','#602d2e','#38161a'],PUS=['#e0c592','#b07f55','#744533','#3f211c'],GUM=['#a04c44','#742a2a','#4a191c','#280c10'],SPIT=['#ecd3c4','#b98377'],GULLET=['#b34a45','#8f3032','#6b1e23','#4a1418','#300c10','#1c070a','#0c0304'].map(c=>c);
 // where the tear runs: an oval that nobody measured. a = the way out from the middle, k = 1 on the edge
 const tornAt=(a,k,w,h)=>{const q=1+.09*sin(a*3+.7)+.06*sin(a*7+2)+.045*sin(a*12+4.4);return[cos(a)*w*q*k,sin(a)*h*q*k]};
 // a rib: bent, thick where it comes out, worn to a point, with a light edge along the top
@@ -86,7 +50,7 @@ const bendOf=(P,C,D_,Q,n=9)=>Array.from({length:n+1},(_,i)=>{const u=i/n,v=1-u;r
 function gulletOf(w,h,cy,w8){const X=ceil(w*1.25)+2,Y=ceil(h*1.25)+2,m=mk(X*2,Y*2),px=m.px,C=GULLET.map(inkNo),wet=inkNo('#e08d7f'),line_=inkNo(LINE);for(let j=0;j<Y*2;j++)for(let i=0;i<X*2;i++){const x=i+.5-X,y=j+.5-Y,a=atan2(y/h,x/w),e=1+.09*sin(a*3+.7)+.06*sin(a*7+2)+.045*sin(a*12+4.4),t=hypot(x/w,y/h)/e;if(t>1.07)continue;if(t>1){px[j*X*2+i]=line_;continue}
   const y2=y-cy*(1-t),b=atan2(y2/h,x/w),s=hypot(x/w,y2/h),f=(s*5.4+w8/8+.32*sin(b*4+s*6)+.16*sin(b*9-s*4))%1,d=clamp((1-s)*9.5+(y<0?1.2:0)*(1-t*.6)-.6,0,6);let k=floor(d+(rnd(i>>1,j>>1,77)-.5)*.7);if(f<.2)k=min(6,k+2);else if(f>.8&&k<6)k=max(0,k-(k>3?2:1));px[j*X*2+i]=f>.86&&s>.42&&rnd(i,j>>1,78)<.2?wet:C[clamp(k,0,6)]}
  g.drawImage(m,-X,-Y)}
-function majMaw(op,got,on,w8){const a_=w8/8*PI*2,o=min(1,op),w=3+20*o+(op>1?2:0),h=22+9*o,S=(k,p=0)=>sin(a_*k+p);
+function majMaw(op,got,on,w8){if(op<=.04)return mjCage();const a_=w8/8*PI*2,o=min(1,op),w=3+20*o+(op>1?2:0),h=22+9*o,S=(k,p=0)=>sin(a_*k+p);
  if(op>.04){
   // skin, peeled back: raw side up, veins in it
   for(const[a,l,b]of[[-2.62,25,.36],[-1.98,15,.3],[-1.05,17,.34],[-.42,24,.36],[.3,22,.34],[2.72,24,.36],[3.35,17,.28]]){const n=5,L=l*o*(1+.05*S(1,a)),V=[tornAt(a-b,.94,w,h)];for(let i=0;i<=n;i++){const u=i/n,c=a-b+2*b*u,[x,y]=tornAt(c,1,w,h),q=L*(.62+.38*sin(u*PI))*(i&1?1:.72+.2*rnd(i,round(a*9),58));V.push([x+cos(a)*q,y+sin(a)*q*.75+4*o])}V.push(tornAt(a+b,.94,w,h));slabOf(V,FLAPS,{cut:.6,run:.1,s:round(a*9)});
@@ -121,23 +85,42 @@ const asin_=v=>atan2(v,sqrt(max(1e-4,1-v*v)));
 function majSecond(x,y,op,on,out){const k=clamp(op,0,1),r=round(6+5*k);if(out){for(const[u,l,b]of[[-7,9,-2],[-3,14,2],[4,11,-2],[8,7,2]])cord(x+u,y+4,x+u*1.15,y+r+l,b,CORD,2);heap([[x-8,y+4,0,4,GUM],[x+8,y+5,0,3.6,FLAPS],[x-6,y-9,0,4,CORD],[x+7,y-8,0,3.6,GUM]],{s:4})}else heap([[x-5*k,y+18*k+2,0,6*k+1.5,GUM],[x+6*k,y+19*k+2,0,6.4*k+1.5,GUM],[x,y+13*k+3,1,5.4*k+1.5,FLAPS],[x-9*k,y+12*k,-.5,3.6*k+1,CORD],[x+10*k,y+12*k,-.5,3.4*k+1,CORD]],{s:4});
  if(!out){cord(x-7*k,y+17*k,x-1,y+5,-2,CORD,3);cord(x+8*k,y+18*k,x+2,y+5,2,CORD,3)}slabOf([[x-r*.6,y-r*1.2],[x+r*.5,y-r*1.25],[x+r,y-r*.3],[x+r*.8,y+r*.7],[x,y+r*1.3],[x-r*.85,y+r*.7],[x-r,y-r*.3]],BONY,{s:3,cut:.68,run:.2});strokeOf(x+r*.2,y-r*1.1,x+r*.45,y-r*.5,BONY[3]);box(GUM[1],x-r*.7,y-r*.9,2,4);box(GUM[0],x-r*.7,y-r*.9,1,2);box(LINE,x-4,y-5,7,8);box(on?'#ff4d3a':'#3a1a14',x-3,y-4,5,6);if(on)box('#ffb9a8',x-2,y-3,2,2);thread(x-2,y+r*1.2,x-2.5,y+r*1.2+5*k,0)}
 // ---- shoulders ----
-function majShoulder(m,d){if(m>0){slabOf([[-13,-10],[4,-19],[22,-17],[30,-4],[25,9],[6,11],[-9,6]],BONY,{s:51,cut:.6,run:.35});slabOf([[16,-16],[35,-26],[40,-20],[27,-3]],BONY,{s:52,cut:.5});strokeOf(-4,2,24,-3,BONY[3]);cube(8,-5,3);box(BONY[3],19,2,3,3);if(d>0)heap([[-6,3,2,7],[3,9,3,6,CORD],[-11,-4,1,6]],{s:35})}
- else{heap([[0,0,0,21],[-14,-6,2,15],[10,-9,1,14],[-7,-17,2,12],[-20,6,3,11],[4,12,4,12],[-13,-15,13,6],[-24,-4,12,6,CORD],[8,-19,10,6],[-3,6,17,6],[14,3,12,6,CORD]],{s:23});cord(-26,2,14,-14,-12,CORD,3);cord(-18,14,16,4,-10,CORD,2);chip_(-22,-15,9,7,-.7,53);chip_(4,-22,8,6,.15,54);duct([-28,4],[-34,-26],[-4,-24],4)}}
 // ---- the head: the one thing on it that is still whole. A helm with one long slit. jaw = how far it has split ----
-function majHead(eye,jaw,d){const r=BONY,j=round(jaw*6),k=round(jaw*8);for(let i=-2;i<3;i++)cord(i*5,14,i*3.4,0,i,i%2?RAMP.soot:CORD,4);
- if(j>0){slabOf([[-9,-18],[9,-18],[10+j*.4,2+k],[0,10+k],[-10-j*.4,2+k]],RAWR,{cut:.6});for(let i=0;i<4;i++)for(const m of[-1,1])box(BONY[1],m*(3+j*.7)-(m<0?2:0),-10+i*5,2,3)}
- for(const m of[-1,1])slabOf([[m*1,-31],[m*7,-32],[m*13,-24],[m*(14+j*.5),-8],[m*(9+j),6+k*.6],[m*(2+j),12+k],[m*(1+j),0]],r,{s:55+m,m,cut:.64,run:.3});
- strokeOf(-12,-20,-7,-27,r[3]);strokeOf(12,-20,7,-27,r[3]);box(r[3],-12,-7,3,2);box(r[3],10,-7,3,2);
- {const c=eye>.05?eye>.6?['#ff6a50','#e0301c','#ffd0c0']:['#c43a26','#8a2016','#d96a52']:['#3c1712','#2a100d','#3c1712'];slabOf([[-3,-26],[3,-26],[3.6,-14],[2.6,2],[-2.6,2],[-3.6,-14]],['#1a0c0a','#1a0c0a','#1a0c0a','#1a0c0a'],{flat:1});box(c[1],-2,-25,4,26);box(c[0],-1,-24,3,24);if(eye>.05)box(c[2],-1,-22,1,16)}
- if(d>0){strokeOf(6,-30,10,-18,LINE);strokeOf(10,-18,6,-10,LINE);heap([[10,-26,2,4],[12,-20,1,3.4,CORD]],{s:8})}if(d>1){strokeOf(-8,-28,-12,-14,LINE);heap([[-11,-12,2,5],[-9,-4,2,4,CORD]],{s:8})}
- slabOf([[-4,-35],[4,-35],[6,-29],[-6,-29]],GUNM,{cut:.6})}
-// ---- the arms of the one it took in. They come out of its back, and they are not glad to be there ----
-function majBack(S,E,W,m,q){const C=[(S[0]+E[0])/2+m*4,(S[1]+E[1])/2],D_=[(E[0]+W[0])/2+m*5,(E[1]+W[1])/2];heap(strand(S,C,E,13,9.4,4,{s:31+m,k:4}),{s:31});coil(S,C,E,9,7,{t:8,f:m,w:2,n:20});if(q>.34)chip_(mix(S[0],E[0],.5)+m*5,mix(S[1],E[1],.5),7,6,m*.5,85);
- heap(strand(E,D_,W,9,10,4,{s:33+m,k:4}),{s:33});coil(E,D_,W,7,8,{t:8,f:2,w:2,n:20});if(q>.6)chip_(mix(E[0],W[0],.45)+m*5,mix(E[1],W[1],.45),5,8,m*.3,86);if(q<.67)heap([[mix(E[0],W[0],.6),mix(E[1],W[1],.6),4,5,RAWR]],{s:1})}
-function majPaw(a,c,m){const F=(u,v)=>[cos(a)*u-sin(a)*v,sin(a)*u+cos(a)*v],L=[[0,0,0,12]],t=[];for(let i=0;i<4;i++){const v=(i-1.5)*6.4,A=F(9,v),B=F(18-c*7,v*(1.5-c*.7)),D_=F(27-c*15,v*(1.8-c*1.1));L.push([...A,3,5.4],[...B,4,4.6],[...D_,5,3.8]);t.push([D_,F(37-c*20,v*(1.9-c*1.2))])}heap(L,{s:37});for(const[a_,b_]of t)plateOn(alongOf(a_,b_),1,[[0,-2.6],[1,0],[0,2.6]],BONY,{cut:.6});cord(...F(-6,-7),...F(5,8),2,CORD,2)}
+// ---- the arms of the one it took in. They come out of its back, and they are not glad to be there ----// ---- its body in the look all giants share: bone plate on the half that is still a machine, one uneven mass of torn strands on the half that is not. Every piece is drawn round its own joint ----
+const mjK=m=>cKit(0,0,1)[m>0?'R':'L'],mjM=(m,...P)=>P.map(p=>[p[0]*m,p[1]]);
+const mjFlaw=(k,F,q)=>{if(q<.67)k.ln('#0b0c0d',2,F(.2,-7),F(.36,2),F(.46,-3),F(.64,6));if(q<.34){k.ln('#0b0c0d',2,F(.66,-7),F(.8,5));k.ln(SINW[0],2,F(.26,-4),F(.5,4))}};
+function majLeg(H,K,F,m,q,s=0){const k=mjK(m),[h,n,a]=mjM(m,H,K,[F[0],F[1]-2]);cLeg(k,h,n,a,8.6,cW,cM);if(m<0){eMeat(k,[[h[0]-2,h[1]-4],[mix(h[0],n[0],.6)+2,mix(h[1],n[1],.6)],n,[mix(n[0],a[0],.5)+3,mix(n[1],a[1],.5)],[a[0]-1,a[1]-8]],[[6,7],[9,6],[4,8],[8,6],[4,4]],21,{n:6,w:4});const C=cBone(n,a);cPl(k,C,cW,[[-.16,-6],[-.2,7],[.1,9],[.3,2],[.14,-6]]);eTend(k,[h[0]-4,h[1]+8],[n[0]-6,n[1]+6],4,2)}mjFlaw(k,cBone(n,a),q)}
+function majStump(x,y,m,r=11){const k=mjK(m);eStump(k,[x*m-5,y-5],[x*m+3,y+4],r*.75,r*2.2,9)}
+// the arm it was built with
+function majPlateUpper(S,E,m,q){const k=mjK(m),[s,e]=mjM(m,S,E),F=cBone(s,e);k.lim(s,e,5,4.6,cN);cPl(k,F,cM,[[.1,6],[.34,13],[.66,12],[.96,6],[.5,2]]);if(q>.34)cPl(k,F,cW,[[-.06,-6],[.2,-10],[.7,-9],[.98,-5],[.94,5],[.6,8],[.12,8]]);cPl(k,F,cM,[[.26,-4],[.6,-5],[.76,-1],[.6,4],[.3,4]]);mjFlaw(k,F,q)}
+function majPlateFore(E,W,m,q){const k=mjK(m),[e,w]=mjM(m,E,W),F=cBone(e,w);k.lim(e,w,4.6,4,cN);cPl(k,F,cM,[[.04,6],[.24,14],[.5,13],[.86,7],[.4,2]]);if(q>.34)cPl(k,F,cW,[[-.16,-4],[-.1,7],[.24,9],[.7,7],[.92,5],[.94,-6],[.5,-9],[.12,-9]]);cPl(k,F,cM,[[.24,-3],[.2,3],[.56,4],[.74,0],[.56,-5]]);cPl(k,F,cB,[[.78,-8],[1.02,-7],[1.02,7],[.76,8]]);mjFlaw(k,F,q)}
+// a hand that points along a; c = shut
+function mjHand(k,a,c,L,palm,o={}){const cs=cos(a),sn=sin(a),f=([u,v])=>[cs*u-sn*v,sn*u+cs*v],S_=(Q,r,z)=>k.S_(Q.map(f),r,{sd:sdOf_(Q),...z});for(const[v,l]of L){const s=v*(1-c)*.75,e=l*(1-c*.3),b=v*(1-c*.75)+s*.5;S_([[6,v-2.4],[6,v+2.4],[l*.52,v+s+2.6],[l*.56,v+s-2.6]],cN);S_([[l*.44,v+s-3.2],[l*.44,v+s+3.2],[e+.5,b+.6],[e+.5,b-.6]],cW,{plain:1})}S_([[-6,-8],[4,-11],[13,-8],[14,0],[13,8],[4,11],[-6,8]],palm);S_([[-2,-5],[4,-7],[9,-4],[9,4],[4,7],[-2,5]],o.in_||cN)}
+const majClaw=(a,c,m)=>mjHand(mjK(1),a,c,[[-8,32],[0,37],[8,32]],cB,{in_:cM}),majPaw=(a,c,m)=>{const k=mjK(1);mjHand(k,a,c,[[-9,27],[-3,33],[3,33],[9,27]],cB)};
+// the arm it grew: one long mass that never has the same width twice, and the plates it has burst out of
+function majGrownUpper(S,E,q,on){const k=mjK(-1),[s,e]=mjM(-1,S,E),F=cBone(s,e),v=d=>F(...d);eRag(k,...F(.5,4),16,24,5);eMeat(k,[v([-.08,0]),v([.3,5]),v([.7,2]),v([1.06,0])],[[13,12],[19,13],[13,18],[14,13]],41,{n:11,w:5});if(q>.34)cPl(k,F,cW,[[.5,4],[.42,17],[.76,19],[.96,10],[.8,3]]);if(q>.6){cPl(k,F,cB,[[.06,-14],[.02,2],[.3,6],[.48,-4],[.36,-16]]);cPl(k,F,cN,[[.12,-10],[.1,-1],[.27,2],[.38,-5],[.31,-12]])}eTend(k,F(.1,8),F(.9,14),8,2);eTend(k,F(.3,-10),F(.95,-12),-6,2,2)}
+function majGrownFore(E,W,q,on){const k=mjK(-1),[e,w]=mjM(-1,E,W),F=cBone(e,w);eMeat(k,[F(-.08,0),F(.26,4),F(.6,-2),F(.86,2),F(1.06,0)],[[13,14],[20,12],[12,15],[17,19],[15,14]],47,{n:12,w:5});if(q>.34)cPl(k,F,cW,[[.2,8],[.16,22],[.6,24],[.72,14],[.5,8]]);if(q>.6){cPl(k,F,cB,[[.6,-16],[.56,-2],[.84,2],[1,-6],[.92,-18]]);cPl(k,F,cN,[[.66,-12],[.64,-4],[.82,-2],[.9,-7],[.85,-14]])}eTend(k,F(.04,10),F(.8,16),6,2);eTend(k,F(.1,-8),F(.62,-12),-8,3);eTend(k,F(.3,12),F(.9,-8),9,2,2)}
+// its fist: strands that run into the claws. c = shut
+function majFist(c,a,q,on){const k=mjK(-1);eMeat(k,[[1,-26],[-3,-10],[2,8]],[[14,13],[19,20],[15,17]],52,{n:11,w:5,m:9});for(const[u,m,b,l,s]of[[-16,-23,-25,20,51],[-6,-8,-9,30,53],[7,9,9,31,57],[17,25,25,20,59]]){const h=l*(1-c*.32),x=mix(b,b*.8,c);eMeat(k,[[u,-2],[m,9],[mix(m,x,.6),h*.62]],[[6,5],[5,6],[3,3]],s,{n:4,w:4,m:7,e:0});k.S_([[mix(m,x,.6)-4,h*.6-3],[mix(m,x,.6)+4,h*.6-4],[x+1,h+2],[x-1,h+2]],cW,{sd:s})}if(q>.34){k.S_([[-13,-10],[4,-16],[17,-8],[14,4],[-3,6]],cB,{sd:71});k.S_([[-6,-7],[4,-11],[10,-6],[7,0],[-2,1]],cN,{sd:72})}eTend(k,[-17,-4],[19,0],-7,2)}
+// hips, the open cage and what holds it together. The ribs in front of it are drawn with the chest
+function majTrunk(got,d,on,sw){const P=cKit(0,98,1);{const k=mjK(1);k.lim([0,-34],[0,-8],8,9,cN);eMeat(mjK(-1),[[4,-34],[9,-20],[5,-6]],[[6,7],[7,6],[6,5]],33,{n:6,w:4,m:7})}cHips(P,-106,11,cB,cN);const K=cKit(0,75,1),{S_,R,L}=K;S_([[-26,-166],[26,-166],[24,-126],[12,-98],[-12,-98],[-24,-126]],z8HOLE);eMeat(R,[[6,-166],[9,-140],[5,-102]],[[7,14],[6,11],[4,6]],31,{n:6,w:4});eMeat(L,[[6,-166],[11,-142],[5,-100]],[[7,12],[8,14],[4,6]],37,{n:7,w:4});
+ eMeat(L,[[8,-168],[28,-164],[46,-154]],[[7,9],[12,12],[9,12]],got?42:43,{n:9,w:5});R.S_([[14,-166],[44,-168],[56,-158],[50,-148],[22,-152]],cN);R.S_([[8,-172],[28,-176],[40,-160],[34,-132],[20,-140],[12,-154]],cW);R.S_([[16,-168],[27,-170],[33,-159],[28,-144],[20,-152]],cM);eTend(L,[14,-160],[34,-140],10,3);eTend(L,[4,-104],[14,-88],6,2);if(d>0)R.ln('#0b0c0d',2,[34,-170],[26,-158],[34,-150],[24,-140]);if(d>1)eTend(R,[14,-150],[36,-136],8,2)}
+// the chest while it is shut
+function mjCage(){const K=cKit(3,135,1),{S_,two,R,L}=K;two(k=>{for(let i=0;i<4;i++)k.S_([[4,-150+i*12],[24-i*3,-158+i*12],[27-i*3,-153+i*12],[22-i*3,-148+i*12],[5,-145+i*12]],cW,{plain:1})});S_([[-4,-160],[4,-160],[5,-128],[0,-104],[-5,-128]],cM);S_([[-9,-142],[0,-150],[9,-142],[9,-130],[0,-120],[-9,-130]],cB);S_([[-4,-139],[4,-139],[4,-131],[-4,-131]],eAm,{flat:1});for(const[a,b,s]of[[[8,-136],[26,-150],5],[[8,-132],[24,-122],6],[[5,-124],[14,-104],0]])eTend(L,a,b,s,2);eTend(R,[8,-131],[22,-124],6,2)}
+function majShoulder(m,d){const k=mjK(m);if(m>0){k.S_([[-26,-12],[-8,-30],[10,-37],[6,-14],[-6,4],[-22,6]],cW);k.S_([[0,-30],[22,-35],[18,-12],[4,2]],cB);k.S_([[-16,-14],[-6,-22],[0,-16],[-6,-3],[-16,-2]],cM);if(d>0)k.ln('#0b0c0d',2,[-12,-20],[-4,-12],[-10,-4]);return}
+ eMeat(k,[[-22,-8],[-2,-8],[18,-2],[26,10]],[[9,10],[13,12],[10,12],[7,7]],45,{n:9,w:5,m:9});k.S_([[-18,-20],[8,-32],[32,-20],[36,0],[20,-4],[-4,-6]],cB);k.S_([[-5,-18],[10,-24],[24,-15],[22,-7],[4,-10]],cN);eTend(k,[-20,-10],[24,4],12,3);eTend(k,[-12,2],[8,14],7,2,2)}
+// low, wide, sunk between the shoulders: a heavy brow, a level slot, two cheek plates. One cheek is gone. jaw = how far they have come apart
+function majHead(eye,jaw,d){const K=cKit(0,182,1),{S_,two,ln,L,R}=K,j=round(jaw*7),w=round(jaw*3);eMeat(R,[[4,-186],[7,-172],[10,-158]],[[5,6],[5,6],[6,8]],61,{n:4,w:4,m:6,e:0});eMeat(L,[[4,-190],[9,-174],[14,-160]],[[5,8],[7,7],[8,9]],63,{n:5,w:4,m:6,e:0});
+ S_([[-13,-206],[13,-206],[14,-188],[7+w,-172+j],[-7-w,-172+j],[-14,-188]],jaw>.1?z8HOLE:cN,{flat:1});two(k=>k.S_([[13,-212],[21,-208],[23,-192],[19,-180],[14,-188]],cN));
+ R.S_([[1.5+w,-190+j],[14+w,-193+j],[17+w,-186+j],[13+w,-172+j],[6+w,-166+j],[1.5+w,-170+j]],cW,{nb:1,plain:1,sd:5});R.ln(cW[3],1,[5+w,-189+j],[5+w,-181+j],[9+w,-177+j],[14+w,-177+j]);
+ eMeat(L,[[14,-194],[9+w,-184+j*.6],[4+w,-170+j]],[[4,5],[6,5],[3,4]],67,{n:5,w:3,m:7,e:0});L.S_([[1.5+w,-190+j],[7+w,-191+j],[4+w,-182+j],[6+w,-176+j],[1.5+w,-172+j]],cW,{nb:1,plain:1,sd:6});
+ if(eye)ln(eye>.6?eAm[0]:eAm[2],2,[-10,-194],[10,-194]);S_([[-12,-216],[12,-216],[18,-206],[18,-198],[7,-198],[0,-195],[-7,-198],[-18,-198],[-18,-206]],cB,{plain:1});S_([[-9,-213],[9,-213],[13,-205],[4,-203],[-4,-203],[-13,-205]],cW,{plain:1,nb:1});S_([[-2,-220],[2,-220],[3,-203],[0,-198],[-3,-203]],cM,{plain:1});
+ eTend(L,[17,-198],[24,-168],4,2);if(d>0)R.ln('#0b0c0d',2,[6,-213],[10,-206],[5,-202])}
+// the arms of the one it took in. They come out of its back, and they are not glad to be there
+function majBack(S,E,W,m,q){const k=mjK(m),[s,e,w]=mjM(m,S,E,W),U=cBone(s,e),F=cBone(e,w);eMeat(k,[s,U(.5,3),e],[[9,7],[6,10],[7,6]],31+m,{n:6,w:4,m:9});eMeat(k,[e,F(.4,-2),F(.96,0)],[[8,6],[6,8],[5,5]],35+m,{n:6,w:4,m:9});if(q>.34){cPl(k,U,cB,[[.6,-3],[.66,10],[1.02,12],[1.12,2],[.9,-7]]);cPl(k,U,cN,[[.72,1],[.76,8],[.96,8],[.98,1]])}cPl(k,F,cB,[[.62,-6],[.6,7],[.9,8],[.98,0],[.9,-7]]);eTend(k,U(.1,6),F(.5,6),10,2);if(q<.6)k.ln('#0b0c0d',2,F(.2,-5),F(.4,2),F(.52,-4))}
 
 // ===== RULES. It walks on two legs and the knuckles of the arm it grew. Sections: that arm, the claw, two legs, the head, the trunk, what is behind the ribs, and from the second third on two arms out of its back =====
-const MJ={stand:48,low:12,arms:[[54,92],[50,58]],back:[62,60],leg:[31,35],v:36,far:15,gait:.6,
+const MJ={stand:60,low:12,arms:[[54,92],[50,58]],back:[62,60],leg:[35,39],v:36,far:15,gait:.6,
  slam:{raise:.8,hold:.32,fall:.11,stuck:1.35,up:122,v:235,rx:31,ry:22},sweep:{back:.85,go:.5,round:.9,gap:.42,rest:1,R:104},maw:{open:.75,T:2.6,snap:.14,rest:1.4,pull:58,rx:38,ry:26},
  charge:{back:1.05,v:330,rx:50,ry:27,lie:2.9},toss:{dip:.9,go:.2,fly:1,r:22,rest:.8},rain:{up:.46,fall:.13,n:4,r:18,stuck:1.25},lunge:{back:.7,go:.13,rest:1.4,r:22},down:4.6,rise:.9};
 // two bones between a shoulder and a hand (or a hip and a foot), bent the way `pole` points. They give a little when they have to reach
@@ -352,7 +335,7 @@ layers(G){const L=[],P=this.look(G),Y=P.y,b=this.base(P),X=b[0],B=[b[0],b[1]-b[2
  // what is left of the other one, on its way in
  if(G.has===1){const c=this.chest(P),u=P.in_,w=flat_(P.W[1]),x=mix(w[0],c[0],u),y=mix(w[1]+30,c[1]-c[2],u),im=chairPic(S.body?.s).im,k=mix(.8,.34,u),a=PI/2+(still?0:sin(G.at*7)*.1*(1-u));L.push([u>0?Y+9:max(Y+9.5,P.W[1][1]-1),()=>{const put=()=>lit(x,y+40,()=>{g.translate(round(x),round(y));g.rotate(round(a*8)/8);g.drawImage(im,-round(im.width*k/2),-round(im.height*k/2),round(im.width*k),round(im.height*k))},0,80,120,{ly:Y+20},38);if(u>0){const p=new Path2D,r=21,q=34;p.ellipse(round(c[0]),round(c[1]-c[2]),r+30*(1-u),q+30*(1-u),0,0,6.3);within(p,put)}else put()}])}
  const arm=[0,1].map(i=>this.arm(P,i)),fa=arm.map(q=>q.map(flat_));
- if(G.on[1]){const[S_,E_]=fa[1],W=P.W[1],w=flat_(W),part=E.mclaw0||E.mclaw1,z=G.st==='sweep'&&W[1]<Y?W[1]:max(Y+10.4,W[1]>Y+22?W[1]:0),a=round(P.A1*6),c=k6(P.C[1]),q=q_(part);limb(Y+10,part,'pu',S_,E_,22,(s,e)=>majPlateUpper(s,e,1,q));limb(z,part,'pf',E_,w,28,(s,e)=>majPlateFore(s,e,1,q));spot(z+.2,part,'claw'+a+','+c,w[0],w[1],42,42,42,()=>majClaw(a/6,c/6,1));spot(Y+10.8,null,'shr'+d,S_[0],S_[1],46,34,26,()=>majShoulder(1,d))}
+ if(G.on[1]){const[S_,E_]=fa[1],W=P.W[1],w=flat_(W),part=E.mclaw0||E.mclaw1,z=G.st==='sweep'&&W[1]<Y?W[1]:max(Y+10.4,W[1]>Y+22?W[1]:0),a=round(P.A1*6),c=k6(P.C[1]),q=q_(part);limb(Y+10,part,'pu',S_,E_,22,(s,e)=>majPlateUpper(s,e,1,q));limb(z,part,'pf',E_,w,28,(s,e)=>majPlateFore(s,e,1,q));spot(z+.2,part,'claw'+a+','+c,w[0],w[1],42,42,42,()=>majClaw(a/6,c/6,1));spot(Y+10.8,null,'shr'+d,S_[0],S_[1],46,38,26,()=>majShoulder(1,d))}
  else spot(Y+10,null,'str'+d,fa[1][0][0],fa[1][0][1],46,36,38,()=>{majStump(12,8,1,13);majShoulder(1,max(1,d))});
  if(G.on[0]){const[S_,E_]=fa[0],W=P.W[0],w=[W[0],W[1]-W[2]-14],part=E.mfist0,q=q_(part),z=G.st==='sweep'&&W[1]<Y?W[1]:max(Y+11.6,W[1]),c=k6(P.C[0]);limb(Y+11,part,'gu',S_,E_,28,(s,e)=>majGrownUpper(s,e,q,on));spot(Y+11.3,null,'shl'+d,S_[0],S_[1],48,36,30,()=>majShoulder(-1,d));limb(z,part,'gf',E_,w,34,(s,e)=>majGrownFore(s,e,q,on));spot(z+.2,part,'fist'+c+','+q+','+on,w[0],w[1],52,34,58,()=>majFist(c/6,0,q,on));
   // the air behind it as it comes down
@@ -370,7 +353,7 @@ burst(G){const x=G.x+G.lean,y=G.y;S.body=null;const out=(im,a,v,z,big)=>gibs.pus
  for(let k=0;k<12;k++)out(majBit(k),rr(.1,3),rr(60,160),rr(20,90));for(let k=0;k<6;k++)out(majOff('lost',k),rr(.1,3),rr(40,120),rr(20,80));for(let k=0;k<10;k++)fx.blast(x+rr(-60,60),y-rr(-10,90),rr(14,28));fx.blood(x,y+10,PI/2,200,60);for(const[a,b,r]of[[0,20,44],[-46,34,26],[50,30,24]])fx.pool(x+a,y+b,r);fx.shake(16);snd('tear');snd('boom')}};
 let majN=0;const majShelf=[],majPics=new Map;
 function majPic(id,w,h,ax,ay,draw){let c=majPics.get(id);if(c)return c;if(majPics.size>360)majPics.clear();c=mk(w,h);const G=g;g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(ax,ay);try{draw()}finally{g=G}majPics.set(id,c);return c}
-const majBit=k=>giantPic('mbit'+k%5,20,18,()=>k%5<3?slabOf([[[-8,-13],[5,-15],[8,-5],[-4,-2]],[[-7,-9],[6,-14],[8,-4],[-5,-2]],[[-5,-14],[6,-12],[7,-6],[-2,-2],[-8,-6]]][k%5],BONY,{s:k}):heap([[-2,-8,0,6],[4,-7,1,4.4],[-5,-4,2,3.4,CORD]],{s:k}));
+const majBit=k=>giantPic('mbit'+k%5,20,18,()=>k%5<3?slabOf([[[-8,-13],[5,-15],[8,-5],[-4,-2]],[[-7,-9],[6,-14],[8,-4],[-5,-2]],[[-5,-14],[6,-12],[7,-6],[-2,-2],[-8,-6]]][k%5],BONY,{s:k}):eMeat(mjK(1),[[-6,-13],[1,-8],[4,-2]],[[4,4],[5,4],[2,3]],80+k,{n:5,w:3,m:6}));
 // a part of it as it lies on the ground
 const majOff=(k,i=0)=>giantPic('moff'+k+i%6,k==='fist'?104:k==='lost'?24:72,k==='fist'?124:k==='lost'?24:k==='head'?60:104,()=>{if(k==='fist'){majGrownFore([-4,-102],[2,-54],.5,0);g.translate(2,-46);majFist(.5,0,.3,0)}else if(k==='claw'){majPlateFore([-3,-90],[2,-44],1,.5);g.translate(2,-40);majClaw(PI/2,.4,1)}else if(k==='back'){const m=majSide(i);majBack([-m*8,-86],[m*6,-64],[0,-40],m,.5);g.translate(0,-38);majPaw(PI/2,.5,m)}else if(k==='head'){g.translate(0,-20);majHead(0,.3,1)}else lostHead(0,-12,...MAJH[i%6],0)});
 // what its new arms threw, on its way down to you. It turns over as it comes
