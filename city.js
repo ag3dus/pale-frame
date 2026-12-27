@@ -95,7 +95,6 @@ SQUADS.push({z:[3],who:['twinblade','headsman','hound']},{z:[3],who:['longblade'
 
 // ===== what goes on in it. None of this is saved: whoever is out there now is out there now =====
 const PEOPLE={n:1700,see:84,walk:9,run:[17,38],calm:2.6,trip:.07,down:1.1}; // how many, how near you have to be before they run, how fast they walk and run (pixels a second), how long until they stop, how often they fall, for how long
-const MOTOR={n:70,v:[34,52],see:78,run:92};
 const COAT=['#6d7a88','#93786a','#a39a63','#6f8a7a','#a18796','#b8a283','#bd6a54','#7a9db0'],HIDE=['#dcae90','#a97c5e','#ecc9ae','#8a6248'],HAIR=['#1c1916','#3a2a1c','#6b5a44','#23201f'];
 let crowd=[],cars=[],downs=[],yelpT=0,squishT=0,wadeT=0,flats=0;
 const lawful=(x,y)=>{const f=flAt(floor(x/T),floor(y/T));return!solid(floor(x/T),floor(y/T))&&(f===FL.WALK||f===FL.HALL||f===FL.PARK||f===FL.LOT)},open_=(x,y)=>!solid(floor(x/T),floor(y/T));
@@ -105,11 +104,6 @@ function cityIn(){crowd=[];cars=[];downs=[];if(S.zone!==3)return;const spots=[];
  // the queue: along the wall, out of the square and round the corner. They do not look up
  const q=S.st.find(s=>s.k==='intake');if(q&&at(q.x,q.y)===HOUSE){let x=(q.x+3)*T+4,y=(q.y+4)*T+5;for(let k=0;k<26;k++){if(open_(x,y))crowd.push({...somebody(x+rr(-.6,.6),y+rr(-.6,.6),'queue'),a:-PI/2,k});if(k<5)y+=6;else x+=k<16?6:0;if(k>=16)y+=6}}
  for(let k=0;k<MOTOR.n;k++)carIn(k)}
-// a car gets a street, a side of it and a color. Everybody keeps to the right
-const CARK=[{k:'car',l:12,w:7},{k:'car',l:12,w:7},{k:'car',l:12,w:7},{k:'van',l:14,w:8},{k:'bus',l:24,w:9},{k:'truck',l:20,w:9}],PAINT_=['#6b7378','#8a8578','#7a3b2e','#3d4a52','#5b5f47','#a39d8e','#8a7038'];
-function carIn(k,c={}){const v=random()<.45,K_=pick(CARK),back=random()<.5;if(v){const x0=pick(GRIDX);c.d=back?3:1;c.x=(x0+(back?3:1))*T;c.y=rr(3,H-4)*T}else{const r=pick([...GRIDY,AVE.y]),av=r===AVE.y;c.d=back?2:0;c.y=(r+(back?1:av?4:3))*T;c.x=rr(av?17:3,CITYX-1)*T}
- const p=S.p;if(hypot(c.x-p.x,c.y-p.y)<(k<0?340:60)||cars.some(o=>o.on&&hypot(o.x-c.x,o.y-c.y)<30)||solid(floor(c.x/T),floor(c.y/T))||flAt(floor(c.x/T),floor(c.y/T))!==FL.ROAD)return;cars.push({...c,...K_,v:0,m:rr(...MOTOR.v),c:pick(PAINT_),t:0,on:1})}
-const HEAD_=[[1,0],[0,1],[-1,0],[0,-1]];
 // ---- fear ----
 // everything that could step on somebody: you, and whatever else is awake and heavy
 const feet=()=>{const p=S.p,L=p.over||p.jump>0?[]:[{x:p.x,y:p.y+3,rx:p.dash>0?13:11,ry:p.dash>0?8:7,see:PEOPLE.see+(p.dash>0?30:0),me:1}];for(const e of S.E)if(!e.dead&&e.st!=='idle'&&e.st!=='under'&&!FOES[e.k].fly&&!FOES[e.k].piece&&abs(e.x-p.x)<330&&abs(e.y-p.y)<230){const r=FOES[e.k].r;L.push({x:e.x,y:e.y+3,rx:r+3,ry:r*.7+1.5,see:54+r*3})}return L};
@@ -132,17 +126,6 @@ function crowdStep(dt,F){const p=S.p;let near_=0;close_=[];for(const o of crowd)
   o.g+=dt*6;const c=cos(o.a),s=sin(o.a);if(o.t<0||!lawful(o.x+c*6,o.y+s*6)){const X=o.x+c*6,Y=o.y+s*6;if(o.cross>0&&open_(X,Y))o.cross-=dt;else if(!lawful(X,Y)&&open_(X,Y)&&!o.cross&&random()<.35)o.cross=9;else{o.cross=0;const l=[0,1,2,3].map(k=>k*PI/2).filter(a=>lawful(o.x+cos(a)*7,o.y+sin(a)*7));o.a=l.length?pick(l):random()*6.3;if(!l.length){o.x+=cos(o.a)*3;o.y+=sin(o.a)*3}}o.t=rr(1.5,6)}else if(o.cross&&lawful(o.x,o.y)&&lawful(o.x-c*8,o.y-s*8))o.cross=0;
   o.x+=c*PEOPLE.walk*dt;o.y+=s*PEOPLE.walk*dt;if(abs(c)>.3)o.f=c<0}
  if(crowd.length>2100)crowd=crowd.filter(o=>o.st!=='gone');return near_}
-function carStep(dt,F){const p=S.p;if(cars.some(c=>c.off))cars=cars.filter(c=>!c.off);if(cars.length<MOTOR.n)carIn(-1);for(const c of cars){if(!c.on)continue;const far=abs(c.x-p.x)>330||abs(c.y-p.y)>230;const[hx,hy]=HEAD_[c.d];
-  if(!far){for(const f of F)if(((c.x-f.x)/(f.rx+(hx?c.l*.42:c.w*.4)))**2+((c.y-f.y)/(f.ry+(hy?c.l*.42:c.w*.4)))**2<1){flatten(c,f.me);break}if(!c.on)continue}
-  // brakes: somebody in front, a hole, the end of the street
-  const X=c.x+hx*(c.l*.5+9),Y=c.y+hy*(c.l*.5+9);let want_=c.scared>0?MOTOR.run:c.m;c.scared=max(0,(c.scared||0)-dt);
-  let scare=0;if(!far)for(const f of F){const d=hypot(c.x-f.x,c.y-f.y);if(d<MOTOR.see*(f.me?1:.7)){scare=1;const ahead=(f.x-c.x)*hx+(f.y-c.y)*hy;if(ahead>0&&!(c.turn>0)){c.turn=1.2;c.d=(c.d+2)%4;const[a,b]=HEAD_[c.d];if(a)c.ty=c.y+(a>0?1:-1)*2*T;else c.tx=c.x+(b>0?-1:1)*2*T;c.v=0}}}if(scare)c.scared=1.6;c.turn=max(0,(c.turn||0)-dt);
-  if(c.ty!==undefined){const q=c.ty-c.y;c.y+=clamp(q,-60*dt,60*dt);if(abs(q)<1)c.ty=undefined}if(c.tx!==undefined){const q=c.tx-c.x;c.x+=clamp(q,-60*dt,60*dt);if(abs(q)<1)c.tx=undefined}
-  if(solid(floor(X/T),floor(Y/T))||flAt(floor(X/T),floor(Y/T))!==FL.ROAD||X<30||Y<30||X>CITYX*T||Y>(H-2)*T){if(far){c.on=0;c.off=1;continue}want_=0;c.stuck=(c.stuck||0)+dt}
-  else{for(const o of cars)if(o!==c&&o.on&&abs(o.x-X)<(hx?8+o.l*.4:6)&&abs(o.y-Y)<(hy?8+o.l*.4:6)){want_=min(want_,o.d===c.d?o.v*.8:0);c.stuck=(c.stuck||0)+dt*(o.v<4?1:0);break}if(want_)c.stuck=0;if(!c.scared)for(const o of close_)if(o.st!=='gone'&&abs(o.x-X)<7&&abs(o.y-Y)<7){want_=0;break}else if(0)break;if(c.scared)for(const o of close_)if(o.st!=='gone'&&o.st!=='queue'&&abs(o.x-c.x)<(hx?c.l*.5:c.w*.5)&&abs(o.y-c.y)<(hy?c.l*.5:c.w*.5))squish(o)}
-  // stuck, with that behind you: get out and run
-  if(c.stuck>1.1&&c.scared>0){c.on=2;c.stuck=0;c.v=0;for(let k=0;k<(c.k==='bus'?7:c.k==='car'?2:3);k++)crowd.push({...somebody(c.x+rr(-6,6),c.y+rr(4,9),'flee'),calm:3});c.left=1}
-  if(c.left){c.v=0;continue}c.v+=clamp(want_-c.v,-150*dt,70*dt);c.x+=hx*c.v*dt;c.y+=hy*c.v*dt}}
 // ---- the houses come down ----
 function houseHit(x,y){const s=builtOn(x,y);if(!s||s.dn)return;const b=BUILT[s.k],n=b.w*b.h;let up=0;for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++)if(at(s.x+i,s.y+j)===HOUSE)up++;
  if(!s.hit){s.hit=1;if(n>1)spill(s,2+floor(random()*3)+(s.in||0))}if(n>1&&up/n<=.55){s.dn=1;downs.push({s,t:0,n:0,o:Array.from({length:n},(_,k)=>[k%b.w,floor(k/b.w)]).filter(([i,j])=>at(s.x+i,s.y+j)===HOUSE).sort((p,q)=>p[1]-q[1]+random()-.5)});snd('creak')}}
@@ -156,19 +139,6 @@ function cityStep(dt){if(S.zone!==3)return;const F=feet();for(const l of lamps)i
 function drawSomebody(o){const x=round(o.x),y=round(o.y),h=o.small?3:4;if(o.st==='down'){box(INK,x-2,y-2,6,3);box(o.c,x-1,y-1,3,1);box(o.s,x+2,y-1,1,1);return}
  g.globalAlpha=.35;box('#000',x-1,y,4,1);g.globalAlpha=1;const run=o.st==='flee',s=floor(o.g)&1,hop=run&&s?1:0;box(INK,x-1,y-h-1-hop,3,h+1);box(o.c,x-1+(o.f?0:0),y-h+1-hop,2,h-2);box(o.s,x,y-h-hop,1,1);box(o.h,x-1,y-h-hop,1,1);if(run){box(o.s,s?x+1:x-2,y-h-hop,1,1);box(o.s,s?x-2:x+1,y-h+1-hop,1,1)}
  if(o.st==='walk'||run){box(o.c,x-1+s,y-1,1,1);box(INK,x+(s?-1:0),y-1,1,1)}else box(INK,x-1,y-1,2,1);if(o.look)box('#fff',x,y-h,1,1)}
-// a car from above and a little in front, one picture for each way it can face
-const carC={};
-function carPic(c,flat){const id=c.k+c.c+c.d+(flat?'f':'');let m=carC[id];if(m)return m;const side=c.d%2===0,W_=side?c.l+2:c.w+2,H_=side?c.w+3:c.l+1;m=mk(W_,H_);const q=m.getContext('2d'),b=(k,x,y,w,h)=>{q.fillStyle=k;q.fillRect(x,y,w,h)},k=tones(c.c),G_=flat?'#17191b':'#23303a';
- b(INK,0,0,W_,H_);b(k[0],1,1,W_-2,H_-3);b(k[1],1,1,W_-2,1);b(k[2],1,H_-3,W_-2,1);
- if(c.k==='bus'||c.k==='truck'){if(side){const f=c.d===0;b(k[1],f?1:7,2,W_-8,2);for(let x=3;x<W_-3;x+=3)b(c.k==='bus'?'#e3c98a':k[2],x,H_-4,2,1);b(G_,f?W_-4:2,2,2,H_-5);if(c.k==='truck')b(INK,f?W_-7:6,1,1,H_-3)}else{const f=c.d===1;b(k[1],2,f?1:6,W_-4,H_-8);b(G_,2,f?H_-5:2,W_-4,2);if(c.k==='truck')b(INK,1,f?H_-7:5,W_-2,1)}}
- else if(side){const f=c.d===0,x=f?4:3;b(G_,x,2,W_-7,H_-5);b(k[1],x+2,2,W_-11>1?W_-11:2,2);b(k[0],x+2,4,W_-11>1?W_-11:2,1)}else{const f=c.d===1,y=f?4:3;b(G_,2,y,W_-4,H_-7);b(k[1],2,y+2,W_-4,max(2,H_-11))}
- if(flat){for(let i=0;i<14;i++){b(i%3?k[2]:INK,1+floor(random()*(W_-3)),1+floor(random()*(H_-4)),2,1)}b('#a9a89c',2+floor(random()*4),2,2,1)}
- else{if(side){b('#f2e3b0',c.d===0?W_-2:1,2,1,1);b('#f2e3b0',c.d===0?W_-2:1,H_-4,1,1);b('#a5382a',c.d===0?1:W_-2,2,1,1);b('#a5382a',c.d===0?1:W_-2,H_-4,1,1)}else{const y0=c.d===1?H_-3:1,y1=c.d===1?1:H_-3;b('#f2e3b0',1,y0,1,1);b('#f2e3b0',W_-2,y0,1,1);b('#a5382a',1,y1,1,1);b('#a5382a',W_-2,y1,1,1)}}
- return carC[id]=m}
-const toneC={},tones=c=>toneC[c]||(toneC[c]=[0,.32,-.42].map(k=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return'#'+v.map(n=>clamp(round(k<0?n*(1+k):n+(255-n)*k),0,255).toString(16).padStart(2,'0')).join('')}));
-function drawCar(c){const m=carPic(c),x=round(c.x-m.width/2),y=round(c.y-m.height/2);g.globalAlpha=.4;box('#000',x+1,y+m.height-1,m.width,2);g.globalAlpha=1;g.drawImage(m,x,y);if(c.left||c.d%2&&0)return;
- // its lights on the road
- const[hx,hy]=HEAD_[c.d];g.globalAlpha=.13;for(let k=0;k<3;k++){const d=c.l/2+3+k*4,w=5+k*2;if(hx)box('#f2e3b0',c.x+hx*d-(hx<0?4:0),c.y-w/2,4,w);else box('#f2e3b0',c.x-w/2,c.y+hy*d-(hy<0?4:0),w,4)}g.globalAlpha=1}
 // a lamp post, as tall as three of them
 function drawPost(l){if(l.dead){box(INK,l.x-6,l.y+2,13,3);box('#6d6f68',l.x-5,l.y+3,11,1);return}const x=round(l.x),y=round(l.y)+4;box(INK,x-1,y-13,3,14);box('#6d6f68',x,y-12,1,12);box(INK,x-3,y-15,7,3);box(l.dead?'#33342f':'#e4efd8',x-2,y-14,5,1)}
 function cityLayer(L,vis){if(S.zone!==3)return;for(const o of crowd)if(o.st!=='gone'&&vis(o.x,o.y))L.push([o.y,()=>drawSomebody(o)]);for(const c of cars)if(c.on&&vis(c.x,c.y,30))L.push([c.y+2,()=>drawCar(c)]);for(const l of lamps)if(l.k==='lantern'&&vis(l.x,l.y))L.push([l.y+4,()=>drawPost(l)])}
