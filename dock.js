@@ -194,9 +194,9 @@ function dkBossDraw(L,e){const dead=e.dead;if(dead)return;
  if(armless(e)){if(!e.drop)e.drop=[e.x+22,e.y+14];L.push([e.drop[1],()=>dkAnchor(e.drop[0],e.drop[1]-12,PI/2+.15)]);return}
  const q=e.an;
  if(q){const low=q.z<30;if(low&&q.spin)L.push([-1e6,()=>{g.globalAlpha=.3;oval(q.x,q.y+5,20,8,INK,1);g.globalAlpha=1}]);
-  L.push([q.z>50?q.y+40:q.y+6,()=>{const[hx,hy]=dkHand(e),X=q.x,Y=q.y-q.z,a=q.spin?atan2(hx-X,-(hy-Y)):q.a,[rx,ry]=dkRingAt(X,Y,a);dkChain(hx,hy,rx,ry,low?6:2);dkAnchor(X,Y,a)}]);return}
- const up=facing(e.dir)===1,X=e.x+(facing(e.dir)===2?(cos(e.dir)<0?-40:40):42),Y=e.y+9;
- L.push([up?e.y-2:e.y+9,()=>{const[hx,hy]=dkHand(e);dkChain(hx,hy,X,Y-66,7);dkAnchor(X,Y-33,0)}])}
+  L.push([q.z>50?q.y+40:q.y+6,()=>{const[hx,hy]=dkHand(e),X=q.x,Y=q.y-q.z,a=q.spin?atan2(hx-X,-(hy-Y)):q.a,[rx,ry]=dkRingAt(X,Y,a);dkChain(hx,hy,rx,ry,low?6:2);dkAnchor(X,Y,a);if(facing(e.dir)!==1)gripHand(e,hx,hy)}]);{const[hx,hy]=dkHand(e),X=q.x,Y=q.y-q.z;carry(e,[dkRingAt(X,Y,q.spin?atan2(hx-X,-(hy-Y)):q.a)],1.15)}return}
+ const up=facing(e.dir)===1,X0=e.x+(facing(e.dir)===2?(cos(e.dir)<0?-34:34):36),Y=e.y+9,C_=carry(e,[[X0,Y-65]]),X=X0+C_.off[0];
+ L.push([up?e.y-2:e.y+9,()=>{dkAnchor(X,Y-33+min(0,C_.off[1]),0);if(!up)gripHand(e,...C_.at[0])}])}
 
 // ---- the ships. Pictures, and the hull under them: nothing walks through one ----
 // x = first column, y = the row its keel stands on, n = columns, h = rows

@@ -5,15 +5,16 @@ const PULP=['#bb8377','#8a4b48','#5c2a2d','#351a1f'],CORD=['#87302b','#5e1c1c','
 const bez=(P,C,Q,u)=>[0,1,2].map(i=>(1-u)*(1-u)*P[i]+2*u*(1-u)*C[i]+u*u*Q[i]),near3=(P,Q,u)=>[0,1,2].map(i=>mix(P[i],Q[i],u));
 // the brushes, for one picture
 function gore(K){const{at,put,dotAt,B,bar,n,c,q}=K,{dot,S}=B;
- // a round lump with the light on its top left, and a wet spot. o.d = darker, for the far side
- const ball=(v,r,R=PULP,dry)=>{const[a,b]=at(v);r*=q;const N=ceil(r);for(let j=-N;j<=N;j++)for(let i=-N;i<=N;i++){const d=(i*i+j*j)/(r*r);if(d>1)continue;const s=(i*.55+j*.83)/r;dot(a+i,b+j,s<-.46?R[0]:s<.16?R[1]:s<.66?R[2]:R[3])}if(!dry&&r>2.6){dot(a-r*.36,b-r*.52,WET);if(r>4.4)dot(a-r*.36+1,b-r*.52,WET)}};
+ // a lump of raw muscle: strands that all pull one way, an uneven edge, light on its top left and a wet spot
+ let nth=0;const ball=(v,r,R=PULP,dry)=>{const[a,b]=at(v),sd=++nth*1.7+r;r*=q;const N=ceil(r*1.24),big=r>3,f=sd*2.1%PI,cf=cos(f),sf=sin(f),st=r>7?3:2.4;for(let j=-N;j<=N;j++)for(let i=-N;i<=N;i++){const h=atan2(j,i),e=big?1+.13*sin(h*3+sd)+.09*sin(h*5+sd*2.3):1,d=sqrt(i*i+j*j)/(r*e);if(d>1)continue;let s=(i*.55+j*.83)/r;
+  if(big){const t=(i*sf-j*cf+sin((i*cf+j*sf)*.34+sd)*1.3)/st,u=t-floor(t);s+=u<.34?.5:u>.8?-.3:0;if(d>.86&&s>-.2)s+=.3}dot(a+i,b+j,s<-.46?R[0]:s<.2?R[1]:s<.7?R[2]:R[3])}if(!dry&&r>2.6){dot(a-r*.36,b-r*.52,WET);if(r>4.4)dot(a-r*.36+1,b-r*.52,WET)}};
  const cord=(L,w0,w1=1,R=CORD)=>{for(let i=0;i<L.length-1;i++){const u=i/(L.length-1),a=at(L[i]),b=at(L[i+1]);S(a[0],a[1],b[0],b[1],max(1,mix(w0,w1,u)*q),max(1,mix(w0,w1,u+1/(L.length-1))*q),R,{clean:1})}};
  const way=(P,C,Q,k=6)=>Array.from({length:k+1},(_,i)=>bez(P,C,Q,i/k));
  // a limb gone bad: lumps along a curve, each a little off it, with cords wound round
  const limb=(P,C,Q,r0,r1,o={})=>{const N=o.n||5,s=o.s||0;for(let i=0;i<=N;i++){const u=i/N,v=bez(P,C,Q,u),r=mix(r0,r1,u)*(1+.16*sin(i*2.3+s)+(o.mid||0)*sin(u*PI)),k=(i&1?1:-1)*r*.2;ball([v[0]+k*.6,v[1]+k,v[2]+k*.3],r,o.R||PULP,i&1)}
   if(!o.bare)for(const f of[0,2.6]){const L=[];for(let i=0;i<=8;i++){const u=i/8,v=bez(P,C,Q,u),r=mix(r0,r1,u)*.72,a=u*5.6+f+s;L.push([v[0]+cos(a)*r*.6,v[1]+sin(a)*r,v[2]+cos(a)*r*.5])}cord(L,1.2,1)}};
  // a scrap of the old armour. N = which way it faces: from behind you see its edge
- const scrap=(v,w,h,N,R=HUSK)=>{const f=N[0]*n+N[1]*c+N[2]*.55;if(f<-.12)return;const a=at(v),W_=max(2,round(w*q*min(1,.4+abs(f)*.75))),H_=max(2,round(h*q));B.R(a[0]-W_/2,a[1]-H_/2,W_,H_,R,{c:[W_>3?1:0,0,0,W_>4?2:1]})};
+ const scrap=(v,w,h,N,R=K.husk||HUSK)=>{const f=N[0]*n+N[1]*c+N[2]*.55;if(f<-.12)return;const a=at(v),W_=max(2,round(w*q*min(1,.4+abs(f)*.75))),H_=max(2,round(h*q));if(W_<4||H_<4)B.R(a[0]-W_/2,a[1]-H_/2,W_,H_,R);else cutPoly([[-.5,-.28],[.12,-.56],[.56,-.2],[.4,.4],[-.06,.62],[-.42,.3]].map(([x,y])=>[a[0]+(N[1]*c<0?-x:x)*W_*1.15,a[1]+y*H_*1.15]),(x,y,k)=>dot(x,y,R[k]))};
  // a ribbed hose hanging out and back in
  const hose=(P,C,Q)=>{const L=way(P,C,Q,9).map(at);for(let i=0;i<9;i++)S(L[i][0],L[i][1],L[i+1][0],L[i+1][1],2,2,i&1?HOSE:[HOSE[1],HOSE[2],HOSE[3],HOSE[3]],{clean:1})};
  // a leg of the old machine, still in its plates. hip, foot, bend: 1 forward, -1 back
@@ -140,7 +141,7 @@ Object.assign(KINDS,{
 
  // It grew over its own chair, and the chair gets carried. Four arms to walk on, two to vote with. mv 0 = right fist, 1 = left fist, 2 = both, 3 = right arm flat round, 4 = it runs, 5 = it throws some of itself, 6 = the chest opens.
  // Without its fists: 7 = it stands up on its hind legs and falls on you, 8 and 9 = the cords in its right and left stump come out and go round like a whip. It never leaves the floor
- chair(K){const{b,ph,am,cr,st,hd,ex,lk,at,put,bar,hull,face,cast,out,lost}=K,G=gore(K),m=FLESH.chair.moves[ex],t=st*2/FT,[w,v]=m&&t?swingF(m,t):[0,0],br=sin(hd*PI)*1.1,L_=lk*1.5,op=ex===6?w*min(1,t/m.wind):0,dash=ex===4?w:0,up_=ex===7?w*max(0,-v):0,dn=ex===7?w*max(0,v):0,sunk=lost.includes('l')&&lost.includes('r')?.42:0,
+ chair(K){K.husk=RAMP.ink;const{b,ph,am,cr,st,hd,ex,lk,at,put,bar,hull,face,cast,out,lost}=K,G=gore(K),m=FLESH.chair.moves[ex],t=st*2/FT,[w,v]=m&&t?swingF(m,t):[0,0],br=sin(hd*PI)*1.1,L_=lk*1.5,op=ex===6?w*min(1,t/m.wind):0,dash=ex===4?w:0,up_=ex===7?w*max(0,-v):0,dn=ex===7?w*max(0,v):0,sunk=lost.includes('l')&&lost.includes('r')?.42:0,
   zs=30*(1-.3*cr-sunk)+am*abs(sin(ph*PI*2))*1.6-dash*3-(ex===2?w*max(0,v)*5:0),X=ex<4?w*v*5:dash*4,tilt=(ex<3?w*v*5:ex===5?w*v*3:0)+dash*5-op*4;
   if(ex===7&&m)Object.assign(K.lean,{a:up_*.52-dn*.78,x:-9,z:zs,dx:dn*13-up_*5,dz:up_*6-dn*(zs-12)});const LN=K.lean.a||K.lean.dx,W=LN?K.unlean:q=>q;
   // what carries it
@@ -152,12 +153,12 @@ Object.assign(KINDS,{
    put(D+.6,()=>{for(const u of[-.9,0,.9])bar([F[0],F[1],F[2]+2],LN?W([K.leant(F)[0]+e*4.6*cos(u),F[1]+s*3+u*4.4,max(.5,K.leant(F)[2])]):[F[0]+e*4.6*cos(u)-0,F[1]+s*3+u*4.4,max(.5,F[2])],2.6,1.8,K.J,{clean:1})});cast(P,E,8);cast(E,F,6);if(nm)out[nm]=at(P)});
   // under the seat: what hangs out of it
   put(at([-6,0,0])[2]-2,()=>{for(const k of[-1,0,1])G.cord([[-4,k*7,zs],[-8,k*8,zs*.55],[-13-k*k*3,k*9+sin(ph*PI*2+k)*2-L_,zs*.16],[-24,k*11+sin(ph*PI*2+k-1)*3-L_,.5]],3,1.2,k?CORD:PULP)});
-  put(at([0,0,0])[2]-.5,()=>{hull([-13,0,zs],[13,0,zs],[3.4,15],[3.4,15],RAMP.slate);bar([13,-14,zs+1],[13,14,zs+1],2,2,RAMP.haz,{clean:1})});
+  put(at([0,0,0])[2]-.5,()=>{hull([-13,0,zs],[13,0,zs],[3.4,15],[3.4,15],RAMP.ink);bar([13,-14,zs+1],[13,14,zs+1],2,2,RAMP.haz,{clean:1})});
   // the back of the chair: as tall as a door, a number on it, a lamp at each corner
-  const zb=zs+58,bx=-15-tilt*.4;put(at([-15,0,0])[2]-(K.n>0?6:-6),()=>{for(const k of[-9,-3,3,9])hull([bx+4,k,zs+2],[bx,k,zb-abs(k)*.5],[2,3.4],[2,3.4],RAMP.slate,{clean:1});for(const z of[zs+18,zs+42])bar([bx+1,-12,z],[bx+1,12,z],3,3,RAMP.steel,{clean:1});bar([bx,-12,zb],[bx,12,zb],5,5,RAMP.slate);for(const s of[-1,1]){bar([bx,s*12,zb],[bx-1,s*14.6,zb+8],3,2,RAMP.steel,{clean:1});K.dotAt([bx+1,s*14.6,zb+9],K.off?'#3a322a':K.o.eye,3,3)}G.scrap([bx+3,0,zb-7],9,6,[1,0,0],RAMP.steel);G.scrap([bx-3,0,zb-10],13,9,[-1,0,0],RAMP.steel);
+  const zb=zs+58,bx=-15-tilt*.4;put(at([-15,0,0])[2]-(K.n>0?6:-6),()=>{for(const k of[-9,-3,3,9])hull([bx+4,k,zs+2],[bx,k,zb-abs(k)*.5],[2,3.4],[2,3.4],RAMP.ink,{clean:1});for(const z of[zs+18,zs+42])bar([bx+1,-12,z],[bx+1,12,z],3,3,RAMP.steel,{clean:1});bar([bx,-12,zb],[bx,12,zb],5,5,RAMP.ink);for(const s of[-1,1]){bar([bx,s*12,zb],[bx-1,s*14.6,zb+8],3,2,RAMP.steel,{clean:1});K.dotAt([bx+1,s*14.6,zb+9],K.off?'#3a322a':K.o.eye,3,3)}G.scrap([bx+3,0,zb-7],9,6,[1,0,0],RAMP.steel);G.scrap([bx-3,0,zb-10],13,9,[-1,0,0],RAMP.steel);
    for(const s of[-1,1])G.cord([[bx,s*9,zb-6],[bx-3,s*4,zb-20],[bx-1,s*10,zb-34]],2,1.4)});
   // the rests, still where its hands should be
-  for(const s of[-1,1])put(at([4,s*17,0])[2]+.2,()=>{bar([-10,s*16,zs+14],[12,s*16,zs+14],3.4,3.4,RAMP.slate);bar([11,s*16,zs+14],[11,s*16,zs+1],2.4,2.4,RAMP.steel,{clean:1})});
+  for(const s of[-1,1])put(at([4,s*17,0])[2]+.2,()=>{bar([-10,s*16,zs+14],[12,s*16,zs+14],3.4,3.4,RAMP.ink);bar([11,s*16,zs+14],[11,s*16,zs+1],2.4,2.4,RAMP.steel,{clean:1})});
   // the rest of it
   const z1=zs+15,B1=[X-1,0,z1],B2=[X+tilt,-L_*.4,zs+33+br],B3=[X-2+tilt*1.4,-L_,zs+46+br];
   put(at([0,0,0])[2],()=>{G.ball([B1[0]-5,-9,z1-2],9.4);G.ball([B1[0]-5,9.4,z1-1],10);G.ball(B1,15.4);G.ball([B1[0]+5,-9.4-L_*.3,z1-3],8);G.ball([B1[0]+4,10-L_*.3,z1-4],8.6);G.ball([B2[0]-3,-10.4-L_*.5,B2[2]-1],9.6);G.ball([B2[0]-2,11-L_*.5,B2[2]],10.4);G.ball(B2,13);G.ball([B3[0],B3[1]-6,B3[2]],8);G.ball([B3[0]-1,B3[1]+6.4,B3[2]+1],8.6);
@@ -170,7 +171,7 @@ Object.assign(KINDS,{
    for(let i=0;i<8;i++){const a=(i+.5)/8*PI*2,r=(8+20*op),T_=[X+15+op*7,cos(a)*r,zs+24+sin(a)*r*.9],M_=[X+17,cos(a)*r*.55,zs+24+sin(a)*r*.5];put(at([16,T_[1],0])[2]+(K.n<0?-2:2.4),()=>{G.cord([[X+11,cos(a)*6,zs+24+sin(a)*6],M_,T_],3,2,PULP);G.scrap(T_,7,7,[.7,cos(a)*.6,sin(a)*.5])})}}
   // a head. The only thing on it that never grew
   const H=[X+11+tilt*1.7+(ex<3?w*v*2:0),-L_*.6,zs+53+br*.6-cr*6-(ex<4?w*max(0,v)*4:0)+op*3];
-  put(at([H[0]-3,0,0])[2]+1.4,()=>{G.limb([B3[0]+3,B3[1],B3[2]+3],[H[0]-4,0,H[2]+1],H,4.4,2.6,{n:4,s:2});G.cord([[B3[0]+4,-5,B3[2]+3],[H[0]-2,-4,H[2]-1],[H[0]+1,-1,H[2]-2]],1.6,1)});if(!lost.includes('H'))put(at([H[0]+2,0,0])[2]+2,()=>face([H[0]+3,H[1],H[2]+1],K.o.hd));out.H=at([H[0]+3,H[1],H[2]+1]);
+  put(at([H[0]-3,0,0])[2]+1.4,()=>{G.limb([B3[0]+3,B3[1],B3[2]+3],[H[0]-4,0,H[2]+1],H,4.4,2.6,{n:4,s:2});G.cord([[B3[0]+4,-5,B3[2]+3],[H[0]-2,-4,H[2]-1],[H[0]+1,-1,H[2]-2]],1.6,1)});if(!lost.includes('H'))put(at([H[0]+2,0,0])[2]+2,()=>face([H[0]+4,H[1],H[2]+1],K.o.hd));out.H=at([H[0]+3,H[1],H[2]+1]);
   // the two that do the voting
   for(const s of[-1,1]){const nm=s<0?'L':'R',big=s>0?1:.92,P=[X-1+tilt,s*17,zs+42+br],on=ex===2||ex===5||ex===6?1:ex===0||ex===3?s>0:ex===1?s<0:0,wo=on?w:0,[f,h]=stepOfF(ph,s>0?.25:.75,am,14);let F=[24+f-cr*4,s*(25-lk*s*.6),5+h*1.6],E=[9+f*.4,s*37,zs+19-cr*6];
    if(on&&(ex<3||ex===5)){const u=(v+1)/2,a=mix(2.1,ex===5?.1:-.96,u),R=mix(46,ex===5?50:80,max(0,u)**1.4);F=near3(F,[P[0]+cos(a)*R,s*mix(19,ex===2?8:11,u),max(5,P[2]+sin(a)*R)],wo);E=near3(E,[P[0]+cos(a+.5)*R*.52,s*mix(34,29,u),P[2]+sin(a+.5)*R*.52],wo)}
@@ -182,7 +183,7 @@ Object.assign(KINDS,{
    if(lost.includes(nm)&&ex===(s>0?8:9)){const u_=min(1.1,(v+1)/2),g_=mix(2.35,-1.5,u_),late=sin(clamp(u_,0,1)*PI),C=k=>Array.from({length:10},(_,i)=>{const u=i/9,a=g_+u*(1.25*late+k*.16)+(1-w)*u*.8,R=u*(64+k*3)*w;return[P[0]*(1-u*.7)+cos(a)*R,s*(17*(1-u*.8)+sin(a)*R)+(1-w)*u*s*6,mix(P[2],9+k*2-u*3,1-(1-u)**1.7)-(1-w)*u*8]}),A1=C(0),A2=C(1);
     put(at([P[0]+cos(g_)*26,s*(8+sin(g_)*26),0])[2]+2,()=>{G.ball(P,8.4);G.cord(A2,4,1.6,PULP);G.cord(A1,5.2,2.4);G.ball(A1[9],4.6*w+1);G.ball(A2[9],3.4*w+.6,CORD);for(const i of[3,5,7])G.ball(A1[i],3.4-i*.2,PULP,1)});cast(A1[1],A1[5],4);cast(A1[5],A1[9],4);out[nm]=at(P);if(!out.tip)out.tip=at(A1[9]);continue}
    if(lost.includes(nm)){put(at([P[0],P[1],0])[2],()=>{G.ball(P,8);G.ball([P[0]+2,P[1]+s*5,P[2]-3],4.6,CORD);G.cord([[P[0]+2,P[1]+s*6,P[2]-4],[P[0]+3,P[1]+s*9,P[2]-12],[P[0]+3,P[1]+s*8,P[2]-19]],2.6,1.2)});out[nm]=at(P);continue}
-   put(D,()=>{G.limb(P,E,F,9.4*big,7.4*big,{n:7,s:s*3,mid:.1});G.scrap([mix(P[0],E[0],.4),mix(P[1],E[1],.6)+s*2,mix(P[2],E[2],.4)+6],11,9,[0,s*.7,.7]);G.scrap([mix(E[0],F[0],.35),mix(E[1],F[1],.4)+s*4,mix(E[2],F[2],.35)+3],8,8,[.2,s,.2]);if(s>0)G.hose([P[0]+1,P[1]+6,P[2]+3],[E[0]+9,E[1]+8,E[2]+8],near3(E,F,.6))});
+   put(D,()=>{G.limb(P,E,F,9.4*big,7.4*big,{n:7,s:s*3,mid:.1});G.scrap([mix(P[0],E[0],.4),mix(P[1],E[1],.6)+s*2,mix(P[2],E[2],.4)+8],19,16,[0,s*.7,.7]);G.scrap([mix(P[0],E[0],.4)+1,mix(P[1],E[1],.6)+s*2,mix(P[2],E[2],.4)+8],9,8,[0,s*.7,.7],RAMP.iron);G.scrap([mix(E[0],F[0],.35),mix(E[1],F[1],.4)+s*4,mix(E[2],F[2],.35)+3],8,8,[.2,s,.2]);if(s>0)G.hose([P[0]+1,P[1]+6,P[2]+3],[E[0]+9,E[1]+8,E[2]+8],near3(E,F,.6))});
    put(D+1.4,()=>F[2]>12?G.fist(F,8.6*big):G.hand([F[0],F[1],F[2]+1],[1,-s*.1,-.1],7.6*big,{n:4,w:.95}));put(D+1.2,()=>G.cord([[F[0]-3,F[1]-s*6,F[2]+6],[F[0],F[1]+s*3,F[2]+7],[F[0]-1,F[1]+s*7,F[2]+2]],2,1.4));cast(P,E,13);cast(E,F,12);out[nm]=at(P);if(s>0||!out.tip)out.tip=at([F[0]+5,F[1],F[2]+2])}
   cast([-12,0,zs],[12,0,zs],24);cast([X-2,0,zs+8],[X,0,zs+42],22);cast([bx,-8,zs+20],[bx,-8,zb],5);cast([bx,8,zs+20],[bx,8,zb],5)},
 

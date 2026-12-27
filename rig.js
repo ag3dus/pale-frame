@@ -219,11 +219,23 @@ function towerPic(W_,k,r,H_){const id=W_+'|'+k+'|'+r[1]+'|'+H_;if(towers[id])ret
  if(flat)for(const s of[-1,1])for(let q=0;q<4;q++){const x=round(s*W_*(.34+q*.11));at_(x,14-q,LINE);at_(x,17+q,LINE)}
  return towers[id]=Object.assign(P.done(),{ox:c,oy:2+lean})}
 function shieldArt(X,Y,n,V,q,H_=38){const w=H_*.24,a=see3(V,[-n[1]*w,n[0]*w,0]),W_=max(2,round(abs(a[0]))),k=clamp(round(a[1]/max(1,abs(a[0]))*Math.sign(a[0]||1)*8)/8,-1,1),im=towerPic(W_,W_>2?k:0,q,H_);g.drawImage(im,round(X)-im.ox,round(Y)-im.oy)}
+// ---- holding something that is drawn on its own (an anchor, a saw, a door). want = up to two places on the screen, one for each hand. It gives back where the hands really get to: an arm is only so long
+const carryOf=new WeakMap,armLen=o=>o.al*1.12;
+function carry(e,want,stretch=1.12){const o=MECH[skin(e)],R=rigOf.get(e),f=FOES[e.k].r;let q=carryOf.get(e);if(!q)carryOf.set(e,q={});q.at=S.time;const sh=R?.sh||[[-o.W,-o.ll-o.th],[o.W,-o.ll-o.th]],has=[0,1].filter(i=>!lost(e,i?'L':'R')),near=(i,w)=>hypot(w[0]-e.x-sh[i][0],w[1]-e.y-f-sh[i][1]);
+ let use=has;if(want.length===1&&has.length>1){const a=near(0,want[0]),b=near(1,want[0]),k=q.one;use=[k!=null&&abs(a-b)<16?k:a<=b?0:1];q.one=use[0]}else if(want.length>1&&has.length>1){const a=near(0,want[0])+near(1,want[1]),b=near(0,want[1])+near(1,want[0]);let w=a<=b;if(q.two!=null&&abs(a-b)<14)w=q.two;q.two=w;if(!w)want=[want[1],want[0]]}
+ q.g=[null,null];const out=[];let off=null;use.forEach((i,n)=>{const w=want[min(n,want.length-1)],X=e.x+sh[i][0],Y=e.y+f+sh[i][1],dx=w[0]-X,dy=w[1]-Y,d=hypot(dx,dy)||1,m=armLen(o)*stretch;if(!off){const k=min(1,m/d);off=[X+dx*k-w[0],Y+dy*k-w[1]]}});off=off||[0,0];
+ use.forEach((i,n)=>{const w=want[min(n,want.length-1)];q.g[i]=[w[0]+off[0],w[1]+off[1]];out.push(q.g[i])});return{off,at:out}}
+function armsOut(e,H,sh,X,sy,x,y,dir,o){const q=carryOf.get(e);if(!q||S.time-q.at>.12)return;const f=FOES[e.k].r;for(const i of[0,1]){const w=q.g[i],h=H[i];if(!w||!h)continue;const hx=w[0]-e.x+x,hy=w[1]-e.y-f+y,ax=X+sh[i][0],ay=sy+sh[i][1],dx=hx-ax,dy=hy-ay,d=hypot(dx,dy)||1,L=max(armLen(o)/2,d/2+.1),b=sqrt(max(0,L*L-d*d/4)),s=(ax<X?-1:1)*(dy>=-4?1:-1)*(dir===2&&dx<0?-1:1);
+  // the elbow points out and down
+  let E=[ax+dx/2+dy/d*b,ay+dy/2-dx/d*b],F=[ax+dx/2-dy/d*b,ay+dy/2+dx/d*b];const ow=v=>(v[0]-X)*(ax<X?-1:1)*.7+v[1]*.6;h.E=ow(E)>ow(F)?E:F;h.x=hx;h.y=hy;h.z=dir===1?-6:6}}
+// the fingers, laid over what it holds
+function gripHand(e,x,y,big=1){const J=RAMP.iron;x=round(x);y=round(y);box(LINE,x-5,y-5,11,10);box(J[2],x-4,y-4,9,8);box(J[1],x-4,y-4,9,3);box(J[0],x-4,y-4,8,1);for(const k of[-2,1,4])box(J[3],x+k,y-3,1,6)}
 // the body and both arms, each at its own depth. x, y = where it stands, y on the sole line
 function foeBody(e,x,y,R,white,off){const k=skin(e),o=MECH[k],{V,P,fr}=R,dir=V.dir,q=skel(k,dir,fr),z=boneOf(o),big=o.big?2:1,m=dir===2?V.m:1,X=x+q.U*m,sy=y+3-q.h+q.top+(q.z>1?o.sh:4),im=mech(k,dir,fr,white,off,e.lost||''),sh=anchorsAt(V,q.P.tw||0,o.W),sd=(dir===1?-1:1)*V.M,L=[],put=(d,f)=>L.push([d,f]),r=white?WHITE:RAMP[o.main],jt=white?WHITE:RAMP[o.jt],bl=o.bl?RAMP[o.bl]:null,hot=!off&&sliceT(e)<.3,gun=gunIn(e),H=[];let tip=null;
  put(0,()=>blit(im,x-im.width/2,y-base(im)+3,V.flip));
  const hand=i=>{const own=!i&&gun==='armgun',v0=i?P.l:P.g,d0=i?P.ld:P.d,[v,d,e3]=own?stiffArm(V,P.b[0],o.W,i,v0,d0,P.tk,z):[v0,d0],c=see3(V,v),E=see3(V,e3||elbow(V,P.b[0],o.W,v,i,P.tk,z)),a=see3(V,d),e_=see3(V,P.e),t=i?o.wp2:gun||o.wp;return{x:X+c[0],y:sy+c[1],z:(c[2]+E[2])/2,E:[X+E[0],sy+E[1]],a:atan2(a[1],a[0]),k:clamp(hypot(a[0],a[1]),.22,1),zw:see3(V,[v[0]+d[0]*14,v[1]+d[1]*14,0])[2],type:t&&!(i===0&&!gun&&t==='pistol')?t:'',built:own,e:[e_[0],e_[1]],zh:c[2]}};
  for(const i of[0,1])H[i]=lost(e,i?'L':'R')?null:hand(i);
+ armsOut(e,H,sh,X,sy,x,y,dir,o);
  if(gun&&H[0]&&R.gu){const u=R.gu,h=H[0],b=R.q0+u.a-(abs(cos(R.q0))>.5?u.kick*(cos(R.q0)<0?-1:1):0);h.a+=angDiff(b,h.a)*u.on;R.grip=[h.x-x,h.y-y]}
  for(const i of[0,1]){const h=H[i];if(!h)continue;const far=dir===2&&i===(V.hs>0?1:0),dim=far||dir!==2&&P.legs&&R.fwd*(i?1:-1)*V.M*(dir===1?-1:1)<-.35,c=dim&&!white?deep(r):r,j=dim&&!white?deep(jt):jt,S_=[X+sh[i][0],sy+sh[i][1]],
    arm=n=>{armArt(S_,h.E,[h.x,h.y],{part:n,r:c,jt:j,u:max(2,o.aw-(o.aw>4?1:0)),w:o.fw,arm:h.type?'':o.arm,bl,hot,z:big,hand:!h.type,fa:o.fa,X});if(h.built&&n!==1)caseArt(h.E,[h.x,h.y],X,{r:c,jt:j,w:o.fw,kind:'armgun',z:big})},hold=()=>weaponArt(h.x,h.y,h.a,h.type,(hot&&e.sw&&e.sw.b)||e.st==='mow',h.type==='blade'||h.type==='cleaver'?bl:0,h.k,h.e);

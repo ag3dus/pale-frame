@@ -155,9 +155,9 @@ const GD_CUT={fly:.24,gap:.38};
 function gdBoss(e,c){const{dt,d,to,pw,p,sp,mad,go,rest,crowded}=c;
  if(e.st==='rest'){e.dir=to;if(d>50)go(to,FOES.gardener.spd*sp);if(crowded())return;
   if(e.tm<0){if(mad&&gdSaps().length<1&&S.time>(e.plT||0)){e.plT=S.time+13;gdStart(e,'plant',c);return}
-   const L=['shut','cross','roots'];if(d>110)L.push('roots');let m,n=0;do m=pick(L);while(m===e.last&&n++<9);gdStart(e,m,c)}return}
+   const L=['shut','cross','roots'];if(d>110)L.push('roots');let m,n=0;do m=pick(L);while((m===e.last||m==='shut'&&d>78)&&n++<9);gdStart(e,m,c)}return}
  if(e.st!=='slabs'){rest(.6);return}
- if(e.m==='shut'){if(!e.n){if(e.tm<0){e.n=1;e.tm=.45;hitNow(e);snd('clank');snd('swing');fx.sparks(e.wx,e.wy-10,0,12);fx.dust(e.wx,e.wy,14);fx.shake(6);circleTiles(e.wx,e.wy,20,4)}}else if(e.tm<0)rest(1.3);return}
+ if(e.m==='shut'){if(!e.n){if(e.tm>.12&&hypot(e.wx-e.x,e.wy-e.y)>34)go(atan2(e.wy-e.y,e.wx-e.x),FOES.gardener.spd*1.7*sp);if(e.tm<0){e.n=1;e.tm=.45;hitNow(e);snd('clank');snd('swing');fx.sparks(e.wx,e.wy-10,0,12);fx.dust(e.wx,e.wy,14);fx.shake(6);circleTiles(e.wx,e.wy,20,4)}}else if(e.tm<0)rest(1.3);return}
  if(e.m==='cross'){if(!e.n){if(e.tm<0){e.n=1;e.t=0;hitNow(e);snd('swing')}}
   else{const t0=e.t;e.t+=dt;for(const i of[0,1]){const s=i*GD_CUT.gap,u=(e.t-s)/GD_CUT.fly,u0=(t0-s)/GD_CUT.fly;if(u<0||u0>1)continue;if(i&&u0<0){snd('swing')}const[a,b,x,y]=gdLine(e,i),dx=x-a,dy=y-b,L=dx*dx+dy*dy,k=((p.x-a)*dx+(p.y-b)*dy)/L;
      if(!(e.got&1<<i)&&k>=max(0,u0-.05)&&k<=min(1,u+.05)&&hypot(p.x-a-dx*k,p.y-b-dy*k)<13){e.got|=1<<i;hurtHero(pw,p.x-dx/sqrt(L)*10,p.y-dy/sqrt(L)*10,0,null,1)}
@@ -178,17 +178,19 @@ machine('gardener',{foe:{name:'The Gardener',hp:850,dmg:12,spd:40,r:13,mass:40,x
 
 function gdDashes(x0,y0,x1,y1,col){const n=floor(hypot(x1-x0,y1-y0)/8);g.globalAlpha=.85;for(let i=0;i<=n;i++)box(col,mix(x0,x1,i/n)-1,mix(y0,y1,i/n)-1,3,3);g.globalAlpha=1}
 function gdRootLine(x0,y0,a,r,al){const c=cos(a),s=sin(a);g.globalAlpha=al;for(const pass of[0,1])for(let d=20;d<r;d+=3){const o=sin(d*.13)*5,x=x0+c*d-s*o,y=y0+s*d+c*o,w=d>r-14?3:5;if(!pass)box(LINE,x-w/2-1,y-w/2-1,w+2,w+2);else{box(GD_BARK[1],x-w/2,y-w/2,w,w);if(d%15<3){box(LINE,x-2,y-9,4,8);box(RAMP.bone[0],x-1,y-8,2,7)}}}g.globalAlpha=1}
-function gdBossDraw(L,e){if(e.dead)return;const on=e.st==='slabs',X=e.x+(facing(e.dir)===2?(cos(e.dir)<0?-30:30):34),Y=e.y+9;
+// it holds the shears by both handles
+function gdHeld(L,e,z,x,y,a,o,st=1.15){const h=m=>{const r=a+(m<0?-o:o),X=-m*8,Y=30;return[x+cos(r)*X-sin(r)*Y,y+sin(r)*X+cos(r)*Y]},C_=carry(e,[h(-1),h(1)],st),X=x+C_.off[0],Y=y+C_.off[1];L.push([z,()=>{gdShears(X,Y,a,o);if(facing(e.dir)!==1||z>e.y+2)for(const q of C_.at)gripHand(e,...q)}])}
+function gdBossDraw(L,e){if(e.dead)return;const on=e.st==='slabs',sd=cos(e.dir)<0?-1:1,X=e.x+(facing(e.dir)===2?sd*24:sd*8),Y=e.y+9;
  if(armless(e)){if(!e.drop)e.drop=[e.x+24,e.y+14];L.push([e.drop[1],()=>gdShears(e.drop[0],e.drop[1]-4,PI/2+.2,.35)]);return}
  if(on&&e.m==='shut'){const u=e.n?1:clamp(1-e.tm/e.wt,0,1),o=e.n?0:u<.86?mix(.1,.85,min(1,u/.3)):mix(.85,0,(u-.86)/.14),z=e.n?18:u<.86?mix(40,54,min(1,u/.5)):mix(54,18,(u-.86)/.14);
-  L.push([e.wy+2,()=>{g.globalAlpha=.3;oval(e.wx,e.wy+3,14+o*12,6,INK,1);g.globalAlpha=1;gdShears(e.wx,e.wy-z,PI,o)}]);return}
- if(on&&e.m==='cross'){for(const i of[0,1]){const[a,b,x,y]=gdLine(e,i),u=e.n?(e.t-i*GD_CUT.gap)/GD_CUT.fly:0,w=e.n?0:clamp(1-e.tm/e.wt,0,1),ang=atan2(y-b,x-a)+PI/2;
+  L.push([e.wy+1,()=>{g.globalAlpha=.3;oval(e.wx,e.wy+3,14+o*12,6,INK,1);g.globalAlpha=1}]);const v=e.n?1:ease(u,0,.4);gdHeld(L,e,max(e.y+4,e.wy+2),mix(e.x,e.wx,v),mix(e.y-24,e.wy-z,v),PI,o,1.9);return}
+ if(on&&e.m==='cross'){const w_=e.n?0:clamp(1-e.tm/e.wt,0,1);if(!e.n)gdHeld(L,e,e.y+9,e.x,e.y-34-14*ease(w_,0,.6),PI,.16+.62*ease(w_,.2,.8),1.3);for(const i of[0,1]){const[a,b,x,y]=gdLine(e,i),u=e.n?(e.t-i*GD_CUT.gap)/GD_CUT.fly:0,w=e.n?0:clamp(1-e.tm/e.wt,0,1),ang=atan2(y-b,x-a)+PI/2;
    if(u<1)L.push([-1e6,()=>gdDashes(a,b,x,y,'#c2452a')]);
-   const k=clamp(u,0,1),bx=mix(a,x,k),by=mix(b,y,k),back=(1-min(1,w*2))*20;L.push([by+6,()=>{g.globalAlpha=.3;oval(bx,by+3,9,4,INK,1);g.globalAlpha=u>1.6?.5:1;gdBlade(bx-cos(ang-PI/2)*back,by-10-sin(ang-PI/2)*back,ang,i?1:-1);g.globalAlpha=1}])}return}
- if(on&&e.m==='roots'){const hx=e.x+cos(e.ba)*26,hy=e.y+sin(e.ba)*20,u=e.n?1:clamp(1-e.tm/e.wt,0,1);
+   const k=clamp(u,0,1),go_=min(1,max(0,u)*3),bx=mix(e.x+(i?14:-14),mix(a,x,k),go_),by=mix(e.y-24,mix(b,y,k),go_),back=0;if(!e.n||u<=0)continue;L.push([by+6,()=>{g.globalAlpha=.3;oval(bx,by+3,9,4,INK,1);g.globalAlpha=u>1.6?.5:1;gdBlade(bx-cos(ang-PI/2)*back,by-10-sin(ang-PI/2)*back,ang,i?1:-1);g.globalAlpha=1}])}return}
+ if(on&&e.m==='roots'){const hx=e.x+cos(e.ba)*20,hy=e.y+sin(e.ba)*20,u=e.n?1:clamp(1-e.tm/e.wt,0,1);
   if(!e.n)L.push([-1e6,()=>gdDashes(hx,hy,e.x+cos(e.ba)*GD.root*.8,e.y+sin(e.ba)*GD.root*.8,'#c2452a')]);else L.push([-1e6,()=>gdRootLine(e.x0,e.y0,e.ba,e.r,e.n===2?clamp(e.tm*1.6,0,1):1)]);
-  L.push([hy+3,()=>gdShears(hx,hy-(u<.75?mix(30,58,u/.75):mix(58,14,(u-.75)/.25)),PI,.12)]);return}
- const up=facing(e.dir)===1;L.push([up?e.y-2:e.y+9,()=>gdShears(X,Y-36,PI,.16+(on&&e.m==='plant'?sin(clock*14)*.2+.2:0))])}
+  gdHeld(L,e,max(e.y+8,hy+3),hx,hy-(u<.75?mix(34,58,u/.75):mix(58,24,(u-.75)/.25)),PI,.12,1.3);return}
+ const up=facing(e.dir)===1;gdHeld(L,e,up?e.y-2:e.y+9,X,Y-33,PI+(up?0:sd*.34),.16+(on&&e.m==='plant'?sin(clock*14)*.2+.2:0))}
 
 // ---- hedges, old wall, stumps, trees ----
 const gdBush={};

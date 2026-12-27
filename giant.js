@@ -36,64 +36,34 @@ const cube=(x,y,n,r=MUST)=>{x=round(x);y=round(y);box(LINE,x-n-1,y-n-1,n*2+2,n*2
 // what a joint shows between two plates
 const sinew=(F,m,u0,u1,w,s=0)=>{plateOn(F,1,[[u0,-w],[u1,-w],[u1,w],[u0,w]],SINW,{cut:.7,run:.2});const n=max(1,round((u1-u0)*F.L/4));for(let i=1;i<n;i++){const u=u0+(u1-u0)*i/n;strokeOf(...F.at(F.L*u,-w+1),...F.at(F.L*u,w-1),SINW[2])}};
 // one leg. H, K, F = hip, knee and foot on the screen. m = side, q = how whole it still is, back = the far pair
-function gantryLeg(H,K,F,m,q,back,s=0,cl=0){const d_=r=>back?deep(r):r,r=d_(GUNM),dk=d_(RAMP.soot),pl=d_(PALE),gd=d_(MUST),T_=alongOf(H,K),A=[F[0],F[1]-13],N=alongOf(K,A);
- // thigh: a bare red root, then one long plate with a groove down it
- plateOn(T_,m,[[0,-6],[1,-5],[1,5],[0,6]],dk);sinew(T_,m,.02,.2,6);cord(...T_.at(4,8*m),...T_.at(T_.L-4,8*m),3,SINW,2);
- plateOn(T_,m,[[.2,-9],[.6,-12],[.93,-8],[.97,4],[.72,9],[.24,8]],r,{s:s+1,cut:.72,run:.35});strokeOf(...T_.at(T_.L*.3,-1*m),...T_.at(T_.L*.84,-2*m),r[3]);
- // shin: thin at the knee, wide and heavy at the bottom, and a pale block that it stamps with
- plateOn(N,1,[[0,-5],[1,-5],[1,5],[0,5]],dk);sinew(N,m,.05,q>.34?.2:.7,5);if(q<=.67)sinew(N,m,.42,.78,6);
- if(q>.34)plateOn(N,m,[[.12,-6],[.2,-9],q>.67?[.68,-15]:[.44,-12],q>.67?[.74,-15]:[.36,-3],q>.67?[.74,14]:[.46,4],q>.67?[.68,14]:[.4,11],[.2,9],[.12,6]],r,{s:s+2,cut:.74,run:.3});
- if(q>.67){strokeOf(...N.at(N.L*.24,-3*m),...N.at(N.L*.66,-5*m),r[3]);strokeOf(...N.at(N.L*.5,-13*m),...N.at(N.L*.5,12*m),r[3]);const[x,y]=N.at(N.L*.36,5*m);box(r[3],x-1,y-1,3,3)}
- // a blade of plate that stands off the back of the shin, and the pale greave over the front of it
- if(q>.34)plateOn(N,m,[[.36,-8],[.44,-22],[.62,-24],[.9,-15]],dk,{s:s+8});
- plateOn(N,m,[[.5,-1],[.72,-14],[.98,-16],[.98,15],[.74,12]],pl,{s:s+3,cut:.8,run:.3});strokeOf(...N.at(N.L*.62,-1*m),...N.at(N.L*.95,-1*m),pl[2]);strokeOf(...N.at(N.L*.9,-14*m),...N.at(N.L*.9,13*m),pl[3]);
- // the knee stands up past the thigh like the shoulder of a small one
- plateOn(alongOf(K,[K[0]+m*13,K[1]-25]),m,[[-.2,-8],[.5,-6],[1,-1],[1,1],[.4,8],[-.2,9]],r,{s:s+4});hub(...K,8,dk,0);cube(K[0],K[1],4,gd);
- // the foot: a block that takes the weight, and three claws
- {const[x,y]=F,w=cl*7,e=cl*5;for(const k of[-1,1])slabOf([[x+k*5,y-10],[x+k*(14-w*.3),y-11],[x+k*(18-w*.6),y-2+e*.4],[x+k*(17-w),y+7+e],[x+k*(14-w),y+7+e],[x+k*(7-w*.3),y-1]],pl,{m:k,cut:.65,run:.1});slabOf([[x-13,y-15],[x+13,y-15],[x+16,y-7],[x+9,y-3],[x-9,y-3],[x-16,y-7]],r,{s:s+5,cut:.7,run:.2});slabOf([[x-5,y-9],[x+5,y-9],[x+5,y+3],[x+1.5,y+9+e*.5],[x-1.5,y+9+e*.5],[x-5,y+3]],pl,{cut:.65,run:.2});box(gd[1],x-10,y-13,20,1)}}
 // the stump that is left when a leg comes off
-function gantryStump(H,m){const e=[H[0]+m*20,H[1]-9],T_=alongOf(H,e),fl=RAMP.flesh;plateOn(T_,m,[[0,-6],[1,-5],[1,5],[0,6]],RAMP.soot);sinew(T_,m,.3,1,6);cord(...e,e[0]+m*9,e[1]+15,3,fl,3);cord(e[0]-m*3,e[1]+2,e[0]+m*1,e[1]+21,2,RAMP.steel,2);for(let i=0;i<6;i++)box(fl[i%3],e[0]+m*(i%3)*2-1,e[1]-4+i,3,2);plateOn(T_,m,[[0,-8],[.6,-9],[.8,-2],[.62,7],[0,7]],GUNM,{s:3})}
 // the hull, from its underside up. d = how much of it has been shot away: 0, 1 or 2
-function gantryHull(d,load=3){const M=GUNM,dk=RAMP.soot,st=RAMP.steel,fl=RAMP.flesh;
- // load on its back
- const crate=(x,y,w,h,r,s)=>{slabOf([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],r,{s,cut:.8,run:.25});for(let i=6;i<w-4;i+=7)box(r[3],x+i,y+4,2,h-8);box(LINE,x,y+h-4,w,1);for(const a of[0,w-4]){box(r[0],x+a,y,4,3);box(r[3],x+a,y+3,4,1)}};
- if(load>0)crate(-42,-84,42,29,half(RAMP.rust),21);if(load>1)crate(2,-79,38,24,RAMP.slate,22);if(load>2)crate(-20,-101,34,19,half(RAMP.olive),23);
- cord(-38,-55,34,-55,-31,dk,2);
- // what everything hangs from
- slabOf([[-52,-50],[52,-50],[56,-34],[44,-8],[-44,-8],[-56,-34]],dk);
- for(const m of[-1,1])for(let i=0;i<3;i++)cord(m*(20+i*6),-12,m*(30+i*5),-30,2,i%2?dk:SINW,3);
- // shoulders: two wings that sweep up and out, one plate each, one smaller plate under it
- pairOf([[-92,-88],[-78,-70],[-52,-60],[-26,-56],[-24,-34],[-44,-24],[-70,-34],[-88,-60]],M,{s:11,cut:.62,run:.5});
- pairOf([[-66,-34],[-44,-26],[-30,-30],[-32,-16],[-46,-8],[-60,-16]],M,{s:13,cut:.7});for(const m of[-1,1]){strokeOf(m*84,-68,m*46,-46,M[3]);strokeOf(m*46,-46,m*28,-44,M[3]);box(M[3],m*60-1,-48,3,3);box(M[3],m*38-1,-52,3,3);cube(m*50,-24,3)}
- // the chest: one keel of a plate, ribs cut into it, and a red gap down the middle
- slabOf([[-30,-58],[30,-58],[34,-44],[24,-20],[12,-8],[-12,-8],[-24,-20],[-34,-44]],M,{s:5,cut:.72,run:.4});
- for(let i=0;i<3;i++)for(const m of[-1,1]){const y=-46+i*10,w=25-i*5;strokeOf(m*6,y+3,m*w*.7,y-2,M[3],2);strokeOf(m*w*.7,y-2,m*w,y+4,M[3],2);strokeOf(m*6,y+1,m*w*.7,y-4,M[0])}
- slabOf([[-5,-57],[5,-57],[4,-12],[-4,-12]],SINW,{cut:.6,run:0});for(let y=-52;y<-14;y+=6){box(SINW[3],-4,y,8,1);box(SINW[0],-4,y+1,3,1)}
- slabOf([[-11,-61],[11,-61],[8,-51],[-8,-51]],PALE,{s:9,cut:.7,run:.2});
- // the hips
- slabOf([[-26,-13],[26,-13],[14,4],[-14,4]],M,{s:6});slabOf([[-7,-11],[7,-11],[4,7],[-4,7]],dk);box(MUST[1],-20,-10,9,2);box(MUST[1],11,-10,9,2);
- if(d>0){for(let i=0;i<16;i++){const x=(i%2?1:-1)*(30+rnd(i,5,2)*28),y=-20-rnd(i,6,2)*30;box(LINE,x-1,y-1,5,4);box(fl[i%3],x,y,3,2)}slabOf([[14,-54],[30,-55],[31,-42],[20,-34]],[fl[1],fl[2],fl[3],'#1a0b0a'])}
- if(d>1){slabOf([[-31,-46],[-12,-50],[-10,-24],[-22,-22]],[fl[1],fl[2],fl[3],'#1a0b0a']);for(let i=0;i<4;i++)strokeOf(-28+i*2,-43+i*6,-12,-45+i*6,PALE[1],2)}}
 // the head, low between its front legs: a helm with two slits, one for each seat, and two long plates that shut under it. eye = how bright, open = jaw
-function gantryCab(eye,open,d,white){const M=GUNM,dk=RAMP.soot,fl=RAMP.flesh,j=round(open*7),k=round(open*9);
- for(let i=-2;i<3;i++)cord(i*5,-44,i*6,-34,0,i%2?dk:SINW,4);
- // inside of the mouth, and the pistons that shut it
- slabOf([[-13,-14],[13,-14],[10,9+j],[-10,9+j]],[fl[2],fl[3],'#240c0b','#140605'],{cut:.6});for(const x of[-6,0,6])strokeOf(x,-10,x*.8,5+j,x?SINW[1]:RAMP.steel[1],2);
- // the helm
- slabOf([[-15,-41],[-8,-47],[8,-47],[15,-41],[20,-26],[17,-9],[-17,-9],[-20,-26]],M,{s:32,cut:.74,run:.3});slabOf([[-10,-38],[10,-38],[11,-12],[-11,-12]],['#0d0d0b','#0d0d0b','#0d0d0b','#0d0d0b']);
- for(const m of[-1,1]){const c=eye>.05?eye>.6?['#ffd9a0','#f08a34']:['#e07a30','#b84f1f']:['#3a1f14','#241510'],x=m<0?-8:2;box(c[1],x,-36,6,22);box(c[0],x+1,-35,3,20);if(eye>.6)box('#fff4dc',x+2,-33,1,14)}
- box(M[0],-1,-38,2,26);slabOf([[-7,-47],[7,-47],[4,-39],[-4,-39]],PALE,{s:33,cut:.7,run:.1});
- // cheeks: they open like shears
- pairOf([[-22-k*.5,-33],[-13-k*.3,-28],[-12-k*.6,-8],[-7-k,10+j],[-10-k,19+j],[-17-k,13+j],[-25-k*.8,-6]],PALE,{s:31,cut:.66,run:.35});for(const m of[-1,1]){strokeOf(m*(20+k*.5),-24,m*(12+k),12+j,PALE[3]);cube(m*(19+k*.4),-27,3)}
- if(d>0)for(let i=0;i<7;i++){const x=-17+rnd(i,7,1)*34,y=-42+rnd(i,8,1)*28;box(LINE,x-1,y-1,4,3);box(fl[i%2],x,y,2,1)}
- if(d>1){strokeOf(-14,-43,-6,-28,LINE);strokeOf(-6,-28,-13,-12,LINE);strokeOf(9,-45,15,-30,LINE)}}
+// how it looks: a crane that walks. A hanging wedge with one lens for a head, blocks over the front legs with the guns inside them, the load clamped flat on its back. All of it is drawn round the point it hangs from
+function gantryLeg(H,K,F,m,q,back,s=0,cl=0){const k=mjK(m),[h,n,a]=mjM(m,H,K,[F[0],F[1]-6]),w=back?9:12,r=back?cB:cW,r2=back?cN:cM;cLeg(k,h,n,a,w,r,r2,{f:.95});const T_=cBone(h,n),C=cBone(n,a),c=cl*w*.35;
+ cPl(k,T_,back?cN:cB,[[-.12,-w*.8],[-.16,w*.7],[.12,w*1.1],[.34,w*.5],[.2,-w*.7]]);cPl(k,C,cB,[[-.34,w*.5],[-.1,w*1.5],[.12,w*1.25],[.3,w*.3],[.08,-w*.5],[-.1,-w*.3]]);if(!back){k.ln(cO,1,C(.34,-w*.5),C(.34,w*.9));k.ln(cO,1,C(.72,-w*.5),C(.72,w*.6))}
+ const S_=(Q,r)=>k.S_(Q.map(([x,y])=>[x+a[0],y+a[1]]),r,{sd:sdOf_(Q)});S_([[-w*1.1,-3],[-w*.4,-6],[-w*.5,4],[-w*1.3+c,9]],cG);S_([[w*.4,-6],[w*1.1,-3],[w*1.5-c,9],[w*.6,4]],cG);S_([[-w*.45,-7],[w*.45,-7],[w*.6,5],[0,13],[-w*.6,5]],r);mjFlaw(k,C,q)}
+const gantryStump=(H,m)=>eStump(mjK(m),[H[0]*m-6,H[1]-2],[H[0]*m+11,H[1]+7],9,28,7);
+// d = how much of it has been shot away, load = how many boxes are left on it
+function gantryHull(d,load=3){const K=cKit(0,78,1),{S_,two}=K,bx=['#6e4a3a','#50352b','#35241e','#1f1613'];
+ S_([[-34,-168],[34,-168],[38,-136],[-38,-136]],cN);two(k=>{if(load>(k.m>0?0:1)){k.S_([[2,-172],[32,-172],[35,-150],[2,-150]],bx);for(const x of[10,18,26])k.ln('#1a1613',1,[x,-169],[x+.6,-153])}k.S_([[2,-148],[36,-148],[40,-128],[2,-128]],cG);k.S_([[30,-176],[37,-174],[44,-128],[37,-126]],cB)});if(load>2){S_([[-20,-190],[20,-190],[24,-173],[-24,-173]],eHz);for(const x of[-12,-4,4,12])K.ln('#1a1613',1,[x,-187],[x,-176])}
+ S_([[-30,-134],[30,-134],[38,-104],[22,-78],[-22,-78],[-38,-104]],cN);two(k=>{k.lim([22,-120],[46,-118],6,5,cN);k.ln(SINW[1],2,[24,-98],[42,-106]);k.ln(SINW[0],1,[24,-101],[42,-109])});
+ two(k=>{k.S_([[4,-138],[24,-140],[36,-122],[33,-104],[18,-94],[8,-108]],cB);k.S_([[12,-133],[24,-134],[30,-121],[27,-109],[17,-106]],cG);k.S_([[4,-104],[18,-94],[30,-98],[26,-82],[12,-72],[4,-78]],cW);k.S_([[14,-90],[26,-94],[23,-83],[13,-77]],cM);k.ln(cO,1,[9,-132],[16,-102])});S_([[-5,-140],[5,-140],[8,-112],[4,-92],[-4,-92],[-8,-112]],cW);S_([[-2.4,-134],[2.4,-134],[3.4,-112],[0,-102],[-3.4,-112]],cM);
+ two(k=>{k.S_([[34,-134],[40,-170],[52,-164],[64,-142],[56,-118],[42,-112]],cB);k.S_([[52,-164],[76,-152],[72,-130],[58,-118]],cN);k.S_([[42,-150],[50,-155],[55,-141],[50,-126],[42,-128]],cG);k.S_([[66,-154],[76,-152],[74,-140],[67,-141]],[cO,'#6e3a22','#472617','#28160e'])});
+ if(d>0){K.R.ln('#0b0c0d',2,[20,-138],[13,-124],[22,-114],[14,-100]);eTend(K.L,[12,-98],[30,-104],9,2)}if(d>1){K.L.ln('#0b0c0d',2,[46,-164],[52,-148],[46,-136],[54,-122]);eTend(K.R,[8,-90],[30,-96],10,3);eTend(K.L,[4,-84],[20,-86],7,2,2)}}
+// short and square: a brow, two cheeks, a blunt chin. open = how far the lower half has come apart
+function gantryCab(eye,open,d,white){const K=cKit(0,46,1),{S_,two}=K,j=round(open*9),w=round(open*7),on=eye>.6?eAm:eye>.05?[eAm[1],eAm[2],eAm[2],eAm[3]]:cN;
+ two(k=>{k.S_([[12+w*.5,-80],[22+w*.5,-84],[24+w,-58],[18+w,-38+j*.5],[13+w,-50]],cN)});if(open>.05){S_([[-13,-68],[13,-68],[10+w,-44+j],[0,-36+j],[-10-w,-44+j]],z8HOLE);eMeat(K.R,[[-9,-62],[0,-56+j*.4],[9,-60]],[[4,5],[5,6],[4,5]],73,{n:5,w:3,m:7})}
+ two(k=>{k.S_([[2,-84],[15,-84],[19,-72],[17,-62],[2,-64]],cB);k.S_([[8+w,-62+j*.5],[16+w,-64+j*.5],[17+w,-53+j],[11+w,-42+j],[6+w,-44+j]],cG,{sd:9})});
+ if(open>.05){S_([[-12,-77],[12,-77],[14,-62],[9,-57],[-9,-57],[-14,-62]],cW,{nb:1,plain:1});two(k=>{k.ln(cW[3],1,[5,-76],[5,-70],[13,-64]);k.S_([[1+w,-55+j],[12+w,-60+j],[9+w,-43+j],[1+w,-42+j]],cW,{nb:1,plain:1,sd:4})});S_([[-1.6,-71],[1.6,-71],[1.6,-59],[-1.6,-59]],on,{flat:1})}
+ else{S_([[-12,-77],[12,-77],[14,-62],[8,-43],[-8,-43],[-14,-62]],cW,{nb:1,plain:1});two(k=>{k.ln(cW[3],1,[5,-76],[5,-70],[13,-64]);k.ln(cW[3],1,[3,-49],[8,-54])});S_([[-1.6,-70],[1.6,-70],[1.6,-53],[-1.6,-53]],on,{flat:1})}
+ if(d>0)K.R.ln('#0b0c0d',1,[9,-83],[5,-74],[10,-67]);if(d>1)K.L.ln('#0b0c0d',2,[12,-80],[8,-70],[13,-62])}
 // the mast, thin enough to whip. b = how far its tip is bent over
 function gantryMast(x,y,b){let X=x;for(let i=0;i<54;i+=2){X=round(x+b*(i/54)**2);box(LINE,X-1,y-i-2,3,2);box(RAMP.steel[1],X,y-i-2,1,2)}const on=still||clock%1.3<.9;box(LINE,X-3,y-59,7,6);box(on?'#e0492a':'#6a1e12',X-2,y-58,5,4);if(on)box('#ffb199',X-1,y-58,2,1)}
 // a picture with one side lower than the other, moved by whole pixels so that nothing gets fuzzy
 function rolled(im,x,y,k){const w=im.w,h=im.h,c=w/2,o=u=>round((u+.5-c)*k);let a=0;for(let u=1;u<=w;u++)if(u===w||o(u)!==o(a)){g.drawImage(im,a,0,u-a,h,x+a,y+o(a),u-a,h);a=u}}
-// a chain gun on its shoulder. a = where it points
-function gantryGun(x,y,a,hot,m){const c=cos(a),s=sin(a),k=max(.35,abs(c)+.25),F=(u,v)=>[x+c*u-s*v*.8,y+s*u*.8+c*v*.8];slabOf([[x-8,y-9],[x+8,y-9],[x+10,y+2],[x+5,y+8],[x-5,y+8],[x-10,y+2]],RAMP.soot);for(const v of[-3,3,0]){strokeOf(...F(4,v),...F(24*k,v),LINE,4);strokeOf(...F(4,v),...F(23*k,v),RAMP.steel[v?2:1],2)}strokeOf(...F(17*k,-4),...F(17*k,4),PALE[2],2);slabOf([[x-7,y-12],[x+7,y-12],[x+9,y-3],[x-9,y-3]],GUNM,{s:8+m,cut:.7});box(MUST[1],x-5,y-5,10,1);if(hot){const t=F(26*k,0);box('#fff3d0',t[0]-3,t[1]-3,6,6);box('#ffb25a',t[0]-1,t[1]-5,2,10)}}
-
+// a chain gun under its shoulder. a = where it points
+function gantryGun(x,y,a,hot,m){x=round(x);y=round(y);const c=cos(a),s=sin(a),k=max(.35,abs(c)+.25),F=(u,v)=>[x+c*u-s*v*.8,y+s*u*.8+c*v*.8],K=cKit(x,y,1).R;for(const v of[-3,3]){strokeOf(...F(2,v),...F(25*k,v),LINE,5);strokeOf(...F(2,v),...F(24*k,v),cG[1],3);strokeOf(...F(2,v-1),...F(24*k,v-1),cG[0],1)}strokeOf(...F(16*k,-4),...F(16*k,4),cW[1],3);K.S_([[-9,-13],[8,-13],[11,-2],[6,8],[-6,8],[-11,-2]],cN,{sd:7});K.S_([[-6,-10],[5,-10],[7,-3],[3,3],[-4,3],[-7,-3]],cB,{sd:8+m});if(hot){const t=F(27*k,0);box('#fff3d0',t[0]-3,t[1]-3,6,6);box('#ffb25a',t[0]-1,t[1]-5,2,10)}}
 // ===== RULES. The giant itself is one entry in S.E that nothing can hit. Its sections are entries of their own that point back at it by number (own) =====
 // Whatever a section takes also comes off the one health bar, so every hit counts. A section that runs out comes off.
 const SECT={gleg:{hp:.17,take:.62,bust:.045,plate:.85},gcab:{hp:9,take:1.05,open:1.75,tag:'Head'},ggun:{hp:.07,take:.7,bust:.03},ghull:{hp:9,take:.7,open:1},
@@ -300,13 +270,13 @@ floor(G){const P=this.look(G),up=clamp(P.h/140,0,1);g.globalAlpha=.4-.22*up;oval
 layers(G){const P=this.look(G),E={},L=[],p=S.p,{X,Y,h,l}=P;for(const e of partsOf(G))E[e.k+e.part]=e;
  const over=(x,w,y0,y1)=>!S.p.over&&abs(p.x-x)<w&&p.y>y0&&p.y-40<y1,jit=e=>!still&&e?.fl>0?floor(clock*40)&1?1:-1:0;
  const put=(e,x,y,draw,R,U,D_)=>{const j=jit(e);lit(x+j,y,()=>{if(j)g.translate(j,0);draw()},0,min(114,ceil(R)),min(149,ceil(U)),null,min(39,ceil(D_)));if(e?.fl>0&&!bare){g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.4;g.drawImage(lay,round(x+j)-LX,round(y)-LY);g.restore()}};
- for(let i=0;i<4;i++)if(G.on[i]){const e=E['gleg'+i],H=flat_(P.H[i]),K=flat_(P.K[i]),F=flat_(P.F[i]),x=(min(H[0],K[0],F[0])+max(H[0],K[0],F[0]))/2,b=max(H[1],K[1],F[1])+9,t=min(H[1],K[1]-26,F[1]-24),y=max(b-38,min(b-20,t+148)),R=max(abs(H[0]-x),abs(K[0]-x)+10,abs(F[0]-x)+20)+14,m=legSide(i);
-  L.push([i>1?min(P.F[i][1],Y+6):max(P.F[i][1],Y+9),()=>put(e,x,y,()=>gantryLeg(H,K,F,m,[1,.5,.2][e?.crk||0],i>1,i,clamp(P.F[i][2]/20,0,1)),R,y-t+4,b-y+2)])}
+ const keep=sleekOn('gantry');for(let i=0;i<4;i++)if(G.on[i]){const e=E['gleg'+i],H=flat_(P.H[i]),K=flat_(P.K[i]),F=flat_(P.F[i]),x=(min(H[0],K[0],F[0])+max(H[0],K[0],F[0]))/2,b=max(H[1],K[1],F[1])+9,t=min(H[1],K[1]-26,F[1]-24),y=max(b-38,min(b-20,t+148)),R=max(abs(H[0]-x),abs(K[0]-x)+10,abs(F[0]-x)+20)+14,m=legSide(i);
+  L.push([i>1?min(P.F[i][1],Y+6):max(P.F[i][1],Y+9),()=>{const X_=round(x),Y_=round(y),q=p=>p.map(round);keep('leg'+i,e,X_,Y_,R+4,Y_-t+6,b-Y_+2,()=>gantryLeg(q(H),q(K),q(F),m,[1,.5,.2][e?.crk||0],i>1,i,clamp(P.F[i][2]/20,0,1)),[H,K,F].flatMap(p=>[round(p[0])-X_,round(p[1])-Y_]))}])}
  const d=G.ph||0,hx=X+l,hy=Y-h,eh=E.ghull0;
  // the air behind a leg that comes down
  if(G.st==='stomp'&&!paused&&(G.n===2||G.n===3&&G.tm>GAN.stomp.stuck*(G.left>0?.55:1.15)-.09)){const[x,y,z]=P.F[G.leg];L.push([y-1,()=>{const q=G.n===2?1:.5;for(let k=0;k<58;k+=2){g.globalAlpha=.3*q*(1-k/58);const w=13-k*.16;box('#cfc7ab',x-w,y-z-20-k,w*2,2)}g.globalAlpha=1}])}
- if(over(hx,62,hy-100,hy)&&p.y<Y+8)seeMe(L,Y+9);L.push([Y+8,()=>{const im=giantPic('hull'+d+(G.load??3),150,128,()=>{g.translate(0,-8);gantryHull(d,G.load??3)});
-  put(eh,hx,hy-30,()=>{gantryMast(round(hx)+45,round(hy)-54+round(45*P.rl),P.bd);rolled(im,round(hx)-75,round(hy)+8-128,P.rl);for(let i=0;i<4;i++)if(!G.on[i])gantryStump(flat_(P.H[i]),legSide(i));for(const i of[0,1]){const e=E['ggun'+i];if(e){const q=jit(e);gantryGun(hx+(i?52:-52)+q,Y-2-h-46+(i?52:-52)*P.rl,P.ga[i],G.hot===i+1&&!paused,i?1:-1)}else for(let k=0;k<5;k++)box(RAMP.flesh[k%3],hx+(i?52:-52)-5+k*2,Y-2-h-40-k%2*3,2,4)}if(G.st==='open')gantryCore(hx,hy-26,G)},92,96,38);g.globalAlpha=1}]);
+ if(over(hx,62,hy-100,hy)&&p.y<Y+8)seeMe(L,Y+9);L.push([Y+8,()=>{const im=giantPic('hull'+d+(G.load??3),160,130,()=>{g.translate(0,-8);gantryHull(d,G.load??3)});
+  keep('hull',eh,hx,hy-30,92,96,38,()=>{gantryMast(round(hx)+45,round(hy)-54+round(45*P.rl),P.bd);rolled(im,round(hx)-80,round(hy)+8-130,P.rl);for(let i=0;i<4;i++)if(!G.on[i])gantryStump(flat_(P.H[i]),legSide(i));for(const i of[0,1]){const e=E['ggun'+i];if(e){const q=jit(e);gantryGun(hx+(i?52:-52)+q,Y-2-h-46+(i?52:-52)*P.rl,P.ga[i],G.hot===i+1&&!paused,i?1:-1)}else for(let k=0;k<5;k++)box(RAMP.flesh[k%3],hx+(i?52:-52)-5+k*2,Y-2-h-40-k%2*3,2,4)}if(G.st==='open')gantryCore(hx,hy-26,G)},[P.rl*76,P.bd,...P.ga.map(a=>a*9)],0,[d,G.load,G.hot,G.on,E.ggun0?1:0,E.ggun1?1:0,G.st==='open'?1:0,E.ggun0?.fl>0||E.ggun1?.fl>0?(clock*40|0)&1:0].join());g.globalAlpha=1}]);
  {const[cx,cy,cz]=P.cab,x=cx,y=cy-cz,e=E.gcab0,eb=P.eye>.6?2:P.eye>.05?1:0,jb=round(clamp(P.jaw,0,1)*4),im=giantPic('cab'+eb+jb+d,64,76,()=>{g.translate(0,-28);gantryCab([0,.4,1][eb],jb/4,d)});
   L.push([Y+cy-Y+4,()=>{put(e,x,y,()=>{for(const[a,b,r,w]of[[-13,-9,RAMP.flesh,3],[13,9,RAMP.flesh,3],[-5,-4,RAMP.steel,3],[5,4,RAMP.steel,3],[0,0,RAMP.soot,5]])cord(hx+a,hy-9,x+b,y-32,5,r,w);g.drawImage(im,round(x)-32,round(y)+28-76)},34,72,30);g.globalAlpha=1}])}
  // the crane hook: it hangs under the belly until it is used

@@ -243,10 +243,8 @@ machine('osei',{foe:{name:'Dr. Osei',hp:880,dmg:11,spd:36,r:13,mass:40,xp:430,bo
  drop:{slot:'module',name:'Steady Hand',uniq:'belt',text:'A swing of yours is not knocked aside. Hits still hurt.'}});
 
 function ikBossDraw(L,e){if(e.dead)return;
- const coat=()=>{const x=e.x-2,y=e.y;slabOf([[x-15,y-46],[x+15,y-46],[x+24,y+1],[x+17,y+3],[x+13,y-1],[x+8,y+2],[x-9,y+2],[x-13,y-1],[x-18,y+4],[x-24,y]],PALE);slabOf([[x-7,y-44],[x+7,y-44],[x+9,y+1],[x-9,y+1]],GUNM)};
- L.push([e.y-3,coat]);
  const m=e.st==='slabs'?e.m:'',u=clamp(1-e.tm/(e.wt||1),0,1),warnL=(f)=>L.push([-1e6,()=>{g.globalAlpha=.75;f();g.globalAlpha=1}]),dot=(a,r)=>box('#c2452a',e.x+cos(a)*r-1,e.y+sin(a)*r-1,3,3);
- const side=cos(e.dir)<0?-1:1,rx=e.x+side*(facing(e.dir)===2?32:36),ry=e.y-48;
+ const side=cos(e.dir)<0?-1:1,rx=e.x+side*(facing(e.dir)===2?28:32),ry=e.y-48;
  if(m==='sweep'&&e.n===1)warnL(()=>{for(let a=-1.75;a<=1.75;a+=.12)dot(e.ba+a,70);for(const k of[-1.75,1.75])for(let r=18;r<70;r+=7)dot(e.ba+k,r);for(let a=-1.75;a<-1.75+3.5*u;a+=.1)dot(e.ba+a,62)});
  if(m==='shove'&&e.n===1)warnL(()=>{for(let a=-1.1;a<=1.1;a+=.14)dot(e.ba+a,42)});
  if(m==='shove'&&e.n===2)warnL(()=>{const C=cos(e.ba),s=sin(e.ba);for(let r=20;r<86;r+=6)for(const k of[-12,12])box('#c2452a',e.x+C*r-s*k-1,e.y+s*r+C*k-1,3,3)});
@@ -257,7 +255,7 @@ function ikBossDraw(L,e){if(e.dead)return;
  if(m==='sweep'){if(e.n===1)lie(e.ba-1.7,16,20+10*u);else{lie(e.ba-1.7+u*3.4,20,16);L.push([-1e6,()=>{g.globalAlpha=.35;for(let k=0;k<u*3.4;k+=.07)box('#f1ead0',e.x+cos(e.ba-1.7+k)*60,e.y+sin(e.ba-1.7+k)*46-14,3,2);g.globalAlpha=1}])}}
  else if(m==='chop'&&e.n){const side_=cos(e.ba)<0?-1:1;if(e.n===1){const k=ease(u,0,.6);x=e.x+side_*mix(30,6,k);y=e.y-mix(50,108,k);a=side_*PI*k;z=e.y+12}else{x=mix(e.x,e.sx,.45);y=mix(e.y,e.sy,.45)-28;a=atan2(e.sy-12-y,e.sx-x)-PI/2;z=e.sy+4}}
  else if(m==='shove'&&e.n>1)lie(e.ba,e.n===2?mix(10,-6,u):40,22);
- if(armless(e)){if(!e.drop)e.drop=[e.x+26,e.y+12];L.push([e.drop[1],()=>ikSaw(e.drop[0],e.drop[1]-6,PI/2+.1)])}else L.push([z,()=>ikSaw(x,y,a)]);
+ if(armless(e)){if(!e.drop)e.drop=[e.x+26,e.y+12];L.push([e.drop[1],()=>ikSaw(e.drop[0],e.drop[1]-6,PI/2+.1)])}else{const both=m&&e.n&&m!=='back',C_=carry(e,both?[[x,y],[x-sin(a)*11,y+cos(a)*11]]:[[x,y]],m?1.4:1.12);x+=C_.off[0];y+=C_.off[1];L.push([z,()=>{ikSaw(x,y,a);if(facing(e.dir)!==1||z>e.y)for(const q of C_.at)gripHand(e,...q)}])}
  const h=S.ik?.held.find(h=>h.boss&&h.hid===e.hid);
  if(h){if(m==='back'){const th=e.ba+(e.n===1?1.5:1.4-u*2.8),r=e.n===1?26:46;L.push([e.y+sin(th)*r+6,()=>{const X=e.x+cos(th)*r,Y=e.y+sin(th)*r*.8-24;cable(e.x,e.y-34,X,Y,0);ikItem(X,Y,h.it);if(e.n===2){g.globalAlpha=.6;for(let k=0;k<.9;k+=.08)box('#f1ead0',e.x+cos(th+k)*56,e.y+sin(th+k)*44-22,3,2);g.globalAlpha=1}}])}
   else L.push([e.y+20,()=>{const X=e.x-side*26,Y=e.y-(m==='show'?86:66);cable(e.x-side*16,e.y-38,X,Y+8,0);ikItem(X,Y,h.it)}])}}

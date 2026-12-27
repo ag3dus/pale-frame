@@ -252,7 +252,7 @@ function glBossDraw(L,e){const m=e.st==='glm'?e.m:'',u=clamp(1-e.tm/(e.wt||1),0,
   else{const k=clamp(1-e.tm/sw,0,1),tx=m==='seal'?e.x+s*46:e.sx,ty=(m==='seal'?e.y+8:e.sy)-60;x=mix(hx,tx,k);y=mix(hy,ty,k);a=s*PI*mix(.92,2,k);z=(m==='seal'?e.y:e.sy)+8}}
  else if((m==='stamp'&&(e.n===2||e.n===4))){x=e.sx;y=e.sy-60;z=e.sy+4}
  if(m==='papers'&&e.n===1)L.push([e.y+12,()=>{for(let i=0;i<7;i++)glSheet(e.x+(i-3)*9*u,e.y-92-(3-abs(i-3))*3*u,(i-3)*.28*u)}]);
- if(armless(e)){if(!e.drop)e.drop=[e.x+28,e.y+12];L.push([e.drop[1],()=>glTurn(im,e.drop[0],e.drop[1]-8,PI/2+.08,20,48)])}else L.push([z,()=>glTurn(im,x,y,a,20,28)])}
+ if(armless(e)){if(!e.drop)e.drop=[e.x+28,e.y+12];L.push([e.drop[1],()=>glTurn(im,e.drop[0],e.drop[1]-8,PI/2+.08,20,48)])}else{const C_=carry(e,m?[[x,y],[x-sin(a)*17,y+cos(a)*17]]:[[x,y]],m?1.4:1.12);x+=C_.off[0];y+=C_.off[1];L.push([z,()=>{glTurn(im,x,y,a,20,28);if(facing(e.dir)!==1||z>e.y)for(const q of C_.at)gripHand(e,...q)}])}}
 function glSheet(x,y,a){g.save();g.translate(round(x),round(y));g.rotate(a);box(LINE,-5,-7,10,14);box('#8d918c',-4,-6,8,12);box('#b9bcb4',-4,-6,8,2);box('#61655f',-4,3,8,3);box('#4a4d48',-2,-2,4,1);box('#4a4d48',-2,0,4,1);g.restore()}
 function glPrint(x,y,al){g.globalAlpha=al;const R=['#9a4038','#7c302c'];for(let k=0;k<6.29;k+=.09)box(R[0],x+cos(k)*24-2,y+sin(k)*22-1,4,3);for(let k=0;k<6.29;k+=.14)box(R[1],x+cos(k)*17-1,y+sin(k)*15-1,3,2);box(R[0],x-13,y-5,26,3);box(R[0],x-13,y+2,26,3);box(R[1],x-8,y-11,16,3);box(R[1],x-8,y+9,16,3);g.globalAlpha=1}
 

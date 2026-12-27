@@ -242,7 +242,7 @@ function srBossDraw(L,e){if(e.dead)return;const m=e.st==='slabs'?e.m:'',u=clamp(
    g.save();g.translate(round(x0),round(Y));g.transform(sx*(1-.55*k),-.3*k,0,1,0,0);g.drawImage(srDoorPic(),-3,-95);g.restore()}]);return}
  if(m==='throw'&&!e.n){X=e.x-C*34*u+(dir===2?0:side*30);Y=e.y-s*20*u+8-26*u;a=-side*.9*u;z=e.y+14}
  if(m==='fetch'&&e.n){L.push([e.gy+2,()=>{const k=ease(u,.1,.9);srDoor(mix(e.gx,X,k),mix(e.gy+4,Y,k),(1-k)*(e.ga||0),mix(.9,sx,k),mix(.5,1,k))}]);return}
- L.push([z,()=>srDoor(X,Y,a,sx,sy)])}
+ {const s_=X<e.x?1:-1,lx=s_*24*sx,ly=-56*sy,C_=carry(e,[[X+cos(a)*lx-sin(a)*ly,Y+sin(a)*lx+cos(a)*ly]],1.25);X+=C_.off[0];Y+=C_.off[1]*.5;L.push([z,()=>{srDoor(X,Y,a,sx,sy);if(z>e.y)gripHand(e,...C_.at[0])}])}}
 
 // ---- the drop, and the walls of the last terrace ----
 const SR_DROP=18;MAT[SR_DROP]={hp:Infinity};

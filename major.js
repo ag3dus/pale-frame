@@ -22,7 +22,7 @@ function duct(P,C,Q,w=4){const N=ceil((hypot(P[0]-C[0],P[1]-C[1])+hypot(Q[0]-C[0
 // a scrap of somebody's armor, grown in at a slant
 const chip_=(x,y,w,h,a,s=0)=>{const c=cos(a),n=sin(a),q=[[-w,-h*.7],[w*.5,-h],[w,-h*.2],[w*.8,h],[-w*.7,h*.8]].map(([u,v])=>[x+u*c-v*n,y+u*n+v*c]);slabOf(q,BONY,{s,cut:.7,run:.4});box(BONY[3],x-1,y-1,2,2)};
 // a head that belonged to somebody. on = is anyone in
-function lostHead(x,y,name,eye,on,flip,dark){const a=faceOf(name),A=dark?deep(BONY):BONY,X=round(x-a.w/2),Y=round(y-a.h/2),C={1:A[0],2:A[1],3:A[2],4:A[3],e:on?eye:'#3a2a25',E:on?coreOf(eye):'#2c201c',k:A[3],t:A[0],j:SINW[1],o:LINE,b:BONY[0],m:SINW[1]};
+function lostHead(x,y,name,eye,on,flip,dark){const a=faceOf(name),A=dark?deep(BONY):BONY,X=round(x-a.w/2),Y=round(y-a.h/2),C={1:A[0],2:A[1],3:A[2],4:A[3],e:on?eye:'#3a2a25',E:on?coreOf(eye):'#2c201c',k:A[3],t:A[0],j:SINW[1],o:LINE,b:BONY[0],w:RAMP.ash[0],x:RAMP.ash[1],y:RAMP.ash[2],z:RAMP.ash[3],m:SINW[1]};
  const V=a.v[1]&&flip!==undefined?a.v[2]:a.v[0];V.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')box(LINE,(flip?X+a.w-1-i:X+i)-1,Y+j-1,3,3)});V.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')box(C[r[i]]||A[2],flip?X+a.w-1-i:X+i,Y+j,1,1)})}
 
 // ---- its legs: what is left of the machine it was. H, K, F = hip, knee, foot on the screen. m = side, q = how whole ----

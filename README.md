@@ -376,6 +376,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `sleek.js` | Plates, limbs and paint shared by the redrawn giants |
 | `twins.js` | The Twins, the giant of The Long Gallery |
 | `porter.js` | The Porter, the giant of The Stair |
+| `chiefs.js` | The nine stage bosses: heads, plates, colors and what they are made of |
 | `stair.js` | The ninth stage: the mountain, the cold, its machines and boss |
 | `giant.js`, `choir.js`, `row.js`, `major.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `kit.js` | How a new stage, a new machine or a new giant is added: one call each |
