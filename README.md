@@ -1,4 +1,4 @@
-# Pale Frame
+# Chair Nine
 
 A top-down pixel art action RPG that runs in the browser. You pilot a biomechanical mech through three generated industrial stages and a city that is still awake, take enemy machines apart, and graft their limbs onto your own frame.
 
