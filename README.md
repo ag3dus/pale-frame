@@ -204,7 +204,7 @@ Machines, bosses and giants get tougher from stage to stage at the pace the play
 
 ## Music
 
-The soundtrack is synthesized in the browser from written notes, with the waveforms of an old sound chip. There are no audio files. Every place has its own song, and the songs follow the play: in the stages the melodies only come in when an enemy attacks, and the giant's song changes with each phase of the fight. Browsers do not allow sound before the first input, so the title screen shows only the name until a key, button or tap wakes it. The volume can be set in the menu.
+The soundtrack is synthesized in the browser from written notes, with the waveforms of an old sound chip. There are no audio files. Every place has its own song, and the songs follow the play: in the stages the melodies only come in when an enemy attacks, swelling up to the next bar and sinking back once it is quiet, and the giant's song changes with each phase of the fight. Browsers do not allow sound before the first input, so the title screen shows only the name until a key, button or tap wakes it. The volume can be set in the menu.
 
 ### Sizes
 

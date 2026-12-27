@@ -108,12 +108,13 @@ const AIKMS=(()=>{const CH=[[0,4,'F3 F4 A3 A4','A3 C4 E4',29],[4,4,'G3 G4 B3 B4'
   step:{n:16,t:[held,start,clap2,hats,bell2,mist(.05),eighths('gate',.12,tops,1)]},walk:{n:16,t:[kick,clap,hats,half,bell2,mist(.06),eighths('gate',.12,low,1)]},high:{n:16,t:[kick,clap,hats,half,bell2,walk,mist(.05),eighths('gate',.1,tops)]},rest:{n:16,t:[walk,bell,mist(.06)]}}}})();
 // ---- "eviley": the second stage. 97 beats a minute, four bars that go round and round while more and more joins in ----
 // fight = what an encounter calls for, by how bad it is. keep = how many bars a round has: these parts lie on top of each other, so one takes over from the next without missing a step
-const EVILEY=(()=>{const sub=track('low',.5,4,[[0,26,15.5,1],[16,33,15.5,1],[32,32,15.5,1],[48,30,8,1],[56,29,7.5,1]]),kick=track('kick',.52,1,hitsOf('x...4...x...4...')),snare=track('snare',.56,1,hitsOf('....x.......x...'));
+const EVILEY=(()=>{const sub=track('low',.5,4,[[0,26,16.12,1],[16,33,16.12,1],[32,32,16.12,1],[48,30,8.12,1],[56,29,8.12,1]]), // the bass never lets go: each note runs a hair into the next
+ kick=track('kick',.52,1,hitsOf('x...4...x...4...')),snare=track('snare',.56,1,hitsOf('....x.......x...'));
  const hats=track('hat',.38,1,hitsOf('..x...x...x.....')),open=track('open',.24,1,hitsOf('..............x.')),busy=track('hat',.32,1,hitsOf('7.xx7xx.xxxxxx..')),open2=track('open',.22,1,hitsOf('.7.....x......x.'));
  const CH=[26,33,32,30,29],stab=track('snarl',.62,4,Array.from({length:16},(_,i)=>[i*4,CH[i<12?i>>2:i<14?3:4],2.1,1])); // the bass itself, torn open on every beat. It sounds like a chord because all its overtones are up, none of them is a note of its own
  const tune=[0,1,2,3].flatMap(b=>[[0,91,1,.7],[1,89,4.5,.9],[6,91,1.5,1],[8,93,2,1],[11,86,1.5,1],[13,89,2.5,.9]].map(([s,n,L,x])=>[b*16+s,n,L,x])),mel=[track('chime',.36,4,tune),track('chime',.08,4,again(tune,3,1,64))];
  const fall=[1,.85,1,.9,.85,.95,1,.85,.7,.65,.5,.42,.6,.5,.4,.3],high=track('blip',.42,4,[81,80,84,83].flatMap((n,b)=>fall.map((x,i)=>[b*16+i,b===3&&i>11?84:n,1,b===3&&i>11?x*1.5:x])));
- return{bpm:97,first:'calm',keep:4,fight:['calm','stabs','tune','full'],next:{calm:'calm',stabs:'tune',tune:'full',full:'tune'},parts:{
+ return{bpm:97,duck:.62,first:'calm',keep:4,fight:['calm','stabs','tune','full'],next:{calm:'calm',stabs:'tune',tune:'full',full:'tune'},parts:{
   calm:{n:4,t:[kick,sub]},stabs:{n:8,t:[kick,snare,hats,open,sub,stab]},tune:{n:8,t:[kick,snare,hats,open,sub,stab,...mel]},full:{n:8,t:[kick,snare,busy,open2,sub,stab,...mel,high]}}}})();
 
 // ---- "anotherone_2": the third stage. 166 beats a minute, eight bars on F sharp and eight on C, and a bass that limps across every two of them ----
