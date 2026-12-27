@@ -489,7 +489,7 @@ const PACKS={
  none(){},
  plug(B,{x,y,w,h,z,J,F},v){if(v===2)for(let i=0;i<6*z;i++)B.R(x-w/2-i*.5,y+1-i*.8,2*z,1,i<2*z?J:F,{clean:1});else if(v===1)B.R(x-1.5*z,y-z,3*z,h*.7+z,F,{c:[z,z,0,0]})},
  box(B,{x,y,w,h,z,A,D},v){if(v===2)B.R(x-w/2-3*z,y+1,4*z,h*.8,A);else if(v===1)B.R(x-w*.36,y,w*.72,h*.75,D)},
- sac(B,{x,y,w,M},v){if(v===2)B.R(x-w/2-6,y-3,9,11,M,{c:[3,2,3,2]});else B.R(x-6,y-(v?4:5),12,12,M,{c:[3,3,3,3]})},
+ sac(B,{x,y,w,M},v){if(v===2)B.R(x-w/2-6,y-3,9,11,M,{c:[3,2,3,2]});else B.R(x-6,y-(v?4:3),12,v?12:11,M,{c:[3,3,3,3]})},
  // two upright vanes between the shoulders
  fins(B,{x,y,w,h,z,A},v){if(v===0)return;if(v===2){B.R(x-w/2-2.4*z,y,3*z,h*.8,A);return}for(const s of[-1,1])B.R(x+s*w*.22-1.2*z,y,2.4*z,h*.85,A,{clean:1})},
  // two sheaths side by side, straight down the back
@@ -499,15 +499,15 @@ const PACKS={
  // a transformer: a box with three cooling discs round it
  rod(B,{x,y,w,h,z,A,D,eye},v){if(v===0)return;const W=v===2?4*z:round(w*.6),X=v===2?x-w/2-2*z:x;B.R(X-W/2,y-z,W,h+z,D);for(const q of[.2,.5,.8])B.R(X-W/2-(v===2?0:z*.5),y-z+(h+z)*q-z*.5,W+(v===2?0:z),z,RAMP.pale,{clean:1});B.R(X-z*.5,y-2*z,z,z,[eye,eye,eye,eye],{clean:1})},
  // a cable reel
- reel(B,{x,y,w,h,z,A},v){if(v===2){B.R(x-w/2-4*z,y,4*z,h,RAMP.orange,{clean:1});for(const q of[-4.6,-.6])B.R(x-w/2+q*z,y-1.4*z,1.2*z,h+2.8*z,A,{clean:1})}else if(v===1){const d=round(min(w,h+2*z));B.F(x,y-z,d,d,DISC,A,{clean:1});B.F(x,y-z+1.4*z,d-3*z,d-2.8*z,DISC,RAMP.orange,{clean:1});B.R(x-z,y-z+d/2-z,2*z,2*z,INKY,{clean:1})}},
+ reel(B,{x,y,w,h,z,A},v){if(v===2){B.R(x-w/2-4*z,y,4*z,h,RAMP.orange,{clean:1});for(const q of[-4.6,-.6])B.R(x-w/2+q*z,y-1.4*z,1.2*z,h+2.8*z,A,{clean:1})}else if(v===1){const d=round(max(8*z,min(w,h+2*z)));B.F(x,y-z,d,d,DISC,A,{clean:1});B.F(x,y-z+1.4*z,d-3*z,d-2.8*z,DISC,RAMP.orange,{clean:1});B.R(x-z,y-z+d/2-z,2*z,2*z,INKY,{clean:1})}},
  // three bone plates down its back
- spines(B,{x,y,w,h,z},v){for(let i=0;i<3;i++)if(v===2)B.S(x-w/2+z,y+i*2.6*z+z,x-w/2-(4.4-i*.6)*z,y+i*2.6*z-3*z,2*z,1,RAMP.bone,{clean:1});else if(v===1)B.R(x-(2-i*.5)*z,y+z+i*2.6*z,(4-i)*z,1.6*z,RAMP.bone,{clean:1})},
+ spines(B,{x,y,w,h,z},v){for(let i=0;i<3;i++)if(v===2)B.S(x-w/2+z,y+i*2.6*z+z,x-w/2-(4.4-i*.6)*z,y+i*2.6*z-2*z,2*z,1,RAMP.bone,{clean:1});else if(v===1)B.R(x-(2-i*.5)*z,y+z+i*2.6*z,(4-i)*z,1.6*z,RAMP.bone,{clean:1})},
  // wing cases
  shell(B,{x,y,w,h,z,A,D},v){if(v===2)B.F(x-w*.42,y-2*z,w*.7,h+6*z,[.4,.8,1,1,.9,.5],A);else{B.F(x,y-2.4*z,w*1.3,h+(v?7:3)*z,[.5,.9,1,1,.94,.6],v?A:D);if(v)B.R(x-.5,y-2*z,1,h+6*z,INKY,{clean:1})}},
  // a crate and a roll on top of it, roped down
  load(B,{x,y,w,h,z},v){const T=RAMP.tan,O=RAMP.olive;if(v===2){B.R(x-w/2-4.4*z,y+z,5*z,h,T);B.R(x-w/2-4*z,y-z,4.4*z,2.4*z,O,{clean:1});B.R(x-w/2-2.4*z,y-z,1,h+2*z,INKY,{clean:1})}else if(v===1){const W=round(w*.62),X=x-W/2,Y=y+1.6*z,H=round(h*.8);B.R(X-1,Y-1,W+2,H+2,INKY,{clean:1});B.R(X,Y,W,H,T);B.R(X,Y,W,2*z,O,{clean:1});B.R(X,Y+2*z,W,1,INKY,{clean:1});B.R(x-.5,Y,1,H,INKY,{clean:1})}}, // it stays between the shoulders and under the head
  // two exhaust pipes
- stacks(B,{x,y,w,h,z},v){const r=RAMP.dark,one=(X,Y,l)=>{B.R(X-1.4*z,Y,2.8*z,l,r,{clean:1});B.R(X-1.4*z,Y,2.8*z,z,INKY,{clean:1});B.R(X-1.4*z,Y+2.4*z,2.8*z,z,RAMP.haz,{clean:1})};if(v===2)one(x-w/2-1.4*z,y-6.6*z,h+5*z);else for(const s of[-1,1])one(x+s*w*.42,y-6.6*z,h+(v?5:2)*z)},
+ stacks(B,{x,y,w,h,z,hw},v){const r=RAMP.dark,one=(X,Y,l)=>{B.R(X-1.4*z,Y,2.8*z,l,r,{clean:1});B.R(X-1.4*z,Y,2.8*z,z,INKY,{clean:1});B.R(X-1.4*z,Y+2.4*z,2.8*z,z,RAMP.haz,{clean:1})};if(v===2)one(x-w/2-1.4*z,y-6.6*z,h+5*z);else for(const s of[-1,1])one(x+s*max(w*.42,hw/2+1.4*z+2),y-6.6*z,h+(v?5:2)*z)},
  // a flat box with three slots, below the collar. From the front there is nothing of it to see
  nimbus(B,{x,y,w,h,z,A,D},v){if(v===0)return;if(v===2){B.R(x-w/2-2*z,y+z,3*z,h-z,A);for(const q of[.4,.65])B.R(x-w/2-2*z,y+z+(h-z)*q,1.6*z,1,INKY,{clean:1});return}const W=max(8*z,w*.8);B.F(x,y+z,W,h-z,[.7,1,1,.9,.6],D,{clean:1});for(const s of[-1,0,1])B.R(x+s*W*.26-z*.5,y+2.4*z,z,h-4.4*z,INKY,{clean:1})},
  // a pump: a steel cylinder in a housing, no higher than the collar

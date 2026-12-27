@@ -193,7 +193,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
   if(rip)ripStep(dt);
   else if(!doing)for(const A of D.arms)armStep(A,!calling()&&(pressed(A)||(A===D.lead?want.hit>0:A.i===0&&want.shot>0)),dt);
   if(S.p!==p)return;want.hit=max(0,(want.hit||0)-dt);want.shot=max(0,(want.shot||0)-dt); // a click mid-swing is remembered briefly
-  const u=p.sw>=0&&D.w.kind!=='gun'?whenOf(p.sw,hitAt(p)):-1,s=D.spd*(p.ov?1.2:1)*(p.run>0?SPRINT.spd:1)*(p.gd>0||p.lnd>0?GUARD.slow:1)*max(p.dump>0&&went('dump','walk')?1:p.gr>0&&isA('runner')?RULES.mom.foot:0,min(p.sw>=0?u>.2&&u<1.75?D.w.slow*.3:D.w.slow:1,p.ar?.[1]?.sw>=0&&D.arms[1]?.i===1?D.arms[1].w.slow:1))*(p.kt>0||p.par>0?.3:p.fx>0?.35:1)*legsK();let vx=mx*s,vy=my*s;
+  const u=p.sw>=0&&D.w.kind!=='gun'?whenOf(p.sw,hitAt(p)):-1,s=D.spd*(p.ov?1.2:1)*(p.run>0?SPRINT.spd:1)*(1-(p.cold||0))*(p.gd>0||p.lnd>0?GUARD.slow:1)*max(p.dump>0&&went('dump','walk')?1:p.gr>0&&isA('runner')?RULES.mom.foot:0,min(p.sw>=0?u>.2&&u<1.75?D.w.slow*.3:D.w.slow:1,p.ar?.[1]?.sw>=0&&D.arms[1]?.i===1?D.arms[1].w.slow:1))*(p.kt>0||p.par>0?.3:p.fx>0?.35:1)*legsK();let vx=mx*s,vy=my*s;
   const glide_=1-Math.exp(-dt*(m>.2?SLIDE.go:SLIDE.stop));p.ux=(p.ux||0)+(vx-(p.ux||0))*glide_;p.uy=(p.uy||0)+(vy-(p.uy||0))*glide_;vx=p.ux;vy=p.uy;
   if(p.dash>0){p.dash-=dt;const v=PACE.roll.v*D.far*(.55+.9*p.dash/PACE.roll.t);vx=cos(p.da)*v;vy=sin(p.da)*v;p.ux=vx*.6;p.uy=vy*.6;fx.ghost(p)}
   // slide round block corners instead of snagging on them

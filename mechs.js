@@ -126,7 +126,9 @@ function painter(w,h,bs){let px=Array(w*h).fill(null),px2=null,part=0,own=null,t
  const over=fn=>{const old=px,b=[L_,T_,R_,B_],nu=px=px2||Array(w*h).fill(null);px2=null;L_=w;T_=h;R_=B_=-1;fn();const on=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&nu[j*w+i],l=max(0,L_-1),r=min(w-1,R_+1),t=max(0,T_-1),e=min(h-1,B_+1);
   for(let j=t;j<=e;j++)for(let i=l;i<=r;i++){const n=j*w+i;if(nu[n]){old[n]=nu[n];if(own&&!tag)own[n]=0}else if(old[n]&&(on(i-1,j)||on(i+1,j)||on(i,j-1)||on(i,j+1)))old[n]=LINE}
   for(let j=t;j<=e;j++)nu.fill(null,j*w+l,j*w+r+1);px=old;px2=nu;L_=min(L_,b[0]);T_=min(T_,b[1]);R_=max(R_,b[2]);B_=max(B_,b[3])};
- return{dot,R,S,fill,done,over,mirror,tagged}}
+ // the highest row a piece would paint, without painting it
+ const topOf=fn=>{const old=px,b=[L_,T_,R_,B_];px=px2||Array(w*h).fill(null);px2=null;T_=h;fn();const t=T_;px.fill(null);px2=px;px=old;[L_,T_,R_,B_]=b;return t};
+ return{dot,R,S,fill,done,over,mirror,tagged,topOf}}
 // dir: 0 front, 1 back, 2 three-quarter (facing right)
 // look: the head can turn on its own. f = to the front, b = away, r / l = right / left. only = draw just the head, the body, the legs or one leg, for pictures of loose parts
 // What it is made of is in shapes.js. The paint of each piece: hr head, cr chest and hips, lr and lj legs, pr[0] and pr[1] the shoulders. Left out, it is all in the main colour
@@ -182,8 +184,11 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
  const skirt=()=>{if(o.lw)return;for(let i=-3;i<=3;i++){const L=6+round(rnd(i+9,1,5)*11);for(let j=0;j<L;j++)for(let u=0;u<(i&1?2:1);u++)dot(cx+u+i*2.6+sin(j*.5+i+P.ph*12+cr)*1.3,hip+1+j,j%5===4?RAMP.bone[1]:M[(i&1?1:2)-(u?0:1)+(j>L*.7?1:0)])}R(cx-6,hip-1,12,3,M)};
  { // dir 2 is a three-quarter turn: same build, head and hatch swung right, far side foreshortened, legs striding
   const q0=dir===1?-1:1,TW=P.tw,K=TW===undefined?0:TW+(tq?CHEST:0),SH=TW===undefined?null:shoulders(dir,TW,o.W),shut=!!SH&&tq&&(K<.2||K>2.9),sg=SH?tq?clamp((1.571-K)/.72,-1.6,2.4)*o.tw*.14:-sin(TW)*o.tw*.34:tq?o.tw*.14:-round(s*.8*z)*(dir===1?-1:1),cw=SH?o.tw-round((tq?1-sin(clamp(K,0,PI)):1-cos(TW))*o.tw*.3):o.tw; // SH = shoulders set by a pose, shut = the chest faces away, cw = how wide it looks
-  const packed=(v,x)=>PACKS[o.pack||'none'](B,{x,y:top,w:o.tw,h:o.th,z,A,D:deep(A),J,F,M,TR,eye},v);
-  if(show('body')&&dir!==1)packed(dir,tq?tx:cx);
+  // the lowest row of its head, from any side. What it carries starts under that row, never behind the head: d = how far down it moves, and it gets that much shorter
+  const chin=()=>{if(lost.includes('H')||!show('head'))return 0;const n=big&&o.hb||o.hd,l=LONGNOSE[n]||[0,0],j=max(...faceOf(n).v.map((V,i)=>{const e=i===1?o.hh*(1-l[1]):99;let j=V.length-1;while(j>0&&(j>=e||!/[^.]/.test(V[j])))j--;return j}));return top-o.hh-z+1+(o.low?round(o.hh*.4):0)+j+round(o.hh*l[0])};
+  const packed=(v,x,d=0)=>PACKS[o.pack||'none'](B,{x,y:top+d,w:o.tw,h:max(o.th*.5,o.th-d),hw:o.hw,z,A,D:deep(A),J,F,M,TR,eye},v);
+  let drop=0;if(show('body')&&o.pack&&o.pack!=='none'&&o.pack!=='stacks'){const low=chin();if(low)for(let i=0;i<4;i++){const t=B.topOf(()=>packed(1,cx,drop));if(t>low+1)break;drop+=low+2-t}} // the same from every side
+  if(show('body')&&dir!==1)packed(dir,tq?tx:cx,drop);
   if(show('legs')||only==='leg')for(const q of only==='leg'?[-1]:tq?[1,-1]:[1,-1].sort((a,b)=>(gait(a).f-gait(b).f)*(dir?-1:1))){if(lost.includes(q*q0<0?'l':'r')){const X=cx+q*(o.tw*.25+o.lw*.35)-o.lw/2;R(X,hip-1,o.lw,4*z,M,{clean:1});dot(X+1,hip+4*z-1,RAMP.bone[0]);dot(X,hip+4*z-1,BLOOD[0]);dot(X+1,hip+4*z,BLOOD[2])}else over(()=>leg(q,LA))}
   if(show('body'))skirt();
   // bare waist, one small barrel of plate, bare again
@@ -196,12 +201,16 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
    if(shut)R(tx-cw*.3,top+z,cw*.45,o.th*.6,D,{clean:1});else if(dir!==1)n.d(B,{x:tx+turned,y:top,w:cw,h:o.th,z,A,D,J,TR,eye,hot,H:hip-top});
    else{const X=tx+turned,at_=y=>round(X+(tx-X)*clamp((y-top-o.th*.6)/max(1,hip-top-o.th*.6),0,1)); // the back turns and sways with the chest, and the spine runs from there down to the hips
     if(!n.spine)for(let j=round(top+o.th*.75);j<hip-z;j++){const b=floor((j-top)/z)%2;R(at_(j)-z,j,2*z,1,b?RAMP.meat.map(()=>RAMP.meat[3]):RAMP.bone,{clean:1})}
-    n.bk?.(B,{x:X,at:at_,y:top,w:o.tw,h:o.th,z,A,D,J,TR,eye,H:hip-top});over(()=>packed(1,X))}} // from behind, what it carries and its head each keep a dark edge of their own, or they melt into the back
+    n.bk?.(B,{x:X,at:at_,y:top,w:o.tw,h:o.th,z,A,D,J,TR,eye,H:hip-top});over(()=>packed(1,X,drop))}} // from behind, what it carries and its head each keep a dark edge of their own, or they melt into the back
   if(lost.includes('A'))for(const q of[1,-1]){const x=tx+q*(o.W+.5)*(tq&&q>0?.8:1),y=top+o.sh-1,e=y+o.al*.42,h=y+o.al,C=q>0&&tq?deep(RAMP[o.pr?.[1]||o.main]):RAMP[o.pr?.[0]||o.main];S(x,y,x+q*z,e,o.aw,o.aw,C);R(x+q*z-o.aw/2+.5,e-z,max(2,o.aw-1),2*z,J,{clean:1});S(x+q*z,e+z,x+q*1.6*z,h,o.fw,max(2,o.fw-z),C);R(x+q*1.6*z-o.fw/2+.5,h,max(2,o.fw-1),2*z,J)}
+  // how far the head reaches left and right in the rows that lie beside a plate
+  const wideAt=yy=>{if(lost.includes('H')||!show('head'))return 0;const n=big&&o.hb||o.hd,l=LONGNOSE[n]||[0,0],V=faceOf(n).v[look?look==='b'?1:look==='f'?0:2:dir],y0=top-o.hh-z+1+(o.low?round(o.hh*.4):0)+round(o.hh*l[0]);let a=99,b=-1;V.forEach((t,j)=>{if(y0+j<yy-4*z||dir===1&&j>=o.hh*(1-l[1]))return;const u=t.search(/[^.]/);if(u<0)return;a=min(a,u);b=max(b,t.length-1-[...t].reverse().join('').search(/[^.]/))});return b<0?0:[a,b]};
   // the plate over each shoulder goes with the arm it covers: arm 0 is the weapon side. An arm that is gone took its plate along
   const pad=q=>{const near=(dir===1?q>0:q<0)?0:1,i=P.sw?1-near:near;if(lost.includes(i?'L':'R')&&!lost.includes('A')){const v=SH&&SH[near],X=tx+(v?v[0]:q*o.W*.9)*.8;R(X-z,top+(v?v[1]:0),2*z,3*z,M,{clean:1});dot(X,top+(v?v[1]:0)+z,RAMP.bone[0]);dot(X-1,top+(v?v[1]:0)+2*z,BLOOD[2]);return}
    const fs=tq&&q>0,sw0=o.psw?.[i]||o.sw,sh0=o.psh?.[i]||o.sh,sw=fs?ceil(sw0*.7):sw0+(tq?z:0),v=SH&&SH[near],sx=v?v[0]*(tq?fs?1.17:1.33:1):q*o.W*(fs?.88:1),x=tx+sx-sw0/2,ty_=v?round(v[1]):q*round(s*.7*z)*(dir===1?-1:1),C0=RAMP[o.pr?.[i]||o.main],C=fs||v&&!tq&&v[1]<-2||dir===1&&k==='hero'&&o.ga?.[i+2]?deep(C0):C0,H=sh0+z,yy=top-z+ty_,e=v?clamp(sx/3,-1,1)*z:q<0?-z:z;
-   B.tagged(i+1,()=>PADS[o.pds?.[i]||o.pd||'wedge'](B,{x:round(x+e),y:yy,w:sw,h:H,s:v&&sx?Math.sign(sx):q,C,z,TR,k3:K0[3]}));
+   // a wide head on narrow shoulders: from the front and from behind the plate moves out until the head is clear of it
+   const hx_=round(cx+round(U*.6)-o.hw/2),near_=tq?0:wideAt(yy),sd_=v&&sx?Math.sign(sx):q,need=near_?sd_<0?x+e+sw-1-(hx_+near_[0]-2):hx_+near_[1]+2-(x+e):0,mv=need>0&&need<=4?sd_*ceil(need):0;
+   B.tagged(i+1,()=>PADS[o.pds?.[i]||o.pd||'wedge'](B,{x:round(x+e)+mv,y:yy,w:sw,h:H,s:v&&sx?Math.sign(sx):q,C,z,TR,k3:K0[3]}));
    if(o.seam&&i&&!fs){const Q=RAMP.meat,X=tx+(sx||0)*.66,n=min(o.seam,3);for(let j=0;j<o.th*.8;j++)for(let k=0;k<(n>1?2:1);k++)dot(X+sin(j*1.7)*.7+(k?-Math.sign(sx||q):0),top+j+(k?1:0),Q[j%3===1?0:k?3:1])}};
   if(!only)(tq?[1,-1]:SH&&SH[0][1]*(dir===1?-1:1)>0?[1,-1]:[-1,1]).forEach(pad); // the shoulder nearer to you goes on last
   if(show('head')){const hx=round((tq?tx+U*.35:cx+round(U*.6))-o.hw/2+(tq?1.5*z:0));if(look==='l')mirror(2*hx+o.hw-1);const top_=()=>head(hx,look?look==='r'||look==='l':tq);dir===1?over(top_):top_();mirror(null)}
