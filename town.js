@@ -73,7 +73,7 @@ function layTown(M){const P=(u,v)=>[TX0+u,TY0+v],U=46,V_=27,put=(k,u,v,n=0)=>{co
  const r=M.add('town',...P(0,3),U,V_-3);
  for(let u=0;u<8;u+=2)put('hall_',u,0,(u*7)%11);
  put('hall_',14,0,14);put('paper',19,0,0);put('paper',27,0,1);
- put('stall',8,0);put('booth',15,0);put('work_',20,0,t.open?4:won(t));put('tagw',28,0,t.given||0);put('pipew',37,0,t.lights||0);M.fill(...P(45,0),1,3,HULL);
+ put('stall',8,0);put('booth',15,0);put('work_',20,0,t.open?4:won(t));put('tagw',28,0,t.given||0);put('pipew',37,0,litNow(t));M.fill(...P(45,0),1,3,HULL);
  M.floor(...P(20,4),7,3,FL.HALL);M.floor(...P(8,4),6,1,FL.HALL);
  put('cntr',8,5);put('rack_',24,5);
  // the lift, and the edge of the drop next to it
@@ -99,6 +99,8 @@ LAYOUTS[TOWN]=layTown;
 const won=t=>Object.keys(t.beat).length;
 // everything that has happened, in one place. It is part of the save
 const tale=()=>S.story||(S.story={beat:{},slain:{},q:{},said:{},tags:[],given:0,cores:0,got:{},played:0,visits:0});
+// After the city it starts on the people who were let out. gone = Brandt is out of his frame and well. litNow = the little doors with a light on: half of them the first night, then one, then none
+const turnt=(t=tale())=>!!(t.open&&t.beat.chair),gone=(t=tale())=>!!t.open&&!turnt(t),litNow=(t=tale())=>turnt(t)&&t.nights?[0,floor(t.lit0/2),min(1,t.lit0)][t.nights]||0:t.lights||0;
 function buildTown(){S.zone=TOWN;const M=mapKit();layTown(M);const{t,fl,rooms}=M,at_=(u,v)=>({x:(TX0+u)*T,y:(TY0+v)*T});
  Object.assign(S,{t,fl,hp:t.map(q=>q?Infinity:0),seen:Array(W*H).fill(0),rooms,E:[[3.6,20],[3.6,23.2]].map(([u,v])=>({...foe('post',at_(u,v).x,at_(u,v).y,1,0,''),dir:0})),props:[{k:'depot',quiet:1,...at_(11,6.4)},{k:'ride',...at_(6.3,9)}],items:[],gate:0,valves:0,boss:0,tries:0,trg:0,gw:0,cleared:0,arena:[],camp:0,beats:null,dark:null,pit:0,hulk:null,said:{},st:M.st,lm:M.lm,train:null,falls:[],live:null,jobs:[]});
  for(let v=0;v<27;v++)for(let u=0;u<46;u++)S.seen[(TY0+v)*W+TX0+u]=1;
@@ -137,7 +139,7 @@ function townSky(vis){if(S.zone!==TOWN)return;strings(vis,(a,b,sag)=>{g.fillStyl
 let mites=[];
 const COATS=['#3b4148','#4a3b36','#54502f','#39443c','#5a4a52'];
 const doorX=i=>(TX0+37)*T+7+i*9+(i*3)%2,DOORY=(TY0+3)*T+1; // the doors as pipew draws them
-function mitesIn(){const n=min(5,tale().lights||0),lit=[];for(let i=0;i<13;i++)if((i*5)%13<(tale().lights||0))lit.push(i);mites=Array.from({length:n},(_,k)=>{const x=doorX(lit[k%lit.length]);return{home:x,x:x+rr(-14,14),y:DOORY+rr(9,30),tx:x,ty:DOORY+14,w:rr(0,3),c:COATS[k%5],in:0,small:k===3}})}
+function mitesIn(){const n=min(5,litNow()),lit=[];for(let i=0;i<13;i++)if((i*5)%13<litNow())lit.push(i);mites=Array.from({length:n},(_,k)=>{const x=doorX(lit[k%lit.length]);return{home:x,x:x+rr(-14,14),y:DOORY+rr(9,30),tx:x,ty:DOORY+14,w:rr(0,3),c:COATS[k%5],in:0,small:k===3}})}
 function mitesStep(dt){const p=S.p;for(const m of mites){const d=hypot(p.x-m.x,p.y-m.y);if(m.in>0){if(hypot(p.x-m.home,p.y-DOORY)>92)m.in-=dt;if(m.in<=0){m.x=m.home;m.y=DOORY+2;m.w=.4}continue}
   if(d<58&&!m.run){m.run=1;m.tx=m.home;m.ty=DOORY}
   const dx=m.tx-m.x,dy=m.ty-m.y,q=hypot(dx,dy);if(q>1.5){const v=m.run?62:9;m.x+=dx/q*min(q,v*dt);m.y+=dy/q*min(q,v*dt);m.g=(m.g||0)+dt*(m.run?16:6);continue}
@@ -165,7 +167,7 @@ const truce=()=>S.zone===TOWN&&!inPen(S.p);
 let penIn=false;
 function penStep(){const p=S.p,i=S.zone===TOWN&&inPen(p);if(S.zone!==TOWN||i===penIn)return;penIn=i;if(i){p.fist=p.f0||0;p.f0=0}else{p.f0=p.fist||0;p.fist=1}p.sw=-1;stats();if(!i&&p.f0||i&&!p.fist)snd('gear')}
 const wipeStage=()=>{for(const k of['shots','clouds','marks','booms','jets'])S[k]=[];quakes=[];backs=[];classOff()};
-function toTown(stash){const p=S.p,t=tale();S.away=stash?Object.fromEntries(STAGE.map(k=>[k,S[k]])):null;t.visits++;if(!t.open&&t.said.h4&&won(t)>2)t.open=1;if(t.green)t.green=min(3,t.green+(t.visits>1?1:0));buildTown();S.shop=null;S.hid=null;p.f0=p.fist||0;p.fist=1;penIn=false;p.kits=max(p.kits,D.kits);p.hp=D.hp;p.pr=D.pr;stats();enterZone();save()}
+function toTown(stash){const p=S.p,t=tale();S.away=stash?Object.fromEntries(STAGE.map(k=>[k,S[k]])):null;t.visits++;if(turnt(t)){t.lit0??=t.lights||0;t.nights=(t.nights||0)+1}if(!t.open&&t.said.h4&&won(t)>2)t.open=1;if(t.green)t.green=min(3,t.green+(t.visits>1?1:0));buildTown();S.shop=null;S.hid=null;p.f0=p.fist||0;p.fist=1;penIn=false;p.kits=max(p.kits,D.kits);p.hp=D.hp;p.pr=D.pr;stats();enterZone();save()}
 function leaveTown(){const p=S.p;if(!penIn)p.fist=p.f0||0;p.f0=0;if(S.away){Object.assign(S,S.away);S.away=null;S.hp=S.hp.map((h,i)=>S.t[i]===HULL||S.t[i]===GATE?Infinity:h??0);const m=mid(home());p.x=m.x;p.y=m.y+14;S.E=S.E.filter(e=>!e.dead);wipeStage()}else{const n=S.next||{z:WAY[0]};if(n.up)S.tier++;S.zone=n.z;S.next=null;buildZone()}stats();enterZone();save()}
 // the lever at the edge of the platform
 function drawRide(x,y){shadow(x,y+7,18);box(INK,x-8,y-13,16,21);box('#8d8c7e',x-7,y-12,14,2);box('#6f7065',x-7,y-10,14,13);box('#4c4e45',x-7,y+3,14,4);box('#93793d',x-7,y+1,14,2);for(let k=0;k<14;k+=4)box(INK,x-7+k,y+1,2,2);box(INK,x-2,y-10,4,10);const u=still?0:sin(clock*1.6)*.6;box(CK.bone[1],x-1,round(y-17+u),2,9);box(INK,x-3,round(y-20+u),6,5);box('#c26a2c',x-2,round(y-19+u),4,3);box('#e8b45a',x+3,y-8,2,2)}

@@ -309,6 +309,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `maim.js` | What a boss does once its arms and legs are off |
 | `giant.js`, `choir.js`, `row.js`, `major.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `kit.js` | How a new stage, a new machine or a new giant is added: one call each |
+| `change.js` | How the player's body changes over the later stages, step by step, and the shapes it changes into |
 | `town.js`, `folk.js`, `lore.js` | The Landing, the people on it with their quests, and every word they say |
 | `class.js` | The six classes: their rules and their skills |
 | `ways.js` | The two ways each skill can go, and the Runner's three gears |

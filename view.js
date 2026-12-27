@@ -120,7 +120,7 @@ function eyeSpot(im,t,col){let v=eyeSpots.get(im);if(v!==undefined)return v;cons
 function drawRig(x,y,V,fr,H,white){const dir=V.dir,q=skel('hero',dir,fr),o=q.o,look_=V.flip&&heroLook==='r'?'l':V.flip&&heroLook==='l'?'r':heroLook,im=mech('hero',dir,fr,white,0,'',look_),m=dir===2?V.m:1,top=y+3-q.h+q.top,sy=top+4,X=x+q.U*m,sd=(dir===1?-1:1)*V.M,E=S.p.eq,L=[],put=(z,f)=>L.push([z,f]);
  const blOf=i=>RAMP[S.p.eyec?'eyec':MECH[E['arm'+(i+1)]?.from]?.bl||'bone'],jn=S.p.jnt?RAMP.jnt:null,tr=S.p.trim?RAMP.trim:null;
  // the paint of an arm, how thick it is, its joints, the band round it, and what shape its forearm has
- const look=i=>{const M_=o.ga[i];return[RAMP[o.ac[i]||o.main],M_?M_.big?5+(M_.fw>8?1:0):clamp(M_.fw,3,5)+(M_.fw<4&&FRAME>1.6?1:0):4,jn||(M_&&!M_.big?RAMP[M_.jt]:RAMP.joint),tr||(M_?.big?deep(RAMP[M_.jt]):null),M_?.fa]};
+ const look=i=>{const M_=o.ga[i];return[RAMP[o.ac[i]||o.main],M_?M_.big?5+(M_.fw>8?1:0):clamp(M_.fw,3,5)+(M_.fw<4&&FRAME>1.6?1:0):4,o.turn>4?RAMP.hide:jn||(M_&&!M_.big?RAMP[M_.jt]:RAMP.joint),tr||(M_?.big?deep(RAMP[M_.jt]):null),M_?.fa]};
  const sh=anchorsAt(V,q.P.tw||0,o.W),at_=i=>[X+sh[i][0],sy+sh[i][1]];
  if(E.back)drawYoke(put,V,X,sy,H.tw||0,o.W/RS,RAMP[o.cr||o.main],RAMP[o.bl||'bone']);
  put(0,()=>blit(im,x-im.width/2,y-base(im)+3,V.flip));if(!white){const e=eyeSpot(im,base(im)-q.h+q.top+2,o.eye);eyeAt=e&&[round(x-im.width/2)+(V.flip?im.width-1-e[0]:e[0]),round(y-base(im)+3)+e[1]]}
@@ -141,7 +141,7 @@ const spread=()=>MECH.hero.W-6;       // how far the frame has grown past the is
 // four shades from one colour, spaced like the ones the machines are painted in
 const shadesOf=c=>{const v=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),hex=f=>'#'+v.map(n=>clamp(round(f(n)),0,255).toString(16).padStart(2,'0')).join('');return[hex(n=>n+(255-n)*.16+n*.12),c,hex(n=>n*.69),hex(n=>n*.45)]};
 const hue=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'';
-function rigFit(q){const p_=S.p;for(const k in DYES)p_[k]=hue(p_[k]);const paint=p_.paint,arms=[1,2,3,4].map(i=>q['arm'+i]?.from),id=[q.head?.from,q.body?.from,q.legs?.from,!!q.back,...arms,...Object.keys(DYES).map(k=>p_[k]),JSON.stringify(p_.look||0)].join('|');if(id===headOn)return;BACK=q.back?MOUNTS.yoke:MOUNTS.bare;for(const k in DYES)if(p_[k])RAMP[k]=shadesOf(p_[k]);headOn=id;
+function rigFit(q){const p_=S.p;for(const k in DYES)p_[k]=hue(p_[k]);const paint=p_.paint,arms=[1,2,3,4].map(i=>q['arm'+i]?.from),id=[q.head?.from,q.body?.from,q.legs?.from,!!q.back,...arms,...Object.keys(DYES).map(k=>p_[k]),JSON.stringify(p_.look||0),changeOf()].join('|');if(id===headOn)return;BACK=q.back?MOUNTS.yoke:MOUNTS.bare;for(const k in DYES)if(p_[k])RAMP[k]=shadesOf(p_[k]);headOn=id;
  // L = the shapes you picked, C = the colors. The size always comes from what you wear. dyed(part, else) = the paint of one part
  const L=p_.look||{},C=L.c||{},as=(f,n)=>guise(f,L[n]),dyed=(n,v)=>hue(C[n])?(RAMP['k_'+n]=shadesOf(C[n]),'k_'+n):v;
  const h=MECH.hero,s=as(q.head?.from,'head'),b=as(q.body?.from,'body'),l=as(q.legs?.from,'legs'),k=FRAME=frameOf(q),up=max(0,k);HEAD0=HEAD0||{...h};for(const n in h)delete h[n];Object.assign(h,HEAD0,{hr:0,cr:0,lr:0,lj:0,tr:0});
@@ -150,9 +150,9 @@ function rigFit(q){const p_=S.p;for(const k in DYES)p_[k]=hue(p_[k]);const paint
  Object.assign(h,{W:6+round(k*1.05)+own(b&&!b.big&&b.W,6+(b?.sz||0),-1,1),tw:9+round(k*(k>0?2.2:1))+own(b&&!b.big&&b.tw,9+(b?.sz||0)*2,-1,1),th:7+round(k*(k>0?.75:.5))+own(b&&!b.big&&b.th,7+max(0,b?.sz||0),0,1),sw:5+round(k*(k>0?.7:.4)),sh:3+(k>1.5?1:0),
   lw:max(l?min(5,l.lw):3,3+(k>1.2?1:0)+(k>3?1:0)),ll:(l&&!l.big?l.ll:HEAD0.ll)+round(k>0?k*.9:k*.6)});RS=1+k*.05;
  const ga=h.ga=arms.map((f,i)=>as(f,'arm'+(i+1))),m=ga.map((a,i)=>L['pad'+(i+1)]?as(arms[i],'pad'+(i+1)):a);h.ac=ga.map((a,i)=>dyed('arm'+(i+1),paint?'paint':a?a.main:0));h.pds=m.map(a=>a?a.pd:0);h.pr=m.map((a,i)=>dyed('pad'+(i+1),h.ac[i].startsWith?.('k_')?h.ac[i]:paint?'paint':a?a.main:0));h.psw=m.map(a=>a?a.big?a.fw>8?8:6:clamp(a.sw,3,7)+round(up*.4):0);h.psh=m.map(a=>a?a.big?4:clamp(a.sh,2,4):0);
- if(paint)Object.assign(h,{main:'paint',hr:0,cr:0,lr:0,lj:0});h.hr=dyed('head',h.hr);h.cr=dyed('body',h.cr);h.lr=dyed('legs',h.lr);if(p_.trim)h.tr='trim';if(p_.jnt)Object.assign(h,{jt:'jnt',lj:0});if(p_.eyec)Object.assign(h,{eye:p_.eyec,bl:'eyec'});ownLight(p_.eyec?RAMP.eyec:0,p_.jnt?RAMP.jnt:0);roomFor(h);
+ if(paint)Object.assign(h,{main:'paint',hr:0,cr:0,lr:0,lj:0});h.hr=dyed('head',h.hr);h.cr=dyed('body',h.cr);h.lr=dyed('legs',h.lr);if(p_.trim)h.tr='trim';if(p_.jnt)Object.assign(h,{jt:'jnt',lj:0});if(p_.eyec)Object.assign(h,{eye:p_.eyec,bl:'eyec'});overgrow(h);ownLight(p_.eyec?RAMP.eyec:0,p_.jnt?RAMP.jnt:0);roomFor(h);
  for(const k in mechCache)if(k.startsWith('hero'))delete mechCache[k];for(const k in picCache)if(k.endsWith('hero'))delete picCache[k]}
-function husk(k,x,y,seed){const im=mech(k,2,'x',0,1,'A');g.save();g.translate(round(x),round(y));g.rotate(seed<.5?PI/2:-PI/2);g.globalAlpha=k==='hero'&&seed===.2?1:.42;g.drawImage(im,-im.width/2,-base(im)/2);g.restore();g.globalAlpha=1}
+function husk(k,x,y,seed){const im=mech(k,2,'x',0,k==='hero'&&changeOf()?0:1,'A');g.save();g.translate(round(x),round(y));g.rotate(seed<.5?PI/2:-PI/2);g.globalAlpha=k==='hero'&&seed===.2?1:.42;g.drawImage(im,-im.width/2,-base(im)/2);g.restore();g.globalAlpha=1}
 const ease=(u,a,b)=>{u=clamp((u-a)/(b-a),0,1);return u*u*(3-2*u)},whip=(u,a,b)=>clamp((u-a)/(b-a),0,1)**2,mix=(a,b,u)=>a+(b-a)*u;
 let trail=[],heroStep=-1,cutDt=0;
 // where every hand is right now. Index matches the hand; missing means nothing there
@@ -225,6 +225,7 @@ function drawHero(){const p=S.p;if(p.over){shadow(p.x,p.y+3,22);husk('hero',p.x,
  for(let i=0;i<2;i++){const h=H[i];if(!h)continue;const L=h.A&&h.type!=='claw'&&h.type!=='palm'?(isMelee(h.A)?TIP[h.type]||0:12)*(h.k||1):0;sparkAt[i]=[h.x-p.x+cos(h.a)*L,h.y-p.y+sin(h.a)*L]}
  // a bar under your feet only while a hand is reloading. The count itself is on the dial
  let n=paused?0:beatBar(p);for(const A of D.arms)if(A.w.mag&&A.i<2&&armState(A.i).rl>0){const st=armState(A.i),u=st.rl>0?1-st.rl/A.w.rl:(st.am??A.w.mag)/A.w.mag,Y=p.y+10+n++*3;if(isA('gunner')){hotBar(p,st,u,Y+n*2-2);n++;continue}box(INK,p.x-8,Y,16,3);box(st.rl>0?'#8a8776':u<.25?'#c26a2c':'#d8d2bb',p.x-7,Y+1,round(14*clamp(u,0,1)),1)}
+ if(!paused&&!cut)breathOut();
  if(p.hp<D.hp*.35&&!paused&&freeze<=0&&random()<.12)fx.blood(p.x+rr(-4,4),p.y,0,1,12);
 }
 const muz=[]; // last drawn grip of each hand, so flashes come from the right barrel
