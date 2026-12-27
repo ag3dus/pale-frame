@@ -50,7 +50,7 @@ const GIANT_={
  look(G){const v=gMix(G,this.vec(G)),P=Object.create(G);[P.x,P.y,P.h]=v;P.v=v;return P},
  floor(G){const P=this.look(G),[rx,ry]=this.foot||[50,20];g.globalAlpha=.34;oval(P.x,P.y+4,rx,ry,INK,1);g.globalAlpha=1},
  draw(){},
- secs(G){return partsOf(G).map(e=>e.crk||0).join('')},
+ secs(G){return'Parts '+partsOf(G).map(e=>e.crk||0).join('')},
  burst(G){for(let k=0;k<3;k++)fx.blast(G.x+rr(-40,40),G.y-rr(0,40),16);fx.blood(G.x,G.y,random()*6,60,20)}};
 // sections: {name:{sect:{hp,take,bust,...} as in SECT, aim: which one the cursor means where two overlap, r, name}}
 function giant(k,o){FOES[k]={r:22,mass:99,spd:0,...o.foe,boss:1,giant:1};for(const n in o.sections){const q=o.sections[n];FOES[n]={name:q.name,hp:1,dmg:0,spd:0,r:q.r||12,mass:99,xp:0,boss:1,piece:1};SECT[n]=q.sect;PIECE[n]=q.aim||3}

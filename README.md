@@ -196,6 +196,8 @@ The shock waves that giants send across the floor can be parried like a blow. Th
 
 The giants are drawn by the same rules as the machines of normal size: flat plates with a lit and a shaded side, slit lenses, and red muscle in every joint. Their weight shows in how they move. The hull of Gantry Two sinks towards a raised leg, the shoulders of The Choir rise with its arms, and the pieces of The Long Row lift in step with their legs.
 
+The Tern, in the Drydock, is the other half of the ship the player has just walked through. It stands on four props and throws its two anchors on their chains. An anchor that has struck the floor is stuck for a moment and can be cut loose, and every prop that breaks brings the hull lower. Its bow opens like a mouth: when it kneels to bite and misses, the inside is in reach.
+
 After a defeat a giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
 
 ### How strength grows
@@ -321,6 +323,7 @@ Plain JavaScript on a 2D canvas, with no engine. All files share one global scop
 | `parts.js` | Limbs, grafting, and every arm the mech carries |
 | `combo.js`, `fists.js` | The combo system every weapon shares, and bare-handed blows |
 | `maim.js` | What a boss does once its arms and legs are off |
+| `tern.js` | The Tern, the giant of the Drydock |
 | `giant.js`, `choir.js`, `row.js`, `major.js` | The giants: sections with their own health, their moves, and how they are drawn |
 | `kit.js` | How a new stage, a new machine or a new giant is added: one call each |
 | `change.js` | How the player's body changes over the later stages, step by step, and the shapes it changes into |
