@@ -196,7 +196,7 @@ The shock waves that giants send across the floor can be parried like a blow. Th
 
 The giants are drawn by the same rules as the machines of normal size: flat plates with a lit and a shaded side, slit lenses, and red muscle in every joint. Their weight shows in how they move. The hull of Gantry Two sinks towards a raised leg, the shoulders of The Choir rise with its arms, and the pieces of The Long Row lift in step with their legs.
 
-The Tern, in the Drydock, is the other half of the ship the player has just walked through. It stands on four props and throws its two anchors on their chains. An anchor that has struck the floor is stuck for a moment and can be cut loose, and every prop that breaks brings the hull lower. Its bow opens like a mouth: when it kneels to bite and misses, the inside is in reach.
+The Tern, in the Drydock, is the other half of the ship the player has just walked through, grown into a giant sea bird. The bow is its beak and the sides of the hull are its shoulders. It walks on four legs and throws its two anchors on their chains. An anchor that has struck the floor is stuck for a moment and can be cut loose, and every leg that comes off brings the body lower. When it kneels to bite and misses, the open beak is in reach.
 
 After a defeat a giant waits in its hall, a little weaker with each attempt, and the boss before it stays beaten.
 
