@@ -43,18 +43,15 @@ Object.assign(FACES,{gdmuzzle:`
 .....mm.m.bbb.m.mm....... .....mm.m.1223.m.mm...... ......mm.m.bbb.m.m.......
 .....m..m..m..m..m....... .....m..m..mm..m..m...... ......m..m..m..m.........
 ........m.....m.......... ........m......m......... .........m....m..........`,gardeners:`
-...11112... ...11112... ...11112...
-..1111222.. ..1111222.. ..1111222..
-..ttttttt.. ..ttttttt.. ..ttttttt..
-11111112222 11111112222 11111112222
-44444444444 44444444444 44444444444
-..kkkkkkk.. ..1222223.. ..12kkkkk..
-..kEkkkEk.. ..1222223.. ..12kEkkE..
-..1kkbkk2.. ..1222223.. ..112kkbk..
-..o1b1b2o.. ..o12223o.. ..o11b1b1..
-...bobob... ...12223... ...1bobob..
-...bobob... ...12223... ...1bobob..
-....bbb.... ....223.... .....bbb...`});
+...112... ...112... ...112...
+..11122.. ..11122.. ..11122..
+..ttttt.. ..ttttt.. ..ttttt..
+111111222 111111222 111111222
+.4444444. .4444444. .4444444.
+.okEkEko. .o12223o. .o12kEkE.
+.okkbkko. .o12223o. .o11kkbk.
+..bobob.. ..12223.. ..1bobob.
+...bbb... ...223... ...bbbb..`});
 // the same head with nothing to see with: the dead ones
 FACES.gdblind=FACES.bare.replace(/[eE]/g,'k');
 const GD_HEDGER={sz:.8,tw:12,th:11,ll:22,lw:4,W:9,sw:6,sh:4,al:20,aw:4,fw:5,main:'olive',jt:'joint',tr:'bone',eye:'#e8b45a',wp:'reaper',hd:'gdhedge',ch:'hull',wst:'full',hp:'skirt',pd:'shell',fa:'gauntlet',lg:'boot',pack:'load'};

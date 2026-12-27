@@ -40,17 +40,15 @@ okkkkkko2 112222223 o1okkkkko
 ...t44444444t3... ...tttttttttt.... ....t44444444t3..
 ....tttttttt3.... ....11222233..... .....tttttttt3...
 .....444444...... .....222333...... ......444444.....`,oseis:`
-...ttttt... ...11112... ...ttttt...
-..ttttttt.. ..1111122.. ..ttttttt..
-.444444444. .444444444. .444444444.
-.obbb4kkk4. .111112222. .1obb4kkk4.
-.okEk4tEk4. .111112222. .1okE4tEk4.
-.obbb4kkk4. .444444444. .44ob4kkk4.
-.ooboo444.. .111122223. .11ooo444..
-..tttttt3.. ..tttttt3.. ..1ttttt3..
-..t44444t.. ..1122233.. ..1t4444t..
-..tttttt3.. ..1122233.. ..1ttttt3..
-...44444... ...22233... ...44444...`});
+..ttttt.. ..11112.. ..ttttt..
+.ttttttt. .1111122. .ttttttt.
+.4444444. .4444444. .44444444
+.obb4kkk4 .1111222. .1ob4kkk4
+.okE4tEk4 .1111222. .1kE4tEk4
+.oob4kkk4 .4444444. .1ob4kkk4
+.ttttttt. .ttttttt. .1tttttt.
+.t44444t. .1122233. .1t4444t.
+..ttttt.. ..22233.. ..ttttt..`});
 const IK_LOOK_ORDERLY={sz:1.6,tw:16,th:13,ll:18,lw:6,W:11,sw:7,sh:4,al:24,aw:5,fw:6,main:'pearl',jt:'joint',tr:'sea',eye:'#7fd0d6',arm:'palm',hd:'mute',ch:'smooth',wst:'full',hp:'box',pd:'dome',fa:'cuffs',lg:'pillar',pack:'none'};
 const IK_LOOK_SURGEON={sz:.6,tw:8,th:13,ll:26,lw:2,W:6,sw:4,sh:3,al:21,aw:2,fw:3,main:'sea',jt:'pale',tr:'bone',eye:'#e6dcae',arm:'blade',hd:'mirror',ch:'corset',wst:'cord',hp:'tails',pd:'lames',fa:'stick',lg:'stilt',pack:'spines'};
 const IK_LOOK_OSEI={sz:4.2,w:112,h:118,tw:18,th:22,ll:36,lw:5,W:14,sw:9,sh:6,al:38,aw:4,fw:7,hw:17,hh:17,hs:'oseis',main:'pearl',jt:'flesh',tr:'sea',eye:'#7fd0d6',pack:'none',arm:'fist',slit:2,big:1,hd:'osei',ch:'gorget',wst:'full',hp:'skirt',pd:'lames',fa:'cuffs',lg:'long',hr:'bone',cr:'dark'};

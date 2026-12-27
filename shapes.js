@@ -393,7 +393,36 @@ ee14k43ee 122222233 12222ee4k
 ..1233.. ..1233.. ..12333.`};
 
 // heads with something long in front: how much of them hangs down over the chest, and how much the body hides from behind
-const LONGNOSE={deepwell:[.55,.6],deepbit:[0,.6]};
+// small heads of the big bosses, for whoever wears them: none is wider or taller than 9
+Object.assign(FACES,{foremans:`
+..11222.. ..11222.. ..11222..
+.1122223. .1122223. .1122222.
+.4444443. .1222223. .1244444.
+.kEeeek3. .1244423. .12kEeek.
+.keeeek3. .1222223. .12keeek.
+1.12223.3 .1222223. .1222223.
+12b2b2b33 112222233 11222b2b2
+122222233 122444233 122222223
+.3333333. .3333333. .3333333.`,governors:`
+1...1...3 1...1...3 1...1...3
+1.1.2.2.3 1.1.2.2.3 1.1.2.2.3
+121122233 121122233 121122233
+.1122233. .1122233. .1122223.
+.1ekeke3. .1222223. .122ekek.
+.1EkEkE3. .1244423. .122EkEk.
+.1ekeke3. .1222223. .122ekek.
+.12e2e33. .1244423. .1222e2..
+..12233.. ..12233.. ..12223..`,deepwells:`
+.11.112.. .11.112.. .11.112..
+111122233 111122233 111122233
+1kkkkkkk3 122222223 .12kkkkkk
+1kEk2kEk3 124444423 .12kEk2Ek
+.1122223. .1122223. .1122233.
+..11kb3.. ..11kb3.. ...bb2kk.
+..1kb23.. ..1kb23.. ....1kb3.
+...bkk... ...bkk... .....kk3.
+....b.... ....b.... ......b..`});
+const LONGNOSE={deepwells:[.55,.6],deepwell:[.55,.6],deepbit:[0,.6]};
 const faceOf=(()=>{const C={};return n=>C[n]||(C[n]=(()=>{const r=FACES[n].trim().split('\n').map(l=>l.split(' ')),w=max(...r.map(q=>max(...q.map(s=>s.length))));return{w,h:r.length,v:[0,1,2].map(i=>r.map(q=>q[i].padEnd(w,'.')))}})())})();
 // ---- the tools a body is drawn with: painter() in mechs.js, plus these three ----
 // spine of numbers read at any point between 0 and 1

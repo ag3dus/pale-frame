@@ -145,7 +145,7 @@ function rigFit(q){const p_=S.p;for(const k in DYES)p_[k]=hue(p_[k]);const paint
  // L = the shapes you picked, C = the colors. The size always comes from what you wear. dyed(part, else) = the paint of one part
  const L=p_.look||{},C=L.c||{},as=(f,n)=>guise(f,L[n]),dyed=(n,v)=>hue(C[n])?(RAMP['k_'+n]=shadesOf(C[n]),'k_'+n):v;
  const h=MECH.hero,s=as(q.head?.from,'head'),b=as(q.body?.from,'body'),l=as(q.legs?.from,'legs'),k=FRAME=frameOf(q),up=max(0,k);HEAD0=HEAD0||{...h};for(const n in h)delete h[n];Object.assign(h,HEAD0,{hr:0,cr:0,lr:0,lj:0,tr:0});
- if(s)Object.assign(h,{eye:s.eye,hd:s.hd,bl:s.bl,hr:s.hr||s.main});if(b)Object.assign(h,{ch:b.ch,wst:b.wst,pack:b.pack,cr:b.main});if(q.back)h.pack='none';if(l)Object.assign(h,{lg:l.lg,hp:l.hp,lr:l.main,lj:l.big?'joint':l.jt});
+ if(s)Object.assign(h,{eye:s.eye,hd:s.hs||s.hd,bl:s.bl,hr:s.hr||s.main});if(b)Object.assign(h,{ch:b.ch,wst:b.wst,pack:b.pack,cr:b.main});if(q.back)h.pack='none';if(l)Object.assign(h,{lg:l.lg,hp:l.hp,lr:l.main,lj:l.big?'joint':l.jt});
  const own=(v,n,a,c)=>v?clamp(round(v-n),a,c):0; // a piece keeps some of its own build
  Object.assign(h,{W:6+round(k*1.05)+own(b&&!b.big&&b.W,6+(b?.sz||0),-1,1),tw:9+round(k*(k>0?2.2:1))+own(b&&!b.big&&b.tw,9+(b?.sz||0)*2,-1,1),th:7+round(k*(k>0?.75:.5))+own(b&&!b.big&&b.th,7+max(0,b?.sz||0),0,1),sw:5+round(k*(k>0?.7:.4)),sh:3+(k>1.5?1:0),
   lw:max(l?min(5,l.lw):3,3+(k>1.2?1:0)+(k>3?1:0)),ll:(l&&!l.big?l.ll:HEAD0.ll)+round(k>0?k*.9:k*.6)});RS=1+k*.05;
