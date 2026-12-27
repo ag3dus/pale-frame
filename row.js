@@ -1,58 +1,44 @@
 // ===== THE LONG ROW: a tunnel borer in fourteen pieces. Every piece has its number painted on it, and it counts itself again when one is missing =====
-const ROWP=['#b4bab0','#868e87','#59625d','#333a39'],ROWS=['#868e87','#626a65','#434b48','#262c2b'],BRAWN=['#7a2e26','#561e1a','#3a1412','#220b0a'],PHOS=['#d8ffb0','#8fd45a','#35531f','#10180c'];
+const ROWP=cW,PHOS=['#cfe29a','#a3bf62','#4f6230','#1a2011'];
 const RK=1.36,NUMR=[[7,5,5,5,7],[2,6,2,2,7],[7,1,7,4,7],[7,1,7,1,7],[5,5,7,1,1],[7,4,7,1,7],[7,4,7,5,7],[7,1,1,2,2],[7,5,7,5,7],[7,5,7,1,7]];
 // the number: small, painted, and it glows when it is counting. It always reads upright, whichever way the piece lies
-function rowNumber(x,y,n,on){if(n<1)return;x=round(x);y=round(y);const c=on>1?PHOS[0]:on>0?PHOS[1]:'#23292a';[n/10|0,n%10].forEach((d,k)=>{for(let r=0;r<5;r++)for(let b=0;b<3;b++)if(NUMR[d][r]>>(2-b)&1){if(on>0)box('#10180c',x-4+k*4+b,y-2+r+1,1,1);box(c,x-4+k*4+b,y-2+r,1,1)}})}
+function rowNumber(x,y,n,on){if(n<1)return;x=round(x);y=round(y);const c=on>1?PHOS[0]:on>0?PHOS[1]:'#8d8877';[n/10|0,n%10].forEach((d,k)=>{for(let r=0;r<5;r++)for(let b=0;b<3;b++)if(NUMR[d][r]>>(2-b)&1){box('#121415',x-4+k*4+b,y-2+r+1,1,1);box(c,x-4+k*4+b,y-2+r,1,1)}})}
 // u pixels along a piece, v to its side, h up, in the size it was drawn at first
 const rowAt=(a,h=15)=>({L:28,a,at:(u,v)=>[(cos(a)*u-sin(a)*v)*RK,(sin(a)*u+cos(a)*v-h)*RK]}),rowUp=a=>(u,v,h)=>[(cos(a)*u-sin(a)*v)*RK,(sin(a)*u+cos(a)*v-h)*RK];
-// a plate you see edge on is not drawn: it would be a line sticking out
-const broad=(P,r,o)=>{let A=0;P.forEach(([x,y],i)=>{const q=P[(i+1)%P.length];A+=x*q[1]-q[0]*y});if(abs(A)>90)slabOf(P,r,o)};
-// is the side m of something that lies along a turned to the light, which comes from the upper left?
-const rowLit=(a,m)=>sin(a)*m*.6-cos(a)*m*.8>-.35;
-// one leg, thin and dark, that pulls it along: out over a high knee, and down into a spike. m = side, sw = -1 to 1 where it is in its stroke, up = how far off the floor
-function rowArm(F,m,sw,up,u0){const X=rowUp(F.a),H=X(u0,m*9,9),k=X(u0+sw*3-1,m*(21+up*1.5),17+up*4),p=X(u0+sw*9,m*(25-up*2),up*7),s=p[0]<k[0]?-1:1;
- cord(H[0],H[1]+2,k[0],k[1]+3,4,BRAWN,2);plateOn(alongOf(H,k),1,[[0,-3],[.5,-4],[1.1,-2],[1.1,2],[.5,4],[0,3]],RAMP.soot,{cut:.6,run:.2});
- plateOn(alongOf(k,p),s,[[-.22,-1],[.08,-4],[.4,-3.4],[1,-.8],[1,.8],[.4,2.6],[.08,3.4],[-.22,1]],GUNM,{cut:.6,run:.2});plateOn(alongOf(k,p),s,[[.62,-2.4],[1.06,-.8],[1.06,.8],[.62,2.2]],PALE,{cut:.6,run:.2})}
-// one piece of the row, lying along angle a, (0, 0) = the floor under its middle. q = 0 whole, 1 cracked, 2 torn open. front, rear = that end is a broken face
-function rowBody(a,q,s=0,front=0,rear=0){const X=rowUp(a),P=(Q,r,o)=>broad(Q.map(p=>X(...p)),r,o),near=cos(a)>=0?1:-1,fl=RAMP.flesh,line=(p,r,c,w)=>strokeOf(...X(...p),...X(...r),c,w);
- // underneath: a dark barrel, and the muscle between it and the next one
- for(const v of[-7,-2,3,8])cord(...X(-15,v,14-abs(v)*.6),...X(15,v,14-abs(v)*.6),0,v===3?RAMP.soot:BRAWN,4);P([[-12,-11,12],[12,-11,12],[13,11*near,5],[-13,11*near,5]],RAMP.soot);
- // two plates that lean on each other along the back and run out behind into a point, the far one first
- for(const m of[-near,near]){const lit=rowLit(a,m),r=lit?ROWP:ROWS,o={s:s+m+1,m:-Math.sign(sin(a)*m)||1,cut:.72,run:.3};
-  P([[1,m*11,8],[-8,m*7,14],[-18,m*16,8],[-8,m*14,5]],GUNM,{m:o.m});
-  if(q<2||m!==near)P([[13,0,21],[14,m*6,16],[7,m*14,7],[-5,m*13,6],[-11,m*7,14],[-12,0,22]],r,o);else{P([[11,0,20],[12,m*6,15],[6,m*12,7],[-5,m*12,7],[-10,m*6,13],[-11,0,20]],[fl[1],fl[2],fl[3],'#180807']);for(let u=-7;u<11;u+=5)line([u,m*1,20],[u-1,m*12,8],PALE[1],2);P([[13,0,21],[14,m*5,17],[6,m*3,19],[2,0,21]],r,{});P([[-2,m*9,11],[-5,m*13,6],[-11,m*7,14],[-10,m*3,19]],r,{})}
-  if(q===1&&m===near){P([[12,m*2,20],[14,m*6,16],[8,m*12,9],[4,m*6,15]],[fl[1],fl[2],fl[3],'#180807']);line([4,m*6,15],[-3,m*4,18],LINE);line([-3,m*4,18],[-8,m*11,10],LINE)}}
- // the lens: one narrow slit in the side that faces you
- line([10,near*7.5,14],[6,near*12.5,9],LINE,4);line([10,near*7.5,14],[6,near*12.5,9],PHOS[2],2);
- // a crest along the back, and one spine that lies down behind
- P([[12,-1.5,22],[14,0,21],[12,1.5,22],[-9,1.5,23],[-9,-1.5,23]],GUNM,{flat:1});P([[9,0,21],[2,-2.6,22],[-6,-2.6,24],[-15,0,29],[-6,2.6,24],[2,2.6,22]],PALE,{s:s+9,cut:.66,run:.3});
- for(const d of[front,-rear])if(d){for(const v of[-8,-3,2,7])cord(...X(13*d,v,14),...X((20+abs(v)%3*2)*d,v*1.3,14),2,v===2?RAMP.soot:fl,3);{const p=X(14*d,0,14);box(fl[0],p[0],p[1],3,3)}}}
 // where the number sits on a piece, and its lens lit up (on = 0 dark, 1 counting, 2 just counted)
-const rowWin=a=>{const n=cos(a)>=0?1:-1;return rowUp(a)(1,n*5.5,17)};
-function rowLens(a,on){if(!(on>0))return;const X=rowUp(a),n=cos(a)>=0?1:-1;strokeOf(...X(10,n*7.5,14),...X(6,n*12.5,9),on>1?PHOS[0]:PHOS[1],2)}
-// the head: a borer as wide as the tunnel, seen as a disc when it looks at you and as an edge when it doesn't. spin = turn of the teeth, open 0 to 1 = the four quarters pull apart, eye = how bright, q = damage
-function rowHead(a,spin,open,eye,s=0){const X=rowUp(a),at_=rowAt(a,20).at,P=(Q,r,o)=>broad(Q.map(p=>X(...p)),r,o),near=cos(a)>=0?1:-1,far=sin(a)<-.3,line=(p,r,c,w)=>strokeOf(...X(...p),...X(...r),c,w);
- const disc=()=>rowCutter(...at_(19+open*3,0),a,spin,open,eye,s);if(far)disc();
- P([[-26,-9,18],[-20,-14,22],[14,-18,24],[14,18,10],[-20,14,8],[-26,9,8]],RAMP.soot);P([[-29,-7,18],[-24,-8,19],[-24,8,10],[-29,7,10]],SINW,{cut:.6,run:.1});
- for(const m of[-near,near]){const lit=rowLit(a,m),r=lit?ROWP:ROWS,o={m:-Math.sign(sin(a)*m)||1,cut:.7,run:.3};
-  // the low cheek, the two long horns that lie back, and the hood over them
-  P([[14,m*12,14],[14,m*21,8],[-6,m*20,5],[-20,m*13,8],[-18,m*8,16]],GUNM,{...o,s:s+m+2});cord(...X(-22,m*11,12),...X(10,m*19,13),m*near*3,SINW,3);
-  P([[6,m*14,22],[-10,m*12,25],[-32,m*25,26],[-20,m*24,16],[0,m*21,15]],GUNM,{...o,s:s+m+4});
-  P([[16,0,35],[17,m*9,31],[15,m*18,20],[-2,m*17,21],[-18,m*8,27],[-22,0,32]],r,{...o,s:s+m+6});line([12,m*6,33],[-12,m*4,31],r[3],2);line([11,m*12,27],[-4,m*11,26],r[3],2);line([12,m*6,34],[-12,m*4,32],r[0])}
- P([[15,-3,36],[17,0,35],[15,3,36],[-14,2.5,34],[-14,-2.5,34]],GUNM,{flat:1});P([[12,0,34],[2,-4,35],[-10,-3.4,37],[-24,0,43],[-10,3.4,37],[2,4,35]],PALE,{s:s+20,cut:.66,run:.3});
- for(const m of[-1,1]){const p=X(12,m*15,24);cube(...p,2)}
- if(!far)disc()}
-// the borer itself: four plates with hooked teeth, and a slit in the middle that looks out of it
-function rowCutter(x,y,a,spin,open,eye,s){const R=25*RK,n=[cos(a),sin(a)],t=[-sin(a),cos(a)],k=clamp(.34+.5*max(0,sin(a)),.34,.84),pt=(r,th,du=0)=>[x+t[0]*cos(th)*r+n[0]*(sin(th)*r*k+du),y+t[1]*cos(th)*r+n[1]*(sin(th)*r*k+du)],ring=(r,m=20,du=0)=>Array.from({length:m},(_,i)=>pt(r,i/m*PI*2,du));
- slabOf(ring(R+1,22,-7),RAMP.soot);
- const hook=(r0,r1,th,w,dx,dy,r)=>slabOf([pt(r0,th-w,1),pt(r1,th+w*.5,2),pt(r1,th+w*.8,2),pt(r0,th+w,1)].map(([a_,b_])=>[a_+dx,b_+dy]),r,{cut:.6,run:.3});
- const at_=q=>{const m=q*PI/2+PI/4+spin*.35,o=open*13;return[m,t[0]*cos(m)*o+n[0]*sin(m)*o*k,t[1]*cos(m)*o+n[1]*sin(m)*o*k]};
- // the teeth stick out from behind the plates
- for(let q=0;q<4;q++){const[m,dx,dy]=at_(q);for(let i=0;i<3;i++){const th=m-PI/4+((i+.5)/3+spin*.5%1+2)%1*PI/2;hook(R-6,R+8,th,.17,dx,dy,PALE)}}
- if(open>.05){slabOf(ring(R-1),['#4a1713','#2e0f0d','#1e0a09','#140606'],{cut:.5,run:0});slabOf(ring(R-12),['#2a0c0a','#1c0807','#120504','#0c0303']);for(let i=0;i<8;i++){const th=i/8*PI*2+.2;cord(...pt(R-3,th),...pt(11,th+.35),0,SINW,4)}}
- for(let q=0;q<4;q++){const[m,dx,dy]=at_(q),W=[];for(let i=0;i<=6;i++)W.push(pt(R-1,m-PI/4+.05+i/6*(PI/2-.1)));for(let i=6;i>=0;i--)W.push(pt(open>.05?14:9,m-PI/4+.12+i/6*(PI/2-.24)));slabOf(W.map(([a_,b_])=>[a_+dx,b_+dy]),q&1?GUNM:ROWP,{s:s+q,cut:.66,run:.3});
-  const g_=r=>[-.52,0,.52].map(u=>{const p=pt(r,m+u);return[p[0]+dx,p[1]+dy]}),L=g_(R-9);strokeOf(...L[0],...L[1],q&1?GUNM[3]:ROWP[3],1);strokeOf(...L[1],...L[2],q&1?GUNM[3]:ROWP[3],1);}
- if(sin(a)<-.3)return;const[ex,ey]=pt(0,0,3),w=max(2,round(6*k+3*abs(sin(a)))),c=eye>1.2?[PHOS[0],'#ffffff']:eye>.15?[PHOS[1],PHOS[0]]:[PHOS[2],PHOS[3]];slabOf([[ex-w-3,ey-6],[ex,ey-14],[ex+w+3,ey-6],[ex+w+3,ey+6],[ex,ey+14],[ex-w-3,ey+6]],RAMP.soot,{cut:.6});slabOf([[ex-w,ey-5],[ex,ey-11],[ex+w,ey-5],[ex+w,ey+5],[ex,ey+11],[ex-w,ey+5]],VOID,{flat:1});box(c[0],ex-1,ey-8,3,16);box(c[1],ex,ey-6,1,12)}
+// sleek plates that lie along a: u ahead, v to the side, z up. Edge on they are left out: they would be a line sticking out
+const rwP=a=>{const c=cos(a),s=sin(a);return(u,v,z=0)=>[c*u-s*v,(s*u+c*v)*.86-z]},rwS=(P,Q,r,o={})=>{let sd=0,A=0;for(const[u,v,z]of Q)sd+=abs(u)*3+abs(v)*2+(z||0);const T=Q.map(q=>P(...q));T.forEach(([x,y],i)=>{const q=T[(i+1)%T.length];A+=x*q[1]-q[0]*y});if(abs(A)>70)plateC(T,r,{sd:round(sd),m:1,...o})};
+const rowWin=a=>{const n=cos(a)>=0?1:-1;return rwP(a)(1,n*11,16)};
+function rowLens(a,on){const P=rwP(a),m=cos(a)>=0?1:-1,A=P(-18,m*15,12),B=P(-8,m*17.5,11);strokeOf(...A,...B,LINE,4);strokeOf(...A,...B,on>1?PHOS[0]:on>0?PHOS[1]:PHOS[2],2)}
+// one leg: out over a high knee and down into a spike. m = side, sw = -1 to 1 in its stroke, up = how far off the floor
+function rowArm(F,m,sw,up,u0){const P=rwP(F.a),H=P(u0+1,m*15,11),N=P(u0+2+sw*4,m*(27+up*2),23+up*5),A=P(u0+4+sw*11,m*(35-up*3),up*9),q=(p,l,w0,w1,r)=>{const F=alongOf(p,l);plateC([F.at(0,-w0),F.at(F.L,-w1),F.at(F.L,w1),F.at(0,w0)],r,{sd:9,m:1})};
+ strokeOf(...H,...N,LINE,6);strokeOf(...H,...N,SINW[1],2);q([mix(H[0],N[0],.25),mix(H[1],N[1],.25)],N,3.2,2.6,cB);q([N[0],N[1]-3],A,3.4,.8,cW)}
+// what a torn end shows: a few strands of different length. d = 1 ahead, -1 behind
+const rowTorn=(P,d)=>{const r=hRnd(41+d);for(let i=0;i<6;i++){const v=(i-2.5)*4.2,l=6+r()*13,a=P(15*d,v,12),m=P((15+l*.6)*d,v*1.2+(r()-.5)*5,11+r()*5),e=P((15+l)*d,v*1.3+(r()-.5)*9,8);for(const[c,w]of[[LINE,2],[mR[1+i%3],0]]){strokeOf(...a,...m,c,3+w);strokeOf(...m,...e,c,1.6+w)}}};
+// one piece of the row, (0, 0) = the floor under its middle. q = 0 whole, 1 cracked, 2 torn open. front, rear = that end is broken. A jointed neck runs out of both ends, so the pieces always hang together
+function rowBody(a,q,s=0,front=0,rear=0,k=1,tail=0){const P0=rwP(a),P=(u,v,z)=>P0(u*k,v*k,z*k),S=(Q,r,o)=>rwS(P,Q,r,o),up=cos(a)>=0?1:-1,K={ln:(c,w,...L)=>{for(let i=1;i<L.length;i++)strokeOf(...L[i-1],...L[i],c,w)},S_:(Q,r,o)=>plateC(Q,r,o)};
+ for(const[d,b]of[[1,front],[-1,rear]]){if(b){rowTorn(P,d);continue}if(d<0&&tail){S([[-14,-7,12],[-14,7,12],[-40,0,8]],cB);S([[-18,-3,16],[-18,3,16],[-42,0,10]],cW);continue}for(const m of[-1,1]){const A=P(8*d,m*9,11),B=P(23*d,m*8,11);strokeOf(...A,...B,LINE,6);strokeOf(...A,...B,SINW[2],4);strokeOf(A[0],A[1]-1,B[0],B[1]-1,SINW[1],1)}for(const[i,u]of[23,16].entries())S([[u*d,-6,12],[u*d-9*d,-7,12],[u*d-9*d,7,12],[u*d,6,12]],i?cB:cG,{plain:1,nb:1})}
+ S([[-17,-12,6],[15,-12,6],[15,12,6],[-17,12,6]],cN);
+ for(const m of[-up,up]){const t=m===up;S([[-21,m*9,13],[-14,m*19,5],[8,m*20,5],[18,m*12,9],[11,m*6,17]],cN);
+  if(q>1&&t){const M=(u,v,z)=>P(u,m*v,z);S([[-15,m*4,20],[-13,m*17,8],[7,m*17,9],[13,m*6,17]],[mR[2],mR[3],'#1c0a0a','#120606'],{plain:1});eMeat(K,[M(-14,12,13),M(-3,8,19),M(5,13,13),M(13,8,16)],[[3,4],[5,6],[4,5],[2,3]],61,{n:6,w:3});for(let u=-9;u<9;u+=6)strokeOf(...M(u,4,20),...M(u-1,15,9),cW[1],2);S([[-24,m*12,18],[-17,m*16,12],[-9,m*12,17],[-15,m*5,21]],cB)}
+  else{S([[-24,m*12,18],[-11,m*18,11],[4,m*17,12],[12,m*8,18],[-6,m*3,22]],cB);S([[-14,m*13,18],[-6,m*15,15],[2,m*13,16],[2,m*8,19],[-9,m*8,20]],cG);
+   if(q===1&&t){const M=(u,v,z)=>P(u,m*v,z);S([[1,m*16,12],[11,m*9,17],[5,m*5,20],[-2,m*10,18]],[mR[1],mR[2],mR[3],'#1c0a0a'],{plain:1});K.ln('#0b0c0d',2,M(-2,10,18),M(-9,7,21),M(-12,15,15),M(-19,13,17));eTend(K,M(-1,13,15),M(9,8,18),3,1.6)}}}
+ S([[-22,-5,21],[-12,-7,24],[11,-6,23],[19,0,18],[11,6,23],[-12,7,24],[-22,5,21]],cB);S([[-24,0,29],[-12,-4,25],[7,-3,24],[15,0,20],[7,3,24],[-12,4,25]],cW,{plain:1})}
+// the same piece as a finished picture: every angle is painted once and then laid down again
+const rowPut=(n,a,q,f,r,k,t)=>{const R=round(56*k),im=giantPic('rowb'+n+round(a/(PI/16)+64)%32+'.'+q+f+r+t,R*2,R*2,()=>{g.translate(0,-R);rowBody(a,q,0,f,r,k,t)});g.drawImage(im,-R,-R)};
+// the head: the biggest piece of the row with a borer in front of it, a disc when it looks at you and an edge when it doesn't. spin = turn of the teeth, open 0 to 1 = the four quarters pull apart, eye = how bright
+function rowHead(a,spin,open,eye,s=0){const P=rwP(a),S=(Q,r,o)=>rwS(P,Q,r,o),up=cos(a)>=0?1:-1,far=sin(a)<-.3,disc=()=>rowCutter(...P(30+open*4,0,27),a,spin,open,eye,s);if(far)disc();
+ rowPut('h',a,0,1,0,1.35,0);S([[4,-15,27],[27,-17,34],[27,17,34],[4,15,27]],cN);
+ for(const m of[-up,up]){S([[2,m*16,21],[22,m*27,15],[34,m*21,13],[28,m*12,22]],cN);S([[-8,m*15,28],[12,m*24,25],[29,m*20,24],[24,m*9,33],[4,m*7,35]],cB);S([[2,m*16,28],[13,m*20,27],[22,m*17,27],[18,m*11,32],[6,m*11,32]],cM)}
+ S([[-16,-6,38],[5,-8,38],[24,-6,39],[28,0,38],[24,6,39],[5,8,38],[-16,6,38]],cW,{nb:1});if(!far)disc()}
+// the borer: four plates between teeth, and a slit in the middle that looks out of it
+function rowCutter(x,y,a,spin,open,eye,s){const R=34,n=[cos(a),sin(a)],t=[-sin(a),cos(a)],k=clamp(.34+.5*max(0,sin(a)),.34,.84),pt=(r,h,d=0)=>[x+t[0]*cos(h)*r+n[0]*(sin(h)*r*k+d),y+t[1]*cos(h)*r+n[1]*(sin(h)*r*k+d)],oct=(r,d=0,m=16)=>Array.from({length:m},(_,i)=>pt(r,(i+.5)/m*PI*2,d)),F={plain:1,nb:1},D='#0b0b0c';
+ plateC(oct(R+2,-9),cN,F);const off=q=>{const m=q*PI/2+PI/4+spin*.35,o=open*14;return[m,t[0]*cos(m)*o+n[0]*sin(m)*o*k,t[1]*cos(m)*o+n[1]*sin(m)*o*k]},go=(Q,X,Y)=>Q.map(([u,v])=>[u+X,v+Y]);
+ for(let q=0;q<4;q++){const[m,X,Y]=off(q);for(let i=0;i<3;i++){const h=m-PI/4+((i+.5)/3+spin*.5%1+2)%1*PI/2;plateC(go([pt(R-5,h-.16),pt(R+9,h+.1),pt(R-5,h+.16)],X,Y),cW,F)}}
+ plateC(oct(R,-2),cN,F);
+ if(open>.05){slabOf(oct(R-2),[D,D,D,D],{flat:1});for(let i=0;i<9;i++){const h=i/9*PI*2+.2,A=pt(R-3,h),B=pt(R*.62,h+.3),C=pt(10,h+.2);for(const[c,w]of[[LINE,2],[mR[1+i%3],0]]){strokeOf(...A,...B,c,4+w);strokeOf(...B,...C,c,2.4+w)}}}
+ for(let q=0;q<4;q++){const[m,X,Y]=off(q),W=[],r0=open>.05?15:12;for(let i=0;i<=4;i++)W.push(pt(R-1,m-PI/4+.05+i/4*(PI/2-.1)));W.push(pt(r0,m+PI/4-.14),pt(r0,m-PI/4+.14));plateC(go(W,X,Y),q&1?cB:cM,{...F,sd:q});plateC(go([-.5,0,.5].map(u=>pt(R-7,m+u)).concat([pt(r0+5,m+.42),pt(r0+5,m-.42)]),X,Y),q&1?cN:cG,{...F,sd:q+4})}
+ if(sin(a)<-.3)return;const[ex,ey]=pt(0,0,3),w=clamp(.45+.75*sin(a),.45,1),H=(w_,h)=>[[ex-w_*w,ey-h*.5],[ex,ey-h],[ex+w_*w,ey-h*.5],[ex+w_*w,ey+h*.5],[ex,ey+h],[ex-w_*w,ey+h*.5]],c=eye>1.2?['#ffffff',PHOS[0]]:eye>.15?[PHOS[0],PHOS[1]]:[PHOS[2],PHOS[3]];plateC(H(12,17),cW,F);plateC(H(8,12),cN,{flat:1});box(c[1],ex-1,ey-8,3,16);box(c[0],ex,ey-7,1,14)}
 // ===== RULES. It never stands still: the head goes where it wants and everything behind it follows the same line, over the floor, through it and through the air =====
 // Break a piece and the row parts there. What was behind it goes on by itself, blind and angry. A piece left alone does not last.
 const LR={n:13,D:32,dig:-44,v:96,turn:3.2,orbit:108,g:600,
@@ -198,7 +184,7 @@ layers(G){const{jaw,spin,eye:lamp_,Q}=this.look(G),L=[],E={};for(const e of part
   if(e?.fl>0&&!bare){g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.35;g.drawImage(lay,LX-R,LY-U,R*2,U+D_,x+j-R,Y-U,R*2,U+D_);g.restore()}g.globalAlpha=a0};
   if(cutAt){const w=new Path2D;w.rect(x-R-4,Y-U-60,R*2+8,cutAt-(Y-U-60));w.ellipse(x,cutAt,R+2,6,0,0,7);within(w,f)}else f()}])};
  for(const c of G.ch)c.ids.forEach((i,k)=>{if(Q[i][2]<-40&&c.lead||!G.on[i])return;const A=round(this.lie_(G,Q,c,k)/(PI/16)),a=A*PI/16,e=E[i],q=e?.crk||0,n=c.ids.length,front=!c.lead&&k===0,rear=k===n-1&&(i!==LR.n),wk=Q[i][2]>8?0:c.d/26+k*1.7,st=(c.sp||0)>170?8:20,s=floor(((wk/6.283)%1+1)%1*st),th=s/st*6.283,bob=still||Q[i][2]>8?0:abs(sin(wk))*2.2,on=G.lt[i]>0?2:G.nm[i]>0?1:0,num=max(0,G.nm[i]);
-  put(i,e,[Q[i][0],Q[i][1],Q[i][2]+bob],54,72,39,[A,q,th.toFixed(1),on,num,front?1:0,rear?1:0].join(),()=>{const F=rowAt(a),far_=cos(a)>0?-1:1,arm=m=>rowArm(F,m,sin(th+(m>0?PI:0)),max(0,cos(th+(m>0?PI:0))),0);arm(far_);rowBody(a,q,i*3,front?1:0,rear?1:0);rowLens(a,on);if(q<2)rowNumber(...rowWin(a),num,on);arm(-far_)},7)});
+  put(i,e,[Q[i][0],Q[i][1],Q[i][2]+bob],54,72,39,[A,q,th.toFixed(1),on,num,front?1:0,rear?1:0].join(),()=>{const F=rowAt(a),far_=cos(a)>0?-1:1,arm=m=>rowArm(F,m,sin(th+(m>0?PI:0)),max(0,cos(th+(m>0?PI:0))),0);arm(far_);rowPut('',a,q,front?1:0,rear?1:0,1,i===LR.n?1:0);rowLens(a,on);if(q<2)rowNumber(...rowWin(a),num,on);arm(-far_)},7)});
  {const c=G.ch[0],z=Q[0][2],va=abs(c.vz)>24?atan2(sin(c.a)*150-c.vz,cos(c.a)*150):c.a,A=round(va/(PI/16)),a=A*PI/16,sp=round(spin*7),j=round(jaw*8);if(z>-44)put(0,E[0],[Q[0][0],Q[0][1]+.5,z],74,92,32,[A,sp,j,round(lamp_*4)].join(),()=>rowHead(a,sp/7,j/8,lamp_,40),5)}
  if(G.gl>0&&!bare)for(const q of[G.gx,G.g2])if(q)glints.push([q[0],q[1]-q[2],G.gl,G.gc]);if(!bare)for(const c of G.ch)if(c.gl>0)glints.push([c.x,c.y-c.z-34,c.gl,G.gc]);if(!bare)peek(L);return L},
 draw(G){for(const q of this.layers(G).sort((a,b)=>a[0]-b[0]))q[1]()},
