@@ -1,6 +1,6 @@
-// ===== NEW GAME+: after the First Chair falls, the lift starts over a shift later (S.tier). From then on the change is whole in what it does (powerOf in change.js),
+// ===== NEW GAME+: once the run is finished, the lift starts over a shift later (S.tier). From then on the change is whole in what it does (powerOf in change.js),
 // and you choose how far it shows (S.ng.look, 0 to 6) and whether you carry two arms or four (S.ng.arms). Ansel's look page holds both, and they can be changed at any time =====
-const NG_STEPS=['None','1','2','3','4','5','Whole'];
+const NG_STEPS=['Mecha','Step 1','Step 2','Step 3','Step 4','Step 5','Evolved'];
 const ngState=()=>S.ng||(S.ng={look:6,arms:2});
 // the first time a shift starts with the First Chair beaten, say what is new
 {const ez=enterZone;enterZone=function(){const r=ez.apply(this,arguments);if(ngOn()&&!S.ng){ngState();setTimeout(()=>card('New Game+','The change stays whole. Ansel can set how far it shows, and whether you carry two arms or four.',5),3600)}return r}}
@@ -11,7 +11,7 @@ function ngSet(k,v){const N=ngState();if(N[k]===v)return;N[k]=v;
 // Ansel's page: a block at the top of the right side, only in New Game+
 {const lp=lookPage;lookPage=function(b){lp(b);if(!ngOn())return;const N=ngState(),h=b.querySelector('.lkb>p');if(!h)return;
  const d=document.createElement('div');d.className='ngp';
- d.innerHTML=`<h3>New Game+</h3><p class="lkn">How far the change shows. What it does stays whole either way.</p><div class="row ngl">${NG_STEPS.map((n,i)=>`<button data-ngl="${i}" class="${i===N.look?'on':''}" aria-pressed="${i===N.look}">${n}</button>`).join('')}</div>
+ d.innerHTML=`<h3>New Game+: mecha or evolved</h3><p class="lkn">How far the change shows on you, from the plain mecha to fully evolved. What it does stays whole either way.</p><div class="row ngl">${NG_STEPS.map((n,i)=>`<button data-ngl="${i}" class="${i===N.look?'on':''}" aria-pressed="${i===N.look}">${n}</button>`).join('')}</div>
   <div class="row nga">${[2,4].map(n=>`<button data-nga="${n}" class="${n===N.arms?'on':''}" aria-pressed="${n===N.arms}">${n===2?'Two arms':'Four arms'}</button>`).join('')}</div>`;
  h.after(d);
  d.querySelectorAll('[data-ngl]').forEach(e=>e.onclick=()=>{ngSet('look',+e.dataset.ngl);snd('gear');render()});
