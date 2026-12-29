@@ -8,7 +8,7 @@ let stood=null;                          // how you were last drawn, for a stand
 const isA=k=>S.p.cls===k,barOf=(p=S.p)=>{const c=CLASSES[p.cls];return c?[...c.skills,p.sk5||'']:OLDBAR};
 const locked=()=>S.p.jump>0||!!doing||!!unveil();    // a move has you: no swinging, no dodging, no parry
 const devs=()=>S.dev||(S.dev=[]);
-const aimable=e=>!e.dead&&e.st!=='under'&&!(e.ally>0)&&!FOES[e.k].giant; // something a round or a bolt can reach, however high it is
+const aimable=e=>!e.dead&&!e.husk&&e.st!=='under'&&!(e.ally>0)&&!FOES[e.k].giant; // something a round or a bolt can reach, however high it is
 const mean=e=>aimable(e)&&!e.hi;         // something you can hurt from where you stand
 const cuttable=e=>mean(e)||!!e.hi&&aimable(e)&&abs(e.y-S.p.y)<30; // a blade drawn through a high part still counts
 // the spot of a machine nearest to b. Only the wide sections of a giant cover more floor than a circle

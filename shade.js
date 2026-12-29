@@ -7,7 +7,9 @@ const GLOW0=[...GLOWS];function ownLight(eye,jnt){const n=c=>parseInt(c.slice(1)
 const JOINTED=new Set;for(const r of['joint','flesh',...Object.values(MECH).map(m=>m.jt)])for(const c of(RAMP[r]||[]).slice(0,3))JOINTED.add(parseInt(c.slice(1),16));const JOINT0=[...JOINTED];
 let studio=0;                            // a picture for a menu: one lamp in front, up and to the left, wherever you are
 let lampsNow=[];                         // lamps burning this frame, with their strength
-function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{const dx=lx-x,dy=ly-y,d=hypot(dx,dy);if(d>=r)return;const i=I*(1-d/r)**1.2;if(i<.05)return;const n=hypot(dx,dy*1.1,z*40)||1;L.push({x:dx/n,y:dy*1.1/n,z:z*40/n,i:i*a,w:i,c})};if(studio){add(x-30,y-26,400,.98,[1.03,1,.94],1);return L}
+// trueTone: a machine drawn in its own colours whatever the lamps' tint (the council keeps its white and black under the Table's gold light)
+let trueTone=0;
+function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{if(trueTone){const m=(c[0]+c[1]+c[2])/3;c=[m*.96,m,m*1.07]}const dx=lx-x,dy=ly-y,d=hypot(dx,dy);if(d>=r)return;const i=I*(1-d/r)**1.2;if(i<.05)return;const n=hypot(dx,dy*1.1,z*40)||1;L.push({x:dx/n,y:dy*1.1/n,z:z*40/n,i:i*a,w:i,c})};if(studio){add(x-30,y-26,400,.98,[1.03,1,.94],1);return L}
   for(const[l,a]of lampsNow)if(hypot(l.x-x,l.y-y)<l.r&&(l.path||lampLight(l))&&l.path&&(tall||lightOn(l.path,x,y)))l.k==='sky'?add(l.x,l.y-8,l.r*1.15,.8,lampC(l).split(',').map(v=>v/200),1.1,a):add(l.x,l.y-14,l.r*1.15,1.5,lampC(l).split(',').map(v=>v/200),.45,a);
  for(const b of blasts)add(b.x,b.y-8,b.r*3.6,2.4,[1.35,.95,.55]);
  for(const c of clashes)add(c.x,c.y,[70,110,170][c.n],2*clashLight(c),[1.3,1.02,.7],.35);
@@ -69,7 +71,7 @@ function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g,
  for(let u=0;u<nl;u++){const q=ls[u],k=u*7;LIT[k]=q.x;LIT[k+1]=q.y;LIT[k+2]=q.z;LIT[k+3]=q.i*1.15;LIT[k+4]=q.c[0]*.62;LIT[k+5]=q.c[1]*.62;LIT[k+6]=q.c[2]*.62}
  const glow=self&&surge>0,e7=nl*7;for(let j=t;j<=b;j++)for(let i=l,n=j*N+l;i<=r;i++,n++){if(!mask[n])continue;const v=px[n],a=v&255,b=v>>8&255,c=v>>16&255,id=a<<16|b<<8|c;if(GLOWS.has(id)){if(EYEG.on&&!bare&&(EYEC.has(id)||BEAMC.has(id)))eyeQ.push(n,v);continue}if(a>222&&b>220&&c>205)continue; // hit flashes and lenses make their own light
   let A=a,B=b,C_=c;if(glow&&JOINTED.has(id)){const k=min(1,surge*2.2);A=round(mix(a,232,k));B=round(mix(b,56,k));C_=round(mix(c,38,k));if(surge>.12){px[n]=(v&0xff000000|C_<<16|B<<8|A)>>>0;continue}}
-  const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8)),di=(i+j-even)&1?.18:-.18;let R_=.56,G_=.575,B_=.61;for(let q=0;q<e7;q+=7){const k=nx*LIT[q]+ny*LIT[q+1]+nz*LIT[q+2];if(k<=.04)continue;const v=ceil(min(1.7,k*LIT[q+3])*5+di)/5;R_+=v*LIT[q+4];G_+=v*LIT[q+5];B_+=v*LIT[q+6]} // five steps of light, with a dithered edge
+  const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8)),di=(i+j-even)&1?.18:-.18;let R_=trueTone?.74:.56,G_=trueTone?.76:.575,B_=trueTone?.8:.61;for(let q=0;q<e7;q+=7){const k=nx*LIT[q]+ny*LIT[q+1]+nz*LIT[q+2];if(k<=.04)continue;const v=ceil(min(1.7,k*LIT[q+3])*5+di)/5;R_+=v*LIT[q+4];G_+=v*LIT[q+5];B_+=v*LIT[q+6]} // five steps of light, with a dithered edge
   const up=max(0,38-(a*R_*.3+b*G_*.59+c*B_*.11)); // plate never sinks to the black of its own outline, or a dark leg is gone in a dark room
   px[n]=(v&0xff000000|TONE[c*min(1.75,B_)+up|0]<<16|TONE[b*min(1.75,G_)+up|0]<<8|TONE[a*min(1.75,R_)+up|0])>>>0}
  if(eyeQ.length){eyeHalo(px,N);x0=max(0,x0-BLADEG.r);y0=max(0,y0-BLADEG.r);w=min(LW-x0,w+2*BLADEG.r);h=min(LH-y0,h+2*BLADEG.r);eyeQ.length=0}

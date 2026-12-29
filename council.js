@@ -43,13 +43,35 @@ const cnLvl=()=>S.tier*HARD.shift+deepOf()*4+4;
  S.gw-=dt;if(S.gw<=0)cnCome()}}
 function cnCome(){const i=S.tbC||0,k=CN.keys[i],c=mid(AR),e=foe(k,c.x+40,c.y,cnLvl());S.boss=1;S.tbCo=1;setGate(1);circleTiles(e.x,e.y,18,99);e.st='intro';e.tm=1.6;S.E.push(e);
  bossIntro(FOES[k],0);fx.puff(e.x,e.y,16);fx.shake(5);snd('growl');if(i)toast(`${CN.keys.length-i} of the council left`,'boss')}
-// the five stand up again round the hall, walk in, close up, and stand up as the Board
-function cnPull(dt){const c=mid(AR);if(S.tbH&&!S.E.some(e=>e.husk&&!e.dead)){S.tbH=0;S.tbM=0}
- if(!S.tbH){S.tbH=1;S.tbM=0;const P=S.tbCP||[];CN.keys.forEach((k,i)=>{const a=i/5*6.28-PI/2,x=c.x+cos(a)*130,y=c.y-30+sin(a)*85,h=foe(k+'h',x,y,cnLvl());Object.assign(h,{husk:1,hx:x,hy:y,st:'walk',hp:1e9,mx:1e9});S.E.push(h);fx.puff(x,y,8)});toast('The council sits as one','boss');snd('growl');fx.shake(4)}
- S.tbM+=dt;const u=clamp((S.tbM-.5)/CN.pull,0,1),k=u*u*(3-2*u);
- for(const h of S.E)if(h.husk&&!h.dead){const x=mix(h.hx,c.x,k),y=mix(h.hy,c.y-30,k);h.dir=atan2(c.y-30-h.y,c.x-h.x);h.wk=(h.wk||0)+hypot(x-h.x,y-h.y)*.5+dt*3;h.x=x;h.y=y;h.st='walk';if(random()<dt*8)fx.dust(h.x,h.y,2)}
- if(u>.6&&random()<dt*10)fx.blood(c.x+rr(-20,20),c.y-30+rr(-10,10),random()*6.3,8,10);if(u>.6)fx.shake(1.5);
- if(S.tbM>=CN.pull+.9){S.E=S.E.filter(e=>!e.husk);fx.ring(c.x,c.y-30,90,'#e6c27a');fx.puff(c.x,c.y-30,30);fx.shake(10);snd('boom');snd('tear');S.tbMerged=1;S.tbCo=0;S.tbH=0;S.gw=0;S.boss=1;setGate(1);giantComes('board')}}
+// the pieces on the floor fly back together, rise, and stand up as the Board
+function cnPull(dt){const c=mid(AR),cy=c.y-34;
+ if(!S.tbFly){const P=[];for(const h of S.E)if(h.pile&&!h.dead){for(const q of h.pile)P.push({n:q.n,i:q.i,fx:q.x,fy:q.y});h.dead=1}
+  S.E=S.E.filter(e=>!e.pile);const h=foe('cn4h',c.x,cy,cnLvl());Object.assign(h,{husk:1,fly:1,hp:1e9,mx:1e9});S.E.push(h);S.tbFly={t:0,P};toast('The council sits as one','boss');snd('growl');fx.shake(4)}
+ const F=S.tbFly;F.t+=dt;if(F.t>.4&&F.t<2.6&&random()<dt*6)fx.dust(c.x+rr(-40,40),cy+rr(-6,6),3);if(F.t>1.6&&F.t<2.8)fx.shake(1.6);
+ if(F.t>=2.9){S.E=S.E.filter(e=>!e.fly);S.tbFly=null;fx.ring(c.x,cy-90,90,'#e6c27a');fx.puff(c.x,cy-60,30);fx.shake(10);snd('boom');snd('clank');S.tbMerged=1;S.tbCo=0;S.gw=0;S.boss=1;setGate(1);
+  const G=giantComes('board');G.h=0;G.low=1;G.F.forEach((f,i)=>f[2]=BD.home[i][2])}}
+// a chair's picture cut into pieces: the parts that lie on the floor once it falls
+const cnCuts={};function cnPieces(n){if(cnCuts[n])return cnCuts[n];const pic=cnPic(n),out=[];for(let r=0;r<5;r++)for(let q=0;q<4;q++){const sx=q*58,sy=r*48,L=mk(58,48),g2=L.getContext();g2.drawImage(pic,sx,sy,58,48,0,0,58,48);let m=0;for(const v of L.px)if(v>>>24)m++;if(m>90)out.push({im:L,cx:sx+29,cy:sy+24})}return cnCuts[n]=out}
+function cnLay(e,n){const h=foe(e.k+'h',e.x,e.y,cnLvl());Object.assign(h,{husk:1,hp:1e9,mx:1e9,st:'walk',pile:cnPieces(n).map((q,i)=>({n,i,x:e.x+(q.cx-115)*CN_S*1.25+rr(-8,8),y:e.y+rr(-10,12)}))});S.E.push(h)}
 // each chair that falls is counted; the last one starts the pull
-{const k0=kill;kill=function(e,o){const was=!e.dead,r=k0(e,o);if(was&&e.dead&&CN.keys.includes(e.k)&&S.zone==='table'){S.tbC=(S.tbC||0)+1;(S.tbCP=S.tbCP||[]).push([e.x,e.y]);S.gw=S.tbC<CN.keys.length?CN.pause:0}return r}}
-{const b0=buildZone;buildZone=function(){const r=b0.apply(this,arguments);if(S.zone==='table')Object.assign(S,{tbC:0,tbCP:[],tbMerged:0,tbCo:0,tbH:0,tbM:0});return r}}
+{const k0=kill;kill=function(e,o){const was=!e.dead,r=k0(e,o);if(was&&e.dead&&CN.keys.includes(e.k)&&S.zone==='table'){S.tbC=(S.tbC||0)+1;(S.tbCP=S.tbCP||[]).push([e.x,e.y]);S.gw=S.tbC<CN.keys.length?CN.pause:0;cnLay(e,CN_DRAW[e.k]);fx.bits(e.x,e.y-60,['#5b5f61','#a8a18d','#363a3c'],40)}return r}}
+{const b0=buildZone;buildZone=function(){const r=b0.apply(this,arguments);if(S.zone==='table')Object.assign(S,{tbC:0,tbCP:[],tbMerged:0,tbCo:0,tbFly:null});return r}}
+
+// ---- how they look: each chair is its own drawing from the council sheet (cdraw.js), kept as a picture once and lit every frame in its own colours ----
+const CN_DRAW={cn4:4,cn5:5,cn6:6,cn7:7,cn8:8},CN_S=.74,cnPics={};
+for(const k in CN_DRAW){FOES[k].cd=CN_DRAW[k];FOES[k+'h'].cd=CN_DRAW[k];FOES[k].r=FOES[k+'h'].r=15}
+function cnPic(n){if(cnPics[n])return cnPics[n];const c=mk(230,240),G=g;g=c.getContext('2d');g.imageSmoothingEnabled=false;try{CDRAW[n](115,222,CN_S)}finally{g=G}return cnPics[n]=c}
+function cnDraw(e,n){const f=FOES[e.k],dir=e.dir||PI/2,pic=cnPic(n),t=clock+(e.id||e.x||0)*.7,atk=e.st==='slabs'||e.st==='wind',w=atk&&e.n===1?clamp(1-(e.tm||0)/(e.wt||.5),0,1)||0:0,hit=atk&&e.n>=2?1:0,
+  lean=hit?7:-w*3,X=round(e.x+cos(dir)*lean),Y=round(e.y+f.r+sin(dir)*lean*.5+(e.husk?0:sin(t*2.4)*1.2)-w*3),flip=cos(dir)<-.2&&n===5,
+  draw=()=>{g.globalCompositeOperation='source-over';g.globalAlpha=1;if(flip){g.save();g.translate(X,0);g.scale(-1,1);g.drawImage(pic,-115,Y-222);g.restore()}else g.drawImage(pic,X-115,Y-222);g.canvas.mark?.(0,0,LW,LH)}; // a picture laid into the light layer has to say where it went, or the layer thinks it is empty
+ g.globalAlpha=.34;oval(X,Y+2,30,8,INK,1);g.globalAlpha=1;
+ trueTone=1;try{lit(X,Y-132,draw,0,112,140,null,2);lit(X,Y-25,draw,0,112,105,null,39)}finally{trueTone=0}
+ if(e.fl>0&&floor(clock*40)&1){g.globalAlpha=.5;g.globalCompositeOperation='lighter';g.drawImage(pic,X-115,Y-222);g.globalCompositeOperation='source-over';g.globalAlpha=1}}
+function cnPile(e){const X=round(e.x),Y=round(e.y),draw=()=>{g.globalCompositeOperation='source-over';g.globalAlpha=1;for(const q of e.pile){const P=cnPieces(q.n)[q.i];if(!P)continue;const w=round(58*CN_S),h=round(48*CN_S*.55);g.drawImage(P.im,0,0,58,48,round(q.x-w/2),round(q.y-h/2),w,h)}g.canvas.mark?.(0,0,LW,LH)};
+ trueTone=1;try{lit(X,Y+20,draw,0,112,80,null,40)}finally{trueTone=0}}
+function cnFly(e){const F=S.tbFly;if(!F)return;const X=round(e.x),Y=round(e.y),u=clamp((F.t-.3)/2.2,0,1),k=u*u*(3-2*u),draw=()=>{g.globalCompositeOperation='source-over';g.globalAlpha=1;
+ for(const q of F.P){const P=cnPieces(q.n)[q.i];if(!P)continue;const s_=mix(CN_S,1,k),w=round(58*s_),h=round(48*s_*mix(.55,1,k)),tx=X+(P.cx-115),tz=222-P.cy,x=mix(q.fx,tx,k),gy=mix(q.fy,Y,k),z=tz*k+sin(k*PI)*18;g.drawImage(P.im,0,0,58,48,round(x-w/2),round(gy-z-h/2),w,h)}g.canvas.mark?.(0,0,LW,LH)};
+ trueTone=1;try{lit(X,Y-132,draw,0,112,140,null,2);lit(X,Y-25,draw,0,112,105,null,39)}finally{trueTone=0}}
+{const df=drawFoe;drawFoe=function(e){if(e.pile)return cnPile(e);if(e.fly)return cnFly(e);const n=FOES[e.k]?.cd;if(n===undefined||e.st==='under')return df(e);cnDraw(e,n)}}
+// the Board in the colours it was drawn in, not the Table's gold
+{const L0=GIANTS.board.layers;GIANTS.board.layers=function(G){return L0.call(this,G).map(([z,f])=>[z,()=>{trueTone=1;try{f()}finally{trueTone=0}}])}}
