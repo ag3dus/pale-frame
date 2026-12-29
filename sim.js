@@ -109,7 +109,7 @@ function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!sp
  if(e.el||random()<(e.k==='tick'?.04:.13))dropItem(mkItem(e.lvl,e.el?.22:0),e.x,e.y);
  if(e.mini)miniDown(e);if(o.burst){fx.blood(e.x,e.y,random()*6.3,60,16);ring(e,8,92,f.dmg*sting(e)*.45,random());snd('tear');snd('wail')}
  if(e.el==='volatile'||e.k==='kettle'||o.burst)S.booms.push({x:e.x,y:e.y,t:o.burst?0:.25,r:o.burst?40:36,d:f.dmg*1.2*pow(e.lvl),b:3,env:1});
- if(f.boss){const more=!f.giant&&!!ZONES[S.zone].giant;S.boss=more?3:2;S.cleared=more?0:1;if(more){S.gw=PAUSE.first;S.trg=0;p.kits=max(p.kits,D.kits)}S.marks=[];S.shots=S.shots.filter(s=>!s.foe);S.E.forEach(q=>{if(q!==e&&!q.dead&&q.add){q.dead=1;fx.bits(q.x,q.y,['#cfd8d8','#ff9a4a'],12)}});
+ if(f.boss){const more=!f.giant&&!!ZONES[S.zone].giant||!!f.then;S.boss=more?3:2;S.cleared=more?0:1;if(more){S.gw=PAUSE.first;S.trg=0;p.kits=max(p.kits,D.kits)}S.marks=[];S.shots=S.shots.filter(s=>!s.foe);S.E.forEach(q=>{if(q!==e&&!q.dead&&q.add){q.dead=1;fx.bits(q.x,q.y,['#cfd8d8','#ff9a4a'],12)}});
   dropItem(mkItem(e.lvl+1,0,UNIQ[e.k]),e.x,e.y);for(let k=0;k<2;k++)dropItem(mkItem(e.lvl+1,.35),e.x,e.y);if(e.k==='foreman'&&!hasYoke())dropItem(mkYoke(e.lvl+1,1),e.x,e.y);scrap(e.x,e.y,60+e.lvl*8);for(let k=0;k<3;k++)S.items.push({k:'heal',x:e.x+rr(-20,20),y:e.y+rr(-20,20)});
   fx.shake(12);fx.stop(.25);fx.slow(1.1);if(!more){setGate(0);const c=mid(AR);S.props.push({k:'lift',x:c.x,y:c.y});circleTiles(c.x,c.y,20,99)}
   toast(f.name+' is scrap','boss');if(S.zone===WAY.at(-1)&&!more){S.won++;say('win',1)}save()}}
