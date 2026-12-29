@@ -325,7 +325,7 @@ const hitNow=e=>{e.sw=e.wu;e.sc=STROKE;e.fell=1};
 function bossStep(e,dt,d,to,pw,p=S.p){
  const f=FOES[e.k],mad=e.hp<e.mx*.5,sp=mad?1.3:1;e.tm-=dt*(['rest','aim','rings','fan'].includes(e.st)?.78:1);e.beams=null;
  if(p.over)return;
- const glide=(x,y)=>{const b=move(e,x,y,f.r);if(b){const m=at(...b);if(m!==HULL&&m!==GATE&&m!==CONC)hurtTile(...b,9)}return b},go=(a,v)=>{const b=glide(cos(a)*v*dt,sin(a)*v*dt);e.wk+=dt*7;return b};
+ const glide=(x,y)=>{const x0=e.x,y0=e.y,b=move(e,x,y,f.r);e.wk+=hypot(e.x-x0,e.y-y0)*gaitRate(e);if(b){const m=at(...b);if(m!==HULL&&m!==GATE&&m!==CONC)hurtTile(...b,9)}return b},go=(a,v)=>glide(cos(a)*v*dt,sin(a)*v*dt); // the legs step with every pixel it moves, at the same rate as anyone's
  const rest=t=>{e.st='rest';e.tm=t/sp};
  const next=l=>{let m;do m=pick(l);while(m===e.last&&l.length>1);e.last=m;e.n=0;e.st=m;if(['rings','fan','slabs'].includes(m)){if(m==='slabs')windUp(e,.75/sp,to,m);e.chg=.75/sp;snd('servo')}};
  const crowded=()=>{if((e.sv=(e.sv||0)-dt)>0||d>30)return false;e.sv=3.2;windUp(e,.75/sp,to,'shove');mark(e.x+cos(to)*12,e.y+sin(to)*12,30,.75/sp,pw,{b:2,p:1});return true};
