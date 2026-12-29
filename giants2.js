@@ -36,3 +36,15 @@ function(G,dt,pw,{p}){const K=SG_CHO;for(const i of[0,1])this.grip(G,dt,i);G.ope
   else if(G.ni>=G.notes.length&&!G.chord&&G.tm<=0){G.chord=1;for(let i=0;i<K.chord;i++){const a=i/K.chord*PI*2+G.at,r=34;mark(p.x+cos(a)*r,p.y+sin(a)*r*.8,K.r+4,K.fall+.15,pw*.8,{b:3,p:1})}mark(p.x,p.y,K.r,K.fall+.3,pw*.8,{b:3,p:1});voices('ring');fx.shake(6);G.tm=K.fall+.4}
   else if(G.chord&&G.tm<=0){G.n=2;G.tm=K.rest;fx.shake(9);sigHit(G,p.x,p.y-12,.2)}return}
  this.pose(G,dt,{h:CHR.sink,lean:0,hd:this.hang(G,p),jaw:.1,doors:0,blow:.1,eye:1});if(G.tm<=0)this.calm(G)});
+
+// ---- THE ROW: the cave-in. It tears round the edge of the hall at full speed, slamming the walls, and the roof comes down in pieces all over the floor;
+// then it turns in and runs at you ----
+const SG_ROW={wind:.6,run:3.2,v:250,rock:.11,r:15,fall:.85,rest:.3};
+sig('row',.3,function(G,p){return G.ch?.[0]&&G.ch[0].ids?.length>3},function(G,p){const c=G.ch[0];this.goto(G,'cavein',SG_ROW.wind,{th:atan2((c.y-HY.cy)/((HY.y1-HY.y0)/2),(c.x-(HY.x0+HY.x1)/2)/((HY.x1-HY.x0)/2)),rk:0});snd('growl');warn(G,0)},'cavein',
+function(G,dt,pw,{p,c,sp}){const K=SG_ROW,cx=(HY.x0+HY.x1)/2,cy=HY.cy,rx=(HY.x1-HY.x0)/2-8,ry=(HY.y1-HY.y0)/2-8;
+ if(G.n===0){this.face(G,dt,.8,1.6,6);const tx=cx+cos(G.th)*rx,ty=cy+sin(G.th)*ry;this.turn(c,dt,tx,ty,LR.turn*1.4);this.go(G,c,dt,LR.v*.6,this.lift(c,dt,0));if(random()<dt*20)fx.dust(c.x,c.y+6,2);if(G.tm<=0){G.n=1;G.tm=K.run}return}
+ if(G.n===1){this.face(G,dt,1,1.8,14);G.th+=K.v*sp*dt/max(60,(rx+ry)/2);const tx=cx+cos(G.th+.35)*rx,ty=cy+sin(G.th+.35)*ry;this.turn(c,dt,tx,ty,LR.turn*2.4);this.go(G,c,dt,K.v*sp,this.lift(c,dt,0));
+  if(random()<dt*14){fx.shake(3);fx.dust(c.x,c.y+8,4);snd('thump')}G.rk-=dt;if(G.rk<=0){G.rk=K.rock/(G.ph>1?1.3:1);const x=rr(HY.x0+10,HY.x1-10),y=rr(HY.y0+10,HY.y1-10);if(hypot(x-c.x,y-c.y)>40){mark(x,y,K.r,K.fall,pw*.6,{b:2});if(random()<.3)fx.dust(x,y-60,2)}}
+  if(random()<dt*2)mark(p.x+rr(-10,10),p.y+rr(-8,8),K.r,K.fall,pw*.6,{b:2});
+  if(G.tm<=0){G.n=2;G.tm=K.rest;fx.shake(8);snd('slam');sigHit(G,c.x,c.y-20,.5)}return}
+ this.face(G,dt,1,1.8,6);this.go(G,c,dt,LR.v*.4,this.lift(c,dt,0));if(G.tm<=0)this.goto(G,'charge',LR.charge.wind,{left:0,abt:0})});
