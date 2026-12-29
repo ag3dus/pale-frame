@@ -38,3 +38,11 @@ function moBody(G,inp){let m=moAll.get(G);if(!m){m={t:clock,x:G.x,h:{x:0,v:0},l:
  v[2]+=m.h.x;v[3]+=m.l.x;v[4]+=m.r.x*.6;return v}}
 // The Long Row: a ripple runs down the worm from the head, so the segments that are up never hold still
 {const D=GIANTS.row,v0=D?.vec;if(D&&v0)D.vec=G=>{const v=v0(G);if(still||paused||G.dead)return v;for(let i=0;i<=LR.n;i++){const k=3+i*3+2;if(v[k]>4)v[k]+=sin(clock*4.2-i*.7)*2.2*clamp(v[k]/20,0,1)}return v}}
+// The giants built with the kit: [x, y, height, low, ...] and, for those that walk, their feet from the seventh number on
+const moFeet=new WeakMap;
+function moKit(k,f0,o={}){const D=GIANTS[k],v0=D?.vec;if(!D||!v0)return;D.vec=G=>{const v=v0(G);if(G.st==='enter'&&!G.met)return v;
+ let up=[],hard=0;if(G.F&&f0!=null){const z=G.F.map(f=>f[2]||0),was=moFeet.get(G)||z;if(clock!==was.t){hard=z.filter((q,i)=>was[i]>6&&q<1.5).length;const w=z.slice();w.t=clock;moFeet.set(G,w)}up=z.map((q,i)=>[Math.sign((G.F[i][0]-G.x)||(i%2?1:-1)),clamp(q/(o.lift||24),0,1)])}
+ const m=moBody(G,{up,hard});v[2]+=m.h.x*(o.h??1);v[0]+=m.l.x*(o.l??.5);return v}}
+moKit('tern',6,{l:.4});moKit('perennial',6);moKit('porter',6,{lift:30});moKit('board',6,{h:.6,l:.3});moKit('first',6,{h:.8,l:.4});moKit('attending',null,{h:1.2,l:.3});
+// the Twins: each of the two breathes on its own beat
+{const D=GIANTS.twins,v0=D?.vec;if(D&&v0)D.vec=G=>{const v=v0(G);if(still||paused||G.dead||!G.T?.length)return v;const n=3+(G.T[0].q?.length||0)+1;G.T.forEach((t,i)=>{const k=3+i*n+2;v[k]+=sin(clock*2.4+i*1.9)*1.8});return v}}
