@@ -120,7 +120,7 @@ function inLine(R){const p=S.p,K=aimLock(),a=p.face;if(K&&aimable(K.e)&&gapTo(K.
  return w?{x:p.x+cos(a)*w.d,y:p.y+sin(a)*w.d,i:w.i,j:w.j}:{x:p.x+cos(a)*far,y:p.y+sin(a)*far}}
 function throwBolt(p,n){const B=RULES.bolt,r=rk('arc')||1,big=n===2,a=p.face,h=boltHand(n),t=inLine(B.range),w=big?1.6:1;snd('bolt',big?2:1);fx.kick(a+PI,big?3:1);if(big){fx.shake(1.8);p.vx-=cos(a)*50;p.vy-=sin(a)*50}
  if(t.e){chain(h,t.e,D.dmg*D.skill*(p.pow||1)*(B.dmg[n]+B.up[n]*r),B.jump[n]+(big?floor(r/2):0)+rank('longarc'),{part:t.part,kb:big?80:14,stun:big?.4:0,heavy:big?1:0},w);p.pr=min(D.pr,p.pr+B.gain[n]);return}
- bolts.push({P:[h,{x:t.x,y:t.y,g:1}],t:.2,w,f:big?3:1});if(t.i!==undefined)hurtTile(t.i,t.j,big?3:1.2,1);fx.sparks(t.x,t.y-6,a+PI,big?9:4);wet(t.x,t.y)}
+ bolts.push({P:[h,{x:t.x,y:t.y,g:1}],t:.2,w,f:big?3:1});if(t.i!==undefined)hurtTile(t.i,t.j,big?4.5:1.6,1);fx.sparks(t.x,t.y-6,a+PI,big?9:4);wet(t.x,t.y)}
 // one bolt out of hand h into e, and on from machine to machine, n more of them, each hit weaker than the last. o = what else the first hit does
 function chain(h,e,d,n,o,w=1){const p=S.p,B=RULES.bolt,got=new Set,P=[h],core=(S.dev||[]).find(q=>q.k==='well'&&q.u>=1&&gapTo(q,e)<q.R*.6),far=core?core.R*1.2:B.reach;if(core)n=max(n,9);for(let i=0;i<=n&&e;i++){got.add(e);P.push(e);hurtFoe(e,d,{from:p,sk:1,steam:1,tear:.5,...(i?{tick:o.tick,nc:o.nc}:o)});if(onFloor(e))wet(e.x,e.y);d*=B.fall;let b=null,m=far;for(const q of S.E)if(mean(q)&&!got.has(q)&&!kin(got,q)){const g_=gapTo(q,e);if(g_<m&&sees(e,q)){m=g_;b=q}}e=b}bolts.push({P,t:o.tick?.13:.2,w,f:w>1?3:1})}
 // a bolt out of hand h straight up and out of sight: what calls the ones that come down
@@ -352,7 +352,7 @@ function classMeter(){const p=S.p;switch(p.cls){
  case'gunner':{if(p.dump>0)return['Empty the Mag',min(1,p.dump/(p.dumpM||1.5)),1];const A=D.arms.find(q=>q.w.mag&&q.i<2),st=A&&armState(A.i);if(!st)return['No gun in your hands',0,0];if(st.rl>0)return[st.jam?'Missed it':'Reloading',1-st.rl/A.w.rl,0];return st.hot>0?['Hot rounds',st.hot/A.w.mag,1]:['Magazine',(st.am??A.w.mag)/A.w.mag,0]}
  case'blade':return['Fury',(p.fury||0)/RULES.fury.max,(p.fury||0)>=RULES.fury.max];
  case'tank':return p.dig>0?['Dug in',p.dig/(5+(rk('digin')||1)),1]:['Payback',(p.pay||0)/(D.hp*RULES.pay.cap),(p.pay||0)>D.hp*.1];
- case'mage':{if(p.gath>0)return['Gathering',p.gath,p.gath>=1];const n=S.E.filter(e=>e.vol>0&&!e.dead).length;return[n?n+' charged':'Charge',min(1,n/4),n>0]}
+ case'mage':{if(p.gath>1)return['Overcharge',p.gath-1,p.gath>=2];if(p.gath>0)return['Gathering',p.gath,p.gath>=1];const n=S.E.filter(e=>e.vol>0&&!e.dead).length;return[n?n+' charged':'Charge',min(1,n/4),n>0]}
  case'ghost':{if(p.camo)return['Unseen',p.pr/D.pr,1];const n=S.E.some(e=>!e.dead&&e.st!=='idle'&&!(e.ally>0)&&gapTo(e,p)<200);return[n?'They see you':'Nobody sees you',n?0:1,!n]}
  case'runner':{const n=momGear();return[n?['First','Second','Third'][n-1]+' gear':'Momentum',p.mom||0,n>2]}}return null}
 

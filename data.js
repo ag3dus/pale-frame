@@ -226,9 +226,9 @@ const CLASSES={
   start:[['weapon','weapon','blade'],['weapon2','weapon','smg'],['head','head','hare'],['body','body','hare'],['legs','leg','hare']]}};
 // How the class rules work out. hot: where the bright mark sits on the reload bar, how wide it is, what it is worth. fury: what a point gives, how long it holds. pay: share of a hit you keep, what it is worth going back, the most you can hold (of your health)
 // bolt: a Conductor's right button. Three to a string: one from each hand, then a fat one from both, or all three from the free hand when the other holds something. every = seconds to the next, wind = the hand going back first, dmg + up for each point in Arc, jump = how many more it reaches, fall = what is left after a jump, gain = energy back, slow = how you walk meanwhile
-const RULES={bolt:{every:[.42,.42,.68],wind:[.07,.07,.24],dmg:[.5,.5,1.1],up:[.1,.1,.2],range:150,cone:.6,jump:[1,1,2],reach:72,fall:.8,gain:[1.5,1.5,3],slow:.6},
+const RULES={bolt:{every:[.42,.42,.68],wind:[.07,.07,.24],dmg:[.64,.64,1.4],up:[.12,.12,.24],range:165,cone:.6,jump:[1,1,3],reach:84,fall:.8,gain:[1.5,1.5,3],slow:.6},
  // the two ways of Arc. rapid: seconds between bolts at the start and once it runs, up_ = seconds until it does, charge = every nth one leaves a charge. power: t = seconds to fill, dmg = with nothing in it and with all of it, least = the least a click gathers, rest = the wait after a full one
- rapid:{every:[.24,.11],up_:1.3,range:135,dmg:.2,up:.045,charge:3,gain:.5,slow:.72},power:{t:1.05,dmg:[.45,3],up:.6,range:200,least:.16,rest:.5,slow:.42},
+ rapid:{every:[.24,.11],up_:1.3,range:145,dmg:.25,up:.055,charge:3,gain:.5,slow:.72},power:{t:1.05,dmg:[.45,3],up:.6,range:200,least:.16,rest:.5,slow:.42,over:1.3,drain:22,far:170,boost:.8},
  hot:{at:.5,w:.17,dmg:1.35},fury:{max:10,rate:.03,dmg:.02,hold:2.6,heal:.04},pay:{take:.5,give:1.7,cap:.5,r:44},
  // charge: what a Conductor leaves in a machine. t = how long it stays, dmg = for each one in there, max = this many go off by themselves, fuse seconds later. r, to = how far it jumps and to how many. gain = energy back for a hit by hand, gap = at most this often
  charge:{t:6,dmg:.6,r:78,to:2,gain:4,gap:.3,max:3,fuse:.13},
