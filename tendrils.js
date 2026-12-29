@@ -5,7 +5,7 @@ const TD={hp:.35,           // the share of its health left when they grow
  wind:.62,strike:.12,stuck:1.05,back:.35, // seconds: curling back (the mark on the floor shows where), the lash, stuck in the floor, drawing back
  reach:150,r:15,regrow:5.5,grow:1.2,   // how far a tendril reaches, how wide its blow, seconds before a torn one grows back, seconds it takes to grow
  tear:26};                             // how near its tip you have to be to tear it
-const tdRoot=(e,s,leg)=>{const b=bodyBox(e);return leg?[e.x+s*b[0]*.5,e.y+2]:[e.x+s*b[0]*.75,e.y+b[1]*.7]};const tdR=(e,q)=>tdRoot(e,q.s,q.leg);
+const tdRoot=(e,s,leg)=>{try{const A=stump(e,leg?'l':'L'),B=stump(e,leg?'r':'R'),lo=A[0]<=B[0]?A:B,hi=lo===A?B:A;return s<0?lo:hi}catch(x){const b=bodyBox(e);return leg?[e.x+s*b[0]*.5,e.y+2]:[e.x+s*b[0]*.75,e.y+b[1]*.7]}};const tdR=(e,q)=>tdRoot(e,q.s,q.leg);
 const TDL={reach:78,r:19,step:15,stepT:.16}; // the leg tendrils: a shorter, wider stamp, and how far the body goes before a foot steps
 const tdOn=e=>FOES[e.k]?.boss&&!FOES[e.k].giant&&armless(e)&&legsOf(e)===0; // only once every limb is gone
 function tdGrow(e){if(e.td)return;e.td=[-1,1].map(s=>({s,st:'grow',tm:TD.grow,tx:0,ty:0})).concat([-1,1].map(s=>({s,leg:1,st:'grow',tm:TD.grow*1.3,tx:0,ty:0})));fx.blood(e.x,e.y-20,-PI/2,40,30);fx.shake(8);snd('growl');snd('creak');toast(FOES[e.k].name+' grows something new out of its shoulders','boss')}
