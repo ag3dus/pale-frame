@@ -48,3 +48,20 @@ function(G,dt,pw,{p,c,sp}){const K=SG_ROW,cx=(HY.x0+HY.x1)/2,cy=HY.cy,rx=(HY.x1-
   if(random()<dt*2)mark(p.x+rr(-10,10),p.y+rr(-8,8),K.r,K.fall,pw*.6,{b:2});
   if(G.tm<=0){G.n=2;G.tm=K.rest;fx.shake(8);snd('slam');sigHit(G,c.x,c.y-20,.5)}return}
  this.face(G,dt,1,1.8,6);this.go(G,c,dt,LR.v*.4,this.lift(c,dt,0));if(G.tm<=0)this.goto(G,'charge',LR.charge.wind,{left:0,abt:0})});
+
+// ---- THE MAJOR: the drum. It walks at you beating the floor, one fist and then the other, each blow a step nearer and cracking the floor;
+// then both fists go up together and come down on you ----
+const SG_MAJ={beats:6,up:.26,fall:.08,hit:.14,z:46,step:30,r:24,big:{up:.6,z:110,fall:.1,r:40},rest:1.2};
+sig('major',.3,function(G,p){return G.on[0]&&G.on[1]},function(G,p){this.goto(G,'drum',SG_MAJ.up,{bi:0,bn:0,bx:G.x,by:G.y+40});snd('growl');warn(G,0)},'drum',
+function(G,dt,pw,{p,sp}){const K=SG_MAJ,n=K.beats+(G.ph>1?2:0);this.ease_(G,dt,p);if(!G.on[0]||!G.on[1]){this.calm(G);return}
+ if(G.n===0){const i=G.bi,W=G.W[i],u=1-max(0,G.tm)/K.up,a=atan2(p.y-G.by,p.x-G.bx),tx=G.bx+cos(a)*K.step+(i?24:-24)*cos(a+PI/2),ty=G.by+sin(a)*K.step*.8;
+  this.pose(G,dt,{h:48,bow:.3,lean:i?8:-8,hd:[i?6:-6,-8],jaw:.6,op:0},10);this.glide(G,dt,p.x,p.y-60,MJ.v*1.6*sp);this.gait(G,dt,pw,0,0,0);
+  W[0]+=(tx-W[0])*min(1,dt*10);W[1]+=(ty-W[1])*min(1,dt*10);W[2]+=(K.z-W[2])*min(1,dt*14);G.C[i]=mix(G.C[i],1,min(1,dt*10));this.leash(G,W);
+  if(G.tm<=0){G.n=1;G.tm=K.fall;snd('whoosh')}return}
+ if(G.n===1){const i=G.bi,W=G.W[i];W[2]=max(0,K.z*max(0,G.tm)/K.fall);if(G.tm<=0){W[2]=0;this.pound(G,W[0],W[1],pw*.7,{rx:K.r,ry:K.r*.7,R:60+G.ph*10});circleTiles(W[0],W[1],14,40);fx.shake(5);snd('thump');
+   G.bx=W[0];G.by=W[1];G.bn++;G.n=G.bn>=n?2:3;G.tm=G.bn>=n?K.big.up:K.hit;if(G.n===2){G.tx=p.x;G.ty=p.y;mark(G.tx,G.ty,K.big.r,K.big.up+K.big.fall,pw*1.5,{b:4,p:1});scream(.4,1,1);snd('servo')}}return}
+ if(G.n===3){this.pose(G,dt,{h:40,bow:.6},12);if(G.tm<=0){G.bi=1-G.bi;G.n=0;G.tm=K.up/(G.ph>1?1.2:1)}return}
+ if(G.n===2){const u=1-max(0,G.tm)/K.big.up;this.pose(G,dt,{h:66,bow:-.2,lean:0,hd:[0,-18],jaw:1,op:0},8);for(const i of[0,1]){const W=G.W[i];W[0]+=(G.tx+(i?18:-18)-W[0])*min(1,dt*7);W[1]+=(G.ty-6-W[1])*min(1,dt*7);W[2]+=(K.big.z-W[2])*min(1,dt*8);this.leash(G,W)}
+  if(G.tm<=0){G.n=4;G.tm=K.big.fall}return}
+ if(G.n===4){for(const i of[0,1])G.W[i][2]=max(0,K.big.z*max(0,G.tm)/K.big.fall);if(G.tm<=0){for(const i of[0,1])G.W[i][2]=0;this.pound(G,G.tx,G.ty,pw,{rx:K.big.r,ry:K.big.r*.7,R:130+G.ph*20});circleTiles(G.tx,G.ty,26,99);fx.crater(G.tx,G.ty,14);fx.shake(12);snd('slam');snd('boom');G.vh-=80;sigHit(G,G.tx,G.ty-14,-.4);G.n=5;G.tm=K.rest}return}
+ this.pose(G,dt,{h:34,bow:.75,lean:0,hd:[0,-16],jaw:0});if(G.tm<=0)this.calm(G)});
