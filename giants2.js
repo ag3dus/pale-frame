@@ -112,3 +112,21 @@ function(G,dt,pw,{p}){const K=SG_PER;
   if(G.vi>=G.vine.length){G.n=2;G.tm=K.blow;for(const[x,y]of G.buds)mark(x,y,K.big,K.blow,pw*.75,{b:3,p:1});this.nod(G,.4,0,1);scream(.3,1,1)}return}
  if(G.n===2){this.nod(G,.5,0,dt);if(G.tm<=0){G.n=3;G.tm=K.rest;fx.shake(10);snd('boom');sigHit(G,p.x,p.y-10,.4);for(const[x,y]of G.buds)fx.dust(x,y,4)}return}
  this.sink(G,0,dt);this.nod(G,0,0,dt);if(G.tm<=0)this.calm(G)});
+
+// ---- THE TWINS: the crossing. They take places on either side of you and run through you, passing each other in the middle, again and again,
+// the line turning a little each time; then both come down on you from above ----
+const SG_TWN={set:1,pause:.3,pass:.36,R:118,turn:.95,passes:3,hit:17,air:.6,fall:.15,slam:32,rest:1.3};
+sigKit('twins',.3,function(G,p){return twUp(G).length>0},function(G,p){this.goto(G,'crossing',SG_TWN.set,{xa:atan2(p.y-G.y,p.x-G.x)+PI/2,xn:0,cx:p.x,cy:p.y,hit:0,bz:[0,1]});snd('blade');warn(G,0)},'crossing',
+function(G,dt,pw,{p}){const K=SG_TWN,U=twUp(G);if(!U.length)return this.calm(G);const spot=(t,a)=>{const s=G.T.indexOf(t)?1:-1;return[G.cx+cos(a)*K.R*s,G.cy+sin(a)*K.R*.75*s]};
+ // take places, guard up, blades out
+ if(G.n===0){for(const t of U){const[x,y]=spot(t,G.xa);this.step_(t,x-t.x,y-t.y,190,dt);t.h=0;this.to(t,[0,24,28,-90,t.s*40,40],dt,10)}if(G.tm<=0){G.n=1;G.tm=K.pause;G.cx=p.x;G.cy=p.y;for(const t of U){const[x,y]=spot(t,G.xa);t.fx=t.x;t.fy=t.y;t.gx=2*G.cx-x;t.gy=2*G.cy-y}if(U[0])this.warnAt(G,G.cx,G.cy,6,1)}return}
+ // a beat to read the line, then the run through
+ if(G.n===1){for(const t of U){const dx=t.gx-t.x,dy=t.gy-t.y,q=hypot(dx,dy)||1,b=this.reach(t,t.gx,t.gy);this.to(t,[-dx/q*t.m*9,18,15,-108,b[0]*.8,b[1]*.8],dt,12)}if(G.tm<=0){G.n=2;G.tm=K.pass/(G.ph>1?1.15:1);G.hit=0;snd('blade');snd('whoosh')}return}
+ if(G.n===2){const u=1-max(0,G.tm)/K.pass;for(const t of U){const x0=t.x,y0=t.y,e=ease(min(1,u),0,1);t.x=mix(t.fx,t.gx,e);t.y=mix(t.fy,t.gy,e);this.keep(t);t.wk+=dt*9;
+   if(random()<dt*60)fx.sparks(t.x,t.y-20,atan2(t.y-y0,t.x-x0)+PI,1);if(random()<dt*30)circleTiles(t.x,t.y,10,40);
+   if(!G.hit&&!p.over&&!(p.dash>0)&&!(p.jump>0)){const vx=t.x-x0,vy=t.y-y0,n=vx*vx+vy*vy||1,k=clamp(((p.x-x0)*vx+(p.y-y0)*vy)/n,0,1);if(hypot(p.x-x0-vx*k,p.y-y0-vy*k)<K.hit){G.hit=1;hurtHero(pw*.95,t.x,t.y,0,null,1);this.fling(t.x,t.y,220)}}}
+  if(G.tm<=0){G.xn++;fx.shake(4);if(G.xn<K.passes+(G.ph>1?1:0)){G.xa+=K.turn;G.n=0;G.tm=.28}else{G.n=3;G.tm=K.air;G.tx=p.x;G.ty=p.y;mark(G.tx,G.ty,K.slam,K.air+K.fall,pw*1.25,{b:4,p:1});snd('blade')}}return}
+ // both go up and come down on the same spot
+ if(G.n===3){for(const[j,t]of U.entries()){t.h=min(300,t.h+dt*1100);const k=min(1,dt*5);t.x=mix(t.x,G.tx+(j?24:-24),k);t.y=mix(t.y,G.ty-8,k);this.keep(t);this.to(t,[0,6,10,-92,t.s*-6,96],dt,12)}if(G.tm<=0){G.n=4;G.tm=K.fall}return}
+ if(G.n===4){for(const t of U)t.h=300*max(0,G.tm)/K.fall;if(G.tm<=0){for(const t of U){t.h=0;t.stk=1}this.pound(G,G.tx,G.ty+6,pw*.9,{hit:30,s:11,R:120,q:pw*.4});fx.shake(12);snd('slam');sigHit(G,G.tx,G.ty-16,-.3);G.n=5;G.tm=K.rest;G.open=K.rest}return}
+ for(const t of U){t.stk=1;this.to(t,[sin(clock*13)*2,30,12,-82,t.s*-5,60],dt,14)}if(G.tm<=0){for(const t of U)t.stk=0;this.calm(G)}});
