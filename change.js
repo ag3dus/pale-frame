@@ -1,7 +1,7 @@
 // ===== CHANGE: what you turn into. Nothing in the game ever says it is happening =====
 // How far it has gone follows from who you have beaten: every name in here is one step. 0 = a machine, 6 = no plate left at all
 const CHANGERS=['chair','osei','gardener','clerk','doorman','board'];
-const changeOf=()=>typeof dbg==='object'&&dbg.turn>=0?dbg.turn:CHANGERS.reduce((n,k,i)=>S.story?.beat[k]||S.story?.big?.[k]?i+1:n,0);
+const changeOf=()=>typeof dbg==='object'&&dbg.turn>=0?dbg.turn:S.story?.full?6:CHANGERS.reduce((n,k,i)=>S.story?.beat[k]||S.story?.big?.[k]?i+1:n,0);
 // hide = brown and grey, meat = what lies under it. Your own paint gets into the hide a little
 Object.assign(RAMP,{hide:['#b3a096','#8a756b','#5f4d47','#3a2d2a'],meat:['#a8685a','#7d443c','#512a28','#2f1719'],scrap:RAMP.pearl});
 const HIDE0=RAMP.hide,blendRamp=(a,b,u)=>a.map((c,i)=>'#'+[1,3,5].map(k=>round(mix(parseInt(c.slice(k,k+2),16),parseInt(b[i].slice(k,k+2),16),u)).toString(16).padStart(2,'0')).join(''));

@@ -59,3 +59,7 @@ const tnLook=lookPage;lookPage=function(b){tnLook(b);const T_=turnedNow(),ks=Obj
  b.querySelectorAll('[data-lp]').forEach(q=>{const k=q.dataset.lp;if(T_[k]){q.classList.add('turned');q.title='Grown over: it shows through any shape'}});
  const h=b.querySelector('.lkb>p');if(h){const e=document.createElement('p');e.className='lkn turned';e.textContent=`Ansel: "${ks.map(k=>T_[k]).join(', ')}. I can paint those, and I can give them any shape you like. What is under it comes through anyway."`;h.after(e)}};
 {const s=document.createElement('style');s.textContent='.lkp button.turned::after{content:" \\2022";color:#c58a7a}.lkn.turned{color:#c9a99f}.eat{margin:8px 0 0;color:#c9a99f}';document.head.appendChild(s)}
+
+// ---- the Table: whoever gets to stage 10 gets there fully changed. Back arms come off then, unless New Game+ chose four (S.ngArms) ----
+{const tb=buildZone;buildZone=function(){const r=tb.apply(this,arguments);if(S.zone==='table'&&!S.story?.full){tale().full=1;stats()}return r}}
+{const st=stats;stats=function(){const p=S?.p;if(p&&changeOf()>=6&&S.ngArms!==4)for(const k of['weapon3','weapon4','arm3','arm4']){const it=p.eq[k];if(!it)continue;p.eq[k]=null;if(p.inv.length<INV)p.inv.push(it);else p.scrap=(p.scrap||0)+(typeof forScrap==='function'?forScrap(it):0)}return st.apply(this,arguments)}}
