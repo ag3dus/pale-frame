@@ -87,3 +87,14 @@ function cnFly(e){const F=S.tbFly;if(!F)return;const X=round(e.x),Y=round(e.y),u
 {const df=drawFoe;drawFoe=function(e){if(e.pile)return cnPile(e);if(e.fly)return cnFly(e);const n=FOES[e.k]?.cd;if(n===undefined||e.st==='under'||!CN_PIC)return df(e);cnDraw(e,n)}}
 // the Board in the colours it was drawn in, not the Table's gold
 {const L0=GIANTS.board.layers;GIANTS.board.layers=function(G){return L0.call(this,G).map(([z,f])=>[z,()=>{trueTone=1;try{f()}finally{trueTone=0}}])}}
+// ---- the pieces on the floor are cut from the chair as it was drawn when it fell, so they match the body you fought, and fly together at that size ----
+cnLay=function(e,n){let pc=null;try{pc=foePic(e,0,0)}catch(x){}if(!pc)return;const out=[],W_=pc.im.width,H_=pc.im.height;for(let r=0;r*40<H_;r++)for(let q=0;q*46<W_;q++){const sx=q*46,sy=r*40,L=mk(46,40),g2=L.getContext();g2.drawImage(pc.im,sx,sy,46,40,0,0,46,40);let m=0;for(const v of L.px)if(v>>>24)m++;if(m>60)out.push({im:L,cx:sx+23-pc.ax,cy:pc.ay-(sy+20),rig:1})}
+ const key=e.k+'#'+(e.id||random());cnCuts[key]=out;const h=foe(e.k+'h',e.x,e.y,cnLvl());Object.assign(h,{husk:1,hp:1e9,mx:1e9,st:'walk',pile:out.map((q,i)=>({n:key,i,x:e.x+q.cx*1.3+rr(-8,8),y:e.y+rr(-10,12)}))});S.E.push(h)};
+{const pw=cnPieces;cnPieces=function(n){return typeof n==='string'?cnCuts[n]||[]:pw(n)}}
+cnPile=function(e){const X=round(e.x),Y=round(e.y),draw=()=>{g.globalCompositeOperation='source-over';g.globalAlpha=1;for(const q of e.pile){const P=cnPieces(q.n)[q.i];if(!P)continue;const w=P.rig?46:round(58*CN_S),h=P.rig?22:round(48*CN_S*.55);g.drawImage(P.im,0,0,P.rig?46:58,P.rig?40:48,round(q.x-w/2),round(q.y-h/2),w,h)}g.canvas.mark?.(0,0,LW,LH)};
+ trueTone=1;try{lit(X,Y+20,draw,0,112,80,null,40)}finally{trueTone=0}};
+cnFly=function(e){const F=S.tbFly;if(!F)return;const X=round(e.x),Y=round(e.y),u=clamp((F.t-.3)/2.2,0,1),k=u*u*(3-2*u),draw=()=>{g.globalCompositeOperation='source-over';g.globalAlpha=1;
+ F.P.forEach((q,j)=>{const P=cnPieces(q.n)[q.i];if(!P)return;const rig=P.rig,s_=rig?1:mix(CN_S,1,k),w=round((rig?46:58)*s_),h=round((rig?40:48)*s_*mix(.55,1,k)),
+  // each chair's pieces go to their own place in the Board: chair seven's to the arms, six's to the shoulders, five's and eight's to the body, four's to the head
+  slot=[[0,-150],[30,-110],[-30,-110],[0,-80],[0,-40]][(q.n.charCodeAt?q.n.charCodeAt(2)-52:0)%5]||[0,-100],tx=X+(rig?slot[0]+P.cx*.8:P.cx-115),tz=rig?-slot[1]+P.cy*.6:222-P.cy,x=mix(q.fx,tx,k),gy=mix(q.fy,Y,k),z=tz*k+sin(k*PI)*(18+(j%5)*6);g.drawImage(P.im,0,0,rig?46:58,rig?40:48,round(x-w/2),round(gy-z-h/2),w,h)});g.canvas.mark?.(0,0,LW,LH)};
+ trueTone=1;try{lit(X,Y-132,draw,0,112,140,null,2);lit(X,Y-25,draw,0,112,105,null,39)}finally{trueTone=0}};
