@@ -1,7 +1,10 @@
 // ===== CHANGE: what you turn into. Nothing in the game ever says it is happening =====
 // How far it has gone follows from who you have beaten: every name in here is one step. 0 = a machine, 6 = no plate left at all
 const CHANGERS=['chair','osei','gardener','clerk','doorman','board'];
-const changeOf=()=>typeof dbg==='object'&&dbg.turn>=0?dbg.turn:S.story?.full?6:CHANGERS.reduce((n,k,i)=>S.story?.beat[k]||S.story?.big?.[k]?i+1:n,0);
+// New Game+ (a shift after the First Chair falls): the change is whole, but you pick how far it shows and how many arms you carry (S.ng). changeOf is how it looks, powerOf what it does
+const ngOn=()=>!!(S&&S.tier>0&&S.tbEnd>0),dbgTurn=()=>typeof dbg==='object'&&dbg.turn>=0;
+const powerOf=()=>dbgTurn()?dbg.turn:ngOn()?6:changeOf();
+const changeOf=()=>dbgTurn()?dbg.turn:ngOn()?(S.ng?.look??6):S.story?.full?6:CHANGERS.reduce((n,k,i)=>S.story?.beat[k]||S.story?.big?.[k]?i+1:n,0);
 // hide = brown and grey, meat = what lies under it. Your own paint gets into the hide a little
 Object.assign(RAMP,{hide:['#b3a096','#8a756b','#5f4d47','#3a2d2a'],meat:['#a8685a','#7d443c','#512a28','#2f1719'],scrap:RAMP.pearl});
 const HIDE0=RAMP.hide,blendRamp=(a,b,u)=>a.map((c,i)=>'#'+[1,3,5].map(k=>round(mix(parseInt(c.slice(k,k+2),16),parseInt(b[i].slice(k,k+2),16),u)).toString(16).padStart(2,'0')).join(''));
@@ -51,5 +54,5 @@ function overgrow(h){const n=changeOf(),p=S.p;h.turn=n;if(!n)return;h.seam=n;if(
 
 // ---- what it gives you. From the second step on you close up again by yourself, slowly, once it has been quiet for a while ----
 const MEND={from:2,wait:6,rate:.012,near:210};let mendT=0,mendHp=0;
-function mend(dt){const p=S.p;const V=D.uniq?.visit,own=changeOf()>=MEND.from;if(!own&&!V||p.over)return;if(p.hp<mendHp-.01||S.boss===1||S.E.some(e=>!e.dead&&!e.ally&&e.st!=='idle'&&!FOES[e.k].post&&hypot(e.x-p.x,e.y-p.y)<MEND.near))mendT=0;else mendT+=dt;
+function mend(dt){const p=S.p;const V=D.uniq?.visit,own=powerOf()>=MEND.from;if(!own&&!V||p.over)return;if(p.hp<mendHp-.01||S.boss===1||S.E.some(e=>!e.dead&&!e.ally&&e.st!=='idle'&&!FOES[e.k].post&&hypot(e.x-p.x,e.y-p.y)<MEND.near))mendT=0;else mendT+=dt;
  if(mendT>(V?3:MEND.wait)&&p.hp<D.hp)p.hp=min(D.hp,p.hp+D.hp*((own?MEND.rate:0)+(V?.01:0))*dt);mendHp=p.hp}

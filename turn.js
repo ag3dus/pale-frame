@@ -17,7 +17,7 @@ function regrow(quiet){const p=S.p,g=p.gone;if(!g)return;const i=+g.k[3]-1,h=HAN
  for(const[q,it]of[[g.k,g.it],[h,g.w]])if(it){if(!p.eq[q]&&(q===g.k||hasArm(q)))p.eq[q]=it;else p.inv.push(it)}
  rightHand();emptyBuilt();stats();if(!quiet){const s=i?-1:1;fx.blood(p.x+s*6,p.y-18,-PI/2,10,4);fx.puff(p.x+s*6,p.y-18,3);snd('tear')}}
 // from the third step on it grows back by itself. Before that it waits for the lift, or for you to go down
-function goneStep(dt){goneCd=max(0,goneCd-dt);const g=S.p?.gone;if(!g||changeOf()<TURN.grow)return;g.t-=dt;if(g.t<=0)regrow()}
+function goneStep(dt){goneCd=max(0,goneCd-dt);const g=S.p?.gone;if(!g||powerOf()<TURN.grow)return;g.t-=dt;if(g.t<=0)regrow()}
 const tnTown=toTown;toTown=function(stash){regrow(1);return tnTown(stash)};
 const tnDeath=onDeath;onDeath=function(lost){regrow(1);return tnDeath(lost)};
 // nothing goes onto an arm that is not there
@@ -25,7 +25,7 @@ const tnEquip=equip;equip=function(it,k){const g=S.p.gone;k=k||bestSock(it);if(g
 const tnMend=mend;mend=function(dt){goneStep(dt);return tnMend(dt)};
 
 // ---- what the steps give, laid over the stats ----
-const tnStats=stats;stats=function(){tnStats();const n=changeOf(),p=S.p;
+const tnStats=stats;stats=function(){tnStats();const n=powerOf(),p=S.p;
  if(p.gone){D.might*=TURN.stump;D.dmg*=TURN.stump;for(const A of D.arms)A.dmg*=TURN.stump}
  // bare hands as hard as the best weapon you carry, never softer than they were
  D.fistK=1;if(n>=TURN.fists&&D.set==='fist'){const all=[...HANDS.map(k=>p.eq[k]),...p.inv].filter(it=>it&&it.slot==='weapon'&&WEAPONS[it.type]?.kind!=='gun'),
@@ -39,11 +39,13 @@ const tnGrow=overgrow;overgrow=function(h){tnGrow(h);const g=S.p.gone;if(!g||!h.
 // the gem in a bare chest is lit by itself, like your eye
 const tnOwn=ownLight;ownLight=function(e,j){tnOwn(e,j);if(changeOf()>5)for(const c of RAMP.core.slice(0,2))GLOWS.add(parseInt(c.slice(1),16))};
 // ---- eating a part: from the second step on a part you take off a machine is eaten, not fitted ----
-const eats=it=>changeOf()>=TURN.eat&&it&&it.slot!=='weapon'&&!!it.from;
+const eats=it=>powerOf()>=TURN.eat&&it&&it.slot!=='weapon'&&!!it.from;
 // once the change is done (step 6) a part you eat only feeds the arms you have: no back arms are offered any more
-// fully changed, the yoke on your back is not drawn. New Game+ with four arms brings it back (S.ngArms)
-const yokeShows=()=>changeOf()<6||S.ngArms===4;
-const ARM_FITS=FITS.arm;Object.defineProperty(FITS,'arm',{get:()=>changeOf()>=6?ARM_FITS.filter(k=>k!=='arm3'&&k!=='arm4'):ARM_FITS,configurable:true});
+// fully changed, the yoke on your back is not drawn. New Game+ with four arms brings it back (S.ng.arms)
+// two arms only: fully changed before New Game+, or New Game+ with two picked
+const backOff=()=>ngOn()?S.ng?.arms!==4:changeOf()>=6;
+const yokeShows=()=>changeOf()<6||ngOn()&&S.ng?.arms===4;
+const ARM_FITS=FITS.arm;Object.defineProperty(FITS,'arm',{get:()=>backOff()?ARM_FITS.filter(k=>k!=='arm3'&&k!=='arm4'):ARM_FITS,configurable:true});
 const EAT_LINE={arm:'Eat it and it is gone for good, but every bonus on it adds to yours and stays. Wear it and it takes the old arm\'s place.',head:'Eat it and it is gone for good, but every bonus on it adds to yours and stays. Wear it and it goes over your face.',body:'Eat it and it is gone for good, but every bonus on it adds to yours and stays. Wear it and it takes the old one\'s place.',leg:'Eat it and it is gone for good, but every bonus on it adds to yours and stays. Wear it and you stand up in it.'};
 // eating: the part is used up and its bonuses stack onto you for good (S.p.fed). The slot keeps what it had
 function eat(it){const p=S.p,i=p.inv.indexOf(it);if(i<0||!eats(it))return;p.inv.splice(i,1);const F=p.fed||(p.fed={aff:{},uniq:{},n:0});for(const[a,v]of it.aff||[])F.aff[a]=(F.aff[a]||0)+v;if(it.uniq)F.uniq[it.uniq]=1;F.n++;const h=D.hp;stats();p.hp=min(D.hp,p.hp+max(0,D.hp-h));fx.num(p.x,p.y-40,'Eaten','#c58a7a');snd('gear')}
@@ -60,6 +62,6 @@ const tnLook=lookPage;lookPage=function(b){tnLook(b);const T_=turnedNow(),ks=Obj
  const h=b.querySelector('.lkb>p');if(h){const e=document.createElement('p');e.className='lkn turned';e.textContent=`Ansel: "${ks.map(k=>T_[k]).join(', ')}. I can paint those, and I can give them any shape you like. What is under it comes through anyway."`;h.after(e)}};
 {const s=document.createElement('style');s.textContent='.lkp button.turned::after{content:" \\2022";color:#c58a7a}.lkn.turned{color:#c9a99f}.eat{margin:8px 0 0;color:#c9a99f}';document.head.appendChild(s)}
 
-// ---- the Table: whoever gets to stage 10 gets there fully changed. Back arms come off then, unless New Game+ chose four (S.ngArms) ----
+// ---- the Table: whoever gets to stage 10 gets there fully changed. Back arms come off then, unless New Game+ chose four (S.ng.arms) ----
 {const tb=buildZone;buildZone=function(){const r=tb.apply(this,arguments);if(S.zone==='table'&&!S.story?.full){tale().full=1;stats()}return r}}
-{const st=stats;stats=function(){const p=S?.p;if(p&&changeOf()>=6&&S.ngArms!==4)for(const k of['weapon3','weapon4','arm3','arm4']){const it=p.eq[k];if(!it)continue;p.eq[k]=null;if(p.inv.length<INV)p.inv.push(it);else p.scrap=(p.scrap||0)+(typeof forScrap==='function'?forScrap(it):0)}return st.apply(this,arguments)}}
+{const st=stats;stats=function(){const p=S?.p;if(p&&backOff())for(const k of['weapon3','weapon4','arm3','arm4']){const it=p.eq[k];if(!it)continue;p.eq[k]=null;if(p.inv.length<INV)p.inv.push(it);else p.scrap=(p.scrap||0)+(typeof forScrap==='function'?forScrap(it):0)}return st.apply(this,arguments)}}
