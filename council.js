@@ -2,8 +2,8 @@
 // pause = seconds between one chair falling and the next walking in, pull = how long the five take to come together
 const CN={keys:['cn4','cn5','cn6','cn7','cn8'],pause:3.4,pull:2.6,reach:120};
 Object.assign(FACES,{
- // chair four: one solid triangle with a slit low down
- tb_c4:cutFace(11,11,[[1,[[0,0],[5.5,10],[-5.5,10]],1]],[...slitOf(2,6),['t',[[-5,9],[5,9],[5.5,10],[-5.5,10]],1]],[[1,[[.5,2],[4.5,9],[.5,9]]]]),
+ // chair four: a stepped pyramid, one face lit and one in shadow, a capstone, the eye slit low in its base
+ tb_c4:cutFace(15,10,[[0,[[0,0],[7.5,10],[-7.5,10]],1],[1,[[0,0],[7.5,10],[.5,10],[.5,1]],1]],[['k',[[-4,7],[4,7],[4.5,8],[-4.5,8]],1],['e',[[-3,7.3],[3,7.3],[3,7.8],[-3,7.8]],1],['t',[[-.5,0],[.5,0],[1,1.4],[-1,1.4]],1],[3,[[-2.5,3.4],[2.5,3.4],[2.8,3.9],[-2.8,3.9]],1],[3,[[-5,6.6],[5,6.6],[5.2,6.8],[-5.2,6.8]],1]],[[2,[[0,0],[7.5,10],[0,10]]],[3,[[-2.5,3.4],[2.5,3.4],[2.8,3.9],[-2.8,3.9]],1]]),
  // chair six: a wide low block, all brow
  // chair five: a tall spire with one gold seam down it
  tb_c5:cutFace(11,17,[[1,[[0,0],[2,4],[4.5,12],[3,17],[-3,17],[-4.5,12],[-2,4]],1]],[['t',[[-.5,3],[.5,3],[.5,14],[-.5,14]],1],['k',[[-3,10],[3,10],[3,12],[-3,12]],1],['e',[[-2,10.5],[2,10.5],[2,11.5],[-2,11.5]],1]],[[2,[[.5,4],[3.5,12],[2.5,16],[.5,16]]]]),
