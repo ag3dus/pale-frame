@@ -7,9 +7,9 @@ function sigHit(G,x,y,a=.3){if(still)return;impact={x,y,a,e:G,t:0,im:null};fx.st
 
 // ---- THE GANTRY: the wrecking ball. It stands tall, lets the hook down on its full chain and swings it round twice, the circle opening out, tearing the floor
 // and dragging you in; then it lifts the hook over you and drops it ----
-const GW={wind:.9,spin:2.5,w0:1.6,w1:5.4,r0:36,r1:112,hit:19,cool:.5,pull:46,lift:.55,fall:.12,slam:36,rest:1.1};
-sig('gantry',.3,function(G,p){return this.legs(G)>2},function(G,p){this.goto(G,'wreck',GW.wind,{wa:atan2(p.y-G.y,p.x-G.x),wr:GW.r0,wc:0});snd('servo');snd('chain');warn(G,0)},'wreck',
-function(G,dt,pw,{p,sp}){const K=GW;this.pose(G,dt,GAN.stand+(G.n<2?18:6),this.hang(G,p),G.n===1?.6:0);
+const SG_GAN={wind:.9,spin:2.5,w0:1.6,w1:5.4,r0:36,r1:112,hit:19,cool:.5,pull:46,lift:.55,fall:.12,slam:36,rest:1.1};
+sig('gantry',.3,function(G,p){return this.legs(G)>2},function(G,p){this.goto(G,'wreck',SG_GAN.wind,{wa:atan2(p.y-G.y,p.x-G.x),wr:SG_GAN.r0,wc:0});snd('servo');snd('chain');warn(G,0)},'wreck',
+function(G,dt,pw,{p,sp}){const K=SG_GAN;this.pose(G,dt,GAN.stand+(G.n<2?18:6),this.hang(G,p),G.n===1?.6:0);
  if(G.n===0){const u=1-max(0,G.tm)/K.wind,[x,y]=this.hookAt(G,G.wa,K.r0*u);G.hk=[x-G.x,y-G.y,mix(-6,10-G.h,u)];G.lean+=(sin(G.at*9)*3-G.lean)*dt*6;if(random()<dt*20)fx.sparks(x,y,-PI/2,1);
   if(G.tm<=0){G.n=1;G.tm=K.spin;snd('whoosh')}return}
  if(G.n===1){const u=1-max(0,G.tm)/K.spin,w=mix(K.w0,K.w1,ease(min(1,u*1.6),0,1));G.wa+=w*dt*sp;G.wr=mix(K.r0,K.r1,ease(u,0,1));const[x,y]=this.hookAt(G,G.wa,G.wr);G.hk=[x-G.x,y-G.y,10-G.h];
@@ -22,3 +22,17 @@ function(G,dt,pw,{p,sp}){const K=GW;this.pose(G,dt,GAN.stand+(G.n<2?18:6),this.h
   if(G.tm<=0){G.n=3;G.tm=K.fall}return}
  if(G.n===3){G.hk[2]=mix(10-G.h,G.hk[2],max(0,G.tm)/K.fall);if(G.tm<=0){G.n=4;G.tm=K.rest;circleTiles(G.tx,G.ty,K.slam*.8,99);quake(G.tx,G.ty,170,90+G.ph*16,pw*.7);fx.blast(G.tx,G.ty,26);fx.crater(G.tx,G.ty,12);fx.dust(G.tx,G.ty,24);fx.shake(11);snd('slam');snd('boom');sigHit(G,G.tx,G.ty-10,-.4)}return}
  G.hk=G.hk.map((v,i)=>v+([0,10,0][i]-v)*min(1,dt*3));G.roll*=.9;if(G.tm<=0){G.hk=[0,10,0];this.calm(G)}});
+
+// ---- THE CHOIR: the organ. Its doors open, every pipe sounds, and burning notes come down across the hall in runs, key by key, left to right and back,
+// then one last chord all round you ----
+const SG_CHO={wind:.85,gap:.13,runs:3,keys:8,space:34,r:16,fall:.72,chord:5,rest:1.2};
+sig('choir',.32,function(G,p){return G.on.some(o=>o)},function(G,p){const L=[],x0=(AR.x+3)*T,x1=(AR.x+AR.w-3)*T,K=SG_CHO,runs=K.runs+(G.ph>1?1:0);
+  for(let r=0;r<runs;r++){const y=clamp(p.y+(r-1)*42+rr(-8,8),(AR.y+3)*T,(AR.y+AR.h-3)*T),L2=[];for(let k=0;k<K.keys;k++){const u=k/(K.keys-1);L2.push([mix(x0,x1,u)+rr(-6,6),y])}if(r&1)L2.reverse();L.push(...L2)}
+  this.goto(G,'organ',K.wind,{notes:L,ni:0,chord:0});voices('rise');warn(G,0)},'organ',
+function(G,dt,pw,{p}){const K=SG_CHO;for(const i of[0,1])this.grip(G,dt,i);G.open=.12;
+ if(G.n===0){this.pose(G,dt,{h:-34,lean:0,hd:[0,6,CHR.neck-26],jaw:.5,doors:1,blow:.6,eye:1.6},5);if(random()<dt*30)fx.dust(G.x+rr(-90,90),G.y+rr(26,32),1);if(G.tm<=0){G.n=1;G.tm=0}return}
+ if(G.n===1){this.pose(G,dt,{h:-34+sin(G.at*30)*1.5,lean:sin(G.at*7)*4,hd:[sin(G.at*3)*6,6,CHR.neck-26],jaw:1,doors:1,blow:1,eye:1.7},10);
+  if(G.tm<=0&&G.ni<G.notes.length){const[x,y]=G.notes[G.ni++];mark(x,y,K.r,K.fall,pw*.62,{b:2});fx.sparks(G.x+rr(-70,70),G.y-G.h-110,-PI/2,3);snd('cue');G.tm=K.gap/(G.ph>1?1.15:1)}
+  else if(G.ni>=G.notes.length&&!G.chord&&G.tm<=0){G.chord=1;for(let i=0;i<K.chord;i++){const a=i/K.chord*PI*2+G.at,r=34;mark(p.x+cos(a)*r,p.y+sin(a)*r*.8,K.r+4,K.fall+.15,pw*.8,{b:3,p:1})}mark(p.x,p.y,K.r,K.fall+.3,pw*.8,{b:3,p:1});voices('ring');fx.shake(6);G.tm=K.fall+.4}
+  else if(G.chord&&G.tm<=0){G.n=2;G.tm=K.rest;fx.shake(9);sigHit(G,p.x,p.y-12,.2)}return}
+ this.pose(G,dt,{h:CHR.sink,lean:0,hd:this.hang(G,p),jaw:.1,doors:0,blow:.1,eye:1});if(G.tm<=0)this.calm(G)});
