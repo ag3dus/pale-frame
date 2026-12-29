@@ -97,9 +97,9 @@ function yokePic(n,dir,r,l,wide){const id=[n,dir,r[1],l[0],wide].join();let q=yo
 // where a point of the yoke is on the screen. It turns with your chest, like the shoulders do
 function yokeAt(V,tw,f,s,u){const K=tw+(V.dir===2?BACK.turn*V.hs:0),c=cos(K),n=sin(K);return see3(V,[f*c-s*n,f*n+s*c,u])}
 function drawYoke(put,V,X,sy,tw,W,r,l){const dir=V.dir,wide=clamp(round((RS-1)*13),0,3),flip=dir===2&&V.m<0,near=V.hs>0?1:-1,[f,s,u]=BACK.at[dir],
-  piece=(n,z,F,S,U,c=r)=>put(z,()=>{const q=yokeAt(V,tw,F,S,U),[im,a,b]=yokePic(n,dir,c,l,wide);blit(im,X+q[0]-a,sy+q[1]-b,flip)});
+  piece=(n,z,F,S,U,c=r,m=0)=>put(z,()=>{const q=yokeAt(V,tw,F,S,U),[im,a,b]=yokePic(n,dir,c,l,wide);blit(im,X+q[0]-(m?im.width-a:a),sy+q[1]-b,flip!==!!m)});
  if(dir===2){piece('plate',-.3,f-1.2,0,-3.4);piece('inner',-.2,f+.6,near*(W+.4),u+1);piece('outer',4.36,f,near*(W+s),u);piece('outer',-4.55,f,-near*(W+s),u,deep(r));return}
  if(dir)piece('plate',7.4,-4,0,-1.6);
- for(const q of[-1,1]){piece(q<0?'innerm':'inner',dir?7.5:-5.4,f,q*(W+.6),u+1.1,dir?r:half(r));piece('outer',dir?8.15:-5.5,f,q*(W+s),u,dir?r:half(r))}}
+ for(const q of[-1,1]){piece(q<0?'innerm':'inner',dir?7.5:-5.4,f,q*(W+.6),u+1.1,dir?r:half(r));piece('outer',dir?8.15:-5.5,f,q*(W+s),u,dir?r:half(r),q<0)}}
 // the whole thing laid flat, for its picture in the pack
 const yokeItem=()=>aside(46,34,()=>{const r=RAMP[MECH.hero.main],l=RAMP[MECH.hero.bl||'bone'],P=(n,x,y)=>{const[im,a,b]=yokePic(n,1,r,l,0);blit(im,round(23+x-a),round(14+y-b))};P('plate',0,4);for(const q of[-1,1]){P(q<0?'innerm':'inner',q*6.5,-1);P('outer',q*12.5,0)}});
