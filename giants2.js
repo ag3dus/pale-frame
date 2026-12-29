@@ -98,3 +98,17 @@ function(G,dt,pw,{p}){const K=SG_ATT,arms=[0,1,2,3,4,5].filter(i=>G.on[i]);if(!a
   if(G.tm<=0&&G.ci<G.cuts.length){const[x,y,big]=G.cuts[G.ci],i=arms[G.ci%arms.length],a=G.A[i];a[0]=x;a[1]=y;a[2]=4;a[3]=atan2(y-G.y,x-G.x);G.ci++;mark(x,y,K.r+(big?3:0),K.life,pw*(big?.6:.45),{b:big?2:1});fx.sparks(x,y-4,-PI/2,2);snd('blade');G.tm=K.gap/(G.ph>1?1.2:1)}
   else if(G.ci>=G.cuts.length&&G.tm<=0){G.n=2;G.tm=K.rest;fx.shake(9);sigHit(G,p.x,p.y-12,.6)}return}
  this.sink(G,0,dt);if(G.tm<=0)this.calm(G)});
+
+// ---- THE PERENNIAL: the bloom. It plants itself and vines run out over the floor from its feet, forking as they grow, and when they stop
+// every fork and every tip opens at once ----
+const SG_PER={wind:.7,arms:4,steps:8,len:24,gap:.09,fork:[4],r:11,life:.5,big:20,blow:.75,rest:1.2};
+sigKit('perennial',.32,function(G,p){return true},function(G,p){const K=SG_PER,V=[],N=[],a0=atan2(p.y-G.y,p.x-G.x),x0=(AR.x+2)*T,x1=(AR.x+AR.w-2)*T,y0=(AR.y+2)*T,y1=(AR.y+AR.h-2)*T;
+  const grow=(x,y,a,k,s)=>{for(let j=s;j<K.steps;j++){a+=rr(-.25,.25);x=clamp(x+cos(a)*K.len,x0,x1);y=clamp(y+sin(a)*K.len*.8,y0,y1);V.push([x,y,j]);if(K.fork.includes(j)&&k<1){N.push([x,y]);grow(x,y,a+.6,k+1,j+1);a-=.6}}N.push([x,y])};
+  for(let i=0;i<K.arms+(G.ph>1?1:0);i++)grow(G.x,G.y+10,a0+(i-(K.arms-1)/2)*.9,0,0);V.sort((a,b)=>a[2]-b[2]);
+  this.goto(G,'bloom',K.wind,{vine:V,vi:0,buds:N,vt:0});snd('flesh');warn(G,0)},'bloom',
+function(G,dt,pw,{p}){const K=SG_PER;
+ if(G.n===0){this.sink(G,.7,dt);this.nod(G,-.5,0,dt);if(random()<dt*30)fx.dust(G.x+rr(-60,60),G.y+rr(0,20),1);if(G.tm<=0){G.n=1;G.tm=0;snd('creak')}return}
+ if(G.n===1){this.sink(G,.7,dt);this.nod(G,-.3+sin(G.at*5)*.1,0,dt);G.vt-=dt;if(G.vt<=0){G.vt=K.gap/(G.ph>1?1.2:1);const j=G.vine[G.vi]?.[2];while(G.vi<G.vine.length&&G.vine[G.vi][2]===j){const[x,y]=G.vine[G.vi++];mark(x,y,K.r,K.life,pw*.35,{b:1});if(random()<.4)fx.dust(x,y,1)}snd('flesh')}
+  if(G.vi>=G.vine.length){G.n=2;G.tm=K.blow;for(const[x,y]of G.buds)mark(x,y,K.big,K.blow,pw*.75,{b:3,p:1});this.nod(G,.4,0,1);scream(.3,1,1)}return}
+ if(G.n===2){this.nod(G,.5,0,dt);if(G.tm<=0){G.n=3;G.tm=K.rest;fx.shake(10);snd('boom');sigHit(G,p.x,p.y-10,.4);for(const[x,y]of G.buds)fx.dust(x,y,4)}return}
+ this.sink(G,0,dt);this.nod(G,0,0,dt);if(G.tm<=0)this.calm(G)});
