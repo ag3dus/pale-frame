@@ -23,3 +23,9 @@ let cdEchoes=[];
  if(k&&isA('mage')&&by&&by.k&&!by.dead&&!FOES[by.k]?.giant&&!FOES[by.k]?.piece&&hypot(by.x-p.x,by.y-p.y)<60&&!soft){cdZap(p.x,p.y-12,by,.6+.3*k,{kb:60});snd('zap')}return r}}
 // Feedback: every charge that goes off pays you back
 {const so=setOff;setOff=function(e){const k=rank('feed'),p=S.p;const r=so.apply(this,arguments);if(k&&isA('mage')){p.pr=min(D.pr,p.pr+(e.dead?4:2)*k);if(random()<.5)fx.num(p.x,p.y-48,'+'+((e.dead?4:2)*k),volt().pale)}return r}}
+// the four perks' icons on the skill page, 10 by 10 like the others
+Object.assign(ICON,{
+ ground:['....##....','...##.....','..#####...','....##....','...##.....','..........','##########','..........','..######..','....##....'], // a bolt into the earth mark
+ skin:['.########.','.#......#.','.#...##.#.','.#..##..#.','.#.####.#.','.#..##..#.','.#.##...#.','..#....#..','...#..#...','....##....'], // a shield with a bolt in it
+ echo:['..........','.#..#..##.','#..#..####','..#..#####','.#..#.####','#..#..####','..#..#####','.#..#..##.','..........','..........'], // a body with its trail behind
+ feed:['...####...','.##....#..','.#......#.','#...##..##','#..##..###','#.####..#.','#...##....','.#.##...#.','.##....##.','...####...']}); // a bolt in a loop that comes back
