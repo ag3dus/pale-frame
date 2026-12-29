@@ -196,16 +196,24 @@ const YK_SET={
 const YK_ART={};for(const[f,q]of Object.entries(YK_SET)){const i=ykArt(q.inner),m=i.replace(/[kL]/g,c=>c==='k'?'L':'k'),o=ykArt(q.outer);
  YK_ART[f]={inner:[i,i,i],innerm:[m,m,m],outer:[o,o,o],plate:['',ykArt(q.plate[0]),ykArt(q.plate[1])].map(t=>t&&'\n'+t)};for(const n of['inner','innerm','outer'])YK_ART[f][n]=YK_ART[f][n].map(t=>'\n'+t)}
 const ykFamily=k=>!k||k==='worn'||k==='own'?'':YK_FAM[MECH[k]?.pd]||'shell';
-let ykNow='';
+let ykNow='',ykKey=''; // ykKey: the machine the pack is taken from, for its own shoulder plates and trim
+// whose look the pack takes: its own Backpack pick, or else the body's, so a pack never looks like it came off another machine
+const ykWhose=L=>{const k=L?.back&&L.back!=='worn'&&L.back!=='own'?L.back:L?.body&&L.body!=='worn'&&L.body!=='own'?L.body:'hero';return MECH[k]?k:'hero'};
 // the same drawing as yokePic, from the family's art when there is one
 {const yp=yokePic,cache=new Map;yokePic=function(n,dir,r,l,wide){const A=YK_ART[ykNow]?.[n];if(!A)return yp(n,dir,r,l,wide);const id=[ykNow,n,dir,r[1],l[0],wide].join();let q=cache.get(id);if(q)return q;if(cache.size>120)cache.clear();
  let R=A[dir].split('\n').slice(1);if(!R.length)return yp(n,dir,r,l,wide);const v=R.length>>1;
  for(let i=0;i<wide;i++){const w=R[0].length,m=n==='outer'?w>>1:n==='plate'?(w>>1):(n==='inner')===(dir===1)?w-2:1;R=R.map(s=>s.slice(0,m)+s[m]+s.slice(m));if(i&1)R.splice(v,0,R[v])}
  const w=R[0].length,h=R.length,B=painter(w+2,h+2),J=RAMP.joint,C={1:r[0],2:r[1],3:r[2],4:r[3],k:J[3],L:l[0],l:l[1],j:J[0],J:J[2]};R.forEach((s,j)=>[...s].forEach((c,i)=>c!=='.'&&C[c]&&B.dot(i+1,j+1,C[c])));
  q=[B.done(),w/2+1,h/2+1];cache.set(id,q);return q}}
+// the block at the end of each back arm is that machine's own shoulder plate, in the pack's paint and its trim, on a joint
+{const yp=yokePic,cache=new Map;yokePic=function(n,dir,r,l,wide){const o=MECH[ykKey];if(n!=='outer'||!o)return yp.apply(this,arguments);const id=[ykKey,dir,r[1],wide].join();let q=cache.get(id);if(q)return q;if(cache.size>120)cache.clear();
+ const w=min(7,(o.sw||5)+1)+wide,h=min(4,(o.sh||3)+1),W_=w+12,H_=h+16,x=6,y=12,B=shaper(painter(W_,H_,H_)),J=RAMP.joint,TR=o.tr?RAMP[o.tr]:null,side=dir===2;
+ B.R(x+w/2-2,y+h-1,4,4,J,{clean:1});B.R(x+w/2-1,y+h+2,2,1,J.map(()=>J[3]),{clean:1}); // the joint the arm turns on
+ try{PADS[o.pd||'wedge'](B,{x,y,w:side?ceil(w*.8):w,h,s:1,C:r,z:1,TR,k3:J[3]})}catch(e){return yp.apply(this,arguments)}
+ q=[B.done(),x+w/2,y+h/2];cache.set(id,q);return q}}
 // the hero's pack: its family from the look, its paint from its own color if it has one
-{const dy=drawYoke;drawYoke=function(put,V,X,sy,tw,W,r,l){const L=S?.p?.look,c=L?.c?.back,was=ykNow,f=ykFamily(L?.back);
- const R=c?shadesOf(c):r;const o=dy.call(this,(z,fn)=>put(z,()=>{const w=ykNow;ykNow=f;try{fn()}finally{ykNow=w}}),V,X,sy,tw,W,R,l);ykNow=was;return o}}
+{const dy=drawYoke;drawYoke=function(put,V,X,sy,tw,W,r,l){const L=S?.p?.look,c=L?.c?.back,was=ykNow,wk=ykKey,K=ykWhose(L),f=K==='hero'?'':ykFamily(K);
+ const R=c?shadesOf(c):r;const o=dy.call(this,(z,fn)=>put(z,()=>{const w=ykNow,v=ykKey;ykNow=f;ykKey=K;try{fn()}finally{ykNow=w;ykKey=v}}),V,X,sy,tw,W,R,l);ykNow=was;ykKey=wk;return o}}
 // Ansel's page: a Backpack tab, seen from behind
 LKP.back='Backpack';
 {const lb=lkBox;lkBox=function(){if(lkAt!=='back')return lb.apply(this,arguments);const y=chestAt[1]-12;return[21,round(y),32,32]}}
