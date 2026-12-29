@@ -46,7 +46,7 @@ function overgrow(h){const n=changeOf(),p=S.p;h.turn=n;if(!n)return;h.seam=n;if(
  RAMP.core=shadesOf(p.eyec||'#c8352a');
  if(n>2){h.ga=h.ga.map(a=>({...(a||MECH.own),fa:n>5?'bare':n>4?'torn':'sinew'}));if(n<5)h.lt='meat';else Object.assign(h,{hc:n>5?'hide':h.lr||h.main,lj:'hide',lr:'hide',lg:n>5?'bare':'torn'})}
  if(n>3)h.jaw=1;
- if(n>4){h.ch=n>5?'bare':'ribs';h.wst='full';h.cr='hide';h.pack='none';h.hp=n>5?'bare':'belt';h.pds=all(n>5?'bare':'scrap');if(n>5)h.ac=all('hide');h.ll+=n>5?6:3;h.tw=max(7,h.tw-1);if(n>5)h.W=min(h.W+1,8);h.jt='meat'}
+ if(n>4){h.ch=n>5?'bare':'ribs';h.wst='full';h.cr='hide';h.pack='none';h.hp=n>5?'bare':'belt';h.pds=all(n>5?'bare':'scrap');if(n>5)h.ac=all('hide');{const l0=h.ll;h.ll+=n>5?6:3;const u=h.ll/l0;h.al=round(h.al*u);RS*=u}h.tw=max(7,h.tw-1);if(n>5)h.W=min(h.W+1,8);h.jt='meat'}
  if(n>5){h.hd='bare';h.hr='hide';h.jaw=0}}
 
 // ---- what it gives you. From the second step on you close up again by yourself, slowly, once it has been quiet for a while ----
