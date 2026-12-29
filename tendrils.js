@@ -6,7 +6,7 @@ const TD={hp:.35,           // the share of its health left when they grow
  reach:150,r:15,regrow:5.5,grow:1.2,   // how far a tendril reaches, how wide its blow, seconds before a torn one grows back, seconds it takes to grow
  tear:26};                             // how near its tip you have to be to tear it
 const tdRoot=(e,s)=>{const b=bodyBox(e);return[e.x+s*b[0]*.75,e.y+b[1]*.7]};
-const tdOn=e=>FOES[e.k]?.boss&&!FOES[e.k].giant&&armless(e)&&e.hp<e.mx*TD.hp;
+const tdOn=e=>FOES[e.k]?.boss&&!FOES[e.k].giant&&armless(e)&&legsOf(e)===0; // only once every limb is gone
 function tdGrow(e){if(e.td)return;e.td=[-1,1].map(s=>({s,st:'grow',tm:TD.grow,tx:0,ty:0}));fx.blood(e.x,e.y-20,-PI/2,40,30);fx.shake(8);snd('growl');snd('creak');toast(FOES[e.k].name+' grows something new out of its shoulders','boss')}
 // one tendril, one tick
 function tdStep(e,q,dt,pw,sp){q.tm-=dt*sp;const p=S.p;
@@ -41,11 +41,13 @@ function tdDraw(e){const R=RAMP.meat;for(const q of e.td){if(q.st==='gone')conti
   else if(q.st==='stuck'){tx=q.tx+sin(clock*30)*.6;ty=q.ty;lift=0}
   else if(q.st==='back'){const u=1-max(0,q.tm)/TD.back;tx=mix(q.tx,idle[0],u);ty=mix(q.ty,idle[1],u);lift=8*u}
   else{tx=idle[0];ty=idle[1];lift=6}
-  tx=mix(rx,tx,gr);ty=mix(ry,ty,gr);const cx=(rx+tx)/2+q.s*16,cy=min(ry,ty)-lift-14,L=hypot(tx-rx,ty-ry)+20,N=max(6,round(L/3)),P=[];
-  for(let i=0;i<=N;i++){const t=i/N,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t;P.push([a*rx+b*cx+c*tx,a*ry+b*cy+c*ty,max(2,(7.5-5*t+(i%4===1?1.5:0))*(.5+gr*.5))])}
-  for(const[x,y,w]of P)box(LINE,round(x-w/2-1),round(y-w/2-1),round(w+2),round(w+2));
-  P.forEach(([x,y,w],i)=>{box(R[i%5===2?2:1],round(x-w/2),round(y-w/2),round(w),round(w));if(w>2.5)box(R[0],round(x-w/2),round(y-w/2),round(w*.6),1)});
-  if(q.st==='stuck'){box(BLOOD[1],round(tx-2),round(ty),4,2)}}}
+  tx=mix(rx,tx,gr);ty=mix(ry,ty,gr);const cx=(rx+tx)/2+q.s*16,cy=min(ry,ty)-lift-14,bz=t=>{const a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t;return[a*rx+b*cx+c*tx,a*ry+b*cy+c*ty]};
+  // torn meat like the City's machines: a bundle of strands with dark sides and wet edges, fat at the shoulder and thin at the tip
+  const g=.45+gr*.55,Q=[0,.3,.62,1].map(bz),W=[[6*g,7*g],[5*g,5.5*g],[3.4*g,3.8*g],[1.4,1.6]],K=cKit(0,0,1).R;
+  eMeat(K,Q,W,(e.id||7)*13+(q.s>0?5:0),{n:6,w:3,m:12});
+  // the shoulder end: torn strands where it bursts out; the tip: a ragged hook
+  eRag(K,round(rx),round(ry-2),8,5*g,(e.id||7)+(q.s>0?3:1));
+  if(q.st==='stuck'){box(BLOOD[1],round(tx-3),round(ty),6,2);box(BLOOD[2],round(tx-2),round(ty+1),4,1)}}}
 {const df=drawFoe;drawFoe=function(e){const r=df.apply(this,arguments);if(e.td&&!e.dead)try{tdDraw(e)}catch(x){}return r}}
 // a fresh fight, a fresh body
 {const bz=buildZone;buildZone=function(){const r=bz.apply(this,arguments);for(const e of S.E)delete e.td;return r}}
