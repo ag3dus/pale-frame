@@ -38,6 +38,8 @@ const tnGrow=overgrow;overgrow=function(h){tnGrow(h);const g=S.p.gone;if(!g||!h.
 
 // ---- eating a part: from the second step on a part you take off a machine is eaten, not fitted ----
 const eats=it=>changeOf()>=TURN.eat&&it&&it.slot!=='weapon'&&!!it.from;
+// once the change is done (step 6) a part you eat only feeds the arms you have: no back arms are offered any more
+const ARM_FITS=FITS.arm;Object.defineProperty(FITS,'arm',{get:()=>changeOf()>=6?ARM_FITS.filter(k=>k!=='arm3'&&k!=='arm4'):ARM_FITS,configurable:true});
 const EAT_LINE={arm:'It goes on where the old one was. It keeps what it does.',head:'It goes over your own face. It keeps what it does.',body:'You take it in. It keeps what it does.',leg:'You stand up in it. It keeps what it does.'};
 const tnRender=render;render=function(){tnRender();const b=typeof sel==='object'&&sel,q=$('deq');if(!q||!eats(b))return;q.textContent='Eat it';
  const c=q.closest('.row');if(c&&!c.previousElementSibling?.classList?.contains('eat')){const e=document.createElement('p');e.className='eat';e.textContent=EAT_LINE[b.slot]||EAT_LINE.body;c.before(e)}};
