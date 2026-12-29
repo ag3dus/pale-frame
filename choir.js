@@ -249,7 +249,7 @@ layers(G){const L=[],P=this.look(G),X=P.x+P.lean,Y=P.y,h=P.h,E={};for(const e of
   if(!bare&&!(e?.fl>0)&&K.k===k&&(shelfN+n)%(G.hulk?9:6)&&v.length===K.v.length&&!v.some((q,i)=>abs(q-K.v[i])>.7)){g.drawImage(K.c,x-114,y-149);towerPut(K.c,0,0,228,188,x-114,y-149)}
   else{lit(x+j,y,()=>{if(j)g.translate(j,0);draw()},0,R,U,{ly:max(y,Y+30)},D_);if(!bare){const q=K.c.getContext('2d');q.clearRect(0,0,228,188);q.drawImage(lay,LX-R,LY-U,R*2,U+D_,114-R,149-U,R*2,U+D_);K.k=e?.fl>0?'':k;K.v=v}}
   if(e?.fl>0&&!bare){g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.35;g.drawImage(lay,x+j-LX,y-LY);g.restore()}g.globalAlpha=a0},from=(x,y,f)=>()=>{g.translate(round(x),round(y));f()};
- const under=f=>within(lipPath(),f),d=G.ph||0,B=[X,Y-h];
+ const under=f=>bare?f():within(lipPath(),f),d=G.ph||0,B=[X,Y-h];
  L.push([Y-9,()=>under(()=>piece(null,X-P.pl,Y-h-92,100,120,24,from(X-P.pl,Y-h,()=>choirPipes(P.blow)),0,blow))]);
  L.push([Y,()=>under(()=>piece(E.cbody0,X,Y-h+4,76,146,16,from(...B,()=>choirBody(d,P.doors,G.lamps,P.blow)),0,[P.doors*30,(G.hr||0)*20,...blow]))]);
  for(const i of[0,1]){const m=armSide(i),[s,e,w]=this.joints(P,i).map(flat_),W=P.W[i],deep_=G.st==='enter'&&W[2]<0,wrap=deep_?under:f=>f();
