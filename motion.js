@@ -1,0 +1,28 @@
+// ===== MOTION: weight and follow-through for the giants =====
+// A giant's moves set where its parts go. On top of that its body now carries weight, the way the player's does:
+// it breathes, it sways after it moves and settles past the spot, it drops onto the legs that stay down when one lifts,
+// and it bounces when a foot comes down hard. Springs that overshoot a little, so nothing stops dead.
+// The springs live outside the save (a WeakMap) and move once per tick of the world clock.
+const MO={k:70,c:7.5,          // spring stiffness and damping: a little under critical, so it settles with one small overshoot
+ breathe:[2.6,1.2],            // how far the body rises and sinks at rest, and how fast (cycles a second)
+ lean:.16,leanMax:10,           // lean into the way it walks, per pixel a second, up to this much
+ lift:6,                     // how far the body drops when one leg is in the air
+ land:-12,                      // the kick a foot gives the body when it comes down hard
+ roll:.1};                    // how far it rolls towards the side whose leg is up
+const moAll=new WeakMap;
+function moSpring(s,dt,target){const a=MO.k*(target-s.x)-MO.c*s.v;s.v+=a*dt;s.x+=s.v*dt;return s.x}
+// the body's state for a giant this tick: in = what moves it ({vx, up:[side, how far a leg is up 0..1], hard:landings this tick})
+function moBody(G,inp){let m=moAll.get(G);if(!m){m={t:clock,x:G.x,h:{x:0,v:0},l:{x:0,v:0},r:{x:0,v:0},vx:0,up:[]};moAll.set(G,m)}
+ const dt=clock-m.t;if(dt<=0||dt>.2){m.t=clock;m.x=G.x;return m}m.t=clock;
+ const vx=(G.x-m.x)/dt;m.x=G.x;m.vx+=(vx-m.vx)*min(1,dt*6);
+ if(still||G.dead||paused)return m;
+ const lifted=inp.up.reduce((a,[s,u])=>a+u,0),side=inp.up.reduce((a,[s,u])=>a+s*u,0);
+ for(let i=0;i<inp.hard;i++)m.h.v+=MO.land*8;
+ const br=sin(clock*PI*2*MO.breathe[1]/2)*MO.breathe[0]*(G.st==='walk'||G.st==='idle'?1:.4);
+ moSpring(m.h,dt,br-lifted*MO.lift);moSpring(m.l,dt,clamp(m.vx*MO.lean,-MO.leanMax,MO.leanMax)-side*2);moSpring(m.r,dt,side*MO.roll);
+ return m}
+// Gantry Two: four legs, a hull that hangs between them
+{const D=GIANTS.gantry,v0=D.vec,feet=new WeakMap;D.vec=G=>{const v=v0(G);if(!G.F)return v;
+ const z=G.F.map(f=>f[2]||0),was=feet.get(G)||z,hard=z.filter((q,i)=>was[i]>6&&q<1.5).length;if(clock!==feet.get(G)?.t){const w=z.slice();w.t=clock;feet.set(G,w)}
+ const m=moBody(G,{up:z.map((q,i)=>[Math.sign(GAN.hip[i][0])||1,clamp(q/30,0,1)]),hard});
+ v[0]+=m.h.x;v[1]+=m.l.x;v[24]=(v[24]||0)+m.r.x;return v}}
