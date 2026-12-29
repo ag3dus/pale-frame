@@ -58,7 +58,7 @@ function cnLay(e,n){const h=foe(e.k+'h',e.x,e.y,cnLvl());Object.assign(h,{husk:1
 {const b0=buildZone;buildZone=function(){const r=b0.apply(this,arguments);if(S.zone==='table')Object.assign(S,{tbC:0,tbCP:[],tbMerged:0,tbCo:0,tbFly:null});return r}}
 
 // ---- how they look: each chair is its own drawing from the council sheet (cdraw.js), kept as a picture once and lit every frame in its own colours ----
-const CN_DRAW={cn4:4,cn5:5,cn6:6,cn7:7,cn8:8},CN_S=.74,cnPics={};
+const CN_DRAW={cn4:4,cn5:5,cn6:6,cn7:7,cn8:8},CN_S=.6,cnPics={};
 for(const k in CN_DRAW){FOES[k].cd=CN_DRAW[k];FOES[k+'h'].cd=CN_DRAW[k];FOES[k].r=FOES[k+'h'].r=15}
 function cnPic(n){if(cnPics[n])return cnPics[n];const c=mk(230,240),G=g;g=c.getContext('2d');g.imageSmoothingEnabled=false;try{CDRAW[n](115,222,CN_S)}finally{g=G}return cnPics[n]=c}
 function cnDraw(e,n){const f=FOES[e.k],dir=e.dir||PI/2,pic=cnPic(n),t=clock+(e.id||e.x||0)*.7,atk=e.st==='slabs'||e.st==='wind',w=atk&&e.n===1?clamp(1-(e.tm||0)/(e.wt||.5),0,1)||0:0,hit=atk&&e.n>=2?1:0,

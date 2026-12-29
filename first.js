@@ -25,7 +25,8 @@ giant('first',{foe:{name:'The First Chair',hp:4700,dmg:11,xp:720,line:'Good even
   handTo(G,i,x,y,z,dt,k){const f=G.F[i],u=min(1,dt*k);f[0]=mix(f[0],x,u);f[1]=mix(f[1],y,u);f[2]=mix(f[2],z,u)},
   calm(G,t){G.st='walk';G.wait=t??rr(1.3,2);G.n=0;G.tm=0;G.hot=0;G.rep=0;G.stk=[0,0]},
   // idle hands float back to the body and bob a little apart from it; marks that were thrown come down where their shadow is
-  always(G,dt){const busy=G.st==='clap'?[0,1]:G.st==='grasp'?[G.a]:[];if(G.st!=='enter'){G.F.forEach((f,i)=>{if(busy.includes(i))return;const[hx,hy,hz]=FC.home[i];this.handTo(G,i,G.x+hx,G.y+hy,G.on[i]?hz+this.lift(G)-G.low*FC.low+sin(clock*1.6+i*2)*3:0,dt,G.on[i]?4:20)});
+  always(G,dt){const busy=G.st==='clap'?[0,1]:G.st==='grasp'?[G.a]:[];{G.jv=G.jv||[0,0];G.ja=G.ja||[0,0];G.jp=G.jp||[];for(const i of[0,1]){const f=G.F[i],q=[f[0],f[1]-f[2]],o=G.jp[i]||q,vx=(q[0]-o[0])/max(dt,1e-3),vy=(q[1]-o[1])/max(dt,1e-3),v=busy.includes(i)&&G.on[i]?hypot(vx,vy):0;G.jv[i]=mix(G.jv[i],v,min(1,dt*14));if(v>40)G.ja[i]=atan2(-vy,-vx);G.jp[i]=q}} // how fast a thrown hand is going, for its jet
+if(G.st!=='enter'){G.F.forEach((f,i)=>{if(busy.includes(i))return;const[hx,hy,hz]=FC.home[i];this.handTo(G,i,G.x+hx,G.y+hy,G.on[i]?hz+this.lift(G)-G.low*FC.low+sin(clock*1.6+i*2)*3:0,dt,G.on[i]?4:20)});
     if(!fcHands(G).length&&!['open','daze','drop'].includes(G.st))this.sink(G,.95,dt);if(G.st==='walk')this.nod(G,clamp((S.p.x-G.x)/90,-1,1)*.12,sin(clock*1.1)*1.5,dt,4)}
    const p=S.p;G.R=G.R.filter(r=>{r.t+=dt;if(r.t<r.T)return true;fx.crater(r.x,r.y,9);fx.dust(r.x,r.y+3,8);fx.bits(r.x,r.y-6,['#9a968a','#5c5a52'],12);fx.shake(3);snd('smash');circleTiles(r.x,r.y,12,99);if(!p.over&&!(p.jump>0)&&!(p.dash>0)&&hypot(p.x-r.x,(p.y-r.y)*1.15)<r.r+5){this.fling(r.x,r.y,140);hurtHero(r.d,r.x,r.y+4,0,null,1)}return false})},
   // it comes down slowly, as if it were being lowered, and the marks light round its head one at a time
@@ -67,6 +68,7 @@ giant('first',{foe:{name:'The First Chair',hp:4700,dmg:11,xp:720,line:'Good even
    Ly.push([Y-10,()=>put('coat',E.fcchest0,x_,b_+14,40,142,8,()=>fcCoat(x_,b_,open),[],0,open?'o':'')],[Y-1,()=>put('chest',null,x_,b_-120,66,74,8,()=>fcChest(x_,b_))]);
    {const x=x_+round(v[4]*18),y=b_+round(v[5]);Ly.push([Y+10.5,()=>put('head',E.fcmask0,x,y-170,24,72,6,()=>fcHead(x,y))],[Y+10.4,()=>put('ring',null,x_,b_-148,52,104,6,()=>fcRing(x_,b_,G.dia),[],0,''+G.dia)])}
    for(const i of[0,1]){const m=i?1:-1,e=E['fchand'+i],f=v.slice(6+i*3,9+i*3);if(!G.on[i])continue;const wx=round(f[0]),wy=round(f[1]-f[2]),z=f[2]>70&&f[1]<Y+20?Y+6:max(f[1]+2,Y+6);
+    const sp=G.jv?.[i]||0;if(sp>60)Ly.push([z+.01,()=>{const a=-PI/2+clamp(cos(G.ja[i]),-1,1)*.7;fcJet(wx-m*1,wy-41,a,round(clamp(sp/10,12,30)))}]);
     Ly.push([z,()=>put('hand'+i,e,wx+m*2,wy+54,24,100,8,()=>fcHand(cKit(x_,b_,1)[m>0?'R':'L'],m*(wx-x_),wy-b_),[wx-x_,wy-b_])])}
    if(!p.over&&abs(p.x-X)<70&&p.y<Y+4&&p.y-34>b_-250)seeMe(Ly,1e6);return Ly}}});
 
@@ -86,6 +88,11 @@ function fcHead(X,Y){const K=cKit(X,Y,1),{S_,ln,two}=K;two(k=>{k.S_([[14,-230],[
 // nine marks round the head. n of the first eight are still there; the ninth is always there, and dark
 function fcRing(X,Y,n){const K=cKit(X,Y,1);for(let i=0;i<9;i++){if(i<8&&i>=n)continue;const a=-2.72+i*.29;K.dia(cos(a)*46,-200+sin(a)*49,3.2,i===8?'#5c1f1d':'#9a968a',i===8)}}
 // a forearm shell and a whole hand. wx, wy = the wrist, in the side's own mirrored numbers
-function fcHand(k,wx,wy){const o=(x,y)=>[wx+x-58,wy+y+108],S_=(Q,r)=>k.S_(Q.map(([x,y])=>o(x,y)),r);S_([[44,-146],[52,-152],[68,-146],[71,-126],[64,-116],[52,-116],[46,-128]],cB);S_([[62,-150],[74,-140],[76,-118],[68,-108],[66,-126]],cN);S_([[50,-143],[60,-144],[63,-130],[57,-122],[50,-130]],cM);S_([[49,-119],[66,-120],[67,-112],[58,-107],[50,-111]],cW);cPalm(k,wx,wy,cW,cB,.95)}
+function fcHand(k,wx,wy){const o=(x,y)=>[wx+x-58,wy+y+108],S_=(Q,r)=>k.S_(Q.map(([x,y])=>o(x,y)),r);S_([[44,-146],[52,-152],[68,-146],[71,-126],[64,-116],[52,-116],[46,-128]],cB);S_([[62,-150],[74,-140],[76,-118],[68,-108],[66,-126]],cN);S_([[50,-143],[60,-144],[63,-130],[57,-122],[50,-130]],cM);S_([[49,-119],[66,-120],[67,-112],[58,-107],[50,-111]],cW);
+ // the shell in two plates: a dark seam across with a lit lip under it, a lit ridge down the outer plate, and the open socket at the elbow end it flies from
+ const L_=(c,...Q)=>k.ln(c,1,...Q.map(([x,y])=>o(x,y)));L_(cN[3],[46,-131],[58,-133],[70,-131]);L_(cW[1],[47,-129],[58,-131],[69,-129]);L_(cW[0],[64,-146],[70,-138],[72,-124]);L_(cN[3],[52,-142],[52,-134]);
+ S_([[49,-149],[56,-152],[65,-150],[67,-146],[58,-144],[50,-145]],cN);S_([[53,-149],[58,-150],[63,-149],[58,-147]],['#f2ecd8','#d8ceb0','#a89e84','#6e6858'],{plain:1});cPalm(k,wx,wy,cW,cB,.95)}
+// thrown: a pale jet out of the open socket, away from where the hand is going. Drawn as bands, not specks
+function fcJet(x,y,a,L){g.save();const c=['#f2ecd8','#bfb390','#6e6450'],ca=cos(a),sa=sin(a);for(let j=0;j<L;j++){const u=j/L,w=max(1,round(6*(1-u)**.8+sin(clock*40+j)*.6)),px=round(x+ca*j),py=round(y+sa*j);g.globalAlpha=.85*(1-u*.7);box(c[2],px-w,py,w*2+1,1);if(w>1)box(c[1],px-w+1,py,w*2-1,1);if(w>2)box(c[0],px-1,py,3,1)}g.restore();g.globalAlpha=1}
 // a stage built fresh starts with the Board again, even if you left last time with only the First Chair standing
 const fcBuild=buildZone;buildZone=function(){const r=fcBuild.apply(this,arguments);if(S.zone==='table')S.tbFirst=0;return r};
