@@ -65,3 +65,22 @@ function(G,dt,pw,{p,sp}){const K=SG_MAJ,n=K.beats+(G.ph>1?2:0);this.ease_(G,dt,p
   if(G.tm<=0){G.n=4;G.tm=K.big.fall}return}
  if(G.n===4){for(const i of[0,1])G.W[i][2]=max(0,K.big.z*max(0,G.tm)/K.big.fall);if(G.tm<=0){for(const i of[0,1])G.W[i][2]=0;this.pound(G,G.tx,G.ty,pw,{rx:K.big.r,ry:K.big.r*.7,R:130+G.ph*20});circleTiles(G.tx,G.ty,26,99);fx.crater(G.tx,G.ty,14);fx.shake(12);snd('slam');snd('boom');G.vh-=80;sigHit(G,G.tx,G.ty-14,-.4);G.n=5;G.tm=K.rest}return}
  this.pose(G,dt,{h:34,bow:.75,lean:0,hd:[0,-16],jaw:0});if(G.tm<=0)this.calm(G)});
+
+// kit.js giants pick their moves inside walk and start them with goto. sigKit wraps goto the same way sig wraps choose
+function sigKit(k,odds,when,start,name,state){const D=GIANTS[k];if(!D)return;D[name]=state;D[name+'Go']=start;const go=D.goto;
+ D.goto=function(G,s,t,o){if(s!==name&&G.st==='walk'&&!['roar','daze','down','open'].includes(s)&&G.last!==name&&(G.ph||0)>0&&random()<odds&&when.call(this,G,S.p)){G.last=name;start.call(this,G,S.p);return}return go.apply(this,arguments)}}
+
+// ---- THE TERN: the maelstrom. It sinks and the floor turns round it: two arms of wreckage sweep round like a wheel while the current carries you
+// round and in; then it surges up under you ----
+const SG_TRN={wind:.8,spin:3.4,w:1.35,arm:4,space:32,r:13,life:.45,pull:30,swirl:70,surge:.55,rest:1};
+sigKit('tern',.3,function(G,p){return true},function(G,p){this.goto(G,'maelstrom',SG_TRN.wind,{wa:atan2(p.y-G.y,p.x-G.x),wt:0});snd('reel');snd('creak');warn(G,0)},'maelstrom',
+function(G,dt,pw,{p,sp}){const K=SG_TRN,cx=G.x,cy=G.y+16;
+ if(G.n===0){this.sink(G,1,dt);G.gape=min(.7,G.gape+dt);if(random()<dt*40){const a=random()*6.3,r=rr(30,130);fx.dust(cx+cos(a)*r,cy+sin(a)*r*.7,1)}if(G.tm<=0){G.n=1;G.tm=K.spin}return}
+ if(G.n===1){this.sink(G,1,dt);G.gape=.5+.2*sin(G.at*6);const w=K.w*(G.ph>1?1.25:1)*sp;G.wa+=w*dt;G.wt-=dt;
+  // two arms of marks, laid down a step at a time as the wheel turns
+  if(G.wt<=0){G.wt=.16;for(const s of[0,PI])for(let j=1;j<=K.arm;j++){const a=G.wa+s-j*.12,r=j*K.space+10;mark(cx+cos(a)*r,cy+sin(a)*r*.74,K.r,K.life,pw*.35,{b:1})}}
+  if(random()<dt*50){const a=random()*6.3,r=rr(20,150);fx.dust(cx+cos(a)*r,cy+sin(a)*r*.7,1)}
+  if(!p.over&&!(p.jump>0)){const a=atan2(p.y-cy,p.x-cx),d=hypot(p.x-cx,p.y-cy);if(d<200){const t=a+PI/2;move(p,(cos(t)*K.swirl-cos(a)*K.pull)*dt,(sin(t)*K.swirl-sin(a)*K.pull)*dt*.8,4.5)}}
+  if(G.tm<=0){G.n=2;G.tm=K.surge;G.tx=p.x;G.ty=p.y-30;mark(p.x,p.y,30,K.surge,pw*1.3,{b:4,p:1});snd('reel')}return}
+ if(G.n===2){const u=1-max(0,G.tm)/K.surge;G.x+=(G.tx-G.x)*min(1,dt*6);G.y+=(G.ty-G.y)*min(1,dt*6);this.keep(G);G.gape=1;if(G.tm<=0){this.sink(G,0,1);this.pound(G,G.x,G.y+20,pw*.9,{s:14,r:34});fx.shake(11);snd('slam');sigHit(G,G.x,G.y-10,.3);G.n=3;G.tm=K.rest}return}
+ this.sink(G,0,dt);G.gape=mix(G.gape,.4,min(1,dt*3));if(G.tm<=0)this.calm(G)});
