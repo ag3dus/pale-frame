@@ -2,7 +2,7 @@
 // What it is made of, so you can see the five chairs in it: four's pyramid and claws, five's spire seam in gold and swept vanes, six's block shoulders and brow in wine, seven's cream chest and barrel arms, eight's horns and teal lines
 // views: 0 front, 1 three quarters, 2 side, 3 three quarters from behind, 4 back. s = which way it turns (1 = to your right)
 const BV={turn:2.6,lean:.35};
-const bvView=(G)=>{const a=abs(angDiff(G.fq??PI/2,PI/2)),o=G.bv??0,h=.08,c=[.45,1.15,1.95,2.7];let v=0;while(v<4&&a>c[v]+(v<o?h:-h))v++;G.bv=v;return v};
+const bvView=(G)=>{const a=abs(angDiff(G.fq??PI/2,PI/2)),o=G.bv??0,h=.08,c=[.45,1.15,1.95,2.7];let v=0;while(v<4&&a>c[v]+(v<o?-h:h))v++;G.bv=v;return v};
 // a kit bent for a turned view: across is pressed by c, and what sits nearer you slides toward the way it turns by d
 const bvK=(K,c,d)=>{if(c===1&&!d)return K;const R=cpWrap(K.R,([x,y])=>[x*c+d,y]),L=cpWrap(K.L,([x,y])=>[x*c-d,y]);return{...R,R,L,two:f=>{f(L);f(R)}}};
 // ---- the legs. ph = where it is in its stride, gm = how much it is walking, L = how far the hips have sunk ----
