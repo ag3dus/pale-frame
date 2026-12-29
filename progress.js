@@ -34,9 +34,9 @@ function pgShelter(M,D,tot,way){const B=PG.box,h=B>>1,st=M.st,taken=(x,y)=>st.so
 {const si=settleIn;settleIn=function(M,z,E,spot,clearAt){
  const r0=M.rooms.find(r=>r.k==='depot')||M.rooms[0],[sx,sy]=midT(r0),gx=AR.x-1,gy=AR.y+(AR.h>>1);let D=pgSteps(M,sx,sy+1),tot=D[gy*W+gx];
  if(tot>20){const n=M.rooms.filter(r=>r.k==='depot').length;if(n<3){const s=pgShelter(M,D,tot,pgWay(D,gx,gy));if(s){const m=mid(s);M.props.push({k:'depot',x:m.x,y:m.y-20});openWay(M,gx,gy,sx,sy+1);D=pgSteps(M,sx,sy+1);tot=D[gy*W+gx]}}}
- const n0=E.length;si.apply(this,arguments);if(!(tot>20))return;
+ const n0=E.length,pgParts=typeof spCount==='function'?spCount(z):1,pgPart=typeof spNow==='function'?min(spNow(),pgParts-1):0;si.apply(this,arguments);if(!(tot>20))return;
  const mild=k=>!['bastion','pillar','breacher','bulwark','mule','hound','conductor','headsman','twoup','drag'].includes(k)&&!(WEIGHT_[k]>=2),inQ=new Map;
  for(let i=E.length-1;i>=n0;i--){const e=E[i],f=FOES[e.k];if(!f||f.boss||e.mini)continue;const r=M.rooms.find(r=>inRoom(r,e.x/T,e.y/T));if(r?.k==='arena')continue;
-  const u=pgAlong(D,tot,floor(e.x/T),floor(e.y/T)),keep=PG.keep0+(PG.keep1-PG.keep0)*clamp(u/PG.full,0,1);let drop=random()>keep;
+  const u=(pgPart+pgAlong(D,tot,floor(e.x/T),floor(e.y/T)))/pgParts,keep=PG.keep0+(PG.keep1-PG.keep0)*clamp(u/PG.full,0,1);let drop=random()>keep;
   if(!drop&&u<PG.quiet){if(!mild(e.k)||e.el)drop=true;else{const c=(inQ.get(r)||0)+1;inQ.set(r,c);if(c>PG.cap)drop=true}}
   if(drop)E.splice(i,1)}}}
