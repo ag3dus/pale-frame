@@ -14,6 +14,9 @@ function cineBeat(G,kind){const C=CINE[kind];if(!G||still)return;cineT=max(cineT
 let back=[],D=null,L0,D0;if(!q.im&&q.dying&&q.e){back=[q.e,...S.E.filter(o=>o.own===q.e.id)].map(o=>[o,o.dead]);for(const[o]of back)o.dead=0;
   // a giant already falling apart is inked from the picture taken of it the moment before it died
   if(q.snap){D=GIANTS[q.e.k];L0=D.layers;D0=D.draw;const s=q.snap,f=()=>g.drawImage(s.c,0,0,s.c.w,s.c.h,s.ox,s.oy,s.c.w,s.c.h);D.layers=()=>[[0,f]];D.draw=f}}
+ // the giant is framed between the film bars: centred when it fits, its head just under the top bar when it does not. The sheets close in on the core by about this much
+ if(!q.im&&q.e&&FOES[q.e.k]?.giant)try{const m=impMap(()=>inkGiant(q.e),ox,oy);let t=-1,b=-1;for(let j=0;j<VH;j++)for(let i=0;i<VW;i+=2)if(m[j*VW+i]){if(t<0)t=j;b=j;break}
+  if(t>=0){const sc=1.37,bh=ceil(VH*CINE.bar)+5,cy=q.y-oy,mid=(t+b)/2,dy=(b-t)*sc<VH-2*bh?cy+(mid-cy)*sc-VH/2:cy+(t-cy)*sc-bh;oy+=round(dy)}}catch(e){}
  try{const r=ip.call(this,ox,oy,dt*CINE.holdK);if(q.e&&q.im&&!q.dying)cineIm.set(q.e,q.im);return r}finally{for(const[o,d]of back)o.dead=d;if(D){D.layers=L0;D.draw=D0}}}}
 // phases: when a giant's phase goes up, the beat plays
 {const st=step;step=function(dt,w){const r=st.apply(this,arguments);if(!paused&&S?.E){cineT=max(0,cineT-dt);for(const G of S.E)if(FOES[G.k]?.giant&&!G.dead){const ph=G.ph||0;if(G._ph===undefined)G._ph=ph;else if(ph>G._ph){G._ph=ph;cineBeat(G,'phase')}}}return r}}
