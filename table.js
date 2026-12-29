@@ -57,8 +57,8 @@ const TB_TEX={
 Object.assign(FACES,{
  tb_oda:cutFace(11,9,[[1,[[-3,0],[3,0],[5.5,2],[5,6],[2,9],[-2,9],[-5,6],[-5.5,2]],1]],[[0,[[.5,0],[3,0],[5,2],[.5,2]]],...slitOf(3,4),['t',[[-5,6],[5,6],[4,7],[-4,7]],1]],[[1,[[.5,1],[3,1],[2.5,7],[.5,7]]]]),
  tb_odas:cutFace(7,6,[[1,[[-2,0],[2,0],[3.5,2],[2,6],[-2,6],[-3.5,2]],1]],[...slitOf(2,3)],[[1,[[.5,1],[2,1],[1.5,5],[.5,5]]]])});
-const TB_ODA={sz:3.8,w:112,h:122,tw:15,th:21,ll:44,lw:4,W:11,sw:9,sh:6,al:48,aw:3,fw:7,hw:15,hh:13,hs:'tb_odas',main:'bone',jt:'joint',tr:'sea',eye:'#9fc3c8',pack:'none',arm:'claw',slit:2,big:1,hd:'tb_oda',ch:'cgovernor',wst:'full',hp:'clong',pd:'cfile',fa:'cram',lg:'csabre',hr:'bone',cr:'dark'};
-const OD={cross:.7,lunge:.8,quick:.5,ward:1.1,reach:112}; // seconds of each wind-up, how far a lunge carries
+const TB_ODA={sz:3.8,w:112,h:122,tw:15,th:21,ll:44,lw:4,W:11,sw:9,sh:6,al:48,aw:3,fw:7,hw:15,hh:13,hs:'tb_odas',main:'onyx',jt:'coal',tr:'teal',eye:'#9fc3c8',pack:'none',arm:'claw',slit:2,big:1,hd:'tb_oda',ch:'cgovernor',wst:'full',hp:'clong',pd:'cfile',fa:'cram',lg:'csabre',hr:'bone',cr:'dark'};
+const OD={cross:.5,lunge:.55,quick:.34,ward:.8,reach:132}; // seconds of each wind-up, how far a lunge carries
 function odStart(e,m,c){const{to,sp}=c;e.m=m;e.last=m;e.n=0;e.got=0;e.ba=to;e.st='slabs';e.tm=4;if(m==='nine'){e.chain=3;e.m='lunge'}if(e.m!=='cross')odWind(e,c)}
 function odWind(e,c){const{to,d,pw,sp}=c,m=e.m,W_=(m==='lunge'&&e.chain>0?OD.quick:OD[m])/sp;windUp(e,W_,to,'slabs');e.tm=e.wt=W_;e.ba=to;e.n=1;
  if(m==='cross'){warn(e,1);mark(e.x+cos(to)*30,e.y+sin(to)*30,34,W_,pw*1.1,{b:4,p:1})}
@@ -77,7 +77,7 @@ function odBoss(e,c){const{dt,d,to,pw,p,sp,mad,go,rest}=c;
   else if(e.tm<0){if(e.chain>1){e.chain--;e.n=0;e.ba=to;odWind(e,c)}else{e.chain=0;rest(1.4)}}return}
  if(e.m==='ward'){lock();if(e.n===1){if(e.tm<0){e.n=2;e.tm=.8;hitNow(e);fx.ring(e.x,e.y,66,'#9fc3c8');fx.shake(6);fx.dust(e.x,e.y,14);snd('slam')}}else if(e.tm<0)rest(1.6);return}
  rest(.6)}
-machine('oda',{foe:{name:'Oda',hp:1100,dmg:7,spd:40,r:12,mass:40,xp:560,boss:1,line:'I showed you the way. That was my part. Sit down.'},
+machine('oda',{foe:{name:'Oda',hp:1100,dmg:7,spd:64,r:12,mass:40,xp:560,boss:1,line:'I showed you the way. That was my part. Sit down.'},
  look:TB_ODA,blows:['slam'],step:odBoss,
  parts:{arm:{name:'Oda Sleeve',str:1.2,rt:1.08,aff:['rate',12]},head:{name:'Oda Visor',aff:['crit',12]},legs:{name:'Oda Stride',aff:['spd',11]},hull:{name:'Oda Plate',aff:['guard',14]}}});
 // ---- the stage ----
