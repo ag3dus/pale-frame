@@ -311,6 +311,8 @@ function drawProp(o){const x=o.x,y=o.y,b=sin(clock*3)*1.2;
 // Your lightning takes the color of your eye, whichever head you wear and whatever color you gave it: from the dark edge to the white-hot middle, and the light it throws.
 // What the others cast, and what comes out of the walls, keeps its own
 const volt=(()=>{let c='',V;return()=>{const e=MECH.hero.eye;if(e!==c){c=e;const v=[1,3,5].map(i=>parseInt(e.slice(i,i+2),16)),m=max(70,...v),hex=f=>'#'+v.map(n=>clamp(round(f(n*255/m)),0,255).toString(16).padStart(2,'0')).join(''),white=k=>hex(n=>n+(255-n)*k);V={deep:hex(n=>n*.5),edge:hex(n=>n*.78),mid:white(.3),pale:white(.55),core:white(.88),light:v.map(n=>.5+n/m)}}return V}})();
+// the introduction leans in once the light comes on: the camera goes to between the chest and the face, and the picture closes in on them, as far as keeps the face on screen
+let introZ=0,introA=[.5,.5];const introAt=G=>{const[x,y]=GIANTS[G.k].gaze(G);if(!G.met)return[x,y];const[lx,ly]=GIANTS[G.k].lamp(G);return[mix(x,lx,.55),mix(y,ly,.6)]},introZoom=G=>{const[,fy]=introAt(G),[,ly]=GIANTS[G.k].lamp(G),up=introA[1]*VH-24;return clamp(up/(abs(ly-fy)+48)-1,.2,.8)}; // the picture closes in round the point between chest and face, as far as keeps the top of the head on screen // where the face sits on screen now, so a camera held back by a wall never zooms it off the top
 let arcs=[],pools=[],gibs=[],flashL=[],parts=[],puffs=[],rings=[],ghosts=[],beams=[],blasts=[],flashT=[],shakeN=0,freeze=0,sparksL=[],flares=[],kx=0,ky=0,zoom=0,slowT=0,hurtT=0,lowT=0;
 const numOf=new WeakMap;
 const fx={shake(n){buzz(n);if(!still)shakeN=max(shakeN,n)},stop(t){freeze=max(freeze,t)},hurt(){hurtT=.25;S.p.hf=.1},low(){lowT=.4},
@@ -375,8 +377,9 @@ function paintAhead(ox,oy){let b=-1,m=1e9;const X=(ox+VW/2)/T/C-.5,Y=(oy+VH/2)/T
 function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world's
  {const v=giantNow()?.far||1;if(abs(v-farOut)>.004)stepBack(farOut+clamp(v-farOut,-.012,.02))}
  const p=S.p,cl=(v,view,world)=>clamp(v-view/2,-12,max(-12,world+12-view)),k=min(1,rt*8),lead=aim.on&&(!TOUCH||gpOn)?gpOn&&lockE?.2:.12:0;
- const show=cut?null:unveil();bars=clamp(bars+rt*(show?3:-3),0,1);if(cut){const q=min(1,cutDt*9),o=cut.o;cam.x+=((p.x*.25+cut.e.x*.75)-VW/2-cam.x)*q;cam.y+=(o.y+o.core[1]+2-VH/2-cam.y)*q}else if(chat){const q=k*.55;cam.x+=((p.x+chat.at[0])/2-VW/2-cam.x)*q;cam.y+=((p.y+chat.at[1])/2+VH*(VH>VW?.1:.17)-VH/2-cam.y)*q}else if(show){const q=min(1,rt*(S.trg?7:4.5)),[x,y]=GIANTS[show.k].gaze(show);cam.x+=(cl(x,VW,W*T)-cam.x)*q;cam.y+=(cl(y,VH,H*T)-cam.y)*q}else{const G=giantNow()||seated(),[lx,ly]=!G?[0,0]:FLESH[G.k]?sitIn(G):GIANTS[G.k].frame(G),q=G?lead*.5:lead;cam.x+=(cl(eye.x+lx+(aim.x-VW/2)*q,VW,W*T)-cam.x)*k*(G?.7:1);cam.y+=(cl(eye.y+ly+(aim.y-VH/2)*q,VH,H*T)-cam.y)*k*(G?.7:1)}
+ const show=cut?null:unveil();bars=clamp(bars+rt*(show?3:-3),0,1);introZ+=((show?introZoom(show)*(show.met?1:.75):0)-introZ)*min(1,rt*(show?3.2:5));if(introZ<.002)introZ=0;if(cut){const q=min(1,cutDt*9),o=cut.o;cam.x+=((p.x*.25+cut.e.x*.75)-VW/2-cam.x)*q;cam.y+=(o.y+o.core[1]+2-VH/2-cam.y)*q}else if(chat){const q=k*.55;cam.x+=((p.x+chat.at[0])/2-VW/2-cam.x)*q;cam.y+=((p.y+chat.at[1])/2+VH*(VH>VW?.1:.17)-VH/2-cam.y)*q}else if(show){const q=min(1,rt*(S.trg?7:4.5)),[x,y]=introAt(show);cam.x+=(cl(x,VW,W*T)-cam.x)*q;cam.y+=(cl(y,VH,H*T)-cam.y)*q}else{const G=giantNow()||seated(),[lx,ly]=!G?[0,0]:FLESH[G.k]?sitIn(G):GIANTS[G.k].frame(G),q=G?lead*.5:lead;cam.x+=(cl(eye.x+lx+(aim.x-VW/2)*q,VW,W*T)-cam.x)*k*(G?.7:1);cam.y+=(cl(eye.y+ly+(aim.y-VH/2)*q,VH,H*T)-cam.y)*k*(G?.7:1)}
  const f60=dt*60,r60=rt*60,ox=p.x-round(eye.x-cam.x-(random()-.5)*shakeN-kx),oy=p.y-round(eye.y-cam.y-(random()-.5)*shakeN-ky);if(dt){const k=.78**r60;kx*=k;ky*=k;zoom*=.8**r60;if(zoom<.002)zoom=0;stepWrecks(dt);trail=trail.filter(q=>(q.t-=rt)>0);stepPools(dt);stepGibs(dt);stepCrumbs(dt)}if(dt)shakeN*=.86**r60;if(shakeN<.4)shakeN=0;p.hf=(p.hf||0)-rt;surge=max(0,surge-rt);
+ if(show){const[fx,fy]=introAt(show);introA=[clamp((fx-ox)/VW,.15,.85),clamp((fy-oy)/VH,.15,.85)]}
  const vis=(x,y,m=40)=>x>ox-m&&y>oy-m&&x<ox+VW+m&&y<oy+VH+m;
  g.setTransform(1,0,0,1,0,0);g.fillStyle=INK;g.fillRect(0,0,VW,VH);g.translate(-ox,-oy);
  patchTiles();for(let j=max(0,floor(oy/T/C));j<=min(CH-1,floor((oy+VH)/T/C));j++)for(let i=max(0,floor(ox/T/C));i<=min(CW-1,floor((ox+VW)/T/C));i++){const n=j*CW+i;if(dirty.has(n)||!chunks[n]){drawChunk(n);dirty.delete(n)}g.drawImage(chunks[n],i*C*T,j*C*T)}paintAhead(ox,oy);
@@ -415,7 +418,7 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
  g.setTransform(1,0,0,1,0,0);
  if(bars>0){const h=round(VH*.085*outQ(bars));box('#060705',0,0,VW,h);box('#060705',0,VH-h,VW,h)}
  if(hurtT>0){hurtT-=rt;g.globalAlpha=max(0,hurtT*2);g.fillStyle='#ff3a2a';g.fillRect(0,0,VW,4);g.fillRect(0,VH-4,VW,4);g.fillRect(0,0,4,VH);g.fillRect(VW-4,0,4,VH);g.globalAlpha=1}
- out.imageSmoothingEnabled=false;const flat=impact&&!cut?impPic(ox,oy,cutDt):null,zz=flat?0:zoom+(cut?cut.z:0);{const q=zz*VW*K/2,r=zz*VH*K/2;out.drawImage(flat||scene,-q,-r,VW*K+q*2,VH*K+r*2)}
+ out.imageSmoothingEnabled=false;const flat=impact&&!cut?impPic(ox,oy,cutDt):null,zz=flat?0:zoom+introZ+(cut?cut.z:0);{const u=zz?introZ/zz:0,ax=.5+(introA[0]-.5)*u,ay=.5+(introA[1]-.5)*u,q=zz*VW*K,r=zz*VH*K;out.drawImage(flat||scene,-q*ax,-r*ay,VW*K+q,VH*K+r)}
  out.textAlign='center';out.lineJoin='round';if(!flat)drawNums(rt,ox,oy,zz);drawDebug(ox,oy,zz);
 }
 // something very big is in the room: the camera takes a few steps back
