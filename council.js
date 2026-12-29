@@ -98,3 +98,33 @@ cnFly=function(e){const F=S.tbFly;if(!F)return;const X=round(e.x),Y=round(e.y),u
   // each chair's pieces go to their own place in the Board: chair seven's to the arms, six's to the shoulders, five's and eight's to the body, four's to the head
   slot=[[0,-150],[30,-110],[-30,-110],[0,-80],[0,-40]][(q.n.charCodeAt?q.n.charCodeAt(2)-52:0)%5]||[0,-100],tx=X+(rig?slot[0]+P.cx*.8:P.cx-115),tz=rig?-slot[1]+P.cy*.6:222-P.cy,x=mix(q.fx,tx,k),gy=mix(q.fy,Y,k),z=tz*k+sin(k*PI)*(18+(j%5)*6);g.drawImage(P.im,0,0,rig?46:58,rig?40:48,round(x-w/2),round(gy-z-h/2),w,h)});g.canvas.mark?.(0,0,LW,LH)};
  trueTone=1;try{lit(X,Y-132,draw,0,112,140,null,2);lit(X,Y-25,draw,0,112,105,null,39)}finally{trueTone=0}};
+// ---- each chair's own moves, on top of the ones they share ----
+// four: tribunal = a pyramid of slabs round where you stand, rake = three claw lines torn along the floor
+// five: edict = its spear thrown three times over, procession = two thrusts, the second turned after you
+// six: quake = three rings out from it, one after the other, hurl = a slab of floor torn up and thrown where you are
+// seven: filibuster = three fans of rounds, barrage = shells round you, one after another
+// eight: recess = it is gone, then behind you with a hook, veto = it spins twice, the second ring wider
+const CN_OWN={cn4:['tribunal','rake'],cn5:['edict','procession'],cn6:['quake','hurl'],cn7:['filibuster','barrage'],cn8:['recess','veto']};
+for(const k in CN_OWN)FOES[k].mv=[...FOES[k].mv.filter((m,i,a)=>a.indexOf(m)===i),...CN_OWN[k],...CN_OWN[k]];
+function cnOwnStart(e,m,c){const{to,d,pw,sp,p}=c,W_={tribunal:.6,rake:.5,edict:.5,procession:.32,quake:.55,hurl:.6,filibuster:.4,barrage:.45,recess:.3,veto:.45}[m]/sp;e.m=m;e.last=m;e.n=1;e.ba=to;e.k2=0;windUp(e,W_,to,'slabs');e.tm=e.wt=W_;snd('servo');
+ if(m==='tribunal'){warn(e,0);const a0=random()*6.3;mark(p.x,p.y,20,W_+.35,pw*1.1,{b:4});for(let i=0;i<3;i++){const a=a0+i*2.094;mark(p.x+cos(a)*36,p.y+sin(a)*30,18,W_+.5+i*.12,pw,{b:4})}}
+ else if(m==='rake'){warn(e,1);const nx=-sin(to),ny=cos(to);for(const o of[-18,0,18])for(let k=24;k<=130;k+=16)mark(e.x+cos(to)*k+nx*o,e.y+sin(to)*k+ny*o,9,W_+k/130*.25,pw*.8,{b:3,p:1})}
+ else if(m==='quake'){warn(e,0);for(let r=0;r<3;r++)for(let i=0;i<10;i++){const a=i/10*6.283+r*.3,R=34+r*30;mark(e.x+cos(a)*R,e.y+sin(a)*R*.85,13,W_+.2+r*.28,pw*.85,{b:3})}}
+ else if(m==='hurl'){warn(e,0);mark(p.x+p.vx*.35,p.y+p.vy*.35,26,W_+.55,pw*1.25,{b:5,toss:0})}
+ else if(m==='barrage'){warn(e,0);for(let i=0;i<6;i++){const a=random()*6.3,q=i?rr(20,80):0;mark(p.x+cos(a)*q,p.y+sin(a)*q*.8,16,W_+.4+i*.2,pw*.8,{b:3})}}
+ else if(m==='veto'){warn(e,0);mark(e.x,e.y,50,W_,pw,{b:5});mark(e.x,e.y,74,W_+.45,pw*.8,{b:4})}
+ else if(m==='recess'){warn(e,1)}
+ else warn(e,1)}
+function cnOwnStep(e,c){const{dt,d,to,sp,pw,p,rest}=c,f=FOES[e.k],m=e.m;
+ if(e.n===1){if(m!=='veto'&&m!=='quake')e.dir=to;if(e.tm>0)return;e.n=2;hitNow(e);
+  if(m==='edict'||m==='filibuster'){e.k2=0;e.tm=.01}
+  else if(m==='procession'){e.lr=clamp(d+10,40,CN.reach);e.ba=to;e.tm=.18;snd('lance')}
+  else if(m==='recess'){fx.puff(e.x,e.y-10,14);snd('whip');const b=atan2(e.y-p.y,e.x-p.x)+PI,x=p.x+cos(b)*36,y=p.y+sin(b)*30;if(!blocked(x,y,f.r)){e.x=x;e.y=y}fx.puff(e.x,e.y-10,14);e.dir=atan2(p.y-e.y,p.x-e.x);mark(e.x+cos(e.dir)*22,e.y+sin(e.dir)*22,22,.32,pw*1.05,{b:3,p:1});e.tm=.4}
+  else{e.tm=m==='veto'?1:m==='quake'?1.1:.9;if(m==='tribunal'||m==='hurl'||m==='quake'){fx.shake(4);snd('slam')}else snd('swing')}return}
+ if(e.n===2){
+  if(m==='edict'||m==='filibuster'){if(e.tm>0)return;const n=m==='edict'?1:5,sp_=m==='edict'?.05:.5,v=m==='edict'?380:240;for(let i=0;i<n;i++){const a=to+(n>1?(i/(n-1)-.5)*sp_:rr(-sp_,sp_));shot(e.x+cos(a)*14,e.y+sin(a)*14,a,v,pw*(m==='edict'?.8:.45),1,{r:m==='edict'?4:3,life:1.6})}snd(m==='edict'?'lance':'rivet');hitNow(e);e.k2++;e.tm=m==='edict'?.28:.3;if(e.k2>=3){e.n=3;e.tm=.6}return}
+  if(m==='procession'){e.dir=e.ba;move(e,cos(e.ba)*(e.lr-14)/.18*dt,sin(e.ba)*(e.lr-14)/.18*dt,f.r);if(random()<dt*50)fx.dust(e.x,e.y,2);if(e.tm>0)return;if(!e.k2){e.k2=1;e.ba=to;e.lr=clamp(d+10,40,CN.reach);mark(e.x+cos(to)*30,e.y+sin(to)*30,14,.3,pw*.9,{b:3,p:1});e.n=1;e.tm=.3;windUp(e,.3,to,'slabs');e.n=1;return}e.n=3;e.tm=.6;return}
+  if(e.tm<=0){e.n=3;e.tm=.5}return}
+ if(e.tm<=0){e.m='';rest(m==='recess'?.7:1.1)}}
+for(const k of CN.keys){const st=OWNSTEP[k];OWNSTEP[k]=function(e,c){if(e.st==='rest'&&e.tm<0&&!e.husk){const L=FOES[e.k].mv,m=pick(L.filter(q=>q!==e.last))||L[0];e.dir=c.to;e.m='';if(CN_OWN[e.k].includes(m))cnOwnStart(e,m,c);else cnStart(e,m,c);return}
+ if(e.st==='slabs'&&CN_OWN[e.k]?.includes(e.m))return cnOwnStep(e,c);return st(e,c)}}
