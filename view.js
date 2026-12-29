@@ -208,6 +208,7 @@ function doseIn(){const p=S.p,[x,y]=chestAt||[p.x,p.y-22],s=cos(heroQ??p.face)<0
 function doseOut(){const p=S.p,m=muz1||[0,-20],s=cos(heroQ??p.face)<0?1:-1;gibs.push({x:p.x+m[0],y:p.y+1,z:max(4,-m[1]),im:dosePic(),vx:s*rr(60,95),vy:rr(-25,10),vz:rr(90,130),r:random()*6,vr:s*rr(12,20),bit:1})}
 let muz1=null; // where your free hand was last drawn
 const sparkAt=[]; // where lightning leaves each hand: the palm, or the tip of what it holds
+const palmAt=[]; // the hands themselves, whatever they hold
 const over=([h,d],o,w)=>({g:mixV(h,o.g,w),d:turnV(d,o.d,w),e:turnV(square(d,[-.35,0,-1]),o.e,w)}); // from the resting pose into a swing, w = how far
 // Walking while you strike or cast is slow, and a stride that slow used to hang halfway: one foot in the air, and from the front that leg was a stub. So below full pace it goes foot by foot:
 // it stands on both, passes quickly, and barely leaves the floor. With your hands up and seen from the front it always walks like that. tread bends the stride that way. k = your pace, 1 is a full walk
@@ -227,7 +228,7 @@ function drawHero(){const p=S.p;if(p.over){shadow(p.x,p.y+3,22);husk('hero',p.x,
  drawTrail();stood={x:p.x,y:p.y-air,V,fr,H};cloak(p.x,p.y,camK,()=>lit(p.x,p.y,()=>drawRig(p.x,p.y+3-air,V,fr,H,p.hf>0),1,66,100,{gy:p.y+4,air,feet,v:abs(shV[1])<.28?[shV[0],shV[1]<0?-.28:.28]:shV}));
  if(p.pw&&p.sw>=0&&H[0]){const u=whenOf(p.sw,POWER.hit),L=(TIP[H[0].type]||26)*(H[0].k||1);if(u>.68&&u<1&&!paused)glints.push([H[0].x+cos(H[0].a)*L,H[0].y+sin(H[0].a)*L,CUE.lead*(1-(u-.68)/.32),1])} // fully wound: the tip flashes
  for(const h of H)if(h&&h.A)muz[h.A.i]=[h.x-p.x,h.y-p.y,h.a,h.k||1];if(H[1])muz1=[H[1].x-p.x,H[1].y-p.y];
- for(let i=0;i<2;i++){const h=H[i];if(!h)continue;const L=h.A&&h.type!=='claw'&&h.type!=='palm'?(isMelee(h.A)?TIP[h.type]||0:12)*(h.k||1):0;sparkAt[i]=[h.x-p.x+cos(h.a)*L,h.y-p.y+sin(h.a)*L]}
+ for(let i=0;i<2;i++){const h=H[i];if(!h)continue;const L=h.A&&h.type!=='claw'&&h.type!=='palm'?(isMelee(h.A)?TIP[h.type]||0:12)*(h.k||1):0;sparkAt[i]=[h.x-p.x+cos(h.a)*L,h.y-p.y+sin(h.a)*L];palmAt[i]=[h.x-p.x,h.y-p.y]}
  // a bar under your feet only while a hand is reloading. The count itself is on the dial
  let n=paused?0:beatBar(p);for(const A of D.arms)if(A.w.mag&&A.i<2&&armState(A.i).rl>0){const st=armState(A.i),u=st.rl>0?1-st.rl/A.w.rl:(st.am??A.w.mag)/A.w.mag,Y=p.y+10+n++*3;if(isA('gunner')){hotBar(p,st,u,Y+n*2-2);n++;continue}box(INK,p.x-8,Y,16,3);box(st.rl>0?'#8a8776':u<.25?'#c26a2c':'#d8d2bb',p.x-7,Y+1,round(14*clamp(u,0,1)),1)}
  if(!paused&&!cut)breathOut();
