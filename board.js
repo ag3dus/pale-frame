@@ -83,6 +83,12 @@ function bdChest(X,Y){const K=cKit(X,Y,BDS),{S_,two}=K;two(k=>{k.lim([20,-178],[
 function bdHead(X,Y){const K=cKit(X,Y,BDS),{S_,two}=K;S_([[-9,-204],[9,-204],[15,-190],[8,-178],[0,-173],[-8,-178],[-15,-190]],cW,{plain:1});two(k=>{k.S_([[8,-206],[17,-198],[17,-186],[12,-190]],cG)});S_([[-6,-202],[6,-202],[5,-196],[-5,-196]],cN,{flat:1});cPyr(K,-212)}
 // what is left at the shoulder when an arm is gone
 function bdStub(X,Y,m,cl){const K=cKit(X,Y,BDS)[m>0?'R':'L'];if(cl)K.lim([36,-160],[46,-140],5,3,cN);else K.lim([64,-184],[76,-160],6,3.6,cN)}
-// shoulder to arm: one dark bar, split in two when it is long
-function bdLink(put,id,X,Y,m,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];if(hypot(dx,dy)<6)return;const n=abs(dy)>120||abs(dx)>180?2:1;for(let j=0;j<n;j++){const p=[a[0]+dx*j/n,a[1]+dy*j/n],q=[a[0]+dx*(j+1)/n,a[1]+dy*(j+1)/n],cx=round((p[0]+q[0])/2),cy=round(max(p[1],q[1])+6);
-  put(id+'_'+j,null,cx,cy,abs(q[0]-p[0])/2+8,abs(q[1]-p[1])+10,8,()=>{const k=cKit(X,Y,BDS)[m>0?'R':'L'],r=z=>[m*(z[0]-X)/BDS,(z[1]-Y)/BDS];k.lim(r(p),r(q),4.4,4,cN,{dry:1})},[p[0]-X,p[1]-Y,q[0]-X,q[1]-Y])}}
+// shoulder to arm: an upper arm and a forearm that bend at the elbow while the hand is near. When it reaches further than the two can, the forearm runs out on a telescoping piston: a sleeve, a narrower sleeve, a bright rod
+function bdLink(put,id,X,Y,m,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];if(hypot(dx,dy)<3)return;const cl=id.endsWith('2')||id.endsWith('3'),cx=round((a[0]+b[0])/2),cy=round(max(a[1],b[1])+8);
+  put(id,null,cx,cy,round(abs(dx)/2)+16,round(abs(dy))+26,8,()=>{const k=cKit(X,Y,BDS)[m>0?'R':'L'],r=z=>[m*(z[0]-X)/BDS,(z[1]-Y)/BDS],S=r(a),Wt=r(b),U=cl?12:16,F=cl?12:15,w=cl?4.4:5.4,vx=Wt[0]-S[0],vy=Wt[1]-S[1],d=hypot(vx,vy)||1,ux=vx/d,uy=vy/d;
+   let E,Wf;if(d<=U+F-1){const c=clamp((U*U+d*d-F*F)/(2*U*d),-1,1),q=acos(c),side=1;E=[S[0]+U*(ux*cos(q)-uy*sin(q)*side),S[1]+U*(uy*cos(q)+ux*sin(q)*side)];if(E[0]<S[0])E=[S[0]+U*(ux*cos(q)+uy*sin(q)),S[1]+U*(uy*cos(q)-ux*sin(q))];Wf=Wt}
+   else{E=[S[0]+ux*U+uy*3,S[1]+uy*U-ux*3];const ex=Wt[0]-E[0],ey=Wt[1]-E[1],el=hypot(ex,ey)||1;Wf=[E[0]+ex/el*F,E[1]+ey/el*F]}
+   cArm(k,S,E,Wf,w,cB,cN);
+   const run=hypot(Wt[0]-Wf[0],Wt[1]-Wf[1]);if(run>2){const px=(Wt[0]-Wf[0])/run,py=(Wt[1]-Wf[1])/run,P=t=>[Wf[0]+px*run*t,Wf[1]+py*run*t];k.lim(Wf,P(.45),w*.5,w*.46,cN,{dry:1});k.lim(P(.42),P(.8),w*.36,w*.34,cG,{dry:1});k.lim(P(.78),Wt,w*.24,w*.22,cW,{dry:1});
+    for(const t of[.02,.43,.79]){const c0=P(t);k.S_([[c0[0]-py*w*.62,c0[1]+px*w*.62],[c0[0]+py*w*.62,c0[1]-px*w*.62],[c0[0]+py*w*.62+px*2,c0[1]-px*w*.62+py*2],[c0[0]-py*w*.62+px*2,c0[1]+px*w*.62+py*2]],cB)}}
+   k.lim(S,S,w*.62,w*.62,cN,{dry:1})},[a[0]-X,a[1]-Y,b[0]-X,b[1]-Y])}

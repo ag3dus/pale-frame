@@ -60,8 +60,14 @@ function cnLay(e,n){const h=foe(e.k+'h',e.x,e.y,cnLvl());Object.assign(h,{husk:1
 // ---- how they look: each chair is its own drawing from the council sheet (cdraw.js), kept as a picture once and lit every frame in its own colours ----
 const CN_DRAW={cn4:4,cn5:5,cn6:6,cn7:7,cn8:8},CN_S=.6,cnPics={};
 for(const k in CN_DRAW){FOES[k].cd=CN_DRAW[k];FOES[k+'h'].cd=CN_DRAW[k];FOES[k].r=FOES[k+'h'].r=15}
-function cnPic(n){if(cnPics[n])return cnPics[n];const c=mk(230,240),G=g;g=c.getContext('2d');g.imageSmoothingEnabled=false;try{CDRAW[n](115,222,CN_S)}finally{g=G}return cnPics[n]=c}
-function cnDraw(e,n){const f=FOES[e.k],dir=e.dir||PI/2,pic=cnPic(n),t=clock+(e.id||e.x||0)*.7,atk=e.st==='slabs'||e.st==='wind',w=atk&&e.n===1?clamp(1-(e.tm||0)/(e.wt||.5),0,1)||0:0,hit=atk&&e.n>=2?1:0,
+function cnPic(n){if(cnPics[n])return cnPics[n];const c=mk(230,240),G=g;g=c.getContext('2d');g.imageSmoothingEnabled=false;CPOSE=null;try{CDRAW[n](115,222,CN_S)}finally{g=G}return cnPics[n]=c}
+// the same chair in a pose: a = arm turn, l = leg lifts. Kept as pictures, the oldest dropped once there are many
+const cnPosed=new Map;function cnPose(n,a,l0,l1){if(!a&&!l0&&!l1)return cnPic(n);const id=n+'|'+a+'|'+l0+'|'+l1;let c=cnPosed.get(id);if(c){cnPosed.delete(id);cnPosed.set(id,c);return c}c=mk(230,240);const G=g;g=c.getContext('2d');g.imageSmoothingEnabled=false;CPOSE={a:a/10,l:[l0,l1]};try{CDRAW[n](115,222,CN_S)}finally{g=G;CPOSE=null}cnPosed.set(id,c);if(cnPosed.size>90)cnPosed.delete(cnPosed.keys().next().value);return c}
+// how a chair stands this frame: it walks while it moves, the arms go up in the wind-up and come down hard on the blow
+function cnStance(e,t){const mv=hypot(e.x-(e._px??e.x),e.y-(e._py??e.y));e._px=e.x;e._py=e.y;if(!e.husk&&mv>.05)e._ph=(e._ph||0)+mv*.16;e._mv=mix(e._mv||0,mv>.05?1:0,.2);const ph=e._ph||0,w=e._mv,atk=e.st==='slabs'||e.st==='wind';
+ let a=sin(t*1.5)*.6+sin(ph)*1.4*w;if(atk&&e.n===1){const u=clamp(1-(e.tm||0)/(e.wt||.5),0,1)||0;a=-14*u*u*(3-2*u);e._ht=0}else if(atk&&e.n>=2){if(!e._ht)e._ht=clock;const h=clock-e._ht;a=h<.07?mix(-14,5,h/.07):5*max(0,1-(h-.07)/.4)}else e._ht=0;
+ const L=i=>e.husk?0:round(max(0,sin(ph+(i?PI:0)))*6*w);return[round(clamp(a,-15,6)),L(0),L(1)]}
+function cnDraw(e,n){const f=FOES[e.k],dir=e.dir||PI/2,t=clock+(e.id||e.x||0)*.7,[pa,pl0,pl1]=cnStance(e,t),pic=cnPose(n,pa,pl0,pl1),atk=e.st==='slabs'||e.st==='wind',w=atk&&e.n===1?clamp(1-(e.tm||0)/(e.wt||.5),0,1)||0:0,hit=atk&&e.n>=2?1:0,
   lean=hit?7:-w*3,X=round(e.x+cos(dir)*lean),Y=round(e.y+f.r+sin(dir)*lean*.5+(e.husk?0:sin(t*2.4)*1.2)-w*3),flip=cos(dir)<-.2&&n===5,
   draw=()=>{g.globalCompositeOperation='source-over';g.globalAlpha=1;if(flip){g.save();g.translate(X,0);g.scale(-1,1);g.drawImage(pic,-115,Y-222);g.restore()}else g.drawImage(pic,X-115,Y-222);g.canvas.mark?.(0,0,LW,LH)}; // a picture laid into the light layer has to say where it went, or the layer thinks it is empty
  g.globalAlpha=.34;oval(X,Y+2,30,8,INK,1);g.globalAlpha=1;
