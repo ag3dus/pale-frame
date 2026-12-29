@@ -2,7 +2,7 @@
 // How far it has gone follows from who you have beaten: every name in here is one step. 0 = a machine, 6 = no plate left at all
 const CHANGERS=['chair','osei','gardener','clerk','doorman','board'];
 // New Game+ (a shift after the First Chair falls): the change is whole, but you pick how far it shows and how many arms you carry (S.ng). changeOf is how it looks, powerOf what it does
-const ngOn=()=>!!(S&&S.tier>0),dbgTurn=()=>typeof dbg==='object'&&dbg.turn>=0;
+const ngOn=()=>!!(S&&(S.tier>0||S.tbEnd>0)),dbgTurn=()=>typeof dbg==='object'&&dbg.turn>=0;
 const powerOf=()=>dbgTurn()?dbg.turn:ngOn()?6:changeOf();
 const changeOf=()=>dbgTurn()?dbg.turn:ngOn()?(S.ng?.look??6):S.story?.full?6:CHANGERS.reduce((n,k,i)=>S.story?.beat[k]||S.story?.big?.[k]?i+1:n,0);
 // hide = brown and grey, meat = what lies under it. Your own paint gets into the hide a little

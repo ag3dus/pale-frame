@@ -17,3 +17,5 @@ function ngSet(k,v){const N=ngState();if(N[k]===v)return;N[k]=v;
  d.querySelectorAll('[data-ngl]').forEach(e=>e.onclick=()=>{ngSet('look',+e.dataset.ngl);snd('gear');render()});
  d.querySelectorAll('[data-nga]').forEach(e=>e.onclick=()=>{ngSet('arms',+e.dataset.nga);snd('gear');toast(+e.dataset.nga===4?'Four arms. The back arms in your pack went back on':'Back to two arms. What was on the back is in your pack');render()})}}
 {const s=document.createElement('style');s.textContent='.ngp{margin:6px 0 10px;padding:8px;border:1px solid #6b5a4a;border-radius:6px}.ngp h3{margin:0 0 4px;color:#c9a99f}.ngp .row{flex-wrap:wrap;gap:4px;margin-top:6px}.ngp button.on{outline:2px solid #c58a7a}';document.head.appendChild(s)}
+// the moment the First Chair is beaten, after the ending's cards: New Game+ is open from here, Ansel's page included
+if(typeof tbEnding==='function'){const te=tbEnding;tbEnding=function(){const r=te.apply(this,arguments);if(!S.ng){ngState();setTimeout(()=>card('New Game+','The change stays whole. Ansel can set how far it shows, and whether you carry two arms or four.',5),2500+(typeof TB_END!=='undefined'?TB_END.length:4)*4200+800)}return r}}
