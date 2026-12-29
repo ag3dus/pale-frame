@@ -1,12 +1,13 @@
 // ===== CINEMA: the giant fights framed like a film. Black bars close in while a giant comes down, when it changes phase and when it dies; each of those
 // beats holds on the inked impact frame (clash.js) longer than a hit does, with a beat of slow time after it. Loaded last =====
 const CINE={bar:.11,ease:4.2,holdK:.34,intro:{slow:.45},phase:{bars:1.7,slow:.6,shake:9},die:{bars:3.2,slow:1.1,shake:12}};
-let cineBar=0,cineT=0;const cineIm=new WeakMap; // the last inked frame of each giant, kept off the save
+let cineBar=0,cineT=0,cineDying=null; // cineDying: the giant whose death is on screen, so the camera stays on it while it falls
+const cineIm=new WeakMap; // the last inked frame of each giant, kept off the save
 // the bars stay while a giant is coming down, and for a set time after a beat
 const cineWant=()=>{const G=typeof giantNow==='function'?giantNow():null;return cineT>0||G&&G.st==='enter'?1:0};
 // (the death frame reuses the last inked frame of it, from its reveal or its last phase, when there is one)
 // a beat: the impact frame on the giant's lamp, held, then slow time and a shake. dying keeps it inked although it is already scrap
-function cineBeat(G,kind){const C=CINE[kind];if(!G||still)return;cineT=max(cineT,C.bars||0);const D=GIANTS[G.k];let x=G.x,y=G.y-60;try{[x,y]=D.lamp(G)}catch(e){}
+function cineBeat(G,kind){const C=CINE[kind];if(!G||still)return;if(kind==='die')cineDying=G;cineT=max(cineT,C.bars||0);const D=GIANTS[G.k];let x=G.x,y=G.y-60;try{[x,y]=D.lamp(G)}catch(e){}
  const snap=null;
  impact={x,y,a:kind==='die'?-.5:.6,e:G,t:0,im:null,cine:1,dying:kind==='die',snap};fx.stop(.12);fx.punch(.09);setTimeout(()=>{fx.slow(C.slow)},160);if(C.shake)fx.shake(C.shake)}
 // the impact frame of a beat runs slower, and a giant that just died is inked as it stood
@@ -32,4 +33,4 @@ let back=[],D=null,L0,D0;if(!q.im&&q.dying&&q.e){back=[q.e,...S.E.filter(o=>o.ow
 if(typeof snapGiant==='function'){const sg=snapGiant;snapGiant=function(G){const b0=bare;bare=1;try{return sg.apply(this,arguments)}finally{bare=b0}}}
 // a whole picture of the giant the moment before it dies, big enough for the tallest of them, for its death frame
 function cineSnap(G){const W_=720,H_=820,c=desk(W_,H_),x=c.getContext(),G0=g,b0=bare,ox=round(G.x-W_/2),oy=round(G.y+120-H_);g=x;bare=1;g.setTransform(1,0,0,1,-ox,-oy);try{inkGiant(G)}catch(e){}finally{g=G0;bare=b0}return{c,ox,oy}}
-{const bz=buildZone;buildZone=function(){cineT=0;cineBar=0;return bz.apply(this,arguments)}}
+{const bz=buildZone;buildZone=function(){cineT=0;cineBar=0;cineDying=null;return bz.apply(this,arguments)}}
