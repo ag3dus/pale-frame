@@ -5,7 +5,7 @@ let lkAt='all',lkArm=0,lkSlide=['',0],lkDye='paint',lkWas=[],lkTodo=[],lkRun=0,l
 const lkPics=new Map,lkName=k=>k==='worn'?'As worn':k==='own'?'Standard':FOES[k].name;
 // which arms there are to dress, and which of them have a shoulder of their own
 const lkArms=()=>[1,2,3,4].filter(i=>i<3||S.p.eq['arm'+i]&&!(lkAt==='pad'&&S.p.eq.back));
-const lkKeys=()=>lkAt==='all'?['head','body','legs','arm1','arm2','arm3','arm4']:lkAt==='arm'||lkAt==='pad'?(lkArm?[lkArm]:[1,2,3,4]).map(i=>lkAt+i):[lkAt];
+const lkKeys=()=>lkAt==='all'?['head','body','legs','arm1','arm2','arm3','arm4','back']:lkAt==='arm'||lkAt==='pad'?(lkArm?[lkArm]:[1,2,3,4]).map(i=>lkAt+i):[lkAt];
 const lkShown=()=>lkArm||!'armpad'.includes(lkAt)?lkKeys():lkArms().map(i=>lkAt+i);
 // the look with one more choice in it
 function lkWith(k){const L={...(S.p.look||{})};for(const n of lkKeys())if(k==='worn')delete L[n];else L[n]=k;if(lkAt==='all')for(const i of[1,2,3,4])delete L['pad'+i];return L}
