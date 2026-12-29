@@ -5,6 +5,8 @@ const at=(x,y)=>x<0||y<0||x>=W||y>=H?-1:S.t[y*W+x];
 const solid=(x,y)=>at(x,y)!==0;
 const stops=(x,y)=>{const m=at(x,y);return m!==0&&m!==FENCE&&m!==HOUSE}; // rounds go straight through a wire fence, and over the houses
 const inRoom=(r,x,y)=>x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h;
+// Hull plate only holds where it has to: round the edge of the map, round the giant's arena, beside a gate and round the last shelter. Anywhere else it is heavy wall that breaks (HULL_HP)
+const HULL_HP=9,hardAt=(x,y)=>{if(x<2||y<2||x>=W-2||y>=H-2)return true;if(inRoom({x:AR.x-2,y:AR.y-2,w:AR.w+4,h:AR.h+4},x,y)||inRoom({x:END.x-1,y:END.y-1,w:END.w+2,h:END.h+2},x,y))return true;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(at(x+i,y+j)===GATE)return true;return false};
 const mid=r=>({x:(r.x+r.w/2)*T,y:(r.y+r.h/2)*T});
 
 function buildZone(){
@@ -48,7 +50,8 @@ function foe(k,x,y,lvl,elite,sz=dbg.size??(d=>d.boss||!MECH[k]||k==='kettle'?'':
 let pathOld=true,field=null;
 function hurtTile(x,y,d,mine){if(S.zone===TOWN)return at(x,y);
  const m=at(x,y);if(m<=0)return 0;const i=y*W+x;
- if(m===HULL||m===GATE){fx.bits(x*T+8,y*T+8,['#ffffff','#ffd98a'],2);return m}
+ if(m===GATE||m===HULL&&hardAt(x,y)){fx.bits(x*T+8,y*T+8,['#ffffff','#ffd98a'],2);return m}
+ if(m===HULL&&!(S.hp[i]>0&&S.hp[i]<1e9))S.hp[i]=HULL_HP;
  S.hp[i]-=d;const dead=S.hp[i]<=0;fx.tile(x,y,m,dead);if(dead)lightMoved(x,y);
  if(m===HOUSE)houseHit(x,y);if(dead){S.t[i]=0;S.hp[i]=0;pathOld=true;const cx=x*T+8,cy=y*T+8;
   if(mine){S.p.smashed++;job('smash')}
@@ -71,7 +74,7 @@ function hurtTile(x,y,d,mine){if(S.zone===TOWN)return at(x,y);
  redraw(x,y);return m;
 }
 function circleTiles(cx,cy,r,d,mine){if(d>=1)cityHit(cx,cy,r);for(let y=floor((cy-r)/T);y<=(cy+r)/T;y++)for(let x=floor((cx-r)/T);x<=(cx+r)/T;x++)
- if(solid(x,y)&&hypot(clamp(cx,x*T,x*T+T)-cx,clamp(cy,y*T,y*T+T)-cy)<r){const m=at(x,y);if(m!==HULL&&m!==GATE)hurtTile(x,y,d,mine)}}
+ if(solid(x,y)&&hypot(clamp(cx,x*T,x*T+T)-cx,clamp(cy,y*T,y*T+T)-cy)<r){const m=at(x,y);if(m!==GATE&&(m!==HULL||!hardAt(x,y)))hurtTile(x,y,d,mine)}}
 function blocked(x,y,r){for(let j=floor((y-r)/T);j<=floor((y+r-.01)/T);j++)for(let i=floor((x-r)/T);i<=floor((x+r-.01)/T);i++)if(solid(i,j))return[i,j]}
 function move(o,dx,dy,r){let hit=null;const n=max(1,ceil(max(abs(dx),abs(dy))/3));
  for(let k=0;k<n;k++){let b=blocked(o.x+dx/n,o.y,r);if(b)hit=b;else o.x+=dx/n;b=blocked(o.x,o.y+dy/n,r);if(b)hit=b;else o.y+=dy/n}return hit}
