@@ -26,3 +26,15 @@ function moBody(G,inp){let m=moAll.get(G);if(!m){m={t:clock,x:G.x,h:{x:0,v:0},l:
  const z=G.F.map(f=>f[2]||0),was=feet.get(G)||z,hard=z.filter((q,i)=>was[i]>6&&q<1.5).length;if(clock!==feet.get(G)?.t){const w=z.slice();w.t=clock;feet.set(G,w)}
  const m=moBody(G,{up:z.map((q,i)=>[Math.sign(GAN.hip[i][0])||1,clamp(q/30,0,1)]),hard});
  v[0]+=m.h.x;v[1]+=m.l.x;v[24]=(v[24]||0)+m.r.x;return v}}
+// The Choir: a torso out of the pit. It breathes, the body leans after its hands, a hand coming down on the floor shakes the whole torso
+{const D=GIANTS.choir,v0=D.vec,last=new WeakMap;if(D&&v0)D.vec=G=>{const v=v0(G);if(!G.W)return v;
+ const z=G.W.map(w=>w[2]||0),was=last.get(G)||z,hard=clock!==was.t?z.filter((q,i)=>was[i]>8&&q<2).length:0;if(clock!==was.t){const w=z.slice();w.t=clock;last.set(G,w)}
+ const reach=((G.W[0][0]+G.W[1][0])/2-G.x)||0,m=moBody(G,{up:[[Math.sign(reach)||1,clamp(abs(reach)/120,0,1)*.6]],hard});
+ v[0]+=m.h.x*.8;v[1]+=m.l.x*.6;return v}}
+// The Majority: two feet, a trunk that bows. Weight onto the standing foot, bounce on a step, breathing in the bow
+{const D=GIANTS.major,v0=D?.vec,last=new WeakMap;if(D&&v0)D.vec=G=>{const v=v0(G);if(!G.F)return v;
+ const z=G.F.map(f=>f[2]||0),was=last.get(G)||z,hard=clock!==was.t?z.filter((q,i)=>was[i]>6&&q<1.5).length:0;if(clock!==was.t){const w=z.slice();w.t=clock;last.set(G,w)}
+ const m=moBody(G,{up:z.map((q,i)=>[i?1:-1,clamp(q/24,0,1)]),hard});
+ v[2]+=m.h.x;v[3]+=m.l.x;v[4]+=m.r.x*.6;return v}}
+// The Long Row: a ripple runs down the worm from the head, so the segments that are up never hold still
+{const D=GIANTS.row,v0=D?.vec;if(D&&v0)D.vec=G=>{const v=v0(G);if(still||paused||G.dead)return v;for(let i=0;i<=LR.n;i++){const k=3+i*3+2;if(v[k]>4)v[k]+=sin(clock*4.2-i*.7)*2.2*clamp(v[k]/20,0,1)}return v}}
