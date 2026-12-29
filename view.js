@@ -220,7 +220,7 @@ function drawHero(){const p=S.p;if(p.over){shadow(p.x,p.y+3,22);husk('hero',p.x,
  const feet=feetOf('hero',dir,fr,V.flip&&dir===2);camK=clamp(camK+(p.camo?cutDt/.34:-cutDt/.16),0,1);if(camK<1)underfoot(p.x,p.y+4,feet,air,18+spread());
  {const l=keyLight(p),v=castDir(p.x,p.y,l.x,l.y),o=shV&&hypot(p.x-shV[2],p.y-shV[3])<40?shV:v,u=paused?1:.14;shV=[mix(o[0],v[0],u),mix(o[1],v[1],u),p.x,p.y]} // swings round smoothly from lamp to lamp
  const X=p.x+z.U*(dir===2?V.m:1),sy=p.y+10-air-z.h+z.top,H=handPoses(p,V,P,X,sy,ws,fL);chestAt=[X+(dir===2?5*V.m:0),sy+3];
- if(rip){const[ex,ey]=rip.done?[p.x+cos(p.face)*11,p.y-20]:stump(rip.e,rip.s),j=still?0:rr(-1,1);sh=anchorsAt(V,P.tw||0,z.o.W),pull=(x,y,i)=>{const a=X+sh[i][0],b=sy+sh[i][1],d=hypot(x-a,y-b);return{x,y,a:atan2(y-b,x-a),E:[mix(a,x,.48),mix(b,y,.48)+max(1,7-d*.2)],type:'claw',z:5+i*.1,zw:5}};H[0]=pull(ex+j-cos(p.face)*4,ey+j,0);H[1]=pull(ex+j-cos(p.face)*4,ey+j+4,1)}
+ if(rip){const[ex,ey]=rip.done?[p.x+cos(p.face)*11,p.y-20]:stump(rip.e,rip.s),j=still?0:rr(-1,1),sh=anchorsAt(V,P.tw||0,z.o.W),pull=(x,y,i)=>{const a=X+sh[i][0],b=sy+sh[i][1],d=hypot(x-a,y-b);return{x,y,a:atan2(y-b,x-a),E:[mix(a,x,.48),mix(b,y,.48)+max(1,7-d*.2)],type:'claw',z:5+i*.1,zw:5}};H[0]=pull(ex+j-cos(p.face)*4,ey+j,0);H[1]=pull(ex+j-cos(p.face)*4,ey+j+4,1)}
  else smear(p,H,P,V,X,sy);
  drawTrail();stood={x:p.x,y:p.y-air,V,fr,H};cloak(p.x,p.y,camK,()=>lit(p.x,p.y,()=>drawRig(p.x,p.y+3-air,V,fr,H,p.hf>0),1,66,100,{gy:p.y+4,air,feet,v:abs(shV[1])<.28?[shV[0],shV[1]<0?-.28:.28]:shV}));
  if(p.pw&&p.sw>=0&&H[0]){const u=whenOf(p.sw,POWER.hit),L=(TIP[H[0].type]||26)*(H[0].k||1);if(u>.68&&u<1&&!paused)glints.push([H[0].x+cos(H[0].a)*L,H[0].y+sin(H[0].a)*L,CUE.lead*(1-(u-.68)/.32),1])} // fully wound: the tip flashes

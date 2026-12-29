@@ -135,7 +135,7 @@ function floorTile(c,n,x,y,X,Y,f){const Z=ZONES[S.zone],K_=LOOKS[S.zone],put=(k,
  else if(f===FL.GROW){put(K_.open);const t=tex('growth'),u0=x*T%TX,w0=y*T%TX;for(let j=0;j<16;j+=2)for(let i=0;i<16;i+=2){const e=min(same(-1,0)?9:i,same(1,0)?9:15-i,same(0,-1)?9:j,same(0,1)?9:15-j);if(e<rnd(x*8+(i>>1),y*8+(j>>1),93)*7)continue;c.drawImage(t.im,u0+i,w0+j,2,2,X+i,Y+j,2,2);n.drawImage(t.nm,u0+i,w0+j,2,2,X+i,Y+j,2,2)}}
  else{put(K_.room);if(f===FL.ARENA){const e=min(x-AR.x-2,AR.x+AR.w-3-x,y-AR.y-2,AR.y+AR.h-3-y);if(e===1)for(let k=0;k<16;k+=8){c.globalAlpha=.55;q(Z.accent,k,6,4,3);c.globalAlpha=1}}}}
 // what lies about on a floor: grit, cracks, weeds, stains
-function litterTile(c,n,x,y,X,Y,f){const Z=ZONES[S.zone],q=(col,a,b,w,h)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h)},wet=f===FL.WATER||f===FL.LAVA||f===FL.GRID||f>=13&&f<=16,rail=f>=5&&f<=7;if(wet)return;
+function litterTile(c,n,x,y,X,Y,f){const Z=ZONES[S.zone],q=(col,a,b,w,h)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h)},wet=f===FL.WATER||f===FL.LAVA||f===FL.GRID||f>=13&&f<=16,rail=f>=5&&f<=7;if(wet||Z.clean&&(f===1||f===3||f===8))return; // clean = polished floors: no stains or grit indoors
  const s=rnd(x>>1,y>>1,21);if(f===1||f===3||f===8){c.globalAlpha=.24;if(s<.2)q(LINE_,0,0,16,16);else if(s<.34)q('#5b4630',rnd(x,y,22)*6,2,10,12);c.globalAlpha=1}
  if(rnd(x,y,23)<(S.zone===TOWN?rail?.05:.012:rail?.05:f===4||f===11?.09:f===19||f===20?.015:.12))for(let k=0;k<7;k++){const a=floor(rnd(x,y,k+30)*13),b=floor(rnd(x,y,k+40)*13),w=1+floor(rnd(x,y,k+50)*3);q(LINE_,a,b+1,w+1,w);q(Z.rock[k%3],a,b,w,w);n.fillStyle=NRM(-.4,-.4);n.fillRect(X+a,Y+b,1,1);n.fillStyle=NRM(.5,.5);n.fillRect(X+a+w-1,Y+b+w-1,1,1)}
  if((f===1||f===3||f===8)&&rnd(x,y,24)<(S.zone===TOWN?.03:.06)){c.fillStyle=LINE_;let a=2,b=3;for(let k=0;k<13;k++){c.fillRect(X+a,Y+round(b),1,1);if(k%4===0)c.fillRect(X+a,Y+round(b)+1,1,2);a++;b=clamp(b+rnd(x,k,y)*3-1.2,0,14)}}
@@ -164,11 +164,11 @@ function drawTile(c,n,x,y,X,Y){
  else if(CLEAR(m)){screenTile(c,n,x,y,X,Y,m)}
  else if(builtAt[y*W+x])builtTile(c,n,S.st[builtAt[y*W+x]-1],x,y,X,Y);
  else{near();if(m===PANEL||m===PIPE||m===CONC||m===HULL){
-   const k=m===CONC?['#807f75','#9b998c','#504f47','#6b6a60']:m===HULL?['#3b3d38','#54574f','#23251f','#2d2f2a']:Z.panel;
+   const k=m===CONC?Z.conc||['#807f75','#9b998c','#504f47','#6b6a60']:m===HULL?Z.hull||['#3b3d38','#54574f','#23251f','#2d2f2a']:Z.panel; // a stage can give its own blocks and walls
    q(k[0],0,0,16,16);
    if(m===PANEL){if(x%3===0)q(k[3],0,0,1,16);if(y%3===0)q(k[3],0,0,16,1);if(rnd(x,y,7)<.12){q(Z.accent,5,3,6,2)}else if(rnd(x,y,8)<.12){q(k[3],4,3,8,4);q(k[2],5,4,6,2)}}
-   if(m===PANEL||m===PIPE||m===HULL){const n=rnd(x,y,60);if(n<.45){const a=2+floor(rnd(x,y,61)*10),L=3+floor(rnd(x,y,62)*9);q('#5e3f2b',a,0,2,L);q('#7a4d30',a,0,1,ceil(L*.6));q('#5e3f2b',a+3,0,1,ceil(L*.5))}if(n>.7){q(k[2],3+n*6,4,4,2);q(k[3],2+n*6,5,2,2)}if(m===PANEL&&n>.93){q(LINE_,4,3,6,4);q('#4c3322',4,3,6,1);q(k[2],6,5,2,1)}}
-   if(m===CONC){if(rnd(x,y,63)<.4){q('#5a3a28',2,5,7,1);q('#7a4d30',4,5,3,1)}q(k[3],3,4,2,2);q(k[3],10,9,3,1);q(k[1],7,2,3,1);q(k[3],0,15,16,1)}
+   if(m===PANEL||m===PIPE||m===HULL){const n=rnd(x,y,60);if(n<.45&&!Z.clean){const a=2+floor(rnd(x,y,61)*10),L=3+floor(rnd(x,y,62)*9);q('#5e3f2b',a,0,2,L);q('#7a4d30',a,0,1,ceil(L*.6));q('#5e3f2b',a+3,0,1,ceil(L*.5))}if(n>.7){q(k[2],3+n*6,4,4,2);q(k[3],2+n*6,5,2,2)}if(m===PANEL&&n>.93){q(LINE_,4,3,6,4);q('#4c3322',4,3,6,1);q(k[2],6,5,2,1)}}
+   if(m===CONC){if(!Z.clean&&rnd(x,y,63)<.4){q('#5a3a28',2,5,7,1);q('#7a4d30',4,5,3,1)}q(k[3],3,4,2,2);q(k[3],10,9,3,1);q(k[1],7,2,3,1);q(k[3],0,15,16,1)}
    if(m===HULL){q(k[3],0,0,16,1);q(k[3],0,0,1,16);q(k[1],3,3,2,2);q(k[1],11,3,2,2);q(k[1],3,11,2,2);q(k[1],11,11,2,2)}
    if(!U)q(k[1],0,0,16,2);if(!L)q(k[1],0,0,1,16);if(!R)q(k[2],15,0,1,16);
    if(!B){q(k[2],0,8,16,8);q(k[1],0,7,16,1);q(m===PANEL||m===PIPE?k[3]:k[0],0,9,16,1);q(INK,0,15,16,1);if(m===PANEL&&x%2){q(INK,7,10,1,4)}}

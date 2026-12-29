@@ -34,7 +34,7 @@ giant('porter',{foe:{name:'The Porter',hp:6800,dmg:17,xp:620,line:'Nobody ever t
   vec:G=>[G.x,G.y,G.h,G.low,G.hx,G.hy,...G.F.flatMap(f=>[f[0],f[1],f[2]])],
   place(G){const L=G.low*PO.low-G.h,down=G.low>.6&&G.h<14;for(const e of partsOf(G)){if(e.k==='poarm'){const f=G.F[e.part];e.x=f[0];e.y=f[1]+5;e.z=10+f[2];e.hi=f[2]>26?1:0;e.stuck=G.stk[e.part];e.box=[23,-76-f[2],10-f[2]]}
     else if(e.k==='poload'){e.x=G.x;e.y=G.y+12;e.hi=1;e.z=140-L;e.box=[56,-262+L,-160+L]}
-    else if(e.k==='pohead'){e.x=G.x+G.hx*22;e.y=G.y+20;e.hi=down?0:1;e.z=down?24:90-L;e.box=[24,-188+L+G.hy,-108+L+G.hy]}else{e.x=G.x;e.y=G.y+15;e.hi=down?0:1;e.z=down?18:66-L;e.box=[30,-122+L,-50+L]}}},
+    else if(e.k==='pohead'){e.x=G.x+G.hx*22;e.y=G.y+20;e.hi=down?0:1;e.z=down?24:90-L;e.box=[24,-202+L+G.hy,-122+L+G.hy]}else{e.x=G.x;e.y=G.y+15;e.hi=down?0:1;e.z=down?18:66-L;e.box=[30,-122+L,-50+L]}}},
   solid:G=>G.h>20?[]:[...G.F.slice(0,2).flatMap((f,i)=>G.on[i]&&f[2]<14?[[f[0],f[1],25,12]]:[]),[G.x,G.y-6,46,17]],
   frame(G){return[clamp((G.x-eye.x)*.4,80-VW/2,VW/2-80),clamp((G.y-112-eye.y)*.78,40-VH/2,VH/2-46)]},
   uses:(G,e)=>e?.k==='poarm'?['slam','both','sweep','toss'].includes(G.st)&&(G.st==='both'||G.a===e.part):true,
@@ -46,7 +46,7 @@ giant('porter',{foe:{name:'The Porter',hp:6800,dmg:17,xp:620,line:'Nobody ever t
   always(G,dt){const hands=['slam','both','sweep','toss'].includes(G.st)?(G.st==='both'?[0,1]:[G.a]):[];if(G.st!=='enter'){G.F.forEach((f,i)=>{const hx=G.x+PO.home[i][0],hy=G.y+PO.home[i][1];if(!G.on[i]){f[0]=hx;f[1]=hy;f[2]=0;f[3]=0;return}if(hands.includes(i))return;
     if(f[3]>0){f[3]-=dt/.4;const u=1-max(0,f[3]);f[0]=mix(f[4],hx,u);f[1]=mix(f[5],hy,u);f[2]=sin(u*PI)*(i<2?17:8);if(f[3]<=0){f[2]=0;f[3]=0;fx.dust(f[0],f[1]+4,i<2?9:4);fx.shake(i<2?2.6:1);snd('stomp',i<2?1:.5);circleTiles(f[0],f[1],i<2?16:9,99)}}
     else if(f[2]>1){f[2]=max(0,f[2]-dt*260)}else if(hypot(f[0]-hx,f[1]-hy)>(i<2?17:12)&&!G.F.some((q,j)=>q[3]>.45&&(j<2)===(i<2))){f[3]=1;f[4]=f[0];f[5]=f[1]}});
-    if(!poArms(G).length&&!['open','daze','butt'].includes(G.st))this.sink(G,.92,dt);if(G.st==='walk')this.nod(G,clamp((S.p.x-G.x)/90,-1,1)*.4,sin(clock*1.4)*1.5,dt,4)}
+    if(!poArms(G).length&&!['open','daze','butt'].includes(G.st))this.sink(G,.92,dt);if(G.st==='walk')this.nod(G,clamp((S.p.x-G.x)/90,-1,1)*.12,sin(clock*1.4)*1.5,dt,4)}
    const p=S.p;G.R=G.R.filter(r=>{r.t+=dt;if(r.t<r.T)return true;fx.crater(r.x,r.y,13);fx.dust(r.x,r.y+3,12);fx.bits(r.x,r.y-6,vI,18);fx.shake(5);snd('smash');snd('slam',.6);circleTiles(r.x,r.y,18,99);if(!p.over&&!(p.jump>0)&&!(p.dash>0)&&hypot(p.x-r.x,(p.y-r.y)*1.15)<r.r+5){this.fling(r.x,r.y,160);p.cold=SR.cold;hurtHero(r.d,r.x,r.y+4,0,null,1)}return false})},
   block(G,x,y,sx,sy,T_,d,r=17){G.R.push({x:clamp(x,(AR.x+2)*T,(AR.x+AR.w-2)*T),y:clamp(y,(AR.y+2)*T,(AR.y+AR.h-2)*T),sx,sy,t:0,T:T_,d,r,s:floor(random()*99)})},
   // fists first, then the rest of it
@@ -57,7 +57,7 @@ giant('porter',{foe:{name:'The Porter',hp:6800,dmg:17,xp:620,line:'Nobody ever t
    const s=pick(new Set(L).size>1?L.filter(x=>x!==G.last):L.length?L:['slam']);G.last=s;const near_=A.length>1?(dx<0?0:1):A[0]??0;this.goto(G,s,{slam:PO.raise,both:PO.both,sweep:PO.sweep,toss:.7,butt:PO.butt,fall:.8}[s],{a:near_,hit:0,rep:s==='slam'&&G.ph>0&&A.length>1?1+(G.ph>1?1:0):0,tx:p.x,ty:p.y,stk:[0,0]});snd(s==='fall'?'creak':'servo')},
   // one fist goes up, follows you, and comes down
   slam(G,dt,pw,{p}){const i=G.a,f=G.F[i];if(!G.on[i])return this.calm(G);
-   if(G.n===0){this.sink(G,.12,dt);if(G.tm>.2){G.tx=clamp(p.x,G.x-150,G.x+150);G.ty=clamp(p.y,G.y+6,G.y+104)}this.fist(G,i,mix(G.tx,G.x+(i?96:-96),.35),G.ty,G.ty-G.y+172,dt,9);this.nod(G,clamp((G.tx-G.x)/80,-1,1)*.6,-3,dt);if(!G.hot&&G.tm<.4){G.hot=1;this.warnAt(G,f[0],f[1],f[2]+30,0)}if(G.tm<=0){G.n=1;G.tm=PO.drop;G.z0=f[2];G.x0=f[0]}}
+   if(G.n===0){this.sink(G,.12,dt);if(G.tm>.2){G.tx=clamp(p.x,G.x-150,G.x+150);G.ty=clamp(p.y,G.y+6,G.y+104)}this.fist(G,i,mix(G.tx,G.x+(i?96:-96),.35),G.ty,G.ty-G.y+172,dt,9);this.nod(G,clamp((G.tx-G.x)/80,-1,1)*.18,-3,dt);if(!G.hot&&G.tm<.4){G.hot=1;this.warnAt(G,f[0],f[1],f[2]+30,0)}if(G.tm<=0){G.n=1;G.tm=PO.drop;G.z0=f[2];G.x0=f[0]}}
    else if(G.n===1){this.sink(G,.55,dt,6);f[2]=G.z0*max(0,G.tm/PO.drop)**.7;f[0]=mix(G.tx,G.x0,max(0,G.tm/PO.drop));if(G.tm<=0){f[2]=0;this.pound(G,f[0],f[1],pw,{hit:31,s:10,R:G.ph>0?105:0,q:pw*.45});G.n=2;G.tm=G.rep>0?.32:PO.stuck;G.stk[i]=1;if(!G.rep)G.open=.6}}
    else{this.sink(G,.5,dt);if(G.tm<=0){if(G.rep>0&&G.on[1-i]){const r=G.rep-1;G.stk=[0,0];this.goto(G,'slam',.5,{a:1-i,rep:r,tx:p.x,ty:p.y})}else this.calm(G)}}},
   // both fists, right in front of it. The shock runs a long way, and its head comes down with them
@@ -91,7 +91,7 @@ giant('porter',{foe:{name:'The Porter',hp:6800,dmg:17,xp:620,line:'Nobody ever t
    const put=sleekOn('porter'),x_=round(X),b_=round(B_),K=cKit(x_,b_,1),y_=round(Y);
    for(const r of G.R)L.push([r.y+2,()=>{const u=clamp(r.t/r.T,0,1),x=mix(r.sx,r.x,u),y=mix(r.sy,r.y,u)-(r.sx===r.x?0:sin(u*PI)*70);lit(x,y-6,()=>poBlock(x,y-8,r.r,r.s,u),0,r.r+8,r.r+12,null,r.r+8)}]);
    for(const i of[2,3]){const f=v.slice(6+i*3,9+i*3),m=i>2?1:-1,H=[22,-90],A=[max(20,round(m*(f[0]-x_))),round(f[1]-f[2]-8-b_)];L.push([Y-20,()=>put('leg'+i,null,x_+m*36,b_-56,50,62,39+0,()=>poLeg(m>0?K.R:K.L,H,A),A)],[Y-19.9,()=>{if(A[1]+16>-17)put('foot'+i,null,x_+m*36,b_-17+38,50,38,39,()=>poLeg(m>0?K.R:K.L,H,A),A)}])}
-   L.push([Y-15,()=>put('load',E.poload0,x_,b_-165,66,104,39,()=>poLoad(x_,b_,G.load,E.poload0?.crk||0),[],0,G.load+'')],[Y-1,()=>put('body',E.pochest0,x_,b_-84,60,72,39,()=>poBody(x_,b_))]);{const x=x_+round(v[4]*22),y=b_+round(v[5]);L.push([Y+10.5,()=>put('head',E.pohead0,x,y-130,40,64,39,()=>poHead(x,y))])}
+   L.push([Y-15,()=>put('load',E.poload0,x_,b_-165,66,104,39,()=>poLoad(x_,b_,G.load,E.poload0?.crk||0),[],0,G.load+'')],[Y-1,()=>put('body',E.pochest0,x_,b_-84,60,72,39,()=>poBody(x_,b_))]);{const x=x_+round(v[4]*22),y=b_+round(v[5]);L.push([Y+30,()=>put('head',E.pohead0,x,y-144,40,64,39,()=>poHead(x,y-14))])}
    for(const i of[0,1]){const m=i?1:-1,k=m>0?K.R:K.L,pad=z=>L.push([z,()=>put('pad'+i,E['poarm'+i],x_+m*68,b_-140,62,64,38,()=>poPad(k))]);if(!G.on[i]){L.push([Y+3,()=>put('stump'+i,null,x_+m*70,b_-120,40,44,39,()=>poStump(x_,b_,m))]);pad(Y+3.1);continue}
     const f=v.slice(6+i*3,9+i*3),S=[58,-150],W=[m*(f[0]-x_)-9,f[1]-f[2]-b_-36],dx=W[0]-S[0],dy=W[1]-S[1],D_=hypot(dx,dy)||1,t=max(1,D_/134),A=PO.up*t,B=PO.fore*t,l=min(D_,A+B-2),a=(A*A+l*l-B*B)/(2*l),q=sqrt(max(0,A*A-a*a)),e1=[S[0]+dx/D_*a+dy/D_*q,S[1]+dy/D_*a-dx/D_*q],e2=[S[0]+dx/D_*a-dy/D_*q,S[1]+dy/D_*a+dx/D_*q],E_=e1[0]>e2[0]?e1:e2,Q=[S,E_.map(round),W.map(round)];
     const y0=b_+min(S[1]-16,Q[1][1]-20,Q[2][1]-14),y1=b_+max(S[1]+16,Q[1][1]+20,Q[2][1]+48),lo=min(40,Q[1][0]-22,Q[2][0]-34),hi=max(76,Q[1][0]+34,Q[2][0]+30),cx=round(x_+m*(lo+hi)/2),R=(hi-lo)/2+2,z=f[2]>60&&f[1]<Y+20?Y+6:max(f[1]+2,Y+6),sig=[...Q[1],...Q[2]],go=(n,a,b)=>put(n+i,E['poarm'+i],cx,b-38,R,b-38-a,39,()=>poArm(k,...Q,E['poarm'+i]?.crk||0),sig);
