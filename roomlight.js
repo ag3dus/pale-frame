@@ -1,4 +1,4 @@
-// ===== ROOM LIGHT: going by andy's 2024 rain reference. The dark is a deep cool blue, not black; each lamp throws a warm pool and a cone of light down from the wall; light falls off in a few hard steps with a checker between them, like old pixel art =====
+// ===== ROOM LIGHT: going by the 2024 rain reference. The dark is a deep cool blue, not black; each lamp throws a warm pool and a cone of light down from the wall; light falls off in a few hard steps with a checker between them, like old pixel art =====
 const RLT={band:0,steps:6,tint:1,hue:255,dc:.03,dL:.015,pool:.22,cone:.1,dz:.3,dark:.46,me:.74};
 const rlAmbC={};function rlAmb(c){if(!RLT.tint)return c;return rlAmbC[c]??=arPull(c,RLT.hue,60,RLT.dc,RLT.dL)}
 const RL_B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];

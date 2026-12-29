@@ -1,4 +1,4 @@
-// ===== WEAPON LOOKS: the hand weapons redrawn cleaner (Andy, Dec 28: weapons get a detail pass, and may be reworked to look better; no stray dots, the hammer redone from scratch). Each face is one flat tone with one lit edge and one shadowed edge, so the shape reads at a glance =====
+// ===== WEAPON LOOKS: the hand weapons redrawn cleaner (Dec 28: weapons get a detail pass, and may be reworked to look better; no stray dots, the hammer redone from scratch). Each face is one flat tone with one lit edge and one shadowed edge, so the shape reads at a glance =====
 // sword: a steel knob, a dark wrapped grip, a crossguard lit on top, and a blade in three clean runs (shadow side, middle ridge, bright edge) with the original slanted point. No nicks
 swordArt=function(px,e,hot){const P=RAMP.pearl,st=RAMP.steel,run=(a,b,n,w,col)=>{for(let d=a;d<b;d+=.5)px(typeof col==='function'?col(d):col,d,n,w)};
  run(-9,4,0,4,LINE);run(4,30,0,5,LINE);run(30,33.5,e,3,LINE);for(let n=-4.5;n<=4.5;n+=.5)px(LINE,3,n,4);
@@ -40,7 +40,7 @@ scytheArt=function(x,y,a,k,e,hot,type='scythe'){const Q=SCY[type],c=cos(a),s=sin
  else{for(let d=Q.end-1;d<=top-1;d+=.8){const q=at_(d);dot(d<Q.end+1?st[2]:st[1],...q,d<Q.end+2?4:5)}const[hx,hy]=at_(Q.at[0]);for(let j=0;j<=4;j++)dot(st[2],hx-ex*(3+j),hy-ey*(3+j),max(1,4-j))} // the head, and the spur on its back
  for(const b of Q.at){for(let j=2;j<=n;j++){const u=j/n,q=bl(b,u),w=max(1,(Q.fat-(Q.fat-.8)*u)*f);dot(hot?'#ffe9c4':P[Q.dark],...q,w)}
   for(let j=2;j<=n;j++){const u=j/n,q=bl(b,u),w=max(.6,1.7-1.3*u)*f;dot(hot?'#fff':G_[0],q[0]+c*k*w,q[1]+s*k*w,1)}}}
-// twin scythe: thicker blades (Andy, Dec 28: they read too thin)
+// twin scythe: thicker blades (Dec 28: they read too thin)
 SCY.twinscythe.fat=4.8;
 // guns: the barrels read as one solid piece. The gaps between ribs under a barrel are closed, so they stop showing as a row of specks, and the barrel's top row is bright steel, so each barrel has one lit edge along its whole length
 (()=>{const fix=t=>{if(!t)return t;const R=t.split('\n');let lit=false;return R.map(r=>{let s=r;for(let i=0;i<3;i++)s=s.replace(/([5678])\.(?=\1)/g,'$1$1');if(!lit&&/5{4,}/.test(s)){lit=true;s=s.replace(/5{4,}/g,m=>'s'.repeat(m.length))}return s}).join('\n')};

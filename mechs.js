@@ -206,7 +206,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
    B.F(tx,top,cw,o.th,n.f,n.r?RAMP[n.r]:A);
    if(shut)R(tx-cw*.3,top+z,cw*.45,o.th*.6,D,{clean:1});else if(dir!==1)n.d(B,{x:tx+turned,y:top,w:cw,h:o.th,z,A,D,J,TR,eye,hot,H:hip-top});
    else{const X=tx+turned,at_=y=>round(X+(tx-X)*clamp((y-top-o.th*.6)/max(1,hip-top-o.th*.6),0,1)); // the back turns and sways with the chest, and the spine runs from there down to the hips
-    if(!n.spine)for(let j=round(top+o.th*.75);j<hip-z;j++){const b=floor((j-top)/z)%2;R(at_(j)-z,j,2*z,1,b?RAMP.meat.map(()=>RAMP.meat[3]):RAMP.bone,{clean:1})}
+    if(!n.spine)for(let j=round(top+o.th*.75);j<hip-3*z;j++){const b=floor((j-top)/z)%3===2;R(at_(j)-z,j,2*z,1,b?RAMP.meat.map(()=>RAMP.meat[3]):RAMP.bone,{clean:1})}
     n.bk?.(B,{x:X,at:at_,y:top,w:o.tw,h:o.th,z,A,D,J,TR,eye,H:hip-top});over(()=>packed(1,X,drop))}} // from behind, what it carries and its head each keep a dark edge of their own, or they melt into the back
   if(lost.includes('A'))for(const q of[1,-1]){const x=tx+q*(o.W+.5)*(tq&&q>0?.8:1),y=top+o.sh-1,e=y+o.al*.42,h=y+o.al,C=q>0&&tq?deep(RAMP[o.pr?.[1]||o.main]):RAMP[o.pr?.[0]||o.main];S(x,y,x+q*z,e,o.aw,o.aw,C);R(x+q*z-o.aw/2+.5,e-z,max(2,o.aw-1),2*z,J,{clean:1});S(x+q*z,e+z,x+q*1.6*z,h,o.fw,max(2,o.fw-z),C);R(x+q*1.6*z-o.fw/2+.5,h,max(2,o.fw-1),2*z,J)}
   // how far the head reaches left and right in the rows that lie beside a plate

@@ -1,4 +1,4 @@
-// ===== HERO DETAIL: hand-placed seams on the parts the player starts in (Andy, Dec 28: detail pass on your character at every change step). Seams are cut in other paints, a dark line with a lit line under it, because the light pass reshades each plate by its own paint =====
+// ===== HERO DETAIL: hand-placed seams on the parts the player starts in (Dec 28: detail pass on your character at every change step). Seams are cut in other paints, a dark line with a lit line under it, because the light pass reshades each plate by its own paint =====
 const HD={dk:()=>RAMP.coal[2],lt:()=>RAMP.iron[1],br:()=>RAMP.brass?RAMP.brass[1]:RAMP.iron[0]};
 // chest: a seam under the chest plates, both sides of the middle line; from behind, a seam across the shoulder blades
 (()=>{const c0=CHESTS.gorget,d=c0.d,bk=c0.bk;
@@ -22,3 +22,5 @@ GAMS.bare.on.push([0,.2,.85,1,1,-.4,-.4,0,0,'wine'],[1,.02,.1,10,10,0,0,0,0,'bon
 (()=>{const s0=PADS.scrap;PADS.scrap=(B,o)=>{s0(B,o);const{x,y,w,h,s,z}=o,sy=Math.round(y+h*.4);for(let i=0;i<w*.5;i++)B.dot(Math.round((s<0?x:x+w*.45)+i),sy,HD.dk())}})();
 (()=>{const b0=PADS.bare;PADS.bare=(B,o)=>{b0(B,o);const{x,y,w,h,s,z}=o;for(let j=Math.round(h*.3);j<h+z;j++)B.dot(Math.round(x+w/2-s*z*.6),y+j,HDW())}})();
 (()=>{const h0=HIPS.bare;HIPS.bare=(B,c)=>{h0(B,c);const{X,y,H,z,dir}=c;if(dir!==1)for(let j=0;j<2*z;j++)B.dot(X-.5,y-2*z+j,HDW())}})();
+// the spine on a bare back (steps 5 and 6) stops above the hips, so it never hangs between the legs like a tail, and its plates come in pairs with one dark gap, not a stripe on every row
+spineArt=function(B,{x,y,h,z,H,at}){for(let j=-z;j<h+H-z*4;j+=3*z){const w=j<h*.6?1.6*z:z*.7;if(at)x=at(y+j);B.R(x-w,y+j,w*2,2*z,RAMP.bone,{clean:1});B.R(x-w,y+j+2*z,w*2,z,flat3(RAMP.hide).map(()=>RAMP.meat[3]),{clean:1})}};

@@ -5,7 +5,7 @@ const fcHands=G=>[0,1].filter(i=>G.on[i]);
 Object.defineProperty(ZONES.table,'giant',{get:()=>S.tbFirst?'first':'board',configurable:true});
 {const gd=giantDies;giantDies=function(G){gd(G);if(G.k==='first'){S.tbFirst=0;tbEnding();return}if(G.k!=='board')return;const p=S.p;S.tbFirst=1;S.boss=3;S.cleared=0;S.gw=PAUSE.late;S.trg=0;p.kits=max(p.kits,D.kits);toast('One chair is still standing','boss')}}
 // the end of the shift: a few cards, nothing explained. The lift still comes, and past the last stage it starts the next shift, as it always did
-// PLACEHOLDER words: the ending in the story doc is only a suggestion, andy has not agreed it yet
+// PLACEHOLDER words: the ending in the story doc is only a suggestion, not agreed yet
 const TB_END=[['The ninth chair','Nobody stands up to stop you.'],['You sit','It fits the way it always did.'],['','Below you, one shell after another goes quiet.'],['Chair Nine','The shift starts over.']];
 function tbEnding(){S.tbEnd=(S.tbEnd||0)+1;TB_END.forEach(([h,t],i)=>setTimeout(()=>card(h,t,3.6),2500+i*4200))}
 giant('first',{foe:{name:'The First Chair',hp:4700,dmg:11,xp:720,line:'Good evening. Your seat is where you left it.'},radio:'',

@@ -1,4 +1,4 @@
-// ===== GIANT DETAIL: the panels on every big plate made to read (Andy, Dec 28: light up the giants' panels; no lone specks anywhere). Applies to every plate painted this way: the giants, the bosses and the newer machines =====
+// ===== GIANT DETAIL: the panels on every big plate made to read (Dec 28: light up the giants' panels; no lone specks anywhere). Applies to every plate painted this way: the giants, the bosses and the newer machines =====
 // the top and left edge of a plate is one unbroken lit line (it used to glint in random pixels), and on big plates it is a lit steel of its own and the bottom and right edge a dark seam of its own, so the light pass keeps them apart from the plate
 // gone: the checker where two shade bands meet, the random light and dark pixels, the rivet dots in the corners and the rust specks on the edges
 const GDL={lt:()=>RAMP.iron[0],dk:()=>RAMP.coal[3]};DT.dith=0;DT.rivet=0;

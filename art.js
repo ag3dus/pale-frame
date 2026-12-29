@@ -1,5 +1,5 @@
 // ===== ART: hue-shifted shading. Every 4-tone ramp keeps its 4 tones and its values; light tones lean warm, dark tones lean cool =====
-// Rules taken from andy's references: shadows go cooler and a little more colored, lights go warmer, the darkest tone is a deep cool dark, not a grey.
+// Rules taken from the style references: shadows go cooler and a little more colored, lights go warmer, the darkest tone is a deep cool dark, not a grey.
 const ART={warm:18,cool:-44,satL:.016,satD:.06,lift:.012,deep:.03,hueL:80,hueD:280};
 const arHex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const arLin=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4,arGam=c=>c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055;

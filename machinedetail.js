@@ -1,4 +1,4 @@
-// ===== MACHINE DETAIL: the regular machines cleaned up and given shape, a few at a time (Andy, Dec 28: all the base models get a detail pass). No lone specks: every mark is a line or a band, and plates read by a lit face against a shadowed one =====
+// ===== MACHINE DETAIL: the regular machines cleaned up and given shape, a few at a time (Dec 28: all the base models get a detail pass). No lone specks: every mark is a line or a band, and plates read by a lit face against a shadowed one =====
 // ---- Welder ----
 // chest: the column of stitch squares down the middle becomes one welded seam, a dark line with a lit line beside it
 CHESTS.patched.d=function(B,c){const{x,y,w,h,z,A,D}=c;B.R(x-w*.4,y+z,w*.36,h*.52,[A[0],A[1],A[2],A[2]],{clean:1});B.R(x+w*.06,y+1.8*z,w*.34,h*.56,[A[1],A[2],A[2],D[2]],{clean:1});

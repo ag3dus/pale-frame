@@ -1,4 +1,4 @@
-// ===== BOSS DETAIL: hand-drawn extras on the bosses' plates (Andy, Dec 28: hand detail the bosses before the giants). Each part keeps its drawing and gets a second layer: trim strips, rivets, vent slots, grooves =====
+// ===== BOSS DETAIL: hand-drawn extras on the bosses' plates (Dec 28: hand detail the bosses before the giants). Each part keeps its drawing and gets a second layer: trim strips, rivets, vent slots, grooves =====
 // a rivet: one small square, drawn as a lit dot in the trim colour; a slot: a thin dark bar
 const bxRv=(x,y,c='T',r=.62)=>[c,[[x-r,y-r],[x+r,y-r],[x+r,y+r],[x-r,y+r]]],bxSlot=(x0,x1,y,h=.9,c='coal')=>[c,[[x0,y],[x1,y],[x1,y+h],[x0,y+h]]];
 const bxPad=(k,L)=>{const f=PADS[k];if(!f)return;const g=cutPad(L);PADS[k]=(B,o)=>{f(B,o);g(B,o)}};
@@ -20,7 +20,7 @@ bxPad('csail',[['iron',[[1,-5.6],[7.6,-7.4],[7.8,-6],[1.2,-4.2]]],...bxP([[-1.4,
 bxChest('charbor',[...bxP([[.48,.14],[.8,.18],[.68,.4],[.48,.42]]),bxS2(.32,.44,.82),bxS2(.32,.42,.92)]);
 bxPad('cleaf',[...bxP([[-2.6,0],[.6,-2],[5.4,-1.8],[7.6,1.2],[-1,2]])]);
 bxChest('cosei',[...bxP([[.2,.08],[.5,0],[.68,.12],[.52,.32],[.24,.38]]),bxS2(.12,.26,.76),bxS2(.12,.24,.88)]);
-// dark plates read better: the two light tones of the bosses' own dark paints go up a step, so a dark plate's lit edge stands off the plate next to it (Andy: the darker shapes aren't well defined)
+// dark plates read better: the two light tones of the bosses' own dark paints go up a step, so a dark plate's lit edge stands off the plate next to it (the darker shapes aren't well defined)
 {const up=(c,d)=>{const[L,a,b]=arLab(arHex(c));return arOut(arRgb([L+d,a,b]))};for(const k of['ink','coal','iron','oxide','wine','teal','moss']){const R=RAMP[k];if(!R)continue;R[0]=up(R[0],.05);R[1]=up(R[1],.04);R[2]=up(R[2],.06);R[3]=up(R[3],.015)}}
 // the arms and legs: a forearm ram gets a cap, two cut grooves and a second band; the post legs a groove and a brass knee band
 {const f=FOREARMS.cram;FOREARMS.cram=(p,o)=>{f(p,o);const{w,z,A}=o;p(.62,.655,w+3*z,w+3*z,A('iron'),.3*z);p(.86,.9,w+3*z,w+3*z,A('iron'),.3*z);p(.9,.93,w+3*z,w+3*z,A('coal'),.3*z);p(.3,.34,w+z*.4,w+z*.6,A('brass'))}}
