@@ -75,7 +75,7 @@ function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&do
 const struck=(s,e)=>{if(!FOES[e.k].piece&&!e.hi)return mean(e)&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1;if(!aimable(e))return false;const[w,a,b]=e.box,z=s.z??GUNZ;return abs(s.x-e.x)<w+s.r-2&&abs(s.y-e.y)<(FOES[e.k].foot?.[1]||0)+9&&-z>a-3&&-z<b+3};
 // a boss braces: what it lost in the last seconds makes the next blows bite less, so one good burst can't empty it. A steady fight never notices
 function dulled(e,d){const R=FOES[e.k].giant?HARD.heave:HARD.brace;e.sore=(e.sore||0)*Math.exp(((e.soreT??S.time)-S.time)/R.hold);e.soreT=S.time;d/=1+max(0,e.sore-R.free)*R.bite;e.sore+=d/e.mx;return d}
-function hurtFoe(e,d,o={}){if(e.dead||e.st==='under'||e.lie>0||e.ally>0&&(o.from===S.p||o.me)||FOES[e.k].giant)return 0;const f=FOES[e.k],d0=d;
+function hurtFoe(e,d,o={}){if(e.dead||e.husk||e.st==='under'||e.lie>0||e.ally>0&&(o.from===S.p||o.me)||FOES[e.k].giant)return 0;const f=FOES[e.k],d0=d;
  const Wd=o.from&&!o.env&&!o.sky?wardOf(e):null;if(Wd&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))<Wd.arc){const x=e.x+cos(e.dir)*10,y=e.y+sin(e.dir)*10;e.sh=(S.time<e.shT?e.sh:0)+(o.heavy||o.fin?9:o.from===S.p?1:.5);e.shT=S.time+Wd.mend;
   if(e.sh>=Wd.hits){e.sh=0;if(e.k==='bastion')slabOff(e);e.stun=max(e.stun,Wd.open*(e.el?.75:1));e.vx+=cos(e.dir+PI)*90;e.vy+=sin(e.dir+PI)*90;fx.bits(x,y-8,['#a3a59b','#fff','#6d7069'],14);fx.sparks(x,y-14,e.dir,10);fx.stop(.05);fx.shake(3.5);fx.num(e.x,e.y-34,'Shield down','#ffd9a0');snd('smash')} // knocked aside: this blow goes all the way in
   else{d*=1-Wd.soak;fx.bits(x,y,['#a3a59b','#fff'],3+e.sh*2|0);snd('clank');o={...o,tear:.1}}}
@@ -110,7 +110,7 @@ function kill(e,o){let split=o.sliced;if(!e.dead&&LIMBS(e)&&!FOES[e.k].boss&&!sp
  if(e.mini)miniDown(e);if(o.burst){fx.blood(e.x,e.y,random()*6.3,60,16);ring(e,8,92,f.dmg*sting(e)*.45,random());snd('tear');snd('wail')}
  if(e.el==='volatile'||e.k==='kettle'||o.burst)S.booms.push({x:e.x,y:e.y,t:o.burst?0:.25,r:o.burst?40:36,d:f.dmg*1.2*pow(e.lvl),b:3,env:1});
  if(f.boss){const more=!f.giant&&!!ZONES[S.zone].giant||!!f.then;S.boss=more?3:2;S.cleared=more?0:1;if(more){S.gw=PAUSE.first;S.trg=0;p.kits=max(p.kits,D.kits)}S.marks=[];S.shots=S.shots.filter(s=>!s.foe);S.E.forEach(q=>{if(q!==e&&!q.dead&&q.add){q.dead=1;fx.bits(q.x,q.y,['#cfd8d8','#ff9a4a'],12)}});
-  dropItem(mkItem(e.lvl+1,0,UNIQ[e.k]),e.x,e.y);for(let k=0;k<2;k++)dropItem(mkItem(e.lvl+1,.35),e.x,e.y);if(e.k==='foreman'&&!hasYoke())dropItem(mkYoke(e.lvl+1,1),e.x,e.y);scrap(e.x,e.y,60+e.lvl*8);for(let k=0;k<3;k++)S.items.push({k:'heal',x:e.x+rr(-20,20),y:e.y+rr(-20,20)});
+  if(!f.few){dropItem(mkItem(e.lvl+1,0,UNIQ[e.k]),e.x,e.y);for(let k=0;k<2;k++)dropItem(mkItem(e.lvl+1,.35),e.x,e.y);}else dropItem(mkItem(e.lvl+1,.2),e.x,e.y);if(e.k==='foreman'&&!hasYoke())dropItem(mkYoke(e.lvl+1,1),e.x,e.y);scrap(e.x,e.y,60+e.lvl*8);for(let k=0;k<3;k++)S.items.push({k:'heal',x:e.x+rr(-20,20),y:e.y+rr(-20,20)});
   fx.shake(12);fx.stop(.25);fx.slow(1.1);if(!more){setGate(0);const c=mid(AR);S.props.push({k:'lift',x:c.x,y:c.y});circleTiles(c.x,c.y,20,99)}
   toast(f.name+' is scrap','boss');if(S.zone===WAY.at(-1)&&!more){S.won++;say('win',1)}save()}}
 function boom(b){const up=(b.z||0)>30;fx.blast(b.x,b.y-(up?b.z:0),b.r);snd('boom');circleTiles(b.x,b.y,b.r,b.b,b.mine);
@@ -149,7 +149,7 @@ function use(){if(giantNow()?.st==='open'&&(!heartOf()||heartBy()&&(locked()||ri
  if(o.k==='lift'){S.next=nextStop(S.zone);toTown()}}
 function kit(){const p=S.p;if(p.over||p.kt>0||p.sw>=0||p.dash>0)return;if(p.kits<1||p.hp>=D.hp){fx.num(p.x,p.y-46,p.kits<1?'No doses left':'Hull is full','#d8a08a');snd('empty');return}p.kt=PACE.kit;snd('mag');snd('servo')} // takes a moment, and a hit stops it
 function respawn(){const p=S.p,m=mid(home());if(p.ate){p.ate=0;stats()}Object.assign(p,{x:m.x,y:m.y+14,over:0,hp:D.hp,pr:D.pr,kits:D.kits,inv_t:1.5,vx:0,vy:0,dash:0,sw:-1,ov:0,jump:0,fx:0,ct:0,cb:0,rl:0,par:0,pg:0,pf:0,gd:0,run:0,lnd:0,pw:0,mv:'',nx:'',tc:9,fs:0,heat:0,ar:{}});rip=null;cut=null;recall();classOff();S.shots=[];S.marks=[];S.clouds=[];S.booms=[];S.E.forEach(e=>{if(e.st!=='idle'&&!FOES[e.k].boss){e.st='idle';e.stun=0}});
- if(S.boss===1){const big=!!giantNow();if(big){S.boss=3;S.trg=(S.trg||0)+1}else{S.boss=0;S.tries=(S.tries||0)+1}S.E=S.E.filter(e=>!FOES[e.k].boss&&!e.add);S.props=S.props.filter(o=>o.k!=='core');quakes=[];backs=[];arenaReset()}if(S.boss===3)S.gw=PAUSE.back;save()}
+ if(S.boss===1){const big=!!giantNow()||!!S.tbCo;if(big){S.boss=3;S.trg=(S.trg||0)+1}else{S.boss=0;S.tries=(S.tries||0)+1}S.E=S.E.filter(e=>!FOES[e.k].boss&&!e.add&&!e.husk);S.props=S.props.filter(o=>o.k!=='core');quakes=[];backs=[];arenaReset()}if(S.boss===3)S.gw=PAUSE.back;save()}
 
 // ===== STEP =====
 let pathT=0;
