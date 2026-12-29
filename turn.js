@@ -36,6 +36,8 @@ const tnStats=stats;stats=function(){tnStats();const n=changeOf(),p=S.p;
 // ---- how it looks: the torn arm ends in a stump. Rough, until the graphics pass ----
 const tnGrow=overgrow;overgrow=function(h){tnGrow(h);const g=S.p.gone;if(!g||!h.ga)return;const i=+g.k[3]-1;if(h.ga[i])h.ga[i]={...h.ga[i],fa:'torn'}};
 
+// the gem in a bare chest is lit by itself, like your eye
+const tnOwn=ownLight;ownLight=function(e,j){tnOwn(e,j);if(changeOf()>5)for(const c of RAMP.core.slice(0,2))GLOWS.add(parseInt(c.slice(1),16))};
 // ---- eating a part: from the second step on a part you take off a machine is eaten, not fitted ----
 const eats=it=>changeOf()>=TURN.eat&&it&&it.slot!=='weapon'&&!!it.from;
 // once the change is done (step 6) a part you eat only feeds the arms you have: no back arms are offered any more
