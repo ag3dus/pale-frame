@@ -84,3 +84,17 @@ function(G,dt,pw,{p,sp}){const K=SG_TRN,cx=G.x,cy=G.y+16;
   if(G.tm<=0){G.n=2;G.tm=K.surge;G.tx=p.x;G.ty=p.y-30;mark(p.x,p.y,30,K.surge,pw*1.3,{b:4,p:1});snd('reel')}return}
  if(G.n===2){const u=1-max(0,G.tm)/K.surge;G.x+=(G.tx-G.x)*min(1,dt*6);G.y+=(G.ty-G.y)*min(1,dt*6);this.keep(G);G.gape=1;if(G.tm<=0){this.sink(G,0,1);this.pound(G,G.x,G.y+20,pw*.9,{s:14,r:34});fx.shake(11);snd('slam');sigHit(G,G.x,G.y-10,.3);G.n=3;G.tm=K.rest}return}
  this.sink(G,0,dt);G.gape=mix(G.gape,.4,min(1,dt*3));if(G.tm<=0)this.calm(G)});
+
+// ---- THE ATTENDING: the incision. It marks you out like a patient: every arm it still has stabs down along a box drawn round you, one after the
+// other, then two cuts cross where you stand ----
+const SG_ATT={wind:.7,gap:.075,w:72,h:46,space:24,r:12,life:.55,rest:1.1};
+sigKit('attending',.32,function(G,p){return atArms(G)>=2},function(G,p){const K=SG_ATT,L=[],x=p.x,y=p.y,c=[[x-K.w,y-K.h],[x+K.w,y-K.h],[x+K.w,y+K.h],[x-K.w,y+K.h],[x-K.w,y-K.h]];
+  for(let s=0;s<4;s++){const[a,b]=[c[s],c[s+1]],n=max(1,round(hypot(b[0]-a[0],b[1]-a[1])/K.space));for(let j=0;j<n;j++)L.push([mix(a[0],b[0],j/n),mix(a[1],b[1],j/n),0])}
+  for(const s of[-1,1])for(let j=-3;j<=3;j++)L.push([x+j*20,y+s*j*13,1]);
+  this.goto(G,'incise',K.wind,{cuts:L,ci:0});snd('blade');warn(G,0)},'incise',
+function(G,dt,pw,{p}){const K=SG_ATT,arms=[0,1,2,3,4,5].filter(i=>G.on[i]);if(!arms.length)return this.calm(G);
+ if(G.n===0){this.sink(G,1,dt);for(const i of arms){const a=G.A[i],f=i/6*PI*2+G.at*2;a[0]=mix(a[0],p.x+cos(f)*90,min(1,dt*4));a[1]=mix(a[1],p.y+sin(f)*55,min(1,dt*4));a[2]=mix(a[2],44,min(1,dt*4))}if(G.tm<=0){G.n=1;G.tm=0}return}
+ if(G.n===1){this.sink(G,1,dt);for(const i of arms){const a=G.A[i];a[2]=mix(a[2],36,min(1,dt*6))}
+  if(G.tm<=0&&G.ci<G.cuts.length){const[x,y,big]=G.cuts[G.ci],i=arms[G.ci%arms.length],a=G.A[i];a[0]=x;a[1]=y;a[2]=4;a[3]=atan2(y-G.y,x-G.x);G.ci++;mark(x,y,K.r+(big?3:0),K.life,pw*(big?.6:.45),{b:big?2:1});fx.sparks(x,y-4,-PI/2,2);snd('blade');G.tm=K.gap/(G.ph>1?1.2:1)}
+  else if(G.ci>=G.cuts.length&&G.tm<=0){G.n=2;G.tm=K.rest;fx.shake(9);sigHit(G,p.x,p.y-12,.6)}return}
+ this.sink(G,0,dt);if(G.tm<=0)this.calm(G)});
