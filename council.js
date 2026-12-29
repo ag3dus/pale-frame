@@ -5,15 +5,21 @@ Object.assign(FACES,{
  // chair four: one solid triangle with a slit low down
  tb_c4:cutFace(11,11,[[1,[[0,0],[5.5,10],[-5.5,10]],1]],[...slitOf(2,6),['t',[[-5,9],[5,9],[5.5,10],[-5.5,10]],1]],[[1,[[.5,2],[4.5,9],[.5,9]]]]),
  // chair six: a wide low block, all brow
+ // chair five: a tall spire with one gold seam down it
+ tb_c5:cutFace(11,17,[[1,[[0,0],[2,4],[4.5,12],[3,17],[-3,17],[-4.5,12],[-2,4]],1]],[['t',[[-.5,3],[.5,3],[.5,14],[-.5,14]],1],['k',[[-3,10],[3,10],[3,12],[-3,12]],1],['e',[[-2,10.5],[2,10.5],[2,11.5],[-2,11.5]],1]],[[2,[[.5,4],[3.5,12],[2.5,16],[.5,16]]]]),
+ // chair eight: a narrow mask between two horns swept back
+ tb_c8:cutFace(17,13,[[1,[[-2.5,3],[2.5,3],[4,8],[2.5,13],[-2.5,13],[-4,8]],1],[2,[[3,6],[5.5,2],[8.5,0],[6.5,5],[4,9]]]],[...slitOf(2,7),['t',[[-.5,3],[.5,3],[.5,6],[-.5,6]],1]],[[2,[[.5,4],[3,4],[3.5,9],[.5,12]]]]),
+ // chair seven: hardly a head, a cap over the gun mounts with one hot eye
+ tb_c7:cutFace(11,7,[[1,[[-3,0],[3,0],[5.5,3],[4,7],[-4,7],[-5.5,3]],1]],[['k',[[-1.5,2],[1.5,2],[1.5,5],[-1.5,5]],1],['e',[[-.5,3],[.5,3],[.5,4],[-.5,4]],1]],[[2,[[.5,1],[3,1],[4.5,3],[3,6],[.5,6]]]]),
  tb_c6:cutFace(13,8,[[1,[[-6,0],[6,0],[6.5,8],[-6.5,8]],1]],[['t',[[-6,0],[6,0],[6,1],[-6,1]],1],...slitOf(3,3)],[[1,[[.5,1],[5.5,1],[5.5,7],[.5,7]]]])});
 const cnLook=o=>({...TB_ODA,sz:2.6,w:96,h:110,tw:13,th:17,ll:36,al:40,W:10,sw:8,sh:5,aw:3,fw:6,main:'onyx',tr:'gilt',eye:'#e6c27a',arm:0,slit:0,hr:0,cr:0,wst:'full',...o});
 // moves: vote = slabs fall where you stand, gavel = one blow in front, sweep = a ring round it, lunge = a run through you, charge = a long shoulder-first run
 const CN_SET={
- cn4:{name:'The Fourth Chair',line:'The question has been called.',mv:['vote','vote','sweep'],look:{hd:'tb_c4',hs:'tb_c4',wp:'scythe',ch:'cgovernor',hp:'clong',pd:'cfile',fa:'cram',lg:'csabre'},blows:['sweep','fall']},
- cn5:{name:'The Fifth Chair',line:'Seconded.',mv:['lunge','lunge','gavel'],look:{hd:'tb_scribe',hs:'tb_scribe',main:'ink',tr:'gilt',wp:'blade',wp2:'blade',ch:'cclerk',hp:'cblade',pd:'cfile',fa:'cedge',lg:'csabre'},blows:['stab','sweep']},
- cn6:{name:'The Sixth Chair',line:'Order.',mv:['charge','charge','gavel'],look:{hd:'tb_c6',hs:'tb_c6',W:11,tw:15,wp:'armdrill',ch:'cforeman',hp:'cshort',pd:'csail',fa:'cram',lg:'cpost'},blows:['slam','stab']},
- cn7:{name:'The Seventh Chair',line:'All in favour.',mv:['gavel','gavel','vote'],look:{hd:'tb_cup',hs:'tb_cup',main:'ash',tr:'gilt',wp:'hammer',ch:'cdeepwell',hp:'clong',pd:'cvane',fa:'cbore',lg:'csabre'},blows:['slam','fall']},
- cn8:{name:'The Eighth Chair',line:'Carried.',mv:['sweep','lunge','sweep'],look:{hd:'tb_odas',hs:'tb_odas',wp:'armblade',wp2:'armblade',ch:'cosei',hp:'ckeel',pd:'cthorn',fa:'cedge',lg:'csabre'},blows:['sweep','hook']}};
+ cn4:{name:'The Fourth Chair',line:'The question has been called.',mv:['vote','vote','sweep'],look:{hd:'tb_c4',hs:'tb_c4',tw:12,th:20,W:8,sw:7,ll:46,al:46,fw:5,arm:'claw',wp:'claw',wp2:'claw',ch:'cgovernor',hp:'coat',pd:'cvane',fa:'pincer',lg:'csabre',tr:'iron'},blows:['hook','upper','cross']},
+ cn5:{name:'The Fifth Chair',line:'Seconded.',mv:['lunge','lunge','gavel'],look:{hd:'tb_c5',hs:'tb_c5',tw:12,th:21,W:8,sw:7,ll:46,fw:5,tr:'gilt',wp:'spear',ch:'cclerk',hp:'clong',pd:'cvane',fa:'csabre',lg:'csabre'},blows:['stab','sweep']},
+ cn6:{name:'The Sixth Chair',line:'Order.',mv:['charge','charge','gavel'],look:{hd:'tb_c6',hs:'tb_c6',W:12,tw:17,sw:11,ll:38,lw:6,fw:8,arm:'claw',wp:'claw',wp2:'claw',ch:'cforeman',hp:'cshort',pd:'cube',fa:'thorns',lg:'cpost',tr:'wine'},blows:['slam','hay','hook']},
+ cn7:{name:'The Seventh Chair',line:'All in favour.',mv:['gavel','gavel','vote'],look:{hd:'tb_c7',hs:'tb_c7',main:'bone',tr:'oxide',tw:14,W:9,ll:44,wp:'armgun',wp2:'armgun',ch:'cdeepwell',hp:'cshort',pd:'none',fa:'cbore',lg:'cpost'},blows:['cross','jab','slam']},
+ cn8:{name:'The Eighth Chair',line:'Carried.',mv:['sweep','lunge','sweep'],look:{hd:'tb_c8',hs:'tb_c8',tw:13,W:8,sw:8,ll:46,arm:'claw',wp:'claw',wp2:'claw',ch:'cosei',hp:'tails',pd:'wings',fa:'pincer',lg:'csabre',tr:'teal'},blows:['hook','upper','lunge']}};
 
 function cnStart(e,m,c){const{to,d,pw,sp,p}=c,W_=(m==='vote'?.55:m==='sweep'?.85:m==='charge'?.75:.7)/sp;e.m=m;e.last=m;e.n=1;e.ba=to;windUp(e,W_,to,'slabs');e.tm=e.wt=W_;
  if(m==='gavel'){warn(e,1);mark(e.x+cos(to)*28,e.y+sin(to)*28,30,W_,pw*1.15,{b:4,p:1})}
@@ -58,7 +64,7 @@ function cnLay(e,n){const h=foe(e.k+'h',e.x,e.y,cnLvl());Object.assign(h,{husk:1
 {const b0=buildZone;buildZone=function(){const r=b0.apply(this,arguments);if(S.zone==='table')Object.assign(S,{tbC:0,tbCP:[],tbMerged:0,tbCo:0,tbFly:null});return r}}
 
 // ---- how they look: each chair is its own drawing from the council sheet (cdraw.js), kept as a picture once and lit every frame in its own colours ----
-const CN_DRAW={cn4:4,cn5:5,cn6:6,cn7:7,cn8:8},CN_S=.6,cnPics={};
+let CN_PIC=0;const CN_DRAW={cn4:4,cn5:5,cn6:6,cn7:7,cn8:8},CN_S=.6,cnPics={};
 for(const k in CN_DRAW){FOES[k].cd=CN_DRAW[k];FOES[k+'h'].cd=CN_DRAW[k];FOES[k].r=FOES[k+'h'].r=15}
 function cnPic(n){if(cnPics[n])return cnPics[n];const c=mk(230,240),G=g;g=c.getContext('2d');g.imageSmoothingEnabled=false;CPOSE=null;try{CDRAW[n](115,222,CN_S)}finally{g=G}return cnPics[n]=c}
 // the same chair in a pose: a = arm turn, l = leg lifts. Kept as pictures, the oldest dropped once there are many
@@ -78,6 +84,6 @@ function cnPile(e){const X=round(e.x),Y=round(e.y),draw=()=>{g.globalCompositeOp
 function cnFly(e){const F=S.tbFly;if(!F)return;const X=round(e.x),Y=round(e.y),u=clamp((F.t-.3)/2.2,0,1),k=u*u*(3-2*u),draw=()=>{g.globalCompositeOperation='source-over';g.globalAlpha=1;
  for(const q of F.P){const P=cnPieces(q.n)[q.i];if(!P)continue;const s_=mix(CN_S,1,k),w=round(58*s_),h=round(48*s_*mix(.55,1,k)),tx=X+(P.cx-115),tz=222-P.cy,x=mix(q.fx,tx,k),gy=mix(q.fy,Y,k),z=tz*k+sin(k*PI)*18;g.drawImage(P.im,0,0,58,48,round(x-w/2),round(gy-z-h/2),w,h)}g.canvas.mark?.(0,0,LW,LH)};
  trueTone=1;try{lit(X,Y-132,draw,0,112,140,null,2);lit(X,Y-25,draw,0,112,105,null,39)}finally{trueTone=0}}
-{const df=drawFoe;drawFoe=function(e){if(e.pile)return cnPile(e);if(e.fly)return cnFly(e);const n=FOES[e.k]?.cd;if(n===undefined||e.st==='under')return df(e);cnDraw(e,n)}}
+{const df=drawFoe;drawFoe=function(e){if(e.pile)return cnPile(e);if(e.fly)return cnFly(e);const n=FOES[e.k]?.cd;if(n===undefined||e.st==='under'||!CN_PIC)return df(e);cnDraw(e,n)}}
 // the Board in the colours it was drawn in, not the Table's gold
 {const L0=GIANTS.board.layers;GIANTS.board.layers=function(G){return L0.call(this,G).map(([z,f])=>[z,()=>{trueTone=1;try{f()}finally{trueTone=0}}])}}

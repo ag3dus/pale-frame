@@ -103,6 +103,7 @@ function foeWants(e,R,dir,fwd,s,d,runs){if(e.folk&&e.st!=='idle')return folkWant
  if(st==='draw')return['drawn',S_.drawn,.3];if(st==='dash')return['rush',S_.rush,.1];
  if(st==='crouch')return['coil',S_.coil,.24];if(st==='leap')return['leap',blowPose(e,{k:'slam',b:1},mix(.4,.8,ease(1-left/.42,0,1))),.12];
  if(st==='aim')return['load',S_.load,.24];if(st==='run')return['ram',{...S_.ram,l:[9.5+fwd,-6,-2],g:[11-fwd,6,-1]},.12];
+ if(e.k==='oda'&&(st==='intro'||st==='idle'))return['crossed',{g:[5,-3.4,-1.4],l:[6,3.4,-.7],d:[0,-1,0],ld:[0,1,0],tw:0,ln:-.6,cr:1,ft:[-4,4,0,0]},.3]; // Oda waits with the arms folded
  if(boss){if(st==='rain'||st==='call'||st==='intro'||e.last==='call'&&st==='rest'&&e.tm>.4)return['roar',S_.roar,.22];if(st==='fan'||st==='rings'){const k=max(0,e.hitT||0)/.2;return['brace',{...S_.brace,g:[12-4*k,8,-3],l:[12-4*k,-8,-3],ln:1-3*k},.18]}
   if(st==='beams'||st==='sweep')return['spread',{...S_.brace,g:[8,12,-2],l:[8,-12,-2]},.2];if(st==='dive')return['bore',S_.bore,.3];if(st==='burst')return['heave',left>.5?S_.heave:S_.roar,.12]}
  if(e.k==='kettle')return['reach',{g:[8+fwd*2,4.6,-1.5],l:[8-fwd*2,-4.6,-1.5],ln:2.6,cr:1},.2];
