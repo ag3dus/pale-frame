@@ -44,10 +44,13 @@ const eats=it=>changeOf()>=TURN.eat&&it&&it.slot!=='weapon'&&!!it.from;
 // fully changed, the yoke on your back is not drawn. New Game+ with four arms brings it back (S.ngArms)
 const yokeShows=()=>changeOf()<6||S.ngArms===4;
 const ARM_FITS=FITS.arm;Object.defineProperty(FITS,'arm',{get:()=>changeOf()>=6?ARM_FITS.filter(k=>k!=='arm3'&&k!=='arm4'):ARM_FITS,configurable:true});
-const EAT_LINE={arm:'It goes on where the old one was. It keeps what it does.',head:'It goes over your own face. It keeps what it does.',body:'You take it in. It keeps what it does.',leg:'You stand up in it. It keeps what it does.'};
-const tnRender=render;render=function(){tnRender();const b=typeof sel==='object'&&sel,q=$('deq');if(!q||!eats(b))return;q.textContent='Eat it';
- const c=q.closest('.row');if(c&&!c.previousElementSibling?.classList?.contains('eat')){const e=document.createElement('p');e.className='eat';e.textContent=EAT_LINE[b.slot]||EAT_LINE.body;c.before(e)}};
-const tnFit=equip;equip=function(it,k){const was=S.p.inv.includes(it),r=tnFit(it,k);if(was&&eats(it)&&!S.p.inv.includes(it))fx.num(S.p.x,S.p.y-40,'Eaten','#c58a7a');return r};
+const EAT_LINE={arm:'Eat it and it is gone for good, but every bonus on it adds to yours and stays. Wear it and it takes the old arm\'s place.',head:'Eat it and it is gone for good, but every bonus on it adds to yours and stays. Wear it and it goes over your face.',body:'Eat it and it is gone for good, but every bonus on it adds to yours and stays. Wear it and it takes the old one\'s place.',leg:'Eat it and it is gone for good, but every bonus on it adds to yours and stays. Wear it and you stand up in it.'};
+// eating: the part is used up and its bonuses stack onto you for good (S.p.fed). The slot keeps what it had
+function eat(it){const p=S.p,i=p.inv.indexOf(it);if(i<0||!eats(it))return;p.inv.splice(i,1);const F=p.fed||(p.fed={aff:{},uniq:{},n:0});for(const[a,v]of it.aff||[])F.aff[a]=(F.aff[a]||0)+v;if(it.uniq)F.uniq[it.uniq]=1;F.n++;const h=D.hp;stats();p.hp=min(D.hp,p.hp+max(0,D.hp-h));fx.num(p.x,p.y-40,'Eaten','#c58a7a');snd('gear')}
+const fedLine=()=>{const F=S.p.fed;if(!F?.n)return'';const l=Object.entries(F.aff).map(([a,v])=>'+'+v+'% '+(AFFIX[a]?AFFIX[a][0]:a));return`Eaten ${F.n}: ${l.join(', ')}`};
+const tnRender=render;render=function(){tnRender();const b=typeof sel==='object'&&sel,q=$('deq');if(!q||!eats(b))return;q.textContent='Wear it';q.classList.remove('go');
+ const e=document.createElement('button');e.className='go';e.id='deat';e.textContent='Eat it';e.onclick=()=>{eat(sel);sel=null;slotOn='';render()};q.before(e);
+ const c=q.closest('.row');if(c&&!c.previousElementSibling?.classList?.contains('eat')){const t=document.createElement('p');t.className='eat';t.textContent=EAT_LINE[b.slot]||EAT_LINE.body;c.before(t);const f=fedLine();if(f){const g=document.createElement('p');g.className='eat';g.textContent=f;c.before(g)}}};
 
 // ---- Ansel's page: which slots have turned. He says it the way he would ----
 const TURNED=[[3,'arm','Arms'],[4,'head','Jaw'],[5,'body','Body'],[5,'pad','Shoulders'],[5,'legs','Legs'],[6,'head','Head']];
