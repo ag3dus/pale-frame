@@ -158,8 +158,12 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
    const[T0,th,hl,tip]=SOLES[V.foot],T_=T0*(z>1?1.9:1),x=fx_-w/2,up=G.pit>0?1:0,dn=G.pit<0?1:0,yy=ay+z;
    if(V.foot==='spike'){S(fx_,ay-z,fx_+z*.4,yy,w,2*z,A_,{clean:1});R(fx_-z,yy,2*z,1,RAMP.bone,{clean:1});return}
    R(fx_-(w-1)/2,ay,max(2,w-1),z,JJ,{clean:1}); // ankle
-   R(x-hl*z,yy-(dn?z*.5:0)-(th-1)*z,w+hl*z,th*z,A_,{clean:1});if(tip==='h'&&!dn)R(x-hl*z,yy,z,z,JJ,{clean:1});
-   R(x+w-z,yy+(dn?z*.5:0)-up*z*.8-(th-1)*z,T_+(dn?0:z*.5),th*z,A_,{clean:1});if(tip==='c')R(x+w+T_-z*1.5,yy+(dn?z*.5:0)-up*z*.8,z,z,RAMP.bone,{clean:1});return}
+   if(z<2&&th<2){const D_=[A_[2],A_[2],A_[2],A_[2]],M_=[A_[1],A_[1],A_[1],A_[1]],L0=[A_[0],A_[0],A_[0],A_[0]],hy=round(yy-(dn?.5:0)),ty=round(yy+(dn?.5:0)-up*.8),TL=round(T_+(dn?0:.5)),x0=round(x-hl),xe=round(x+w-1+TL);
+    R(x0,hy,max(1,round(x+w-1)-x0),1,D_,{clean:1});R(round(x+w-1),ty,max(1,xe-round(x+w-1)),1,D_,{clean:1}); // the sole, dark
+    R(x0+1,hy-1,max(1,round(x+w)-x0),1,L0,{clean:1});R(round(x+w),ty-1,max(1,TL-2),1,M_,{clean:1}); // the top of the foot: lit over the heel, then the toe sloping down to its tip
+    if(tip==='h'&&!dn)R(x0,hy-1,1,1,JJ,{clean:1})}
+   else{R(x-hl*z,yy-(dn?z*.5:0)-(th-1)*z,w+hl*z,th*z,A_,{clean:1});if(tip==='h'&&!dn)R(x-hl*z,yy,z,z,JJ,{clean:1});
+   R(x+w-z,yy+(dn?z*.5:0)-up*z*.8-(th-1)*z,T_+(dn?0:z*.5),th*z,A_,{clean:1})}if(tip==='c')R(x+w+T_-z*1.5,yy+(dn?z*.5:0)-up*z*.8,z,z,RAMP.bone,{clean:1});return}
   // From the front or behind it is the same leg seen from a little above: whatever is nearer to you sits lower on the screen, and the far parts are darker.
   const hp=hip+(q*dip>0?z:0),near=s_*G.f/o.ll,A_=near<.02?dusk(r1):r1,JJ=near<-.16?dusk(LJ):LJ,hx=cx+U+q*(hipX(o)+(run?.5*z:0)),fx_=cx+q*(footX(o,z,P)+G.out),kx=mix_(hx,fx_,.5)+q*(P.cr*.35+(G.h>z?.5:.1))*z,ky=gy-ku+K*kf,ay=gy-G.h+K*G.f,shinNear=s_*(G.f-kf)>0,c=!shinNear&&G.h>z?dusk(A_):A_,H=[hx,hp],N=[kx,ky],E=[fx_,ay];
   const foot=()=>{const a=G.ft*RAD,FL=o.ll*.2,y0=ay+z,toe=by-1-max(0,G.h+FL*sin(a))+K*(G.f+FL*cos(a)),W=w+z,n=V.foot;if(n==='spike'){S(fx_,ay-z,fx_,max(toe,y0),w,2*z,c,{clean:1});R(fx_-z,max(toe,y0),2*z,1,RAMP.bone,{clean:1});return}R(fx_-(w-1)/2,ay,max(2,w-1),z,JJ,{clean:1});
