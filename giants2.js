@@ -130,3 +130,18 @@ function(G,dt,pw,{p}){const K=SG_TWN,U=twUp(G);if(!U.length)return this.calm(G);
  if(G.n===3){for(const[j,t]of U.entries()){t.h=min(300,t.h+dt*1100);const k=min(1,dt*5);t.x=mix(t.x,G.tx+(j?24:-24),k);t.y=mix(t.y,G.ty-8,k);this.keep(t);this.to(t,[0,6,10,-92,t.s*-6,96],dt,12)}if(G.tm<=0){G.n=4;G.tm=K.fall}return}
  if(G.n===4){for(const t of U)t.h=300*max(0,G.tm)/K.fall;if(G.tm<=0){for(const t of U){t.h=0;t.stk=1}this.pound(G,G.tx,G.ty+6,pw*.9,{hit:30,s:11,R:120,q:pw*.4});fx.shake(12);snd('slam');sigHit(G,G.tx,G.ty-16,-.3);G.n=5;G.tm=K.rest;G.open=K.rest}return}
  for(const t of U){t.stk=1;this.to(t,[sin(clock*13)*2,30,12,-82,t.s*-5,60],dt,14)}if(G.tm<=0){for(const t of U)t.stk=0;this.calm(G)}});
+
+// ---- THE PORTER: the rockfall walls. It hurls blocks two-handed in whole rows across the hall, each row nearer than the one before, every row with
+// one gap to get through; the last row lands on you ----
+const SG_POR={wind:.8,rows:3,throw:.55,len:160,space:30,gap:40,r:16,fly:.85,rest:1.1};
+sigKit('porter',.3,function(G,p){return poArms(G).length>0},function(G,p){const a=atan2(p.y-G.y-40,p.x-G.x),d=hypot(p.x-G.x,p.y-G.y-40);this.goto(G,'walls',SG_POR.wind,{wa:a,wd:d,wr:0,wi:poArms(G)[0]});snd('creak');warn(G,0)},'walls',
+function(G,dt,pw,{p}){const K=SG_POR,A=poArms(G);if(!A.length)return this.calm(G);const rows=K.rows+(G.ph>1?1:0);
+ if(G.n===0){this.sink(G,.1,dt);for(const i of A)this.fist(G,i,G.x+(i?40:-40),G.y-2,200,dt,7);this.nod(G,0,-6,dt);if(G.tm<=0){G.n=1;G.tm=0}return}
+ if(G.n===1){this.sink(G,.3,dt);
+  if(G.tm<=0&&G.wr<rows){const k=G.wr,i=A[k%A.length],m=i?1:-1,d=G.wd-K.gap*(rows-1-k),cx=G.x+cos(G.wa)*d,cy=G.y+40+sin(G.wa)*d,nx=-sin(G.wa),ny=cos(G.wa),n=floor(K.len*2/K.space),hole=floor(rr(1,n-1));
+   for(let j=0;j<=n;j++){if(abs(j-hole)<1)continue;const s=-K.len+j*K.space;this.block(G,cx+nx*s,cy+ny*s*.8,G.x+m*58,G.y-200,K.fly+j*.015,pw*.7,K.r)}
+   this.fist(G,i,G.x+m*70,G.y+30,60,1,1);fx.shake(4);snd('whoosh');G.wr++;G.tm=K.throw/(G.ph>1?1.15:1)}
+  else if(G.wr>=rows&&G.tm<=0){G.n=2;G.tm=K.fly+.2}
+  for(const i of A)if(G.tm>.2)this.fist(G,i,G.x+(i?40:-40),G.y-2,200,dt,5);return}
+ if(G.n===2){if(G.tm<=0){G.n=3;G.tm=K.rest;fx.shake(9);sigHit(G,p.x,p.y-10,.2)}return}
+ for(const i of A)this.fist(G,i,G.x+PO.home[i][0],G.y+PO.home[i][1],0,dt,6);this.sink(G,.05,dt);if(G.tm<=0)this.calm(G)});
