@@ -23,4 +23,4 @@ GAMS.bare.on.push([0,.2,.85,1,1,-.4,-.4,0,0,'wine'],[1,.02,.1,10,10,0,0,0,0,'bon
 (()=>{const b0=PADS.bare;PADS.bare=(B,o)=>{b0(B,o);const{x,y,w,h,s,z}=o;for(let j=Math.round(h*.3);j<h+z;j++)B.dot(Math.round(x+w/2-s*z*.6),y+j,HDW())}})();
 (()=>{const h0=HIPS.bare;HIPS.bare=(B,c)=>{h0(B,c);const{X,y,H,z,dir}=c;if(dir!==1)for(let j=0;j<2*z;j++)B.dot(X-.5,y-2*z+j,HDW())}})();
 // the spine on a bare back (steps 5 and 6) stops above the hips, so it never hangs between the legs like a tail, and its plates come in pairs with one dark gap, not a stripe on every row
-spineArt=function(B,{x,y,h,z,H,at}){for(let j=-z;j<h+H-z*4;j+=3*z){const w=j<h*.6?1.6*z:z*.7;if(at)x=at(y+j);B.R(x-w,y+j,w*2,2*z,RAMP.bone,{clean:1});B.R(x-w,y+j+2*z,w*2,z,flat3(RAMP.hide).map(()=>RAMP.meat[3]),{clean:1})}};
+spineArt=function(B,{x,y,h,z,H,at}){for(let j=-z;j<H-z*3;j+=3*z){const w=j<h*.6?1.6*z:z*.7;if(at)x=at(y+j);B.R(x-w,y+j,w*2,2*z,RAMP.bone,{clean:1});B.R(x-w,y+j+2*z,w*2,z,flat3(RAMP.hide).map(()=>RAMP.meat[3]),{clean:1})}};
