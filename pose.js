@@ -180,7 +180,8 @@ function armAim(w,u,s=1,up=u>=0?1:0,W=MECH.hero.W/RS){const k=u<w.hit?0:risen(w,
 // Running, they pump against the legs. From the side it is a sprinter's swing: fist up in front, hand down by the thigh behind.
 // From the front and behind that swing would fold away to nothing, so there the arms open up: one fist driven in at the chest, the other arm flung out and back, elbows tucked as they pass.
 const hang=(dir,sd,k)=>[(dir===2?sd*-4.8:.2)+k*1.7,sd*(dir===2?5.8:MECH.hero.W/RS+1),-14.6];
-const pump=(dir,sd,k)=>{if(dir===2)return[(sd>0?-1:4.6)+k*(sd>0?5.6:4.2),sd*6,-6.4+k*4.4];const q=abs(k)*(2-abs(k)),W=MECH.hero.W/RS;return mixV([.6,sd*(W+1.4),-9.6],k<0?[-3,sd*(W+3.4),-11]:[4.6,sd*(W-1.6),-3.4],q)};
+// seen from the side both arms swing the same arc: fist up and out in front, hand back by the hip behind
+const pump=(dir,sd,k)=>{if(dir===2)return[1.4+k*6.2,sd*6,-6.4+(k>0?k*5.6:-k*1.2)-(1-k*k)*.6];const q=abs(k)*(2-abs(k)),W=MECH.hero.W/RS;return mixV([.6,sd*(W+1.4),-9.6],k<0?[-3,sd*(W+3.4),-11]:[4.6,sd*(W-1.6),-3.4],q)};
 function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsOnly(),B2=second(),pair=!!B2&&!gun&&B2.w.kind!=='gun',H_=F?BAREHOLDS:pair?PAIRHOLDS:HOLDS,down_=t=>F?punchAt('slam',t):keyAt('slam',t),lo=w.built&&dir!==2?lowArm(dir):LOW[dir],low={g:lo[0].slice(),d:lo[1],tw:0,ln:0,cr:0,ft:null,l:dir===2?[4+fwd*5,-8+max(0,fwd)*2,-14+fwd*fwd*1.5]:hang(dir,-1,fwd*1.6),tk:dir===2?0:.8};low.g[0]-=fwd*2;if(dir!==2)low.g[1]+=MECH.hero.W/RS-6;else if(bladed(A))[low.g,low.d]=behindMe(1,-fwd,0);const bare_=A.type==='claw';if(bare_)Object.assign(low,{g:hang(dir,1,-fwd),d:[.1,0,-1],tk:.7});else if(dir!==2&&!w.built&&!gun&&fanned()){const[h,d]=FANLOW(MECH.hero.W/RS);Object.assign(low,{g:[h[0]-fwd*2,h[1],h[2]],d})}else if(pair&&dir!==2&&!w.built)Object.assign(low,{g:[.6-fwd*2,MECH.hero.W/RS+1.8,-12.2],d:unit([.1,.36,-.93])});if(F)Object.assign(low,{g:hang(dir,1,-fwd),l:hang(dir,-1,fwd),d:[1,0,0],tk:.7});
  if(cut){const a=cut.last>0?cut.last-cut.t:9;if(F)return a<.4?['cut'+cut.n,punchAt(cut.n%2?'hay':'hook',min(1.4,.94+a*3.4)),.03]:['poise',GUARDUP,.2];return a<.4?['cut'+cut.n,keyAt(cut.n%2?'fall':'sweep',min(1.4,.94+a*3.4)),.03]:['poise',keyAt(cut.n%2?'sweep':'fall',.62),.2]}
  if(doing)return doPose(dir,fwd);
@@ -198,7 +199,7 @@ function wantPose(p,dir,fwd){const A=D.arms[0],w=A.w,gun=w.kind==='gun',F=handsO
  if(F&&conducts(p))return['conduct',conduct(dir),.2];
  if(F&&(p.cbt>0||p.mv)&&!(p.dash>0))return['stance',{...GUARDUP,g:[5,4,3+sin(mine*5)*.6],l:[9,-4,3+sin(mine*5+.6)*.6]},.13];
  if(p.cbt>0&&!(p.dash>0)&&!(p.run>0))return['s'+(p.fn||0),keyAt(swingOf(p,A),2),.1];
- if(p.dash>0||p.run>0){const u=clamp(fwd*1.15,-1,1),r={...low,l:pump(dir,-1,u),tw:u*(dir===2?-.18:-.36),ln:dir===2?2.4:4.2,cr:dir===2?.6:1,tk:1};return['run',F||A.type==='claw'?{...r,g:pump(dir,1,-u)}:{...r,...(([g,d])=>({g,d}))(!bladed(A)?trailed(dir,fwd):dir===2?behindMe(1,-u,1):swept(1,-fwd)),ln:dir===2?3:2},.12]}
+ if(p.dash>0||p.run>0){const u=clamp(fwd/1.3,-1,1),r={...low,l:pump(dir,-1,u),tw:u*(dir===2?-.18:-.36),ln:dir===2?2.4:4.2,cr:dir===2?.6:1,tk:1};return['run',F||A.type==='claw'?{...r,g:pump(dir,1,-u)}:{...r,...(([g,d])=>({g,d}))(!bladed(A)?trailed(dir,fwd):dir===2?behindMe(1,-u,1):swept(1,-fwd)),ln:dir===2?3:2},.12]}
  return['low',low,.28]}
 const LAND=.36; // seconds the rig stays down after Drop Hammer lands
 // The pose on screen. Whatever it was doing, it moves from there into the next thing: nothing ever jumps.
