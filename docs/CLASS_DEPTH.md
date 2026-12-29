@@ -70,14 +70,14 @@ For each class, fill these in. The Conductor's answer is in brackets.
 7. **Sound with layers** for the main attack, and art that follows the hands or weapon [section 6].
 8. **A gauge** in the HUD that shows the class resource and its states [Charge count, Gathering, Overcharge].
 
-Current state of the other classes, as a starting point:
+Current state (classdepth.js, Dec 29): every class now has a base attack with two ways, one of which can be pushed past full, and seven perks.
 
-| Class | Rule | Base ways | Skills with ways | Perks |
+| Class | Rule | Base and its two ways | Push past full (cost, what it breaks) | New perks |
 |---|---|---|---|---|
-| Gunner | Hot Reload | none | lance, dump, turret, mortar (all have two ways) | 3 |
-| Duelist | Fury | none | dashcut, hurlblade, whirl, over (all have two ways) | 3 |
-| Juggernaut | Payback | none | drop, rush, haul, digin (all have two ways) | 3 |
-| Ghost | Blindside | none | camo, decoy, behind, chaff (all have two ways) | 3 |
-| Runner | Momentum | none | skip, pinball, trail, slip (all have two ways) | 3 |
+| Gunner | Hot Reload | Trigger Work: Spray (spins up while firing) / Marksman (steadies standing still) | Overpressure (stamina): the round rails through walls | Hot Brass, Hunker Down, Roll Reload, Last Round |
+| Duelist | Fury | Edgework: Flow (a chain of hits, wave at full) / Iaido (draw while not swinging, lunge cut) | Overdraw (stamina): the cut runs on through machines and walls | Measure, Footwork, Chain Kills, Sore Loser |
+| Juggernaut | Payback | Heft: Wrecker (double wall damage, wider swings) / Quake (hits taken wind it up, ring on the next blow) | Overwound (more hits taken): bigger ring, walls crack | Spiked Plate, Heavy Feet, Wall Breaker, Last Stand |
+| Ghost | Blindside | Knife Work: Needles (up to three marks, then a wound) / Shadow (builds unseen, finishes low machines) | Held Breath (energy): the body goes through the wall | Vanish, Bad Blood, Pickpocket, Marked for Death |
+| Runner | Momentum | Stride: Slipstream (an echo cuts again) / Ram (sprint builds a heavy hit) | Redline (stamina): you smash through walls and machines | Spark Feet, Slide Tackle, No Brakes, Refuel |
 
-The biggest gaps against the Conductor: no class but the Conductor has a base attack with two ways or a push-past-full mechanic, and all have only three perks.
+All numbers are in `CV` at the top of classdepth.js. Each build-up shows in the class meter (Steady/Overpressure, Drawn/Overdraw, Winding up/Overwound, Unseen/Held breath, Ram/Redline, Spinning up, Flow n).
