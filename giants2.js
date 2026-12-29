@@ -145,3 +145,29 @@ function(G,dt,pw,{p}){const K=SG_POR,A=poArms(G);if(!A.length)return this.calm(G
   for(const i of A)if(G.tm>.2)this.fist(G,i,G.x+(i?40:-40),G.y-2,200,dt,5);return}
  if(G.n===2){if(G.tm<=0){G.n=3;G.tm=K.rest;fx.shake(9);sigHit(G,p.x,p.y-10,.2)}return}
  for(const i of A)this.fist(G,i,G.x+PO.home[i][0],G.y+PO.home[i][1],0,dt,6);this.sink(G,.05,dt);if(G.tm<=0)this.calm(G)});
+
+// ---- THE BOARD: the session. Five seats open in a ring round you, one for each chair it was made from; each in turn sends its share in at you,
+// a line of falling pieces walking inward, and the gavel comes down in the middle ----
+const SG_BRD={wind:.9,seats:5,R:120,steps:4,gap:.32,step:.09,r:15,fly:.75,last:30,rest:1.2};
+sigKit('board',.32,function(G,p){return true},function(G,p){this.goto(G,'session',SG_BRD.wind,{sa:random()*6.3,si:0,cx:p.x,cy:p.y});scream(.3,1,1);warn(G,0);
+  for(let k=0;k<SG_BRD.seats;k++){const a=G.sa+k/SG_BRD.seats*PI*2;mark(p.x+cos(a)*SG_BRD.R,p.y+sin(a)*SG_BRD.R*.75,20,SG_BRD.wind,0,{b:1})}},'session',
+function(G,dt,pw,{p}){const K=SG_BRD,seats=K.seats+(G.ph>1?2:0);
+ if(G.n===0){this.sink(G,.2,dt);this.nod(G,0,-12,dt);if(G.tm<=0){G.n=1;G.tm=0;G.cx=p.x;G.cy=p.y}return}
+ if(G.n===1){this.sink(G,.25,dt);this.nod(G,sin(G.at*3)*.2,-10,dt);
+  if(G.tm<=0&&G.si<seats){const a=G.sa+G.si/seats*PI*2;for(let j=0;j<K.steps;j++){const r=K.R*(1-j/K.steps);this.shard(G,G.cx+cos(a)*r,G.cy+sin(a)*r*.75,K.fly+j*K.step,pw*.7,K.r)}G.si++;G.tm=K.gap/(G.ph>1?1.2:1);snd('servo')}
+  else if(G.si>=seats&&G.tm<=0){G.n=2;G.tm=K.fly+.35;this.shard(G,G.cx,G.cy,K.fly+.3,pw*1.2,K.last);mark(G.cx,G.cy,K.last,K.fly+.3,0,{b:3,p:1});snd('creak')}return}
+ if(G.n===2){this.nod(G,0,4,dt);if(G.tm<=0){G.n=3;G.tm=K.rest;fx.shake(11);snd('slam');sigHit(G,G.cx,G.cy-12,-.3)}return}
+ this.sink(G,.05,dt);this.nod(G,0,0,dt);if(G.tm<=0)this.calm(G)});
+
+// ---- THE FIRST CHAIR: the hour. A clock face is laid round you, the hours lit one after another; then its hands strike, the long one and the short,
+// and the ninth hour falls where you stand ----
+const SG_FST={wind:.8,R:104,tick:.1,r:12,fly:.6,hand:.07,rest:1.2};
+sigKit('first',.32,function(G,p){return true},function(G,p){this.goto(G,'hour',SG_FST.wind,{hi:0,cx:p.x,cy:p.y,hn:0});scream(.3,1,1);warn(G,0)},'hour',
+function(G,dt,pw,{p}){const K=SG_FST,at_=(h,r=K.R)=>{const a=-PI/2+h/12*PI*2;return[G.cx+cos(a)*r,G.cy+sin(a)*r*.78]},src=k=>this.ringAt(G,k%9);
+ if(G.n===0){this.nod(G,0,-12,dt);if(G.tm<=0){G.n=1;G.tm=0;G.cx=p.x;G.cy=p.y;snd('servo')}return}
+ // the twelve hours, round the face
+ if(G.n===1){if(G.tm<=0&&G.hi<12){const[x,y]=at_(G.hi),[sx,sy]=src(G.hi);this.shard(G,x,y,sx,sy,K.fly,pw*.5,K.r);mark(x,y,K.r,K.fly,0,{b:1});G.hi++;G.tm=K.tick/(G.ph>1?1.2:1);snd('cue')}else if(G.hi>=12&&G.tm<=0){G.n=2;G.tm=.35;G.h1=round((atan2(p.y-G.cy,p.x-G.cx)+PI/2)/(PI*2)*12+12)%12}return}
+ // the hands: the short one to the hour you are nearest, the long one from twelve, both from the middle out, then the middle
+ if(G.n===2){if(G.tm<=0){const H=[[G.h1,.6],[0,1]],k=G.hn,j=k%6,h=H[floor(k/6)];if(h){const[x,y]=at_(h[0],K.R*h[1]*(j+1)/6),[sx,sy]=src(k);this.shard(G,x,y,sx,sy,K.fly,pw*.65,K.r+2);mark(x,y,K.r+2,K.fly,0,{b:1});G.hn++;G.tm=K.hand}else{G.n=3;G.tm=K.fly+.4;const[sx,sy]=src(4);this.shard(G,G.cx,G.cy,sx,sy,K.fly+.3,pw*1.2,26);mark(G.cx,G.cy,26,K.fly+.3,0,{b:3,p:1});scream(.4,1,1)}}return}
+ if(G.n===3){this.nod(G,0,6,dt);if(G.tm<=0){G.n=4;G.tm=K.rest;fx.shake(11);snd('slam');sigHit(G,G.cx,G.cy-12,.6)}return}
+ this.nod(G,0,0,dt);if(G.tm<=0)this.calm(G)});
