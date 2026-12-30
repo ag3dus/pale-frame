@@ -41,7 +41,17 @@ ttttttttttttttttt ttttttttttttttttt .tttttttttttttttt
 .mob4b4b4b4b4bom. ...11222222233... ...mob4b4b4b4b4b.
 ..ob4b4b4b4b4bo.. ...o112222233o... ....ob4b4b4b4b4b.
 ..o.b4b4b4b4b.o.. ....oo11233oo.... .....b4b4b4b4b...`});
-const DK_LOOK_DIVER={sz:.6,tw:12,th:9,ll:15,lw:4,W:7,sw:5,sh:3,al:14,aw:3,fw:4,main:'sea',jt:'joint',eye:'#e8b45a',wp:'spear',hd:'dome',ch:'cask',wst:'full',hp:'skirt',pd:'ball',fa:'cuffs',lg:'pillar',pack:'box'};
+Object.assign(FACES,{diving:`
+..11112.. ..11112.. ..11112..
+.1111222. .1111222. .1111222.
+11ooooo23 111122223 1111ooooo
+1okkkkko3 112222223 1112okkko
+1okeEeko3 112222233 1112okEeo
+1okkkkko3 112222233 1122okkko
+12ooooo33 122222333 1222ooooo
+.1222233. .1222333. .1222233.
+..12233.. ..12333.. ..12233..`});
+const DK_LOOK_DIVER={sz:.6,tw:12,th:9,ll:15,lw:4,W:7,sw:5,sh:3,al:14,aw:3,fw:4,main:'sea',jt:'joint',eye:'#e8b45a',wp:'spear',hd:'diving',ch:'cask',wst:'full',hp:'skirt',pd:'ball',fa:'cuffs',lg:'pillar',pack:'box'};
 const DK_LOOK_SCALER={sz:-.5,tw:7,th:8,ll:24,lw:2,W:5,sw:4,sh:2,al:18,aw:2,fw:3,main:'rust',jt:'pale',eye:'#4fbf6a',arm:'claw',hd:'hood',ch:'hollow',wst:'cord',hp:'pouch',pd:'rag',fa:'hook',lg:'stilt',pack:'reel'};
 const DK_LOOK_MASTER={sz:4.4,w:112,h:114,tw:22,th:19,ll:32,lw:7,W:16,sw:12,sh:8,al:34,aw:6,fw:9,hw:17,hh:21,main:'slate',jt:'joint',tr:'red',eye:'#e8b45a',pack:'none',arm:'fist',slit:2,big:1,hd:'harbor',hs:'harbors',ch:'stole',wst:'full',hp:'coat',pd:'flare',fa:'bell',lg:'ram',hr:'bone',cr:'dark'};
 

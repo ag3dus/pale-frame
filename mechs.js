@@ -37,7 +37,7 @@ const MECH={
  governor:{sz:3,w:92,h:84,tw:18,th:15,ll:24,lw:0,W:13,sw:12,sh:6,al:30,aw:4,fw:7,hw:10,hh:15,main:'pearl',jt:'joint',eye:'#e04a2c',pack:'nimbus',arm:'gun',slit:3,big:1,hs:'governors',hd:'governor',ch:'stole',wst:'cord',hp:'coat',pd:'wings',fa:'lances',lg:'slim'},
  deepwell:{sz:4,w:106,h:80,tw:30,th:19,ll:24,lw:9,W:20,sw:18,sh:9,al:29,aw:7,fw:11,hw:13,hh:13,main:'rust',jt:'pale',eye:'#e8862e',low:1,pack:'derrick',arm:'drill',slit:2,big:1,hr:'steel',hs:'deepwells',hd:'deepwell',hb:'deepbit',ch:'hull',wst:'full',hp:'skirt',pd:'cone',fa:'auger',lg:'wheel'}};
 // a Burster wears no plate: the joint lies open, a small cap on a ball, held to the chest by a band of muscle
-PADS.none=(B,{x,y,w,h,s,C,z})=>{const d=max(3,round(w*.8))+z,X=x+w/2;B.R(s>0?X-d*.5-2*z:X-d*.5,y+h*.3,d+2*z,2*z,RAMP.flesh,{clean:1});B.F(X,y-z*.4,d,d,[.6,1,1,.7],C);B.dot(X,y+d*.55,RAMP.joint[2])};
+PADS.none=(B,{x,y,w,h,s,C,z})=>{const d=max(3,round(w*.8))+z,X=x+w/2;B.R(s>0?X-d*.5-2*z:X-d*.5,y+h*.3,d+2*z,2*z,RAMP.joint,{clean:1});B.F(X,y-z*.4,d,d,[.6,1,1,.7],C);B.dot(X,y+d*.55,RAMP.joint[2])};
 // what you were issued, as a machine of its own, so it comes in three builds like the rest
 MECH.own={...MECH.hero,ch:'crop',wst:'one',hp:'belt',pd:'wedge',fa:'plain',lg:'plain'};
 // how big a picture a body needs, and how big its head is
@@ -143,7 +143,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
    if(V.disc&&(tq||E[1]-N[1]>=3*z)){const d=w+V.disc[1]*z,X=N[0]+(E[0]-N[0])*V.disc[0]+(tq?0:q*z),Y=N[1]+(E[1]-N[1])*V.disc[0]-d/2;B.F(X,Y,d,d,DISC,A_,{clean:1});B.F(X,Y+d*.32,d*.36,d*.36,[1,1],flat3(RAMP.steel),{clean:1})}};
   kf=kf_;ku=ku_;if(DG)[kf,,ku]=joint2([0,0,Uh],[DG[0],0,DG[1]],U0*.44,U0*.44,1);
   // the plates over the two bones. H, N, E = hip, knee, ankle
-  const thigh=(H,N,A_)=>{const dx=N[0]-H[0],dy=N[1]-H[1];S(H[0],H[1]-1,H[0]+dx*.3,H[1]-1+dy*.3,max(2,w-(big?1:0)),max(2,w-(big?1:0)),M,{clean:1});S(H[0]+dx*.18,H[1]+dy*.18,N[0],N[1]-z*.5,t0,t1,o.lt?legRamp(RAMP[o.lt],A_===r1?0:1):A_);if(V.slot&&dy>4)S(H[0]+dx*V.slot[0],H[1]+dy*V.slot[0],H[0]+dx*V.slot[1],H[1]+dy*V.slot[1],1,1,deep(A_),{clean:1})},
+  const thigh=(H,N,A_)=>{const dx=N[0]-H[0],dy=N[1]-H[1];S(H[0],H[1]-1,H[0]+dx*.3,H[1]-1+dy*.3,max(2,w-(big?1:0)),max(2,w-(big?1:0)),K0,{clean:1});S(H[0]+dx*.18,H[1]+dy*.18,N[0],N[1]-z*.5,t0,t1,o.lt?legRamp(RAMP[o.lt],A_===r1?0:1):A_);if(V.slot&&dy>4)S(H[0]+dx*V.slot[0],H[1]+dy*V.slot[0],H[0]+dx*V.slot[1],H[1]+dy*V.slot[1],1,1,deep(A_),{clean:1})},
    shin=(N,E,A_)=>{const dx=E[0]-N[0],dy=E[1]-N[1],at_=u=>[N[0]+dx*u,N[1]+dy*u];if(dy<1&&!tq){S(...N,...E,max(2,w-1),max(2,w-1),LJ,{clean:1});return}S(N[0],N[1],N[0]+dx*.24,N[1]+max(z,dy*.24),max(2,w-1),max(2,w-1),LJ,{clean:1}); // the joint shows between the plates, so the leg is one piece in every step
      S(N[0]+dx*.14,N[1]+dy*.14+z*.5,E[0]-dx*.06,E[1]-z*.5,s0,s1,V.bare?LJ:A_);
      if(V.cuff){const a=at_(V.cuff[0]);S(...a,E[0],E[1]-z*.4,max(2,w+V.cuff[1]*z),max(2,w+V.cuff[2]*z),A_)}
@@ -151,7 +151,7 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
       if(V.rung)for(const b of[.3,.52,.74]){const[x,y]=at_(b);R(x-w*.28,y,max(1,w*.56),big?2:1,[K0[3],K0[3],K0[3],K0[3]],{clean:1})}
       if(!V.cuff&&!V.band&&!V.rung&&w>3){const a=at_(.3),b=at_(.75);S(a[0]+w*.25,a[1],b[0]+w*.25,b[1],1,1,deep(A_),{clean:1})}
       if(V.fin){const a=at_(.3),b=at_(.62);for(let n=0;n<=3*z;n++){const u=n/(3*z);dot(a[0]+(b[0]-a[0])*u-(tq?1:-out)*(w/2+1)*(1),a[1]+(b[1]-a[1])*u,A_[u<.4?0:2])}}}},
-   knee=(N,A_,JJ)=>{const n=V.knee;R(N[0]-(w-1)/2,N[1]-z*.5,max(2,w-1),z+(big?1:0),JJ,{clean:1});if(dir===1&&n!=='gap')return;
+   knee=(N,A_,JJ)=>{const n=V.knee;R(N[0]-(w-1)/2,N[1]-z*.5,max(2,w-1),z+(big?1:0),JJ,{clean:1});return; // knee caps, balls and spikes are gone: they never showed from behind
     if(n==='ball'){B.F(N[0],N[1]-2*z,w+2.4*z,4.2*z,[.56,1,1,.56],A_,{clean:1})}else if(n==='round'){B.F(N[0]+(tq?z*.6:0),N[1]-z*1.4,w+z,3*z,[.7,1,.7],A_,{clean:1})}else if(n==='cap')R(N[0]-(w-1)/2+(tq?z*.8:0),N[1]-z,max(2,w-(tq?1:0)),2*z,[A_[0],A_[0],A_[1],A_[2]],{clean:1});else if(n==='spike'){const X=N[0]+(tq?w/2+.5:0);dot(X,N[1]-z,A_[0]);dot(X+(tq?1:0),N[1]-2*z,A_[0]);if(!tq)dot(X,N[1]-3*z,A_[0])}else if(n!=='gap')dot(tq?N[0]+w*.4:N[0]-.5,N[1]-z*.5,A_[0])};
   if(tq){const A_=far?dusk(r1):r1,JJ=far?dusk(LJ):LJ,hx=cx+G.hp-U*.25,fx_=hx+G.f,ay=gy-G.h-(far?z:0),kx=hx+kf,ky=gy-ku-(far?z*.5:0),H=[hx,hip],N=[kx,ky],E=[fx_,ay];
    thigh(H,N,A_);if(DG){const Q=[hx+DG[0],gy-DG[1]-(far?z:0)];shin(N,Q,A_);S(...Q,...E,max(2,w-1),max(1,w-2),JJ,{clean:1});R(Q[0]-w/2,Q[1]-z*.5,w,z*2,A_,{clean:1})}else shin(N,E,A_);bolted(H,N,DG?[hx+DG[0],gy-DG[1]-(far?z:0)]:E,A_);knee(N,A_,JJ);
@@ -179,12 +179,12 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   const on=()=>bolted(H,N,DG?[mix_(kx,fx_,.6),gy-DG[1]+K*DG[0]]:E,A_);if(shinNear){thigh(H,N,A_);low();foot();on();knee(N,A_,JJ)}else{foot();low();thigh(H,N,A_);on();knee(N,A_,JJ)}};
  // the head. A boss has its own; everything else wears one from shapes.js
  const head=(x,sd)=>{const w=o.hw,h=o.hh,A=RAMP[o.hr||o.main],e=o.eye,long=LONGNOSE[big&&o.hb||o.hd]||[0,0],y=top-h-z+1+(o.low?round(h*.4):0);
-  if(dir!==1||lost.includes('H')){R(x+w/2-z,y+h-1,2*z,2*z+1,M,{clean:1});dot(x+w/2-z,y+h,J[0])}
+  if(lost.includes('H')){R(x+w/2-z,y+h-1,2*z,2*z+1,M,{clean:1});dot(x+w/2-z,y+h,J[0])}
   if(lost.includes('H')){dot(x+w/2-z,y+h-2,RAMP.bone[0]);dot(x+w/2,y+h-2,BLOOD[2]);dot(x+w/2-1,y+h-1,BLOOD[0]);return}
   const view=look?look==='b'?1:look==='f'?0:2:dir;
   const a=faceOf(big&&o.hb||o.hd),C={1:A[0],2:A[1],3:A[2],4:A[3],e:off?'#3a322a':e,E:off?'#2c2620':hot?'#fff':coreOf(e),k:K0[3],t:(TR||A)[0],j:J[1],o:LINE,b:RAMP.bone[0],m:M[1],w:RAMP.ash[0],x:RAMP.ash[1],y:RAMP.ash[2],z:RAMP.ash[3]};const V=a.v[view],dn=round(h*long[0]),end=view===1?h*(1-long[1]):h;if(long[1]&&view!==1)V.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')for(const[p,q]of[[1,0],[-1,0],[0,1]])if((V[j+q]?.[i+p]||'.')==='.')dot(x+i+p,y+j+q+dn,LINE)}); // what hangs over the chest keeps its own dark edge
   V.forEach((r,j)=>{if(j>=end)return;for(let i=0;i<r.length;i++)if(r[i]!=='.')dot(x+i,y+j+dn,C[r[i]])});
-  if(o.cords&&view!==1)for(const s of[-1,1])for(let j=-1;j<3*z;j++)dot(x+w/2-.5+s*(z+j*.5),y+h+j,M[j&1?0:1]);if(o.jaw&&view!==1)jawArt(dot,x,y,V,h,z)};
+  if(o.cords&&view!==1)for(const s of[-1,1])for(let j=-1;j<3*z;j++)dot(x+w/2-.5+s*(z+j*.5),y+h+j,K0[1]);if(o.jaw&&view!==1)jawArt(dot,x,y,V,h,z)};
  // from behind, the neck is a guard of plate: it starts under the back of the skull, gets wider and ends on the shoulders or on what the machine carries. No bare joint, no gap
  const nape=x=>{const w=o.hw,V=faceOf(big&&o.hb||o.hd).v[1],y0=top-o.hh-z+1+(o.low?round(o.hh*.4):0),end=min(V.length,ceil(o.hh*(1-(LONGNOSE[big&&o.hb||o.hd]||[0,0])[1])));let e=0,W=0;for(let j=0;j<end;j++){const u=V[j].search(/[^.]/);if(u<0)continue;const n=V[j].trimEnd().length-u-(V[j].length-V[j].replace(/\.+$/,'').length);e=j;W=max(W,n)}
   let a=e;while(a>1){const t=V[a-1].replace(/^\.+|\.+$/g,'').length;a--;if(t>=W*.8)break}
@@ -203,14 +203,14 @@ function buildMech(k,dir,f,white,off,lost='',look='',only=''){
   if(show('body'))skirt();
   // bare waist, one small barrel of plate, bare again
   if(show('body')){const gap=max(1,ab-top-o.th+1),ww=o.tw*(big?.4:.46),X=cx+(tq?U*.5:U)-ww/2,y=top+o.th-1,n=o.wst||'one';
-   R(X+z*.5,y,ww-z,gap+2,M,{clean:1});for(let j=0;j<gap;j+=2)R(X+z*.5,y+j,ww-z,1,deep(M),{clean:1});
+   R(X+z*.5,y,ww-z,gap+2,K0,{clean:1});for(let j=0;j<gap;j+=2)R(X+z*.5,y+j,ww-z,1,deep(K0),{clean:1});
    if(gap>2&&n!=='bare'){if(n==='full')R(X-z*.5,y,ww+z,gap+1,A);else if(n==='cord')for(const i of[-1,1])R(X+ww/2+i*ww*.36-z*.5,y,z,gap+1,J,{clean:1});else R(X,y+max(1,round(gap*.3)),ww,max(2,round(gap*.45)),A)}}
   if(show('legs')&&o.lw)HIPS[o.hp||'belt'](B,{X:cx+(tq?0:U),y:hip,H:o.tw*.36,z,A:o.hc?legRamp(RAMP[o.hc],0):LA,D:deep(LA),TR,big,dip,dir,L:o.ll-4*z}); // the hips belong to the legs
   if(show('body')){const n=CHESTS[o.ch||'crop'],D=deep(A),turned=SH?clamp(sg,-1.8*z,1.8*z):sg;
    B.F(tx,top,cw,o.th,n.f,n.r?RAMP[n.r]:A);
    if(shut)R(tx-cw*.3,top+z,cw*.45,o.th*.6,D,{clean:1});else if(dir!==1)n.d(B,{x:tx+turned,y:top,w:cw,h:o.th,z,A,D,J,TR,eye,hot,H:hip-top});
    else{const X=tx+turned,at_=y=>round(X+(tx-X)*clamp((y-top-o.th*.6)/max(1,hip-top-o.th*.6),0,1)); // the back turns and sways with the chest, and the spine runs from there down to the hips
-    if(!n.spine)for(let j=round(top+o.th*.75);j<hip-3*z;j++){const b=floor((j-top)/z)%3===2;R(at_(j)-z,j,2*z,1,b?RAMP.meat.map(()=>RAMP.meat[3]):RAMP.bone,{clean:1})}
+    if(!n.spine)for(let j=round(top+o.th*.75);j<hip-3*z;j++){const b=floor((j-top)/z)%3===2;R(at_(j)-z,j,2*z,1,b?RAMP.joint.map(()=>RAMP.joint[3]):RAMP.bone,{clean:1})}
     n.bk?.(B,{x:X,at:at_,y:top,w:o.tw,h:o.th,z,A,D,J,TR,eye,H:hip-top});over(()=>packed(1,X,drop))}} // from behind, what it carries and its head each keep a dark edge of their own, or they melt into the back
   if(lost.includes('A'))for(const q of[1,-1]){const x=tx+q*(o.W+.5)*(tq&&q>0?.8:1),y=top+o.sh-1,e=y+o.al*.42,h=y+o.al,C=q>0&&tq?deep(RAMP[o.pr?.[1]||o.main]):RAMP[o.pr?.[0]||o.main];S(x,y,x+q*z,e,o.aw,o.aw,C);R(x+q*z-o.aw/2+.5,e-z,max(2,o.aw-1),2*z,J,{clean:1});S(x+q*z,e+z,x+q*1.6*z,h,o.fw,max(2,o.fw-z),C);R(x+q*1.6*z-o.fw/2+.5,h,max(2,o.fw-1),2*z,J)}
   // how far the head reaches left and right in the rows that lie beside a plate

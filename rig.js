@@ -192,7 +192,7 @@ function foreArt([x1,y1],[x2,y2],X,o){const L=hypot(x2-x1,y2-y1)||1,nx=(x2-x1)/L
 // an arm: muscle at the joints, armour over the bones, and at the end a hand or whatever it has instead of one. part: 1 = down to the elbow, 2 = the rest
 const WHITE=['#e9e6d8','#e9e6d8','#e9e6d8','#e9e6d8'];
 // hand: 1 = beyond the wrist, 2 = the last of the forearm is the hand, 0 = none
-function armArt(S_,E,H,{r,jt,u,w,arm,bl,hot,z=1,hand=1,fa,X=S_[0],tr,part=0}){const[x0,y0]=S_,[x1,y1]=E,[x2,y2]=H,L=hypot(x2-x1,y2-y1)||1,nx=(x2-x1)/L,ny=(y2-y1)/L,at_=(d,n=0)=>[x2+nx*d-ny*n,y2+ny*d+nx*n],M=r===WHITE?WHITE:RAMP.flesh,m_=(a,b,t)=>a+(b-a)*t;
+function armArt(S_,E,H,{r,jt,u,w,arm,bl,hot,z=1,hand=1,fa,X=S_[0],tr,part=0}){const[x0,y0]=S_,[x1,y1]=E,[x2,y2]=H,L=hypot(x2-x1,y2-y1)||1,nx=(x2-x1)/L,ny=(y2-y1)/L,at_=(d,n=0)=>[x2+nx*d-ny*n,y2+ny*d+nx*n],M=r===WHITE?WHITE:RAMP.joint,m_=(a,b,t)=>a+(b-a)*t;
  const J=z>1?3:2;box(LINE,x1-J/2-1,y1-J/2-1,J+2,J+2); // the edge round the joint lies under the limb, or it would cut a thin arm in two
  if(part!==2)for(const q of[0,1]){plate(x0,y0,x1,y1,max(2,u-1),max(2,u-1),M,q);if(q)plate(m_(x0,x1,.12),m_(y0,y1,.12),m_(x0,x1,.8),m_(y0,y1,.8),u,u,r,1)}
  if(part!==1){const k=hand===2?.82:1;foreArt(E,[m_(x1,x2,k),m_(y1,y2,k)],X,{r,jt,w,z,fa,tr});if(hand===2){const v=min(w,w>4?4:3);for(const q of[0,1])plate(m_(x1,x2,.86),m_(y1,y2,.86),x2+nx*.6,y2+ny*.6,v,v,jt,q)}}

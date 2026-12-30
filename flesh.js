@@ -6,7 +6,7 @@ const bez=(P,C,Q,u)=>[0,1,2].map(i=>(1-u)*(1-u)*P[i]+2*u*(1-u)*C[i]+u*u*Q[i]),ne
 // the brushes, for one picture
 function gore(K){const{at,put,dotAt,B,bar,n,c,q}=K,{dot,S}=B;
  // a lump of raw muscle: strands that all pull one way, an uneven edge, light on its top left and a wet spot
- let nth=0;const ball=(v,r,R=PULP,dry)=>{const[a,b]=at(v),sd=++nth*1.7+r;r*=q;const N=ceil(r*1.24),big=r>3,f=sd*2.1%PI,cf=cos(f),sf=sin(f),st=r>7?3:2.4;for(let j=-N;j<=N;j++)for(let i=-N;i<=N;i++){const h=atan2(j,i),e=big?1+.13*sin(h*3+sd)+.09*sin(h*5+sd*2.3):1,d=sqrt(i*i+j*j)/(r*e);if(d>1)continue;let s=(i*.55+j*.83)/r;
+ let nth=0;const ball=(v,r,R=PULP,dry,round)=>{const[a,b]=at(v),sd=++nth*1.7+r;r*=q;const N=ceil(r*1.24),big=r>3&&!round,f=sd*2.1%PI,cf=cos(f),sf=sin(f),st=r>7?3:2.4;for(let j=-N;j<=N;j++)for(let i=-N;i<=N;i++){const h=atan2(j,i),e=big?1+.13*sin(h*3+sd)+.09*sin(h*5+sd*2.3):1,d=sqrt(i*i+j*j)/(r*e);if(d>1)continue;let s=(i*.55+j*.83)/r;
   if(big){const t=(i*sf-j*cf+sin((i*cf+j*sf)*.34+sd)*1.3)/st,u=t-floor(t);s+=u<.34?.5:u>.8?-.3:0;if(d>.86&&s>-.2)s+=.3}dot(a+i,b+j,s<-.46?R[0]:s<.2?R[1]:s<.7?R[2]:R[3])}if(!dry&&r>2.6){dot(a-r*.36,b-r*.52,WET);if(r>4.4)dot(a-r*.36+1,b-r*.52,WET)}};
  const cord=(L,w0,w1=1,R=CORD)=>{for(let i=0;i<L.length-1;i++){const u=i/(L.length-1),a=at(L[i]),b=at(L[i+1]);S(a[0],a[1],b[0],b[1],max(1,mix(w0,w1,u)*q),max(1,mix(w0,w1,u+1/(L.length-1))*q),R,{clean:1})}};
  const way=(P,C,Q,k=6)=>Array.from({length:k+1},(_,i)=>bez(P,C,Q,i/k));

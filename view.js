@@ -114,7 +114,7 @@ const padPics=new Map;
 function padPic(n,r,w,h,s,tr){const id=[n,r[1],w,h,s,tr?.[1]].join();let q=padPics.get(id);if(q)return q;if(padPics.size>200)padPics.clear();const W_=w+30,H_=h+34,B=shaper(painter(W_,H_));PADS[n](B,{x:15,y:16,w,h,s,C:r,z:1,TR:tr,k3:RAMP.joint[3]});q=[B.done(),15+w/2,16+h/2];padPics.set(id,q);return q}
 const backPad=(x,y,r,s,tr,n,w,h)=>{const[im,a,b]=padPic(n,r,w,h,s,tr);g.drawImage(im,round(x-a),round(y-b)-1)};
 // what carries the second pair when there is no pack for it: a strut of bone and muscle from your shoulder blade out to the joint, so an arm never starts in mid-air
-function strut(a,b,jt){for(const q of[0,1])plate(...a,...b,4,3,q?RAMP.flesh:jt,q);plate(a[0]+(b[0]-a[0])*.2,a[1]+(b[1]-a[1])*.2-1,a[0]+(b[0]-a[0])*.95,a[1]+(b[1]-a[1])*.95-1,2,2,jt,1)}
+function strut(a,b,jt){for(const q of[0,1])plate(...a,...b,4,3,q?RAMP.joint:jt,q);plate(a[0]+(b[0]-a[0])*.2,a[1]+(b[1]-a[1])*.2-1,a[0]+(b[0]-a[0])*.95,a[1]+(b[1]-a[1])*.95-1,2,2,jt,1)}
 // where the eye is in a picture of you, from its top left corner: the middle of everything in the eye's colour above line t. null when you are seen from behind
 const eyeSpots=new WeakMap;
 // the gem in a bare chest: where its core colours sit below the head

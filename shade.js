@@ -74,19 +74,20 @@ function lit(x,y,draw,self,R=62,H_=100,c,D_=40){x=round(x);y=round(y);const G=g,
   const nx=nX[n],ny=nY[n],nz=sqrt(max(.05,1-nx*nx*.8-ny*ny*.8)),di=(i+j-even)&1?.18:-.18;let R_=trueTone?.74:.56,G_=trueTone?.76:.575,B_=trueTone?.8:.61;for(let q=0;q<e7;q+=7){const k=nx*LIT[q]+ny*LIT[q+1]+nz*LIT[q+2];if(k<=.04)continue;const v=ceil(min(1.7,k*LIT[q+3])*5+di)/5;R_+=v*LIT[q+4];G_+=v*LIT[q+5];B_+=v*LIT[q+6]} // five steps of light, with a dithered edge
   const up=max(0,38-(a*R_*.3+b*G_*.59+c*B_*.11)); // plate never sinks to the black of its own outline, or a dark leg is gone in a dark room
   px[n]=(v&0xff000000|TONE[c*min(1.75,B_)+up|0]<<16|TONE[b*min(1.75,G_)+up|0]<<8|TONE[a*min(1.75,R_)+up|0])>>>0}
- if(eyeQ.length){eyeHalo(px,N);x0=max(0,x0-BLADEG.r);y0=max(0,y0-BLADEG.r);w=min(LW-x0,w+2*BLADEG.r);h=min(LH-y0,h+2*BLADEG.r);eyeQ.length=0}
+ if(eyeQ.length){{const R4=BLADEG.r,X0=max(0,x0-R4),Y0=max(0,y0-R4),X1=min(LW,x0+w+R4),Y1=min(LH,y0+h+R4);for(let y=Y0;y<Y1;y++)for(let x=X0;x<X1;x++)if(x<x0||y<y0||x>=x0+w||y>=y0+h)px[y*N+x]=0} // the border the halo grows into still holds whatever the last sprite left there: clear it first
+  eyeHalo(px,N);x0=max(0,x0-BLADEG.r);y0=max(0,y0-BLADEG.r);w=min(LW-x0,w+2*BLADEG.r);h=min(LH-y0,h+2*BLADEG.r);eyeQ.length=0}
  lay.ver++;if(keepFor){const q=keepFor;q.im=keepIt(q.im,lay,x0,y0,w,h);q.x=x0;q.y=y0;q.w=w;q.h=h;q.v=veil;q.c=castBox;if(castBox)q.sh=keepIt(q.sh,fall,castBox[0],castBox[1],castBox[2],castBox[3]);q.ok=1}
  if(veil<1)G.globalAlpha=veil;G.drawImage(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,w,h);G.restore();if(towerOn)towerPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0);if(!tall)standPut(lay,x0,y0,w,h,x-LX+x0,y-LY+y0,x,y,veil);if(self)takeEcho(x0,y0,w,h,x,y)}
 
 // ---- eyes glow a little: a soft ring of their own colour round every eye pixel, stronger next to it. Drawn into the lit layer, so it moves and fades with the sprite ----
-const EYEG={on:1,r:1,near:.25,far:0},BLADEG={r:3,near:.6,far:.3,mid:.42},eyeQ=[];
-// the colours of beam blades (bRed, bTeal and the like): these glow a little more than eyes, so the halo reaches one pixel further
+const EYEG={on:1,r:1,near:.25,far:0},BLADEG={r:1,near:.34,far:0,mid:0,edge:0},eyeQ=[];
+// the colours of beam blades (bRed, bTeal and the like): these glow the way eyes do, a hot core in the blade and one soft ring round it, so the blade keeps its shape
 const EYEC=new Set;for(const k in MECH)for(const c of[MECH[k].eye,coreOf(MECH[k].eye)])if(c)EYEC.add(parseInt(c.slice(1),16));
 const BEAMC=new Set; // filled by art.js with the colours that only beam blades are drawn in, so trim of the same colour doesn't glow
 function eyeHalo(px,N){const Q=eyeQ,seen=new Set;for(let q=0;q<Q.length;q+=2)seen.add(Q[q]);
  for(let q=0;q<Q.length;q+=2){const n=Q[q],v=Q[q+1],R=v&255,G=v>>8&255,B=v>>16&255,X=n%N,Y=(n-X)/N;
   const id=R<<16|G<<8|B,beam=BEAMC.has(id),Rr=beam?BLADEG.r:EYEG.r;
   for(let j=-Rr;j<=Rr;j++)for(let i=-Rr;i<=Rr;i++){const d=abs(i)+abs(j);if(!d||d>Rr)continue;const x=X+i,y=Y+j;if(x<0||y<0||x>=N||y>=LH)continue;const m=y*N+x;if(seen.has(m))continue;
-   const k=beam?(d===1?BLADEG.near:d===2?BLADEG.mid:BLADEG.far):(d===1?EYEG.near:EYEG.far),u=px[m],A=u>>>24;
-   if(A>8){const r=u&255,g_=u>>8&255,b=u>>16&255;px[m]=(0xff000000|round(mix(b,B,k))<<16|round(mix(g_,G,k))<<8|round(mix(r,R,k)))>>>0}
-   else if(d===1||((x+y)&1)){px[m]=(round(255*k*.9)<<24|B<<16|G<<8|R)>>>0}}}}
+   const k=beam?(d===1?BLADEG.near:d===2?BLADEG.mid:d===3?BLADEG.far:BLADEG.edge):(d===1?EYEG.near:EYEG.far),u=px[m],A=u>>>24;
+   if(A>8){const r=u&255,g_=u>>8&255,b=u>>16&255,q_=k;px[m]=(0xff000000|round(mix(b,B,q_))<<16|round(mix(g_,G,q_))<<8|round(mix(r,R,q_)))>>>0}
+   else if(beam||d===1||((x+y)&1)){const o_=round(255*k*.9);if(o_>A)px[m]=(o_<<24|B<<16|G<<8|R)>>>0}}}}

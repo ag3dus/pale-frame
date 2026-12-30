@@ -38,5 +38,7 @@ plateRun=function(g,P,r,o){let y0=1e9,y1=-1e9;for(const p of P){y0=min(y0,p[1]);
 
 // ---- beam blades: drawn in a twin of their ramp, one step off in blue, so only the blade itself glows and armour trim of the same colour doesn't ----
 const beamTwin=new Map;function twinOf(R){let T_=beamTwin.get(R);if(T_)return T_;T_=R.map(c=>{const v=parseInt(c.slice(1),16),b=v&255;return'#'+((v&0xffff00)|(b<255?b+1:b-1)).toString(16).padStart(6,'0')});beamTwin.set(R,T_);
- for(const c of T_.slice(0,2)){const v=parseInt(c.slice(1),16);BEAMC.add(v);GLOWS.add(v);GLOW0.push(v)}return T_}
+ for(const c of T_.slice(0,2)){const v=parseInt(c.slice(1),16);BEAMC.add(v);GLOWS.add(v);GLOW0.push(v)}
+ {const k=coreOf(R[0]),v=parseInt(k.slice(1),16),w=(v&0xffff00)|((v&255)<255?(v&255)+1:(v&255)-1),c='#'+w.toString(16).padStart(6,'0');T_.core=c;BEAMC.add(w);GLOWS.add(w);GLOW0.push(w)} // its hot core, lighter than the blade the way an eye's bright spot is lighter than the eye
+ return T_}
 const waOrig=weaponArt;weaponArt=function(x,y,a,type,hot,bl,k,e){return waOrig(x,y,a,type,hot,Array.isArray(bl)&&bl!==RAMP.bone&&bl!==RAMP.steel?twinOf(bl):bl,k,e)};

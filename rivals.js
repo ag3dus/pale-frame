@@ -76,7 +76,7 @@ function plateArt(X,Y,n,V,r,H_){const w=5.4,a=see3(V,[-n[1]*w,n[0]*w,0]),W_=max(
 // ---- how they stand and carry what they fight with. [front, back, side], then squared up to you ----
 const UPRIGHT={g:[4,8.6,-6],d:unit([.05,.03,1]),e:unit([.62,-.76,.1])};
 const HEFT={
- reaper:{low:[UPRIGHT,UPRIGHT,{...UPRIGHT,g:[5,7.6,-6],e:unit([.96,-.2,.1])}],near:{g:[6,5.4,-4],d:unit([-.4,.4,.82]),e:unit([-.72,-.1,-.6]),hold:-9,tw:.6,ln:1.4,cr:2.6,ft:[-5,5,0,0]}},
+ reaper:{low:[{...UPRIGHT,e:unit([.16,-.98,.08])},{...UPRIGHT,e:unit([.16,-.98,.08])},{...UPRIGHT,g:[5,7.6,-6],e:unit([.96,-.2,.1])}],near:{g:[6,5.4,-4],d:unit([-.4,.4,.82]),e:unit([-.72,-.1,-.6]),hold:-9,tw:.6,ln:1.4,cr:2.6,ft:[-5,5,0,0]}},
  cleaver:{low:[{g:[1,8,-11],d:unit([-.8,.42,-.42])},{g:[1,8,-11],d:unit([-.8,.42,-.42])},{g:[-3,8,-10],d:unit([-.86,.12,-.44])}],near:{g:[1.6,7,-1.4],d:unit([-.62,.16,.77]),e:unit([-.76,-.1,-.62]),hold:-5,tw:.5,ln:.6,cr:1.8,ft:[-4.5,4.5,0,0]}},
  knife:{low:[{g:[-3,7.6,-10],d:unit([-.35,.4,-.84])},{g:[-3,7.6,-10],d:unit([-.35,.4,-.84])},{g:[-5,7.4,-9],d:unit([-.8,.1,-.58])}],near:{g:[4,7,-7],d:unit([.88,-.2,.2]),l:[10,-5,-1],tw:.35,ln:3.6,cr:4.2,ft:[-5,5,0,0]}}};
 // [name, pose, seconds to get there], or nothing when the usual poses will do

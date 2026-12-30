@@ -39,8 +39,8 @@ const FACES={
 .eeeEeee. .122t223. ..1222eEe
 .12kek23. .1224223. ..1222kek
 .12kek33. .1224233. ..1222kek
-..2kek3.. .1224233. ..122.kek
-..1...3.. ..12.33.. ..12...3.`,
+..2kek3.. .1224233. ..1222kek
+..12k23.. ..12233.. ..1222k3.`,
  beak:`
 .1...1...3. .1...1...3. 11.........
 .11.112.23. .11.112.23. .1122......
@@ -448,10 +448,10 @@ const CHESTS={
  cage:{f:[.7,1,1,.9,.6],r:'flesh',d(B,c){const{x,y,w,h,z,A,eye}=c;for(let j=0;j<h;j+=2*z)for(let i=-w*.46;i<w*.46;i++)B.dot(x+i,y+j,abs(i)<w*.12?A[0]:i<0?A[1]:A[2]);for(let j=0;j<2*z;j++)for(let i=0;i<2*z;i++)B.dot(x-z+i,y+h*.42+j,i+j?eye:c.hot?'#fff':eye)}},
  // one flat gate with bars across it
  gate:{f:[1.08,1.1,1.1,1.1,1.08],d(B,c){const{x,y,w,h,z,A,D}=c;for(let j=1.6*z;j<h-z*.5;j+=2.4*z)B.R(x-w*.36,y+j,w*.72,z,[D[3],D[3],D[3],D[3]],{clean:1});for(const s of[-1,1])B.R(x+s*w*.45-z*.5,y,z,h,[A[0],A[0],A[0],A[1]],{clean:1})}},
- // smooth, with a ridge down the middle and a collar that stands up round the neck
- gorget:{f:[1,1.02,.9,.68,.42],d(B,c){const{x,y,w,h,z,A,D}=c;B.R(x-w*.36,y-2*z,w*.72,2.6*z,A,{clean:1});B.R(x-w*.36,y+z*.6,w*.72,1,D,{clean:1});for(let j=2*z;j<h;j++){B.dot(x-.5,y+j,A[0]);B.dot(x+.5,y+j,D[2])}},bk(B,c){const{x,y,w,z,A}=c;B.R(x-w*.36,y-2*z,w*.72,2.6*z,A,{clean:1})}},
+ // smooth, with a ridge down the middle and a low collar that stays below the chin
+ gorget:{f:[1,1.02,.9,.68,.42],d(B,c){const{x,y,w,h,z,A,D}=c;B.R(x-w*.36,y,w*.72,.6*z,A,{clean:1});B.R(x-w*.36,y+z*.6,w*.72,1,D,{clean:1});for(let j=2*z;j<h;j++){B.dot(x-.5,y+j,A[0]);B.dot(x+.5,y+j,D[2])}},bk(B,c){const{x,y,w,z,A}=c;B.R(x-w*.36,y,w*.72,.6*z,A,{clean:1})}},
  // wasp waist, laced up the middle
- corset:{f:[1,.88,.6,.46,.54],d(B,c){const{x,y,w,h,z}=c;for(let j=0;j<h;j++){const k=floor(j/z)%4,i=k<2?k:3-k;for(const s of[-1,1])B.dot(x-.5+s*i*z*.9,y+j,RAMP.red[k===1?0:1])}}},
+ corset:{f:[1,.88,.6,.46,.54],d(B,c){const{x,y,w,h,z}=c;for(let j=0;j<h;j++){const k=floor(j/z)%4,i=k<2?k:3-k;for(const s of[-1,1])B.dot(x-.5+s*i*z*.9,y+j,RAMP.joint[k===1?0:1])}}},
  // a keel: two plates that meet in a ridge and sweep back
  keel:{f:[.84,1.04,.96,.66,.38],d(B,c){const{x,y,w,h,z,A,D}=c;for(const s of[-1,1])for(const[o,q]of[[0,0],[3,1]])for(let i=0;i<w*.4;i++){const Y=o*z+z+i*.72;if(Y<h*.9-i*.2)for(let j=0;j<z;j++){B.dot(x-.5+s*(i+z*.6),y+Y+j,D[3]);if(!q)B.dot(x-.5+s*(i+z*.6),y+Y-1,A[0])}}for(let j=0;j<h*.9;j++)B.dot(x-.5,y+j,A[0])}},
  // a stiff ruff round the neck and a sash

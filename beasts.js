@@ -87,7 +87,7 @@ const KINDS={
   put(at([0,0,0])[2],()=>{hull([-3.6,0,z-.4],[2.6,0,z+.4],[3,2.8],[3.8,3.6],A);for(const i of[0,1])dotAt([1,3*(n>0?0:1),z-1.6+i*1.7],A[3],3,1);bar([3,0,z-2.6],[9,0,z-3.2],2.4,1.8,RAMP.slate,{clean:1})});
   for(const s of[-1,1]){const y=s*9.6,zf=z+3.4,P=[0,s*3,z+1.6],D=at([0,y,0])[2];
    put(D-.1,()=>{bar(P,[0,s*6.6,zf],2.4,2,M,{clean:1});bar([0,s*3.8,z+2.2],[0,s*7,zf],2.6,2.2,J,{clean:1});hull([0,y,zf-1.6],[0,y,zf],[1.6,1.8],[1.6,1.8],A)});
-   put(D+.3,()=>{for(let i=0;i<14;i++){const a=i/14*PI*2;dotAt([cos(a)*4.6,y+sin(a)*4.6,zf+1],i&1?J[1]:J[0])}for(const b of[0,1]){const a=ex/6*PI+b*PI/2;bar([cos(a)*4,y+sin(a)*4,zf+1.4],[-cos(a)*4,y-sin(a)*4,zf+1.4],1,1,BN,{clean:1})}});cast(P,[0,y,zf],2);cast([-4,y,zf],[4,y,zf],5)}
+   put(D+.3,()=>{for(let i=0;i<14;i++){const a=i/14*PI*2;dotAt([cos(a)*4.6,y+sin(a)*4.6,zf+1],J[0])}for(const b of[0,1]){const a=ex/6*PI+b*PI/2;bar([cos(a)*4,y+sin(a)*4,zf+1.4],[-cos(a)*4,y-sin(a)*4,zf+1.4],1,1,BN,{clean:1})}});cast(P,[0,y,zf],2);cast([-4,y,zf],[4,y,zf],5)}
   put(at([4,0,0])[2]+.6,()=>face([4.4+lean*.3,0,z+3.6-hd*2],o.hd));out.H=at([4,0,z+3]);out.tip=at([10,0,z-3.2]);cast([-3,0,z],[4,0,z],6);cast(T[0],T[5],2)}};
 
 // ---- what a beast's body is doing right now. Every number moves towards where it wants to be, so nothing snaps ----

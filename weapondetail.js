@@ -28,7 +28,9 @@ function wExtra(x,y,a,type,hot,k){if(hot||!(type==='spear'||type==='cutter'))ret
  else for(let d=-2.5;d<6.5;d+=.5)px(st[0],d,-1.5*f,1)}
 
 // scythes: the same shape, cleaned. The pole is one dark tone with a lit line down one side and a wrapped grip where the hands go, in place of yellow specks along its length; the rust speck on the edge is gone
-scytheArt=function(x,y,a,k,e,hot,type='scythe'){const Q=SCY[type],c=cos(a),s=sin(a),P=RAMP[Q.r],G_=RAMP[Q.edge||Q.r],st=RAMP.steel,dk_=RAMP[Q.pole],dot=(col,X,Y,w)=>box(wdim?dimmed(col):col,X-w/2,Y-w/2,w,w),at_=d=>[x+c*d*k,y+s*d*k],[ex,ey]=e,el=hypot(ex,ey),
+// a scythe blade cut from a beam colour (bRed and the like) glows like any beam blade: it is drawn in that colour's glowing twin
+// a scythe seen edge-on (its blade pointing at you) still shows most of its blade, so it never reads as a bare pole with a lump on top
+scytheArt=function(x,y,a,k,e,hot,type='scythe'){const Q=SCY[type],c=cos(a),s=sin(a),bm=r=>/^b[A-Z]/.test(r)&&typeof twinOf==='function'?twinOf(RAMP[r]):RAMP[r],P=bm(Q.r),G_=bm(Q.edge||Q.r),st=RAMP.steel,dk_=RAMP[Q.pole],dot=(col,X,Y,w)=>box(wdim?dimmed(col):col,X-w/2,Y-w/2,w,w),at_=d=>[x+c*d*k,y+s*d*k],[ex,ey]=(()=>{const L_=hypot(e[0],e[1]);if(L_>=.72)return e;const d_=L_>.05?[e[0]/L_,e[1]/L_]:[-s,c];return[d_[0]*.72,d_[1]*.72]})(),el=hypot(ex,ey),
   // a blade: out from the head the way the edge faces, its tip bent back towards you
   bl=(d,u)=>[x+c*d*k+ex*Q.L*u-c*k*Q.bow*u*u,y+s*d*k+ey*Q.L*u-s*k*Q.bow*u*u],n=ceil(Q.L*1.2*max(.3,el)),f=clamp(.3+el*1.1,.3,1),two=!!Q.block,top=Q.at[0]+3,up=c>=0?-1:1,
   slab=(H_,a,b,col)=>{for(let d=a;d<=b;d+=.6)for(let n=-H_;n<=H_;n+=.6){if(abs(n)>H_-max(0,2.4-min(d-a,b-d)))continue;const q=at_(d);dot(col(d,n),q[0]-s*n*up,q[1]+c*n*up,1)}};
@@ -39,7 +41,7 @@ scytheArt=function(x,y,a,k,e,hot,type='scythe'){const Q=SCY[type],c=cos(a),s=sin
  if(two)slab(4.2,Q.end-.4,top-.2,(d,n)=>n>2.6?st[0]:n<-2.6?st[3]:d>top-1.8?st[0]:st[1]); // a slab of a head, its corners knocked off
  else{for(let d=Q.end-1;d<=top-1;d+=.8){const q=at_(d);dot(d<Q.end+1?st[2]:st[1],...q,d<Q.end+2?4:5)}const[hx,hy]=at_(Q.at[0]);for(let j=0;j<=4;j++)dot(st[2],hx-ex*(3+j),hy-ey*(3+j),max(1,4-j))} // the head, and the spur on its back
  for(const b of Q.at){for(let j=2;j<=n;j++){const u=j/n,q=bl(b,u),w=max(1,(Q.fat-(Q.fat-.8)*u)*f);dot(hot?'#ffe9c4':P[Q.dark],...q,w)}
-  for(let j=2;j<=n;j++){const u=j/n,q=bl(b,u),w=max(.6,1.7-1.3*u)*f;dot(hot?'#fff':G_[0],q[0]+c*k*w,q[1]+s*k*w,1)}}}
+  for(let j=2;j<=n;j++){const u=j/n,q=bl(b,u),w=max(.6,1.7-1.3*u)*f;dot(hot?'#fff':G_.core||G_[0],q[0]+c*k*w,q[1]+s*k*w,1)}}}
 // twin scythe: thicker blades (Dec 28: they read too thin)
 SCY.twinscythe.fat=4.8;
 // guns: the barrels read as one solid piece. The gaps between ribs under a barrel are closed, so they stop showing as a row of specks, and the barrel's top row is bright steel, so each barrel has one lit edge along its whole length
@@ -48,11 +50,15 @@ SCY.twinscythe.fat=4.8;
 // the railgun's gap between its rails: one flat dark tone when it is not charging, in place of a checker of two darks
 (()=>{const g0=gunColor;gunColor=function(ch,i,j,glow,spin){if(ch==='g'&&!(glow>.02))return '#15160f';return g0(ch,i,j,glow,spin)};if(typeof gunGrids!=='undefined')for(const k in gunGrids)delete gunGrids[k];if(typeof gunPics!=='undefined')gunPics.clear()})();
 
-// arm blade: the same blade, with a dark iron collar where it comes out of the forearm
-armBlade=function(x,y,a,k,hot,B,L=28){const c=cos(a),s=sin(a),V_=abs(s)>=abs(c),m=V_?abs(s):abs(c),n=max(3,round(L*k*m)),q=(V_?c:s)/m,way=Math.sign(V_?s:c)||1,w=max(3,round(3/m)),up=V_?c>=0?1:-1:-1,x0=round(x),y0=round(y),
+// arm blade: the same blade, with a dark iron collar where it comes out of the forearm. A blade in a beam colour is drawn in its glowing twin, so it glows
+// the blade's angle is snapped to the clean pixel slopes (flat, 1 in 2, 1 in 1, 2 in 1, upright), so its edges step evenly and never turn into a saw
+const BLADE_SNAP=(()=>{const r=[];for(let q=0;q<4;q++)for(const t of[0,Math.atan(.5),Math.PI/4,Math.atan(2)])r.push(q*Math.PI/2+t);return r})(),snapBlade=a=>{let b=a,d=9;for(const t of BLADE_SNAP){const e=Math.abs(Math.atan2(Math.sin(a-t),Math.cos(a-t)));if(e<d){d=e;b=t}}return b};
+armBlade=function(x,y,a,k,hot,B,L=28){a=snapBlade(a);if(Array.isArray(B)&&B!==RAMP.bone&&B!==RAMP.steel&&typeof twinOf==='function')B=twinOf(B);const c=cos(a),s=sin(a),V_=abs(s)>=abs(c),m=V_?abs(s):abs(c),n=max(3,round(L*k*m)),q=(V_?c:s)/m,way=Math.sign(V_?s:c)||1,w=max(3,round(3/m)),up=V_?c>=0?1:-1:-1,x0=round(x),y0=round(y),
   row=(col,j,i,l)=>{const o=round((V_?x:y)+q*j-w/2)+(up>0?i:w-i-l);g.fillStyle=wdim?dimmed(col):col;V_?g.fillRect(o,y0+way*j,l,1):g.fillRect(x0+way*j,o,1,l)},cut_=j=>j>n-5?ceil((j-n+5)/5*(w-1)):0;
- for(let j=0;j<=n+1;j++)row(LINE,j,cut_(min(j,n))-1,w-cut_(min(j,n))+2);
- for(let j=0;j<=n;j++){const t=cut_(j);for(let i=t;i<w;i++)row(hot?i===w-1?'#fff':i?'#fff6e6':'#ffe9c4':j<2?(i===w-1?RAMP.iron[0]:RAMP.iron[2]):B[i===w-1?0:i>t||w-t<2?1:2],j,i,1)}};
+ // the point narrows from both sides, so its last rows stay one solid blade and no dark seam runs beside it
+ const lo_=j=>floor(cut_(j)/2),hi_=j=>w-ceil(cut_(j)/2);
+ for(let j=0;j<=n+1;j++){const J=min(j,n);row(LINE,j,lo_(J)-1,hi_(J)-lo_(J)+2)}
+ for(let j=0;j<=n;j++){const a_=lo_(j),b_=hi_(j);for(let i=a_;i<b_;i++)row(hot?i===b_-1?'#fff':i>a_?'#fff6e6':'#ffe9c4':j<2?(i===b_-1?RAMP.iron[0]:RAMP.iron[2]):(i===b_-1?B.core||B[0]:B[i===a_&&b_-a_>2?2:1]),j,i,1)}};
 // arm drill: the same cone and turning bands, with a dark collar at its base and a solid bright point in place of the tiny bands at the tip
 (()=>{const w0=weaponArt;weaponArt=function(x,y,a,type,hot,bl,k=1,e){const r=w0.apply(this,arguments);if(type!=='armdrill'||hot)return r;
  const c=Math.cos(a),s=Math.sin(a),f=c>=0?1:-1,px=(col,d,n,w=1)=>{if(wcut&&(d<wcut[0]||d>wcut[1]))return;d*=k;box(wdim?dimmed(col):col,x+c*d-s*n-w/2,y+s*d+c*n-w/2,w,w)},st=RAMP.steel,half=d=>Math.max(.5,Math.max(1,7-d*.4)/2-.5);

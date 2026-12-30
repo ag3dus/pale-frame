@@ -3,10 +3,12 @@ Object.assign(RAMP,{ink:['#666b6e','#3f4447','#2a2e30','#181b1c'],ash:['#aaa390'
 // a flat shape with corners, cut into dots. put gets the place and how bright it is there: 0 the lit edge, 1 the plate, 2 its turned side, 3 the dark edge
 function cutPoly(Q,put,o={}){let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const[x,y]of Q){l=min(l,x);r=max(r,x);t=min(t,y);b=max(b,y)}l=floor(l);r=ceil(r);t=floor(t);b=ceil(b);
  const has=(X,Y)=>{const x=X+.5,y=Y+.5;let c=false;for(let i=0,j=Q.length-1;i<Q.length;j=i++){const[a,p]=Q[i],[d,q]=Q[j];if(p>y!==q>y&&x<(d-a)*(y-p)/(q-p)+a)c=!c}return c},W=max(1,r-l),H=max(1,b-t);
- for(let y=t;y<b;y++)for(let x=l;x<r;x++)if(has(x,y)){const u=(x-l)/W,v=(y-t)/H,up=!has(x,y-1),lf=!has(x-1,y),dn=!has(x,y+1),rt=!has(x+1,y);put(x,y,o.flat?1:o.rim&&(up||lf||dn||rt)?3:o.rim&&!has(x,y-2)?0:o.rim?1:up||lf&&v<.6&&W>3?0:(dn||rt)&&(W>3||H>3)?3:u*.9+v*.6>(o.cut||.86)?2:1)}}
+ for(let y=t;y<b;y++)for(let x=l;x<r;x++)if(has(x,y)){const u=(x-l)/W,v=(y-t)/H,up=!has(x,y-1),lf=!has(x-1,y),dn=!has(x,y+1),rt=!has(x+1,y);put(x,y,o.flat?1:o.rim&&(up||lf||dn||rt)?3:o.rim?1:up||lf&&v<.6&&W>3?0:(dn||rt)&&(W>3||H>3)?3:u*.9+v*.6>(o.cut||.86)?2:1)}}
 const mirrorOf=Q=>Q.map(([x,y])=>[-x,y]);
+// a rimmed panel needs room for a rim, a face and a rim again: on anything smaller than 7 pixels a side the rim swallows the face and leaves a crooked outline, so small panels are one flat paint instead
+const rimRoom=Q=>{let l=1e9,r=-1e9,t=1e9,b=-1e9;for(const[x,y]of Q){l=min(l,x);r=max(r,x);t=min(t,y);b=max(b,y)}return r-l>=7&&b-t>=7};
 // L = [[paint, points, one = only once (in the middle)]..], drawn on both sides of X. U, V = how long 1 is. dim = the far side is a shade darker
-function cutPlates(dot,L,X,Y,U,V,pal,o={}){for(const[c,Q,one]of L){const P=pal(c);for(const s of one?[1]:[-1,1])cutPoly((s<0?mirrorOf(Q):Q).map(([x,y])=>[X+x*U,Y+y*V]),(x,y,k)=>dot(x,y,P[k]),{rim:c==='iron'||c===1})}}
+function cutPlates(dot,L,X,Y,U,V,pal,o={}){for(const[c,Q,one]of L){const P=pal(c);for(const s of one?[1]:[-1,1]){const Q_=(s<0?mirrorOf(Q):Q).map(([x,y])=>[X+x*U,Y+y*V]);cutPoly(Q_,(x,y,k)=>dot(x,y,P[k]),(c==='iron'||c===1)&&!rimRoom(Q_)?{flat:1}:{rim:c==='iron'||c===1})}}}
 // ---- heads: one drawing, cut from the front, from behind and turned. A turned head keeps its outline and moves what is on it to the right ----
 // S = the skull and what is on all sides, F = the face, K = the back of the head. The paints are the letters of FACES
 function cutFace(w,h,S,F,K){const view=(L,turn)=>{const G=Array.from({length:h},()=>Array(w).fill('.')),m=w/2,wrap=x=>turn?x+(m-abs(x))*.42*(1-abs(x)/m*.35):x;
@@ -44,7 +46,7 @@ Object.assign(FACES,{
  c_clerks:S_([[-2.5,0],[2.5,0],[4,2],[3.5,7],[2,9],[-2,9],[-3.5,7],[-4,2]],T_(2.5,4),[['b',[[-2.5,3],[2.5,3],[2,8],[-2,8]],1]],B_),
  c_doormans:S_([[-2.5,0],[2.5,0],[4.5,2],[4.5,6],[3,9],[-3,9],[-4.5,6],[-4.5,2]],T_(3.5,4),[['t',[[-.5,0],[.5,0],[.5,3],[-.5,3]],1],[0,[[1,6],[4,6],[2.5,9],[1,9]]]],B_)})}
 // ---- chests: across in half widths, down in heights. H = as far down as the hips ----
-const palOf=(c,A)=>n=>typeof n==='number'?n?deep(A):A:n==='J'?c.J:n==='T'?c.TR||c.J:RAMP[n]||A;
+const palOf=(c,A)=>n=>typeof n==='number'?n?deep(A):A:n==='line'?['#1d1f1d','#1d1f1d','#1d1f1d','#1d1f1d']:n==='J'?c.J:n==='T'?c.TR||c.J:RAMP[n]||A;
 const cutChest=(f,front,back,r)=>({f,spine:1,r,d(B,c){cutPlates(B.dot,typeof front==='function'?front(c):front,c.x,c.y,c.w/2,c.h,palOf(c,c.A))},bk(B,c){for(let j=round(c.y+c.h*.7);j<c.y+c.H;j++){const b=floor((j-c.y)/c.z)%2,X=c.at?c.at(j):c.x;B.R(X-c.z,j,2*c.z,1,(b?RAMP.coal:RAMP.iron).map(v=>v),{clean:1})}cutPlates(B.dot,back,c.x,c.y,c.w/2,c.h,palOf(c,c.A))}});
 const CBACK=[[1,[[.04,.02],[.6,-.04],[1,.24],[.78,.6],[.3,.5]]],[0,[[.2,.08],[.56,.06],[.8,.26],[.62,.46],[.34,.36]]],['coal',[[.06,.52],[.62,.66],[.42,1],[.06,1]]]];
 Object.assign(CHESTS,{
@@ -57,14 +59,16 @@ Object.assign(CHESTS,{
  cclerk:cutChest([.74,.86,.66,.44,.38],c=>{const L=(c.H/c.h)+.7;return[['coal',[[-.36,.4],[.36,.4],[.3,1.08],[-.3,1.08]],1],[0,[[.22,0],[.64,-.12],[1,.12],[.76,.5],[.38,.68],[.22,.5]]],['iron',[[.36,.1],[.62,.02],[.8,.15],[.62,.4],[.36,.5]]],['T',[[-.2,-.02],[.2,-.02],[.24,.5],[.18,L-.2],[0,L],[-.18,L-.2],[-.24,.5]],1],['ash',[[-.04,.08],[.04,.08],[.05,L-.5],[-.05,L-.5]],1],['ash',[[.1,.2],[.2,.17],[.21,.24],[.1,.27]]],['ash',[[.1,.36],[.21,.33],[.21,.4],[.1,.43]]]]},CBACK),
  cdoor:cutChest([.98,1.02,.88,.62,.54],[['coal',[[-.5,.4],[.5,.4],[.42,1.05],[-.42,1.05]],1],[0,[[.03,.02],[.6,-.06],[1.04,.1],[.96,.46],[.56,.66],[.03,.78]]],[1,[[.16,.12],[.56,.05],[.84,.16],[.78,.38],[.48,.52],[.16,.6]]],[0,[[.26,.2],[.52,.14],[.68,.22],[.64,.34],[.44,.42],[.26,.46]]],['T',[[-.05,0],[.05,0],[.05,.8],[-.05,.8]],1],[0,[[.03,.84],[.46,.74],[.38,1.06],[.03,1.06]]]],CBACK)});
 // ---- shoulders: out and down, in parts, from the middle of the joint ----
-const PADK=.82,cutPad=L=>(B,{x,y,w,h,s,C,z,TR})=>{const X=x+w/2,c={J:RAMP.joint,TR};for(const[n,Q]of L)cutPoly(Q.map(([a,b])=>[X+s*a*z*PADK,y+(b*PADK+.4)*z]),(i,j,k)=>B.dot(i,j,palOf(c,C)(n)[k]),{rim:n==='iron'||n===1})};
+// the inset panels a shoulder was first drawn with (paint 'iron' or 1) are left out: they drew as closed rimmed boxes that read as letters. The open panel lines laid over them (bossdetail.js) carry the detail. over = a layer laid over a pad, drawn whole
+const SCRIBE='#1d1f1d',scribeRun=(B,P,lt)=>{const on=new Set;for(let k=0;k+1<P.length;k++){let x0=round(P[k][0]),y0=round(P[k][1]);const x1=round(P[k+1][0]),y1=round(P[k+1][1]),dx=abs(x1-x0),dy=-abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(;;){on.add(x0+','+y0);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}for(const q of on){const[x,y]=q.split(',').map(Number);B.dot(x,y,SCRIBE);if(!on.has(x+','+(y+1)))B.dot(x,y+1,lt)}};
+const PADK=.82,cutPad=(L,over)=>(B,{x,y,w,h,s,C,z,TR})=>{const X=x+w/2,c={J:RAMP.joint,TR};for(const[n,Q]of L){if(!over&&(n==='iron'||n===1))continue;const Q_=Q.map(([a,b])=>[X+s*a*z*PADK,y+(b*PADK+.4)*z]);if(n==='scribe'){scribeRun(B,Q_,palOf(c,C)(0)[0]);continue}cutPoly(Q_,(i,j,k)=>B.dot(i,j,palOf(c,C)(n)[k]),(n==='iron'||n===1)&&!rimRoom(Q_)?{flat:1}:{rim:n==='iron'||n===1})}};
 Object.assign(PADS,{
  // the head of a ram, cut square
  cram:cutPad([['coal',[[-2,3],[5,4],[5.6,10],[2,11.6]]],[0,[[-5.4,.6],[-1,-5],[8.4,-6.6],[10.4,-3.4],[9.4,3.4],[3,7.6],[-4,4.4]]],['iron',[[-2.6,.4],[0,-3.2],[5.6,-4.2],[5.2,1.4],[2,4],[-1.8,2.6]]],['T',[[7.4,-6.2],[8.8,-5.8],[8.4,4],[7,5]]]]),
  // two blades swept up and out behind a small cap
  cvane:cutPad([['coal',[[-1,2],[5,-6],[13,-13],[8,-1],[3,5]]],[0,[[-2,1],[0,-7],[4.4,-15],[4.6,-5],[2.4,3]]],['iron',[[-.2,-1],[1.4,-6.6],[3.2,-9.6],[3.2,-4.6],[1.8,.6]]],[0,[[-4.4,-.6],[1,-3.4],[5.4,-.6],[1.6,6],[-2.6,4]]],['T',[[-2.4,.6],[3,.4],[1.6,2.6],[-1.4,2.4]]]]),
  // a drill's three steps, out to a point
- cbit:cutPad([['coal',[[-3,3],[5,3],[3,10],[-1,8]]],[0,[[4,-3.4],[8,-2.4],[14,2],[8,3.4],[4,4.4]]],[0,[[1,-5],[6,-4],[7,4.6],[1,6]]],[0,[[-5.4,0],[-2,-5.6],[2.4,-5.4],[3.4,6],[-3,4.6]]],['iron',[[-3,-.2],[-1.2,-3.6],[1,-3.6],[1.6,3.6],[-2,2.8]]]]),
+ cbit:cutPad([['coal',[[-3,3],[5,3],[3,10],[-1,8]]],[0,[[4,-3.4],[8,-2.4],[14,2],[8,3.4],[4,4.4]]],[0,[[1,-5],[6,-4],[7,4.6],[1,6]]],[0,[[-5.4,0],[-2,-5.6],[2.4,-5.4],[3.4,6],[-3,4.6]]],['iron',[[-2.6,-3.6],[1,-3.6],[1.6,-2.6],[1.6,3.4],[-2.6,3.4]]]]),
  // a long plate that hangs, cut like a sail
  csail:cutPad([['coal',[[-3,2],[5,2],[7,13],[4,17],[0,9]]],[0,[[-5,0],[-1,-4.6],[8.6,-8],[8.4,3],[5,12],[1.4,6.6],[-4,4]]],['iron',[[-2.4,0],[0,-2.8],[5.6,-5],[5.4,1.6],[4,7],[1.6,3.4],[-1.8,2]]],['T',[[7,-7.4],[8.6,-8],[8.4,3],[5,12],[4.6,10.4],[6.8,2.6]]]]),
  // three blades, one over the other
@@ -74,7 +78,7 @@ Object.assign(PADS,{
  // pages of plate, squared off
  cfile:cutPad([['coal',[[-2,4],[7,3],[7.4,9],[-.6,11]]],['T',[[-3,1.4],[9,.2],[9.2,3.4],[-2,6]]],[0,[[-5,-.6],[0,-4],[9.4,-6.4],[10,-1],[-3.4,2.6]]],['iron',[[-2.4,-.6],[.8,-2.6],[7,-4.2],[7.4,-2],[-1,1]]]]),
  // a door leaf over each shoulder
- cdoor:cutPad([[0,[[-5,0],[-2,-5],[8.6,-6.4],[8.6,10],[5,12.6],[-1,9],[-3.6,4.4]]],[1,[[-2,-.4],[-.2,-3],[6,-4],[6,1.4],[-1,2.4]]],[1,[[-1.2,3.4],[6,2.6],[6,8],[4.6,9.2],[.4,7.2]]],['T',[[7.2,-6.2],[8.6,-6.4],[8.6,10],[7.2,11]]]])});
+ cdoor:cutPad([[0,[[-5,0],[-2,-5],[8.6,-6.4],[8.6,10],[5,12.6],[-1,9],[-3.6,4.4]]],[1,[[-1.4,-3.6],[6,-3.6],[6,1.4],[-1.4,1.4]]],[1,[[-1.4,3.2],[6,3.2],[6,7.6],[4.8,8.6],[-1.4,8.6]]],['T',[[7.2,-6.2],[8.6,-6.4],[8.6,10],[7.2,11]]]])});
 // ---- forearms ----
 const FA_=(more)=>(p,o)=>{const{r,w,z,A}=o;p(-.5,.08,z,w,r,1.2*z,0,.3*z);p(.04,.34,w-z*.4,w+z*.8,r);p(.34,1.04,w+z*.8,max(2,w-z*1.4),r);p(.16,.8,max(2,w*.3),z,A('iron'),0,1);more?.(p,o)};
 Object.assign(FOREARMS,{csabre:FA_(),
