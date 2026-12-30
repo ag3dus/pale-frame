@@ -30,13 +30,14 @@ const SPROW={beats:7,x0:21,x1:152,turn:[18,155], // places in a row, where rows 
  bands:[[3,18],[23,18],[44,18]]};               // each row's top and height in tiles
 function spLay(M,z,part){levelKit(M);const K=spKit(z),R=(a,b)=>ri(a,b),Pr=K.props.length?K.props:['crateL','crateS'],some=(r,n)=>{for(let i=0;i<n;i++)M.some(pick(Pr),r,1)};
  M.shelter(DEP,[[4,0,4,1]]);
- const N0=SP.places[z]||['The Way In','The Rooms','The Yard','The Pen','The Back Rooms','The Long Way','The Floor','The Nest'],PRE=['Upper ','','Lower '],nameOf={hall:[0,5],rooms:[1,4],open:[2,6],fight:[3,3],den:[7,7]},used={};
+ const N0=SP.places[z]||['The Way In','The Rooms','The Yard','The Pen','The Back Rooms','The Long Way','The Floor','The Nest'],PRE=['Upper ','','Lower '],nameOf={hall:[0,5,2,6,1,4,3,7],rooms:[1,4,7,0,5,2,6,3],open:[2,6,3,0,5,1,4,7],fight:[3,2,6,7,1,4,0,5],den:[7,3,1,4,2,6,0,5]},used=[new Set(),new Set(),new Set([7])];
+ // each place in a row takes its own name: the kind's own names first, then another unused one, so no row says the same place twice. The den, last in the bottom row, keeps its name
  // the order of places: a quiet hall first and the den last, the rest mixed, never two fights in a row
  const n=SPROW.beats*3,pool=[];for(let i=0;i<n-2;i++)pool.push(['rooms','open','fight','hall','rooms','open'][i%6]);pool.sort(()=>random()-.5);
  for(let i=1;i<pool.length;i++)if(pool[i]==='fight'&&pool[i-1]==='fight'){const j=pool.findIndex((q,k)=>q!=='fight'&&k>i+1);if(j>0)[pool[i],pool[j]]=[pool[j],pool[i]]}
  const beats=['hall',...pool,'den'];
  const way=[[DEP.x+5,DEP.y],[DEP.x+5,DEP.y-3]],span=(SPROW.x1-SPROW.x0)/SPROW.beats,w=round(span)-3;
- const place=(b,i,row,x)=>{const[by,bh]=SPROW.bands[row],mid=by+(bh>>1),cy=clamp(mid+R(-2,2),by+3,by+bh-4),k=nameOf[b],u=used[b+row]=(used[b+row]||0)+1,base=N0[k[(u-1)%2]],name=PRE[row]?PRE[row]+base.replace(/^The /,''):base;let r;
+ const place=(b,i,row,x)=>{const[by,bh]=SPROW.bands[row],mid=by+(bh>>1),cy=clamp(mid+R(-2,2),by+3,by+bh-4),k=nameOf[b],ki=b==='den'?7:(k.find(q=>!used[row].has(q))??k[0]),base=(used[row].add(ki),N0[ki]),name=PRE[row]?PRE[row]+base.replace(/^The /,''):base;let r;
   const fit=(lo,hi)=>{const h=min(bh,R(lo,hi));return[h,clamp(cy-(h>>1),by,by+bh-h)]};
   if(b==='hall'){const h=R(5,6);r=M.beat('hall',name,x,cy-(h>>1),w,h);M.lane([[x,cy],[x+w,cy]],h,K.hall);M.add('hall',x,cy-(h>>1),w,h,'lane');
    // a side room above or below, with something in it
