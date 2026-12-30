@@ -167,12 +167,20 @@ let heroQ=null,heroLook='',busyT=-9,lookQ=null;
 // The body turns the way it walks, like a person's. It squares up to the cursor to swing, shoot, parry or stand still, and until then only the head watches the cursor.
 function bodyFace(p){const b=p.ar?.[1];if(p.sw>=0||p.cbt>0||p.par>0||p.pf>0||p.gd>0||p.ct>0||p.jump>0||p.lnd>0||p.kt>0||rip||cut||held||held2||b&&(b.sw>=0||b.act>0))busyT=mine;return p.dash>0?p.da:p.pf>0&&p.pa!=null?p.pa:p.wk&&p.mA!=null&&mine-busyT>.1?p.mA:p.face}
 function headTurn(p,q=heroQ){lookQ=quad(p.face,lookQ);if(cos(lookQ-q)>.5||cos(lookQ-q)<-.5)return'';const d=facing(lookQ);return d===0?'f':d===1?'b':cos(lookQ)<0?'l':'r'}
+// Resting back arms are dragged by the run: they lag behind and lift a little, lean away from a sidestep, bounce with each stride and swing past the rest pose once before they settle when you stop.
+// A loose spring per arm on how far it trails (u) and how far it is pushed to the side (w): cheap, a few multiplications a frame.
+const TRAIL_={},TRAILK={k:46,c:5.4,back:4.6,up:1.6,side:2.2,bob:.7,tip:.5};
+function trailArm(i,V,h,d){const p=S.p,now=cut?clock:mine+between(),T=TRAIL_[i]||(TRAIL_[i]={u:0,uv:0,w:0,wv:0,now}),c=cos(V.y),n=sin(V.y),ux=(p.ux||0)+(p.vx||0)*.5,uy=(p.uy||0)+(p.vy||0)*.5,ref=max(30,D.spd||60),
+  fw=clamp((ux*c+uy*n)/ref,-.5,1.5),sd=clamp((uy*c-ux*n)*V.mu/ref,-1.2,1.2),dt=now-T.now;T.now=now;
+ if(dt>0&&dt<.3)for(let t=dt;t>1e-4;t-=1/120){const e=min(t,1/120);T.uv+=((fw-T.u)*TRAILK.k-T.uv*TRAILK.c)*e;T.u+=T.uv*e;T.wv+=((sd-T.w)*TRAILK.k-T.wv*TRAILK.c)*e;T.w+=T.wv*e}else if(dt>=.3){T.u=fw;T.w=sd;T.uv=T.wv=0} // after a pause or a load it starts where it should be
+ const u=T.u,w=T.w,a=abs(u)+abs(w)*.5;if(a<.01)return[h,d];const ph=(p.wk||0)/STRIDE*PI*2+(i&1?PI:0),bob=sin(ph)*TRAILK.bob*min(1,a);
+ const h2=[h[0]-u*TRAILK.back,h[1]-w*TRAILK.side,h[2]+abs(u)*TRAILK.up+bob],back=unit([-Math.sign(u||1),-w*.6,-.55]);return[h2,turnV(d,back,clamp(a*TRAILK.tip,0,.7))]}
 let onShow=0; // the gear page: every arm is out and holds up what it has
 function handPoses(p,V,P,X,sy,ws,fL){const H=[],dir=V.dir,W_=MECH.hero.W/RS,act=i=>armState(i).act||0,front=act(2)>=act(3)?2:3,tw=P.b[0],
   spot=(v,base=[X,sy])=>{const q=see3(V,v);return[base[0]+q[0],base[1]+q[1],q[2]]},aimOf=(U,v)=>{const q=see3(U,v,1);return[atan2(q[1],q[0]),clamp(hypot(q[0],q[1]),.22,1),q[2]]},
   arm=(i,v,x,e)=>{const q=spot(v),E=spot(e||elbow(V,tw,W_,v,i,P.tk));return{x:q[0],y:q[1],z:(q[2]+E[2])/2,E:[E[0],E[1]],built:!!e,...x}},grown=(A,g_,d_,tk=0)=>A.w.built?stiffArm(V,tw,W_,A.i,g_,d_,tk):[g_,d_];
  const behind=(i,v,x,e)=>{const[a,b]=backArm(V,tw,W_,v,i&1?-1:1),q=spot(v),E=spot(e||b),r=spot(a);return{x:q[0],y:q[1],z:q[2],S:[r[0],r[1]],E:[E[0],E[1]],built:!!e,...x}},
-  resting=(i,A,st)=>{const s=i&1?-1:1,[h0,d0]=restOf(dir,s,tw,fL,W_,A),[v0,d1,e]=reach(i,'c',h0,d0,.2),[v,d,e3]=grown(A,v0,d1),a=aimOf(V,d),q=see3(V,e,1);H[i]=behind(i,v,{a:a[0],k:a[1],e:[q[0],q[1]],type:A.type==='claw'?'fist':A.w.built&&F?'':A.type,calm:1,A,st},e3);if(H[i].type==='fist')H[i].a=atan2(H[i].y-H[i].E[1],H[i].x-H[i].E[0])};
+  resting=(i,A,st)=>{const s=i&1?-1:1,[h0,d0]=trailArm(i,V,...restOf(dir,s,tw,fL,W_,A)),[v0,d1,e]=reach(i,'c',h0,d0,.2),[v,d,e3]=grown(A,v0,d1),a=aimOf(V,d),q=see3(V,e,1);H[i]=behind(i,v,{a:a[0],k:a[1],e:[q[0],q[1]],type:A.type==='claw'?'fist':A.w.built&&F?'':A.type,calm:1,A,st},e3);if(H[i].type==='fist')H[i].a=atan2(H[i].y-H[i].E[1],H[i].x-H[i].E[0])};
  const clubs=doing?.k==='club'&&!!doing.e&&!doing.gone,F=handsOnly(),mv=p.sw>=0&&FIST[p.mv],hot_=i=>!!(P.hot&&mv&&(mv.arm===(i?'L':'R')||mv.arm==='both')),fist=(i,v)=>{const o=openHand(p,i),h=arm(i,v,{type:cut?'claw':o?'palm':'fist',hot:o?p.ct>0||!!doing&&doing.k!=='haul'&&doing.k!=='club':hot_(i),up:o===2});h.a=atan2(h.y-h.E[1],h.x-h.E[0]);h.zw=h.z;h.calm=!!P.legs&&!(p.cbt>0)&&!p.mv;h.dim=dir!==2&&P.legs&&fL*(i?1:-1)*V.M*(dir===1?-1:1)<-.3;return h};
  for(const A of D.arms){const i=A.i,st=armState(i),gun=A.w.kind==='gun',out=i<2||!onShow&&st.act>0&&(i===front||!D.arms.some(B=>B.i===front));
   if(!i&&(F||A.type==='claw'&&isA('mage')&&openHand(p,0)||clubs&&!A.w.built)){H[0]=Object.assign(fist(0,P.g),{A,st});continue}
