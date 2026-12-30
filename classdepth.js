@@ -4,7 +4,7 @@ const CV={
  trig:{spin:1.6,fall:.6,rate:.6,hotEvery:6,hot:1.6,                      // Spray: seconds to spin up, to spin down, how much faster at full, every nth round at full is a hot one
   still:1.1,over:1.6,drain:18,dmg:1.2,odmg:.8,pc:3,rail:[200,120]},       // Marksman: seconds of standing to steady, how far past full, stamina a second past full, what it adds, rail length and how much further
  edge:{chain:.9,max:8,per:.04,wave:[260,.55],                             // Flow: seconds a chain holds, most links, damage each, the wave at full
-  draw:1,over:1.6,drain:16,dmg:1.5,odmg:.8,cut:[90,90]},                  // Iaido: seconds to draw, past full, stamina a second, what it adds, the cut's reach and how much further
+  draw:1,over:1.6,dmg:1.5,odmg:.8,cut:[90,90]},                           // Iaido: seconds to draw, past full, what it adds, the cut's reach and how much further (draw and overdraw cost no stamina)
  heft:{demo:2,arc:1.2,                                                    // Wrecker
   take:.25,over:1.6,r:[40,40],dmg:1.2,odmg:.8},                           // Quake: share of your health in hits to fill it, past full, ring size, damage
  knife:{tags:3,t:8,per:.08,                                               // Needles
@@ -21,7 +21,7 @@ Object.assign(WAYS,{
  trig:{spray:{name:'Spray',line:'The longer you hold the trigger, the faster it runs.',text:r=>`Keep shooting and your guns spin up over ${CV.trig.spin} seconds to ${round(CV.trig.rate*(1+.1*r)*100)}% faster. At full, every ${CV.trig.hotEvery}th round is a hot one that hits ${pc_(CV.trig.hot)}.`},
   mark:{name:'Marksman',line:'Stand still to steady. Past full, the round tears through walls.',text:r=>`Stand still and your aim steadies over ${CV.trig.still} seconds: the next round hits ${pc_(1+CV.trig.dmg*(1+.1*r))} and goes through ${CV.trig.pc} more machines. Keep still past full and it overpressures, costing ${CV.trig.drain} stamina a second: up to ${pc_(1+CV.trig.dmg*(1+.1*r)+CV.trig.odmg)}, and the round goes through walls in a line.`}},
  edge:{flow:{name:'Flow',line:'Hit after hit, each one harder. At full your finishers throw a wave.',text:r=>`Every hit within ${CV.edge.chain} seconds of the last adds a link, up to ${CV.edge.max}: each one makes you hit ${round(CV.edge.per*(1+.1*r)*100)}% harder. With all of them, a finisher throws a wave of the edge that goes through everything in line.`},
-  draw:{name:'Iaido',line:'Hold your blade back to draw. Past full, the cut goes through walls.',text:r=>`Don't swing for ${CV.edge.draw} second and the blade is drawn: the next swing lunges and hits ${pc_(1+CV.edge.dmg*(1+.1*r))}. Keep holding past full and it overdraws, costing ${CV.edge.drain} stamina a second: up to ${pc_(1+CV.edge.dmg*(1+.1*r)+CV.edge.odmg)}, and the cut runs on ahead through machines and walls.`}},
+  draw:{name:'Iaido',line:'Hold your blade back to draw. Past full, the cut goes through walls.',text:r=>`Don't swing for ${CV.edge.draw} second and the blade is drawn: the next swing lunges and hits ${pc_(1+CV.edge.dmg*(1+.1*r))}. Keep holding past full and it overdraws, at no cost: up to ${pc_(1+CV.edge.dmg*(1+.1*r)+CV.edge.odmg)}, and the cut runs on ahead through machines and walls.`}},
  heft:{wreck:{name:'Wrecker',line:'Swings tear twice the wall down and reach wider.',text:r=>`Every swing breaks blocks ${CV.heft.demo}x as hard and reaches ${round((CV.heft.arc-1)*100)}% wider round you. Blocks you break hit the machines behind them.`},
   quake:{name:'Quake',line:'Hits you take wind it up. Past full, the floor cracks open.',text:r=>`What hits you, blocked or not, winds you up. Full, the next heavy blow sends a ring through the floor: ${pc_(CV.heft.dmg*(1+.1*r))} to everything in ${CV.heft.r[0]} paces and a stun. Take more and it overwinds: up to ${CV.heft.r[0]+CV.heft.r[1]} paces, ${pc_(CV.heft.dmg*(1+.1*r)+CV.heft.odmg)}, and the walls round you crack.`}},
  knife:{tag:{name:'Needles',line:'Every hit leaves a mark. Three and a hit in the back opens them.',text:r=>`Every hit leaves a needle in it, up to ${CV.knife.tags}, for ${CV.knife.t} seconds. Each one makes it take ${round(CV.knife.per*(1+.1*r)*100)}% more from you. With all three, a blindside hit opens a wound that keeps running.`},
@@ -92,6 +92,7 @@ const cvRank=k=>rk(k)||1;
 // ---- the build-up some ways have: p.bu, 0 to past 1 ----
 function cvBuild(dt,up,mx,drain,pay){const p=S.p;if(up===null)return; // held: a swing under way keeps what was built until it lands
  if(up){if((p.bu||0)<1)p.bu=min(1,(p.bu||0)+dt*up);else if(mx>1&&pay(drain*dt))p.bu=min(mx,p.bu+dt*up*.6)}else p.bu=max(0,(p.bu||0)-dt*2.5)}
+const payFree=()=>true; // Iaido's draw and overdraw cost nothing
 const paySta=n=>{const p=S.p;if((p.sta??D.sta)<n)return false;p.sta-=n;p.sr=PACE.sta.rest;return true},payPr=n=>{const p=S.p;if(p.pr<n)return false;p.pr-=n;return true};
 // ---- every tick ----
 {const cs=classStep;classStep=function(dt,m){cs.apply(this,arguments);const p=S.p,c=CLASSES[p.cls];if(!c||p.over||paused)return;
@@ -105,7 +106,7 @@ const paySta=n=>{const p=S.p;if((p.sta??D.sta)<n)return false;p.sta-=n;p.sr=PACE
   p.hk=cvStill(p)?(p.hk||0)+dt:0}
  // Duelist
  if(p.cls==='blade'){if(p.flT>0&&(p.flT-=dt)<=0)p.fl=0;const swing=p.sw>=0||D.arms.some(A=>armState(A.i).sw>=0);
-  if(W_==='draw')cvBuild(dt,swing?null:p.dash>0?0:1/CV.edge.draw,CV.edge.over,CV.edge.drain,paySta);else p.bu=0;if(p.soreT>0)p.soreT-=dt;
+  if(W_==='draw')cvBuild(dt,swing?null:p.dash>0?0:1/CV.edge.draw,CV.edge.over,0,payFree);else p.bu=0;if(p.soreT>0)p.soreT-=dt;
   if(rank('footwork')&&p.dash>0)for(const e of S.E)if(mean(e)&&!(e.fwN===p.dashN)&&gapTo(e,p)<14){e.fwN=p.dashN;hurtFoe(e,D.dmg*(p.pow||1)*(.6+.3*rank('footwork')),{from:p,kb:40,tear:.4});fx.sparks(e.x,e.y-10,p.da,4);snd('hit')}}
  // Juggernaut
  if(p.cls==='tank'){if(W_!=='quake')p.bu=0;

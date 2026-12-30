@@ -75,7 +75,7 @@ Current state (classdepth.js, Dec 29): every class now has a base attack with tw
 | Class | Rule | Base and its two ways | Push past full (cost, what it breaks) | New perks |
 |---|---|---|---|---|
 | Gunner | Hot Reload | Trigger Work: Spray (spins up while firing) / Marksman (steadies standing still) | Overpressure (stamina): the round rails through walls | Hot Brass, Hunker Down, Roll Reload, Last Round |
-| Duelist | Fury | Edgework: Flow (a chain of hits, wave at full) / Iaido (draw while not swinging, lunge cut) | Overdraw (stamina): the cut runs on through machines and walls | Measure, Footwork, Chain Kills, Sore Loser |
+| Duelist | Fury | Edgework: Flow (a chain of hits, wave at full) / Iaido (draw while not swinging, lunge cut) | Overdraw (free, no stamina): the cut runs on through machines and walls | Measure, Footwork, Chain Kills, Sore Loser |
 | Juggernaut | Payback | Heft: Wrecker (double wall damage, wider swings) / Quake (hits taken wind it up, ring on the next blow) | Overwound (more hits taken): bigger ring, walls crack | Spiked Plate, Heavy Feet, Wall Breaker, Last Stand |
 | Ghost | Blindside | Knife Work: Needles (up to three marks, then a wound) / Shadow (builds unseen, finishes low machines) | Held Breath (energy): the body goes through the wall | Vanish, Bad Blood, Pickpocket, Marked for Death |
 | Runner | Momentum | Stride: Slipstream (an echo cuts again) / Ram (sprint builds a heavy hit) | Redline (stamina): you smash through walls and machines | Spark Feet, Slide Tackle, No Brakes, Refuel |
