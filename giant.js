@@ -97,7 +97,7 @@ function sectionHurt(e,d,o){const G=ownerOf(e),K=SECT[e.k];if(!G||G.st==='open')
 // nothing left in it. It comes down for good, its chest falls open, and it lies there until you take its heart (HEART in sim.js)
 function giantOpens(G){G.hp=0;G.st='open';G.tm=8.5;G.lay=0;heartT=0;G.n=0;G.open=1;S.shots=S.shots.filter(s=>!s.foe);S.marks=[];quakes=[];backs=[];GIANTS[G.k].opens(G);fx.slow(1);fx.stop(.2);fx.shake(12);fx.punch(.06);snd('boom');scream(.5,1,2)}
 function giantDies(G){const p=S.p,x=G.x,y=G.y;S.props=S.props.filter(o=>o.k!=='core');GIANTS[G.k].burst(G);for(const e of partsOf(G))e.dead=1;kill(G,{from:p})}
-function giantStep(G,dt,pw){G.gl=(G.gl||0)-dt;G.vx=G.vy=0;gOld=[G.id,GIANTS[G.k].vec(G)];quakeStep(dt);if(G.st==='open'&&(G.lay=(G.lay||0)+dt)<HEART.wait)G.tm=max(G.tm,1.5);if(!G.dead&&(!dbg.freeze||G.st==='open'))GIANTS[G.k].step(G,dt,pw,quarry(G))}
+function giantStep(G,dt,pw){pw=min(pw,D.hp*.4);G.gl=(G.gl||0)-dt;G.vx=G.vy=0;gOld=[G.id,GIANTS[G.k].vec(G)];quakeStep(dt);if(G.st==='open'&&(G.lay=(G.lay||0)+dt)<HEART.wait)G.tm=max(G.tm,1.5);if(!G.dead&&(!dbg.freeze||G.st==='open'))GIANTS[G.k].step(G,dt,pw,quarry(G))}
 // A shock that runs out across the floor. Dodge through it, be off the ground, or parry it: that breaks a hole in it, and the piece you caught runs back to where it came from (backs)
 let quakes=[],backs=[],gOld=null;
 const HITBACK={v:1.7,far:300,w:.6,giant:4,small:4}; // how much faster it goes back, how far, how wide to each side, and what it does to a giant and to anything else

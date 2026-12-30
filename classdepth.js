@@ -135,20 +135,20 @@ let cvEchoes=[];
   if(p.cls==='gunner'&&gun){
    if(W_==='spray'&&p.spin>=1){p.spN=(p.spN||0)+1;if(p.spN%CV.trig.hotEvery===0){k*=CV.trig.hot;fx.sparks(p.x+cos(a)*10,p.y-GUNZ+sin(a)*8,a,4)}}
    if(W_==='mark'&&p.bu>.15){const q=min(1,p.bu),o=max(0,p.bu-1)/(CV.trig.over-1);k*=1+CV.trig.dmg*(1+.1*cvRank('trig'))*q+CV.trig.odmg*o;A.w={...w0,pc:(w0.pc||0)+CV.trig.pc,v:w0.v*1.3};
-    if(o>0){const n=powNow(p)*w0.dmg*A.dmg*(1+o);after=()=>{cvLine(p.x,p.y,a,CV.trig.rail[0]+CV.trig.rail[1]*o,n,6+o*20,{w:6,bw:1+o*1.5});fx.shake(3+5*o);snd('rail');fx.kick(a+PI,4+4*o)}}
+    if(o>0){const n=powNow(p)*w0.dmg*(1+o);after=()=>{cvLine(p.x,p.y,a,CV.trig.rail[0]+CV.trig.rail[1]*o,n,6+o*20,{w:6,bw:1+o*1.5});fx.shake(3+5*o);snd('rail');fx.kick(a+PI,4+4*o)}}
     fx.num(p.x,p.y-46,o>0?'Overpressure':'Steady','#ffd98a');p.bu=0}
    if(rank('final')&&w0.mag&&st.am===0&&!(p.dump>0)){k*=1.6+.3*rank('final');after=(f=>()=>{f?.();const t=inLine(160).e;if(t&&!FOES[t.k].boss){t.stun=max(t.stun||0,.8);t.vx+=cos(a)*120;t.vy+=sin(a)*120}fx.num(p.x,p.y-52,'Last round','#ffb35c')})(after)}}
   if(p.cls==='blade'&&!gun&&main){
    if(W_==='draw'&&p.bu>.15){const q=min(1,p.bu),o=max(0,p.bu-1)/(CV.edge.over-1);k*=1+CV.edge.dmg*(1+.1*cvRank('edge'))*q+CV.edge.odmg*o;p.vx+=cos(a)*(120+120*q);p.vy+=sin(a)*(120+120*q);fx.ghost(p);snd('swing');
-    if(o>0){const n=powNow(p)*w0.dmg*A.dmg*(1+o)*.9;after=()=>{cvLine(p.x,p.y,a,CV.edge.cut[0]+CV.edge.cut[1]*o,n,5+o*16,{w:8,bw:.9+o});fx.stop(.06);fx.shake(4+4*o)}}
+    if(o>0){const n=powNow(p)*w0.dmg*(1+o)*.9;after=()=>{cvLine(p.x,p.y,a,CV.edge.cut[0]+CV.edge.cut[1]*o,n,5+o*16,{w:8,bw:.9+o});fx.stop(.06);fx.shake(4+4*o)}}
     fx.num(p.x,p.y-46,o>0?'Overdraw':'Drawn','#ffd98a');p.bu=0}
-   if(W_==='flow'&&p.fl>=CV.edge.max&&(moveNow(p)?.fin||moveNow(p)?.name)){const n=powNow(p)*w0.dmg*A.dmg;after=()=>{shot(p.x+cos(a)*10,p.y+sin(a)*10,a,CV.edge.wave[0],n*1.2,0,{life:CV.edge.wave[1],r:7,pc:8,b:1.2,kb:90,tear:.6,ty:'wave'});fx.sparks(p.x+cos(a)*12,p.y-GUNZ,a,6);snd('swing')}}
+   if(W_==='flow'&&p.fl>=CV.edge.max&&(moveNow(p)?.fin||moveNow(p)?.name)){const n=powNow(p)*w0.dmg;after=()=>{shot(p.x+cos(a)*10,p.y+sin(a)*10,a,CV.edge.wave[0],n*1.2,0,{life:CV.edge.wave[1],r:7,pc:8,b:1.2,kb:90,tear:.6,ty:'wave'});fx.sparks(p.x+cos(a)*12,p.y-GUNZ,a,6);snd('swing')}}
    if(p.soreT>0&&rank('sore')){k*=1.3+.2*rank('sore');p.soreT=0}}
   if(p.cls==='tank'&&!gun&&W_==='wreck')A.w={...w0,demo:w0.demo*CV.heft.demo,arc:w0.arc*CV.heft.arc};
-  if(p.cls==='tank'&&!gun&&main&&W_==='quake'&&p.bu>=1){const o=max(0,p.bu-1)/(CV.heft.over-1),R=CV.heft.r[0]+CV.heft.r[1]*o,n=powNow(p)*(CV.heft.dmg*(1+.1*cvRank('heft'))+CV.heft.odmg*o)*w0.dmg*A.dmg;p.bu=0;
+  if(p.cls==='tank'&&!gun&&main&&W_==='quake'&&p.bu>=1){const o=max(0,p.bu-1)/(CV.heft.over-1),R=CV.heft.r[0]+CV.heft.r[1]*o,n=powNow(p)*(CV.heft.dmg*(1+.1*cvRank('heft'))+CV.heft.odmg*o)*w0.dmg;p.bu=0;
    after=()=>{for(const e of S.E)if(mean(e)&&gapTo(e,p)<R)hurtFoe(e,n,{from:p,sk:1,heavy:1,stun:.8+.4*o,kb:120+120*o,tear:.6});fx.ring(p.x,p.y,R,'#ffb35c');fx.crater(p.x,p.y+3,round(10+8*o));fx.dust(p.x,p.y,14);fx.shake(7+5*o);fx.stop(.08);snd('slam');snd('boom');if(o>0)circleTiles(p.x,p.y,R*.8,6+o*20,1);fx.num(p.x,p.y-46,o>0?'Overwound':'Quake','#ffb35c')}}
   if(p.cls==='ghost'&&W_==='still'&&p.bu>.15){const q=min(1,p.bu),o=max(0,p.bu-1)/(CV.knife.over-1);k*=1+CV.knife.dmg*(1+.1*cvRank('knife'))*q+CV.knife.odmg*o;p.cvX={q,o,a};p.bu=0;fx.num(p.x,p.y-46,o>0?'Held breath':'Out of nowhere','#cfe6e4')}
-  if(p.cls==='runner'&&!gun&&main){if(W_==='slip'&&momGear()>=2){const n=powNow(p)*w0.dmg*A.dmg*CV.stride.echoK*(1+.1*cvRank('stride'));cvEchoes.push({x:p.x+cos(a)*16,y:p.y+sin(a)*12,t:CV.stride.echo,d:n})}
+  if(p.cls==='runner'&&!gun&&main){if(W_==='slip'&&momGear()>=2){const n=powNow(p)*w0.dmg*CV.stride.echoK*(1+.1*cvRank('stride'));cvEchoes.push({x:p.x+cos(a)*16,y:p.y+sin(a)*12,t:CV.stride.echo,d:n})}
    if(W_==='ram'&&p.bu>.15){const q=min(1,p.bu),o=max(0,p.bu-1)/(CV.stride.over-1);k*=1+CV.stride.dmg*(1+.1*cvRank('stride'))*q+CV.stride.odmg*o;A.w={...A.w,kb:(w0.kb||40)*(2+2*q)};fx.num(p.x,p.y-46,o>0?'Redline':'Ram','#ffb35c');fx.shake(3+4*q);p.bu=0}}
   if(k!==1)A.dmg=d0*k;return sk.apply(this,arguments)}
  finally{A.w=w0;A.dmg=d0;p.cvX=null;try{after?.()}catch(x){}}}}

@@ -54,7 +54,7 @@ const FOES={
  gantry:{name:'Gantry Two',hp:1450,dmg:12,spd:30,r:20,mass:99,xp:260,boss:1,giant:1,line:'Two sets of controls in the cab. Both seats are worn.'},
  row:{name:'The Long Row',hp:9400,dmg:16,spd:0,r:24,mass:99,xp:520,boss:1,giant:1,line:'It keeps count of itself.'},
  rseg:{name:'Piece',hp:1,dmg:0,spd:0,r:14,mass:99,xp:0,boss:1,piece:1,foot:[14,9]},rhead:{name:'Head',hp:1,dmg:0,spd:0,r:20,mass:99,xp:0,boss:1,piece:1,foot:[18,12]},
- choir:{name:'The Choir',hp:2400,dmg:16,spd:0,r:24,mass:99,xp:420,boss:1,giant:1,line:'Forty voices on one breaker.'},
+ choir:{name:'The Choir',hp:2400,dmg:12,spd:0,r:24,mass:99,xp:420,boss:1,giant:1,line:'Forty voices on one breaker.'},
  chand:{name:'Hand',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[8,6]},cfore:{name:'Forearm',hp:1,dmg:0,spd:0,r:11,mass:99,xp:0,boss:1,piece:1},cface:{name:'Face',hp:1,dmg:0,spd:0,r:15,mass:99,xp:0,boss:1,piece:1,foot:[4,2]},cheart:{name:'Heart',hp:1,dmg:0,spd:0,r:14,mass:99,xp:0,boss:1,piece:1},cbody:{name:'Body',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[50,8]},
  gleg:{name:'Leg',hp:1,dmg:0,spd:0,r:11,mass:99,xp:0,boss:1,piece:1},gcab:{name:'Cab',hp:1,dmg:0,spd:0,r:16,mass:99,xp:0,boss:1,piece:1,foot:[8,2]},ggun:{name:'Gun',hp:1,dmg:0,spd:0,r:10,mass:99,xp:0,boss:1,piece:1},ghull:{name:'Hull',hp:1,dmg:0,spd:0,r:13,mass:99,xp:0,boss:1,piece:1,foot:[42,8]}};
 const POUNCE={v:300,t:.34}; // how fast a Hound comes at you, and for how long

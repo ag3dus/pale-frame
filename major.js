@@ -366,7 +366,7 @@ function bodyLayer(L){const b=S.body;if(!b||S.zone!=='city'||giantNow()?.has)ret
 
 // ---- what it is made of, in numbers ----
 ZONES.city.giant='major';
-FOES.major={name:'The Majority',hp:9800,dmg:14.5,spd:0,r:24,mass:99,xp:600,boss:1,giant:1,line:'The motion carries.'};
+FOES.major={name:'The Majority',hp:6200,dmg:14.5,spd:0,r:24,mass:99,xp:600,boss:1,giant:1,line:'The motion carries.'};
 for(const[k,name,r,foot]of[['mfist','Arm',16,[20,11]],['mclaw','Claw',15,[10,7]],['mleg','Leg',11],['mhead','Head',15,[5,3]],['mbody','Body',14,[36,10]],['mheart','Heart',15],['mback','Back arm',11]])FOES[k]={name,hp:1,dmg:0,spd:0,r,mass:99,xp:0,boss:1,piece:1,...(foot?{foot}:{})};
 Object.assign(SECT,{mfist:{hp:.15,take:.62,bust:.05,plate:.85},mclaw:{hp:.11,take:.62,bust:.045,plate:.85},mleg:{hp:.11,take:.62,bust:.04,plate:.85},mhead:{hp:9,take:1,open:1.7,tag:'Head'},mheart:{hp:9,take:1,open:1.9,tag:'Heart'},mbody:{hp:9,take:.5},mback:{hp:.07,take:.6,bust:.03}});
 Object.assign(PIECE,{mheart:7,mhead:6,mfist:5,mclaw:5,mback:4.5,mleg:4,mbody:2});

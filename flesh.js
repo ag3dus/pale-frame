@@ -238,6 +238,6 @@ Object.assign(ARMS,{drag:{name:'Dockhand Arm',str:1.3,rt:.84,aff:['tear',20]},tw
 Object.assign(HEADS,{drag:{name:'Dockhand Split',aff:['tear',17]},twoup:{name:"Tenants' Faces",aff:['crit',8]},neck:{name:"Onlooker's Jaw",aff:['crit',9]},crawler:{name:'Lost Grin',aff:['spd',9]},bloom:{name:"Florist's Petals",aff:['skill',16]},sac:{name:'Chandelier Sconce',aff:['skill',17]}});
 Object.assign(LEGS,{twoup:{name:"Tenants' Legs",aff:['hp',9]},neck:{name:'Onlooker Stilts',aff:['spd',11]},crawler:{name:'Borrowed Legs',aff:['spd',13]}});
 Object.assign(BODIES,{drag:{name:'Dockhand Hull',aff:['tear',18]},bloom:{name:"Florist's Ribs",aff:['skill',17]},twoup:{name:"Tenants' Keel",aff:['rate',8]},neck:{name:'Onlooker Keel',aff:['crit',8]},pillar:{name:"Landlord's Hull",aff:['hp',15]},crawler:{name:'Borrowed Ribs',aff:['regen',26]},sac:{name:'Chandelier Shell',aff:['guard',8]}});
-FOES.chair={name:'The Second Chair',hp:1700,dmg:15,spd:33,r:15,mass:60,xp:430,boss:1,line:'It kept its seat.'};
+FOES.chair={name:'The Second Chair',hp:1350,dmg:12,spd:33,r:15,mass:60,xp:430,boss:1,line:'It kept its seat.'};
 ARMS.chair={name:"Second's Arm",str:1.5,rt:.84,aff:['tear',28]};HEADS.chair={name:"Second's Eye",aff:['crit',13]};BODIES.chair={name:"Second's Hull",aff:['hp',20]};LEGS.chair={name:"Second's Legs",aff:['guard',10]};
 UNIQ.chair={slot:'module',name:'Quorum',uniq:'quorum',text:'You do 6 percent more damage for every machine standing near you, up to 48.'};
