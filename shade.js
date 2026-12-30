@@ -46,12 +46,15 @@ let veil=1; // how solid the next thing is
 // ===== THRIFT: when a frame takes too long, machines that only walk or stand are painted and lit every second frame. In between, the last picture moves along with them, so they still glide =====
 // 0 = everything fresh every frame, 1 = every second frame for those that aren't fighting, 2 = for all of them, and every third for the ones far off
 let thrift=0,keepFor=null,castBox=null;const shotOf=new WeakMap,pace={n:0,t:0,slow:0,ms:0,good:0};
-function gaugeFrame(gap,ms){if(gap>250||paused||freeze>0||cut)return;pace.n++;pace.t+=gap;pace.ms+=ms;if(gap>20.5)pace.slow++;if(pace.t<1400||pace.n<24)return;const late=pace.slow/pace.n,m=pace.ms/pace.n;pace.n=pace.t=pace.slow=pace.ms=0;
- if(late>.3){pace.good=0;if(thrift<2)thrift++}else if(thrift&&late<.03&&m<5.5&&++pace.good>14){pace.good=0;thrift--}}
+// It reacts quickly: it looks at the last 0.6 seconds, and a fifth of the frames running late is enough to step up
+const THRIFT={win:600,min:12,late:.2,crowd:14}; // crowd = this many awake machines on the screen turns the first step on at once, before frames start to drop
+function gaugeFrame(gap,ms){if(gap>250||paused||freeze>0||cut)return;pace.n++;pace.t+=gap;pace.ms+=ms;if(gap>20.5)pace.slow++;if(pace.t<THRIFT.win||pace.n<THRIFT.min)return;const late=pace.slow/pace.n,m=pace.ms/pace.n;pace.n=pace.t=pace.slow=pace.ms=0;
+ if(late>THRIFT.late){pace.good=0;if(thrift<2)thrift++}else if(thrift&&late<.03&&m<5.5&&++pace.good>14){pace.good=0;thrift--}}
 const roomy=(c,w,h)=>c&&c.width>=w&&c.height>=h?c:sheet(ceil(w/32)*32,ceil(h/32)*32,2),keepIt=(c,im,x,y,w,h)=>{c=roomy(c,w,h);c.getContext('2d',SOFT).putImageData(im.dots(),-x,-y,x,y,w,h);return c};
 // true = it is on the screen already. busy = it is in the middle of something you have to read
-function thrifty(e,busy,x,y,show){if(!thrift||cut||rip||freeze>0||paused||e.fl>0||busy&&thrift<2||FOES[e.k].boss&&thrift<2){shotOf.delete(e);return false}
- let q=shotOf.get(e);if(!q)shotOf.set(e,q={at:tick,ok:0});const far=thrift>1&&!busy&&hypot(e.x-S.p.x,e.y-S.p.y)>110?3:2;if(q.ok&&tick-q.at<far){laidAgain(q,x,y);return true}
+let crowdAt=-1,crowdT=0;const thriftNow=()=>{if(crowdAt!==tick){crowdAt=tick;let n=0;const x0=cam.x-20,y0=cam.y-20,x1=cam.x+VW+20,y1=cam.y+VH+20;for(const e of S.E)if(!e.dead&&e.st!=='idle'&&e.x>x0&&e.x<x1&&e.y>y0&&e.y<y1)n++;crowdT=n>=THRIFT.crowd?1:0}return max(thrift,crowdT)};
+function thrifty(e,busy,x,y,show){const th=thriftNow();if(!th||cut||rip||freeze>0||paused||e.fl>0||busy&&th<2||FOES[e.k].boss&&th<2){shotOf.delete(e);return false}
+ let q=shotOf.get(e);if(!q)shotOf.set(e,q={at:tick,ok:0});const far=th>1&&!busy&&hypot(e.x-S.p.x,e.y-S.p.y)>110?3:2;if(q.ok&&tick-q.at<far){laidAgain(q,x,y);return true}
  q.at=tick;q.ok=0;keepFor=q;try{show()}finally{keepFor=null}return true}
 function laidAgain(q,x,y){const X=x-LX,Y=y-LY;if(q.c){g.globalAlpha=q.c[4];g.drawImage(q.sh,0,0,q.c[2],q.c[3],X+q.c[0],Y+q.c[1],q.c[2],q.c[3])}g.globalAlpha=q.v;g.drawImage(q.im,0,0,q.w,q.h,X+q.x,Y+q.y,q.w,q.h);g.globalAlpha=1;if(towerOn)towerPut(q.im,0,0,q.w,q.h,X+q.x,Y+q.y);if(!tall)standPut(q.im,0,0,q.w,q.h,X+q.x,Y+q.y,x,y,q.v)}
 // A machine is painted, measured and lit right in the layer's own memory. used = the box the last one painted in: only that has to be wiped for the next
