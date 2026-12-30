@@ -59,7 +59,7 @@ function sleekOn(kind,mark=''){const Z=slkShelf[kind]||(slkShelf[kind]={N:0,M:{}
   else{lit(x+j,y,()=>{if(j)g.translate(j,0);draw()},0,R,U,null,D_);if(!bare){const q=K.c.getContext('2d');q.clearRect(0,0,228,188);q.drawImage(lay,LX-R,LY-U,R*2,U+D_,114-R,149-U,R*2,U+D_);K.k=e?.fl>0?'':k;K.v=v}}
   if(e?.fl>0&&!bare){g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=.35;g.drawImage(lay,x+j-LX,y-LY);g.restore()}g.globalAlpha=a0}}
 // torn meat: a bundle of strands along a bent path. W = [width to one side, to the other] at each point, so no two places are alike
-const mR=['#a85a4e','#84403a','#642b29','#451c1c','#2a1011'],mT='#b89a80';
+const mR=['#a85a4e','#84403a','#642b29','#451c1c','#2a1011'],mT='#b46a5a';
 const hRnd=s=>{let a=s*7919%2147483647||7;return()=>(a=a*48271%2147483647)/2147483647};
 const eMeat=(k,Q,W,sd,o={})=>{const rn=hRnd(sd),N=o.n||9,n=Q.length-1,at=u=>{const x=clamp(u,0,1)*n,i=min(n-1,floor(x)),f=x-i,g=f*f*(3-2*f),q=j=>Q[clamp(j,0,n)],a=q(i-1),b=q(i),c=q(i+1),d=q(i+2),h=j=>.5*(2*b[j]+(c[j]-a[j])*f+(2*a[j]-5*b[j]+4*c[j]-d[j])*f*f+(3*b[j]-a[j]-3*c[j]+d[j])*f*f*f);return[h(0),h(1),mix(W[i][0],W[i+1][0],g),mix(W[i][1],W[i+1][1],g)]},
   P=(u,v)=>{const[x,y,a,b]=at(u),[x0,y0]=at(u-.02),[x1,y1]=at(u+.02),l=Math.hypot(x1-x0,y1-y0)||1,w=v<0?a*v:b*v;return[x-(y1-y0)/l*w,y+(x1-x0)/l*w]},M=o.m||14,S=[];
