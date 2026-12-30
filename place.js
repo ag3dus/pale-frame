@@ -202,7 +202,8 @@ function drawTile(c,n,x,y,X,Y){
 }
 // A pixel that stands out from all eight around it is a speck: it takes the colour of the neighbour nearest its own. Lines, slanted ones too, and shapes two pixels or more across are left alone
 function unspeck(c,X,Y,w,h){const W_=c.canvas.width,H_=c.canvas.height,x0=max(0,X-1),y0=max(0,Y-1),x1=min(W_,X+w+1),y1=min(H_,Y+h+1),w2=x1-x0,h2=y1-y0,I=c.getImageData(x0,y0,w2,h2),d=I.data,L=new Float32Array(w2*h2);for(let i=0,o=0;i<L.length;i++,o+=4)L[i]=d[o]*.3+d[o+1]*.59+d[o+2]*.11;
- let hit=0;const sx=X-x0,sy=Y-y0;for(let y=max(1,sy);y<min(h2-1,sy+h);y++)for(let x=max(1,sx);x<min(w2-1,sx+w);x++){const i=y*w2+x,l=L[i],N=[i-1,i+1,i-w2,i+w2];if([i-w2-1,i-w2+1,i+w2-1,i+w2+1].some(q=>abs(L[q]-l)<=10))continue;let m=999,b=-1;for(const q of N){const e=abs(L[q]-l);if(e<m){m=e;b=q}}if(m>10){const o=i*4,q=b*4;d[o]=d[q];d[o+1]=d[q+1];d[o+2]=d[q+2];L[i]=L[b];hit++}}
+ let hit=0;const sx=X-x0,sy=Y-y0;for(let y=max(1,sy);y<min(h2-1,sy+h);y++)for(let x=max(1,sx);x<min(w2-1,sx+w);x++){const i=y*w2+x,l=L[i];if(abs(L[i-w2-1]-l)<=10||abs(L[i-w2+1]-l)<=10||abs(L[i+w2-1]-l)<=10||abs(L[i+w2+1]-l)<=10)continue;let m=999,b=-1,e; // no arrays made per pixel: this runs on every pixel of a chunk
+  if((e=abs(L[i-1]-l))<m){m=e;b=i-1}if((e=abs(L[i+1]-l))<m){m=e;b=i+1}if((e=abs(L[i-w2]-l))<m){m=e;b=i-w2}if((e=abs(L[i+w2]-l))<m){m=e;b=i+w2}if(m>10){const o=i*4,q=b*4;d[o]=d[q];d[o+1]=d[q+1];d[o+2]=d[q+2];L[i]=L[b];hit++}}
  if(hit)c.putImageData(I,x0,y0);return hit}
 // the same lighter and darker dots the art already has, read as bumps and dents
 function emboss(c,n,w,h,X=0,Y=0){const I=pixels(c.canvas,X,Y,w,h),J=pixels(n.canvas,X,Y,w,h),a=I.data,b=J.data,l=new Float32Array(w*h);for(let i=0,o=0;i<l.length;i++,o+=4)l[i]=a[o]*.3+a[o+1]*.59+a[o+2]*.11;
