@@ -5,10 +5,10 @@ let crumbs=[],broken=[]; // crumbs = pixels in the air, broken = tiles that went
 const inkC=new Map,inkFor=v=>{let c=inkC.get(v);if(!c){if(inkC.size>3000)inkC.clear();inkC.set(v,c='#'+(v+0x1000000).toString(16).slice(1))}return c};
 function newPiece(i,keep){const a=chunks[i],b=bumps[i],[c,n]=[0,0].map(()=>{const q=mk(C*T,C*T).getContext('2d',SOFT);q.imageSmoothingEnabled=false;return q});if(keep&&a){c.drawImage(a,0,0);n.drawImage(b,0,0)}chunks[i]=c.canvas;bumps[i]=n.canvas;return[c,n]}
 function drawChunk(i){const cx=i%CW,cy=floor(i/CW),[c,n]=newPiece(i);n.fillStyle=FLAT_;n.fillRect(0,0,C*T,C*T);
- for(let y=0;y<C;y++)for(let x=0;x<C;x++)if(cx*C+x<W&&cy*C+y<H)drawTile(c,n,cx*C+x,cy*C+y,x*T,y*T);emboss(c,n,C*T,C*T)}
+ for(let y=0;y<C;y++)for(let x=0;x<C;x++)if(cx*C+x<W&&cy*C+y<H)drawTile(c,n,cx*C+x,cy*C+y,x*T,y*T);unspeck(c,0,0,C*T,C*T);emboss(c,n,C*T,C*T)}
 function patchTiles(){if(!dirtyT.size){broken=[];return}const work=new Map;for(const t of dirtyT){const x=t%W,y=(t-x)/W,i=floor(y/C)*CW+floor(x/C);if(dirty.has(i)||!chunks[i])continue;const l=work.get(i);l?l.push([x,y]):work.set(i,[[x,y]])}dirtyT.clear();const gone=broken;broken=[];
  for(const[i,l]of work){const old=chunks[i],cx=i%CW,cy=floor(i/CW),[c,n]=newPiece(i,1);
-  for(const[x,y]of l){const X=(x-cx*C)*T,Y=(y-cy*C)*T;for(const k of[c,n]){k.save();k.beginPath();k.rect(X,Y,T,T);k.clip()}c.clearRect(X,Y,T,T);n.fillStyle=FLAT_;n.fillRect(X,Y,T,T);drawTile(c,n,x,y,X,Y);c.restore();n.restore();emboss(c,n,T,T,X,Y)}
+  for(const[x,y]of l){const X=(x-cx*C)*T,Y=(y-cy*C)*T;for(const k of[c,n]){k.save();k.beginPath();k.rect(X,Y,T,T);k.clip()}c.clearRect(X,Y,T,T);n.fillStyle=FLAT_;n.fillRect(X,Y,T,T);drawTile(c,n,x,y,X,Y);c.restore();n.restore();unspeck(c,X,Y,T,T);emboss(c,n,T,T,X,Y)}
   for(const b of gone)if(floor(b.y/C)*CW+floor(b.x/C)===i)flyApart(b,old,c.canvas,(b.x-cx*C)*T,(b.y-cy*C)*T)}}
 // Every pixel that is not there any more leaves from exactly where it was. The thing comes apart in a handful of lumps, and the lumps fall to bits when they land.
 // The first few tiles go in small pixels, a big collapse in chunkier ones

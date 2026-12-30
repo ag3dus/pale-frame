@@ -10,7 +10,8 @@ function stones(seed,cell){const n=TX/cell,px=new Float32Array(n*n),py=new Float
  return(x,y)=>{const a=x/cell,b=y/cell,I=floor(a),J=floor(b);let d1=9,d2=9,id=0;for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const i=((I+p)%n+n)%n,j=((J+q)%n+n)%n,k=j*n+i,d=hypot(I+p+px[k]-a,J+q+py[k]-b);if(d<d1){d2=d1;d1=d;id=k}else if(d<d2)d2=d}return[min(1,(d2-d1)*1.7),rnd(id,3,seed+2),d1]}}
 // f(x,y) gives [height 0..1, shade 0..1]: the shade picks a colour, the height gives the surface its slopes
 function weave(pal,f,k=2,extra){const im=mk(TX,TX),nm=mk(TX,TX),c=im.getContext('2d'),n=nm.getContext('2d'),I=c.createImageData(TX,TX),J=n.createImageData(TX,TX),h=new Float32Array(TX*TX),C_=hexes(pal),L=C_.length;
- for(let y=0,o=0;y<TX;y++)for(let x=0;x<TX;x++,o++){const[a,b]=f(x,y);h[o]=a;const q=C_[clamp(floor(b*L),0,L-1)];I.data[o*4]=q[0];I.data[o*4+1]=q[1];I.data[o*4+2]=q[2];I.data[o*4+3]=255}
+ const ix=new Uint8Array(TX*TX);for(let y=0,o=0;y<TX;y++)for(let x=0;x<TX;x++,o++){const[a,b]=f(x,y);h[o]=a;ix[o]=clamp(floor(b*L),0,L-1)}
+ const iA=(x,y)=>ix[((y+TX)%TX)*TX+(x+TX)%TX];for(let y=0,o=0;y<TX;y++)for(let x=0;x<TX;x++,o++){const v=ix[o],N=[iA(x-1,y),iA(x+1,y),iA(x,y-1),iA(x,y+1)];if(N.every(u=>u!==v)){const k=N.map(u=>N.filter(w=>w===u).length);ix[o]=N[k.indexOf(max(...k))]}const q=C_[ix[o]];I.data[o*4]=q[0];I.data[o*4+1]=q[1];I.data[o*4+2]=q[2];I.data[o*4+3]=255} // a lone pixel of another shade takes the shade round it: no specks
  const at_=(x,y)=>h[((y+TX)%TX)*TX+(x+TX)%TX];for(let y=0,o=0;y<TX;y++)for(let x=0;x<TX;x++,o++){J.data[o*4]=128+127*clamp((at_(x-1,y)-at_(x+1,y))*k,-.8,.8);J.data[o*4+1]=128+127*clamp((at_(x,y-1)-at_(x,y+1))*k,-.8,.8);J.data[o*4+3]=255}
  c.putImageData(I,0,0);n.putImageData(J,0,0);extra?.(c,n);return{im,nm}}
 
@@ -110,7 +111,7 @@ const MATS={
 let builtAt=new Int16Array(W*H),matAt=new Map;
 function mapBuilt(){builtAt.fill(0);matAt=new Map;(S.st||[]).forEach((s,i)=>{const b=BUILT[s.k]||MATS[s.k];for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){const n=(s.y+y)*W+s.x+x;if(BUILT[s.k])builtAt[n]=i+1;else{const l=matAt.get(n);l?l.push(i):matAt.set(n,[i])}}})}
 const artC={};
-function artOf(s){const id=s.k+'.'+(s.v||0)+(s.t||'');let a=artC[id];if(!a){const b=BUILT[s.k]||MATS[s.k];a=bench(b.w*T,b.h*T);b.d(a,s.v||0,s);artC[id]=a}return a}
+function artOf(s){const id=s.k+'.'+(s.v||0)+(s.t||'');let a=artC[id];if(!a){const b=BUILT[s.k]||MATS[s.k];a=bench(b.w*T,b.h*T);b.d(a,s.v||0,s);unspeck(a.c,0,0,a.w,a.h);artC[id]=a}return a}
 const builtOn=(x,y)=>S.st&&x>=0&&y>=0&&x<W&&y<H&&builtAt[y*W+x]?S.st[builtAt[y*W+x]-1]:null;
 // one tile's worth of a built thing. Where the tile beside it has been knocked out, the metal is torn open
 function builtTile(c,n,s,x,y,X,Y){const A=artOf(s),b=BUILT[s.k],i=x-s.x,j=y-s.y;c.drawImage(A.im,i*T,j*T,T,T,X,Y,T,T);n.drawImage(A.nm,i*T,j*T,T,T,X,Y,T,T);
@@ -137,9 +138,9 @@ function floorTile(c,n,x,y,X,Y,f){const Z=ZONES[S.zone],K_=LOOKS[S.zone],put=(k,
 // what lies about on a floor: grit, cracks, weeds, stains
 function litterTile(c,n,x,y,X,Y,f){const Z=ZONES[S.zone],q=(col,a,b,w,h)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h)},wet=f===FL.WATER||f===FL.LAVA||f===FL.GRID||f>=13&&f<=16,rail=f>=5&&f<=7;if(wet||Z.clean&&(f===1||f===3||f===8))return; // clean = polished floors: no stains or grit indoors
  const s=rnd(x>>1,y>>1,21);if(f===1||f===3||f===8){c.globalAlpha=.24;if(s<.2)q(LINE_,0,0,16,16);else if(s<.34)q('#5b4630',rnd(x,y,22)*6,2,10,12);c.globalAlpha=1}
- if(rnd(x,y,23)<(S.zone===TOWN?rail?.05:.012:rail?.05:f===4||f===11?.09:f===19||f===20?.015:.12))for(let k=0;k<7;k++){const a=floor(rnd(x,y,k+30)*13),b=floor(rnd(x,y,k+40)*13),w=1+floor(rnd(x,y,k+50)*3);q(LINE_,a,b+1,w+1,w);q(Z.rock[k%3],a,b,w,w);n.fillStyle=NRM(-.4,-.4);n.fillRect(X+a,Y+b,1,1);n.fillStyle=NRM(.5,.5);n.fillRect(X+a+w-1,Y+b+w-1,1,1)}
- if((f===1||f===3||f===8)&&rnd(x,y,24)<(S.zone===TOWN?.03:.06)){c.fillStyle=LINE_;let a=2,b=3;for(let k=0;k<13;k++){c.fillRect(X+a,Y+round(b),1,1);if(k%4===0)c.fillRect(X+a,Y+round(b)+1,1,2);a++;b=clamp(b+rnd(x,k,y)*3-1.2,0,14)}}
- if(rnd(x,y,25)<(f===4?.05:f===1?.02:0))for(let k=0;k<5;k++)q(S.zone==='yards'?'#6d6547':'#5c5a44',4+k*2,9-(k%2)*3,1,4+(k%2)*3)}
+ if(rnd(x,y,23)<(S.zone===TOWN?rail?.05:.012:rail?.05:f===4||f===11?.08:f===19||f===20?.015:.05)){let a0=-9,b0=-9;for(let k=0;k<2;k++){const a=1+floor(rnd(x,y,k+30)*10),b=2+floor(rnd(x,y,k+40)*9),w=3+floor(rnd(x,y,k+50)*2),h=2+floor(rnd(x,y,k+55)*2);if(abs(a-a0)<7&&abs(b-b0)<5)continue;a0=a;b0=b;q(LINE_,a,b+1,w+1,h);q(Z.rock[0],a,b,w,h);q(Z.rock[1],a,b,w-1,1);q(Z.rock[2],a+1,b+h-1,w-1,1);n.fillStyle=NRM(0,-.5);n.fillRect(X+a,Y+b,w,1);n.fillStyle=NRM(0,.55);n.fillRect(X+a,Y+b+h-1,w,1)}}
+ if((f===1||f===3||f===8)&&rnd(x,y,24)<(S.zone===TOWN?.03:.05)){let a=1,b=4+floor(rnd(x,y,27)*7);const d_=rnd(x,y,28)<.5?-.5:.5;b=d_<0?11:3;let sl=0;for(let k=0;k<14;k++){if(k%3===0)sl=d_+[-.5,0,.5][floor(rnd(x,k,y)*3)];const B=round(b);c.fillStyle=LINE_;c.fillRect(X+a,Y+B,1,1);c.fillStyle=Z.hi;c.globalAlpha=.5;c.fillRect(X+a,Y+B+1,1,1);c.globalAlpha=1;a++;b=clamp(b+sl,1,13)}}
+ if(rnd(x,y,25)<(f===4?.05:f===1?.02:0)){const L_=S.zone==='yards'?['#8a8259','#6d6547','#4a452f']:['#76745a','#5c5a44','#3d3c2e'],o=floor(rnd(x,y,26)*5);q(L_[2],3+o,13,9,1);for(const[dx,dy,s]of[[-4,-4,0],[-2,-7,0],[-1,-9,0],[1,-8,1],[2,-6,1],[4,-4,1]]){const N=max(abs(dx),abs(dy));for(let t=0;t<N;t++)q(L_[s],7+o+round(dx*t/N),12-round(-dy*t/N),1,1)}}}
 // Solid rock. Out in the open its corners are knocked off and stones have rolled down in front of it
 function rockTile(c,n,x,y,X,Y,m,L,U,B,R){const Z=ZONES[S.zone],K_=LOOKS[S.zone],t=tex(K_.rock),u=x*T%TX,w=y*T%TX,q=(col,a,b,w,h,p,r)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h);if(p!==undefined){n.fillStyle=NRM(p,r);n.fillRect(X+a,Y+b,w,h)}};
  const cut=(i,j)=>{if(!K_.wild)return false;const a=min(i,15-i),b=min(j,15-j),l=i<8,up=j<8;return(l?!L:!R)&&(up?!U:!B)&&a+b<3+rnd(x*2+l,y*2+up,17)*4||(!U&&j<rnd(x*16+i>>1,y,18)*2.4)||(!L&&i<rnd(x,y*16+j>>1,19)*2.4)||(!R&&15-i<rnd(x,y*16+j>>1,20)*2.4)};
@@ -155,6 +156,8 @@ function screenTile(c,n,x,y,X,Y,m){const q=(col,a,b,w,h,p,r)=>{c.fillStyle=col;c
  if(m===FENCE){if(wide){for(let j=1;j<13;j++)for(let i=0;i<16;i++)if((i+j)%4===0||(i-j+16)%4===0)q((i+j)%8===0?'#7a7c73':'#5b5d55',i,j,1,1);q('#1b1c17',0,0,16,1);q('#8b8d84',0,1,16,1,0,-.6);q('#4b4d46',0,13,16,1,0,.5);for(let i=1;i<16;i+=5){q('#8b8d84',i,-0,1,1);q('#6b6d65',i+1,0,1,1)}}else{q('#1b1c17',6,0,4,16);q('#6f7169',7,0,2,16,0,0);for(let j=0;j<16;j+=3)q('#3a3b35',7,j,2,1)}if(post){q('#1b1c17',6,0,4,16);q('#80827a',7,0,2,15,-.4,0)}}
  else{if(wide){c.globalAlpha=.3;q('#9fb8b4',0,1,16,10,0,.7);c.globalAlpha=.5;for(let k=0;k<5;k++)q('#dfeae6',(x*5%9)+k,9-k*2,2,2);c.globalAlpha=1;q('#1b1c17',0,0,16,1);q('#77796f',0,1,16,1,0,-.6);q('#1b1c17',0,11,16,5);q('#6b6656',0,11,16,2,0,-.3);q('#4d493d',0,13,16,2,0,.8)}else{q('#1b1c17',5,0,6,16);q('#77796f',6,0,1,16,-.5,0);c.globalAlpha=.45;q('#9fb8b4',7,0,2,16,0,0);c.globalAlpha=1;q('#4d493d',9,0,1,16,.5,0)}if(post){q('#1b1c17',6,0,4,16);q('#8a8c82',7,0,2,15,-.4,0)}}}
 const CLEAR=m=>m===FENCE||m===GLASS;
+// two colours mixed: t=0 gives a, t=1 gives b. The walls take their in-between shades from the stage's own paint
+const wMix=(()=>{const C={};return(a,b,t)=>{const id=a+b+t;if(C[id])return C[id];const A=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)),B_=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16));return C[id]='#'+A.map((v,i)=>clamp(round(v+(B_[i]-v)*t),0,255).toString(16).padStart(2,'0')).join('')}})();
 function drawTile(c,n,x,y,X,Y){
  const Z=ZONES[S.zone],m0=at(x,y),m=m0===GATE?0:m0,f=S.fl[y*W+x],q=(col,a,b,w,h,u,v)=>{c.fillStyle=col;c.fillRect(X+a,Y+b,w,h);if(u!==undefined){n.fillStyle=NRM(u,v);n.fillRect(X+a,Y+b,w,h)}},so=(a,b)=>{const v=at(a,b);return v!==0&&v!==GATE&&!CLEAR(v)},L=so(x-1,y),U=so(x,y-1),B=so(x,y+1),R=so(x+1,y);
  if(m!==ROCK&&m!==VEIN||LOOKS[S.zone].wild&&!(L&&U&&B&&R)){floorTile(c,n,x,y,X,Y,f);if(!m&&doorway(x,y))doorFloor(q,x>AR.x);else if(!m||m>=STEEL)litterTile(c,n,x,y,X,Y,f);const l=matAt.get(y*W+x);if(l)for(const i of l){const s=S.st[i],A=artOf(s);c.drawImage(A.im,(x-s.x)*T,(y-s.y)*T,T,T,X,Y,T,T)}}
@@ -166,12 +169,30 @@ function drawTile(c,n,x,y,X,Y){
  else{near();if(m===PANEL||m===PIPE||m===CONC||m===HULL){
    const k=m===CONC?Z.conc||['#807f75','#9b998c','#504f47','#6b6a60']:m===HULL?Z.hull||['#3b3d38','#54574f','#23251f','#2d2f2a']:Z.panel; // a stage can give its own blocks and walls
    q(k[0],0,0,16,16);
-   if(m===PANEL){if(x%3===0)q(k[3],0,0,1,16);if(y%3===0)q(k[3],0,0,16,1);if(rnd(x,y,7)<.12){q(Z.accent,5,3,6,2)}else if(rnd(x,y,8)<.12){q(k[3],4,3,8,4);q(k[2],5,4,6,2)}}
-   if(m===PANEL||m===PIPE||m===HULL){const n=rnd(x,y,60);if(n<.45&&!Z.clean){const a=2+floor(rnd(x,y,61)*10),L=3+floor(rnd(x,y,62)*9);q('#5e3f2b',a,0,2,L);q('#7a4d30',a,0,1,ceil(L*.6));q('#5e3f2b',a+3,0,1,ceil(L*.5))}if(n>.7){q(k[2],3+n*6,4,4,2);q(k[3],2+n*6,5,2,2)}if(m===PANEL&&n>.93){q(LINE_,4,3,6,4);q('#4c3322',4,3,6,1);q(k[2],6,5,2,1)}}
-   if(m===CONC){if(!Z.clean&&rnd(x,y,63)<.4){q('#5a3a28',2,5,7,1);q('#7a4d30',4,5,3,1)}q(k[3],3,4,2,2);q(k[3],10,9,3,1);q(k[1],7,2,3,1);q(k[3],0,15,16,1)}
-   if(m===HULL){q(k[3],0,0,16,1);q(k[3],0,0,1,16);q(k[1],3,3,2,2);q(k[1],11,3,2,2);q(k[1],3,11,2,2);q(k[1],11,11,2,2)}
+   if(m===PANEL){const px=x%3,py=y%3,H=B?16:7,hi=wMix(k[0],k[1],.55),lo=wMix(k[0],k[3],.8);
+    // each plate catches the light on its upper left and falls off toward its lower right, in two clean steps
+    if(!L&&!R){q(hi,1,0,4,H);q(lo,11,0,4,H)} // a wall one tile thick: lit on its left side, shaded on its right
+    else{for(let j=0;j<H;j++){const P=py*16+j,a=clamp(30-P-px*16,0,16),e=clamp(64-P-px*16,0,16);if(a>1)q(hi,0,j,a,1);if(e<15)q(lo,e,j,16-e,1)}
+    if(px===2)q(k[3],14,0,2,H)}if(py===2&&B)q(k[3],0,14,16,2); // the plate's lower and right rims turn away from the light
+    if(px===0){q(k[2],0,0,1,16);q(k[1],1,0,1,16)}if(py===0){q(k[2],0,0,16,1);q(k[1],0,1,16,1)}
+    const hatch=B&&px!==0&&py!==0&&rnd(x,y,7)<.16;if(hatch){q(k[2],3,3,10,1);q(k[2],3,3,1,9);q(k[1],4,11,9,1);q(k[1],12,4,1,8);q(k[3],4,4,8,7);q(k[2],5,6,6,2);q(k[1],5,8,6,1)}
+    else if(B&&px===1&&py===1&&rnd(x,y,9)<.3){q(k[2],3,4,10,1);q(k[2],3,4,1,8);q(k[1],4,11,9,1);q(k[1],12,5,1,6);for(let r=0;r<3;r++){q(k[1],4,5+r*2,8,1);q(wMix(k[2],INK,.4),4,6+r*2,8,1)}}} // a recessed vent: slats lit on top, dark under
+   if(m===PANEL||m===PIPE||m===HULL){const n=rnd(x,y,60),top=m===PANEL?y%3===0?2:-1:m===PIPE?0:-1;if(top>=0&&n<(m===PANEL?.34:.2)&&!Z.clean){const a=3+floor(rnd(x,y,61)*9),L=4+floor(rnd(x,y,62)*7);q('#5e3f2b',a,top,2,L);q('#7a4d30',a,top,1,L-2);q('#5e3f2b',a+1,top+L,1,2)}}
+   if(m===CONC){const o=y%2?8:0,H=B?16:7,tone=b=>{const v=rnd(b,y,90);return v<.3?wMix(k[0],k[1],.25):v>.75?wMix(k[0],k[3],.4):k[0]};
+    // each block its own shade, so the courses read as separate stones
+    if(o){q(tone(x-1),0,0,8,H);q(tone(x),8,0,8,H)}else q(tone(x),0,0,16,H);
+    q(k[1],0,0,16,1);q(wMix(k[0],k[1],.5),0,1,16,1);if(B){q(wMix(k[0],k[3],.6),0,13,16,2);q(k[3],0,15,16,1)} // lit top course, shaded foot
+    q(k[3],o,1,1,H-1);q(k[1],o+1,1,1,H-1);if(o)q(k[3],7,1,1,H-1);
+    if(!Z.clean&&rnd(x,y,63)<.16){const a=o?2:4,L=4+floor(rnd(x,y,64)*6);q('#5e3f2b',a,1,2,L);q('#7a4d30',a,1,1,L-2)}}
+   if(m===HULL){q(k[3],0,0,16,1);q(k[3],0,0,1,16);q(k[1],2,2,12,1);q(k[1],2,2,1,12);q(k[2],3,13,11,1);q(k[2],13,3,1,11);
+    if(B){q(wMix(k[0],k[1],.3),3,3,10,3);q(wMix(k[0],k[2],.3),3,10,10,3)} // light falls on the top of the inner plate, the foot is in shade
+    q(k[3],4,4,8,1);q(k[3],4,4,1,8);if(B){q(k[1],5,12,8,1);q(k[1],12,5,1,7)}}
    if(!U)q(k[1],0,0,16,2);if(!L)q(k[1],0,0,1,16);if(!R)q(k[2],15,0,1,16);
-   if(!B){q(k[2],0,8,16,8);q(k[1],0,7,16,1);q(m===PANEL||m===PIPE?k[3]:k[0],0,9,16,1);q(INK,0,15,16,1);if(m===PANEL&&x%2){q(INK,7,10,1,4)}}
+   if(!B){q(k[2],0,8,16,8);q(k[1],0,7,16,1);q(m===PANEL||m===PIPE?k[3]:k[0],0,9,16,1);q(INK,0,15,16,1);
+    if(m!==PIPE){const f1=wMix(k[3],k[1],.45),f2=k[3],f3=wMix(k[3],k[2],.5);q(wMix(k[2],INK,.35),0,8,16,1);q(f1,0,9,16,1);q(f2,0,10,16,1);q(f3,0,11,16,1);q(k[2],0,12,16,1);q(LINE_,0,13,16,1);q(wMix(k[2],INK,.3),0,14,16,1); // light from above fades down the face
+     if(m===PANEL){if(x%3===0){q(LINE_,0,8,1,6);q(f1,1,9,1,4)}
+      if(x%3===2&&rnd(x,y,70)<.25){q(LINE_,3,9,10,4);q(f1,4,10,8,1);q(f3,4,11,8,1);q(k[1],3,13,10,1)}} // a louvre in the face
+     if(m===CONC){const o=y%2?8:0;q(LINE_,o,9,1,4);q(f1,o+1,9,1,3)}}}
    if(m===PIPE){q(INK,0,2,16,10);q('#3a3c35',0,3,16,3);q('#62655a',0,3,16,1);q('#7a4a2b',0,7,16,3);q('#a9693d',0,7,16,1);if(x%2){q('#8d8c7e',6,2,4,10);q('#55574d',6,10,4,2);q('#a9d3f5',7,5,2,2)}else if(rnd(x,y,64)<.5){q('#b8924a',4,7,3,3);q(INK,5,7,1,3)}}}
   else if(m===CRATE){q(LINE_,0,1,16,15);q('#5f6148',1,2,14,8);q('#7c7d61',1,2,14,1);q('#3d3f2e',1,10,14,5);q('#7c7d61',1,9,14,1);q('#a29c80',3,4,5,1);q('#a29c80',3,6,3,1);q('#3d3f2e',7,2,2,8);q(LINE_,6,12,4,1);if(rnd(x,y,65)<.6)q('#6e4429',11,3,2,5);q('#565841',2,12,2,2);q('#565841',12,12,2,2)}
   else if(m===TANK){q(LINE_,2,0,12,16);q('#8c3b28',3,1,10,14);q('#a9563c',4,2,2,12);q('#5a2419',11,2,2,13);q('#b3a987',3,6,10,3);q(LINE_,6,7,4,1);q('#bd7a5e',5,1,5,1);q('#4c4d45',6,0,4,1);q('#4b2c1f',8,10,3,4)}
@@ -179,6 +200,10 @@ function drawTile(c,n,x,y,X,Y){
 }
  const M=MAT[m].hp,dm=M===Infinity?0:1-S.hp[y*W+x]/M;if(dm>0){c.fillStyle='#16170f';for(let r=0;r<2+dm*4;r++){let a=8,b=7,an=rnd(x,y,r+60)*6.3;for(let k=0;k<4+dm*5;k++){c.fillRect(X+round(a),Y+round(b),1,1);if(r%2)c.fillRect(X+round(a)+1,Y+round(b),1,1);a=clamp(a+cos(an),0,14);b=clamp(b+sin(an),0,14);an+=rnd(k,r,x+y)*1.4-.7}}}
 }
+// A pixel that stands out from all eight around it is a speck: it takes the colour of the neighbour nearest its own. Lines, slanted ones too, and shapes two pixels or more across are left alone
+function unspeck(c,X,Y,w,h){const W_=c.canvas.width,H_=c.canvas.height,x0=max(0,X-1),y0=max(0,Y-1),x1=min(W_,X+w+1),y1=min(H_,Y+h+1),w2=x1-x0,h2=y1-y0,I=c.getImageData(x0,y0,w2,h2),d=I.data,L=new Float32Array(w2*h2);for(let i=0,o=0;i<L.length;i++,o+=4)L[i]=d[o]*.3+d[o+1]*.59+d[o+2]*.11;
+ let hit=0;const sx=X-x0,sy=Y-y0;for(let y=max(1,sy);y<min(h2-1,sy+h);y++)for(let x=max(1,sx);x<min(w2-1,sx+w);x++){const i=y*w2+x,l=L[i],N=[i-1,i+1,i-w2,i+w2];if([i-w2-1,i-w2+1,i+w2-1,i+w2+1].some(q=>abs(L[q]-l)<=10))continue;let m=999,b=-1;for(const q of N){const e=abs(L[q]-l);if(e<m){m=e;b=q}}if(m>10){const o=i*4,q=b*4;d[o]=d[q];d[o+1]=d[q+1];d[o+2]=d[q+2];L[i]=L[b];hit++}}
+ if(hit)c.putImageData(I,x0,y0);return hit}
 // the same lighter and darker dots the art already has, read as bumps and dents
 function emboss(c,n,w,h,X=0,Y=0){const I=pixels(c.canvas,X,Y,w,h),J=pixels(n.canvas,X,Y,w,h),a=I.data,b=J.data,l=new Float32Array(w*h);for(let i=0,o=0;i<l.length;i++,o+=4)l[i]=a[o]*.3+a[o+1]*.59+a[o+2]*.11;
  for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const p=(x?l[i-1]:l[i])-(x<w-1?l[i+1]:l[i]),q=(y?l[i-w]:l[i])-(y<h-1?l[i+w]:l[i]);b[i*4]=clamp(b[i*4]+clamp(p*.55,-34,34),18,238);b[i*4+1]=clamp(b[i*4+1]+clamp(q*.55,-34,34),18,238)}n.putImageData(J,X,Y)}

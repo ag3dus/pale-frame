@@ -307,7 +307,7 @@ function drawProp(o){const x=o.x,y=o.y,b=sin(clock*3)*1.2;
  else if(o.k==='chest'){shadow(x,y+5,16);const c=o.vault?'#c9a24a':'#9db5a8';box(INK,x-8,y-7,16,13);box('#8d8c7e',x-7,y-6,14,5);box('#5f6056',x-7,y,14,5);if(o.done){box(INK,x-6,y-5,12,5)}else{box(c,x-2,y-2,4,4);circ(x,y,12+b,c)}}
  else if(o.k==='cache'){shadow(x,y+6,24);const l=!o.done&&guarded(o),c=l?'#d0492f':'#8fe08a';box(INK,x-12,y-10,24,18);box('#a5a28f',x-11,y-9,22,3);box('#7b7e75',x-11,y-6,22,7);box('#4c4e45',x-11,y+1,22,6);for(const i of[-9,7])box('#8c7a45',x+i,y-9,2,16);if(o.done)box(INK,x-9,y-7,18,6);else{box(INK,x-4,y-4,8,7);box(c,x-3,y-3,6,5);box('#fff',x-2,y-2,1,1);g.globalAlpha=.14;disk(x,y-1,11,c);g.globalAlpha=1}}
  else if(o.k==='keep'||o.k==='plate'){if(!o.done)drawKeep(o,x,y)}
- else if(o.k==='lift'){disk(x,y,20,INK);disk(x,y,18,'#8d8c7e');disk(x,y,14,'#2e302a');circ(x,y,16,'#b8662f',2);for(let k=0;k<3;k++){const q=(clock*.8+k/3)%1;circ(x,y,14*(1-q),'#8fb08a')}}}
+ else if(o.k==='lift'){disk(x,y,20,INK);disk(x,y,18,'#8d8c7e');disk(x,y,14,'#2e302a');circ(x,y,16,'#b8662f',2);for(let k=0;k<3;k++){const q=(clock*.8+k/3)%1;if(q<.8)circ(x,y,14*(1-q),'#8fb08a')}}}
 // ---- effects ----
 // Your lightning takes the color of your eye, whichever head you wear and whatever color you gave it: from the dark edge to the white-hot middle, and the light it throws.
 // What the others cast, and what comes out of the walls, keeps its own
@@ -396,10 +396,8 @@ function drawAll(rt){const dt=rt*rateNow(); // rt = your seconds, dt = the world
  for(const l of lamps)if(vis(l.x,l.y))drawLamp(l);
  for(const o of S.props)if(vis(o.x,o.y))drawProp(o);
  for(const i of S.items){if(!vis(i.x,i.y))continue;const b=abs(sin(clock*4+i.x))*2;
-  if(i.k==='scrap'){box(INK,i.x-3,i.y-2-b,6,5);box('#b8b5a2',i.x-2,i.y-1-b,3,2);box('#c98f45',i.x+1,i.y-b,1,2);box('#5c5d52',i.x-2,i.y+1-b,3,1)}
-  else if(i.k==='tag'){const u=i.t>0?sin(i.t/.5*PI)*14:0,y=round(i.y-3-b-u);box(INK,i.x-3,y-4,7,10);box('#cfc39a',i.x-2,y-3,5,8);box('#efe6c4',i.x-2,y-3,5,1);box('#8a7a4e',i.x-2,y+4,5,1);box(INK,i.x,y-2,1,1);box('#7a6c46',i.x-1,y,3,1);box('#7a6c46',i.x-1,y+2,2,1);if(sin(clock*3+i.x)>.7)box('#fff',i.x+1,y-3,1,1)}
-  else if(i.k==='heal'){box(INK,i.x-3,i.y-7-b,6,11);box('#7b7e75',i.x-2,i.y-6-b,4,2);box('#a3201c',i.x-2,i.y-4-b,4,4);box('#f0705a',i.x-2,i.y-4-b,1,4);box('#565950',i.x-2,i.y-b,4,1);box('#cfcdc4',i.x-1,i.y+1-b,1,3)}
-  else{const c=RAR[i.it.rar].g;g.globalAlpha=.35;box(c,i.x-1,i.y-34,3,34);g.globalAlpha=.18;box(c,i.x-3,i.y-26,7,26);g.globalAlpha=1;if(i.it.from){const u=max(0,i.t||0)/.55;shadow(i.x,i.y+3,10);spinPic(partPic(i.it.slot,i.it.from),i.x,i.y-4-b-sin(u*PI)*26,1.2+u*9);continue}box(INK,i.x-6,i.y-6-b,12,11);box(c,i.x-5,i.y-5-b,10,9);box('#fff',i.x-5,i.y-5-b,10,2);box(INK,i.x-2,i.y-2-b,4,3)}}
+  if(lvItem(i,b)){}
+  else{const c=RAR[i.it.rar].g;g.globalAlpha=.35;box(c,i.x-1,i.y-34,3,34);g.globalAlpha=.18;box(c,i.x-3,i.y-26,7,26);g.globalAlpha=1;if(i.it.from){const u=max(0,i.t||0)/.55;shadow(i.x,i.y+3,10);spinPic(partPic(i.it.slot,i.it.from),i.x,i.y-4-b-sin(u*PI)*26,1.2+u*9);continue}lvCase(i.x,i.y-b,c)}}
  ghosts=ghosts.filter(q=>{g.globalAlpha=max(0,q.t*1.6);{const m=mech('hero',q.d,'r'+q.n,1);blit(m,q.x-m.width/2,q.y+6-base(m),q.f&&q.d===2)};g.globalAlpha=1;return(q.t-=rt)>0});
  const haze=low=>q=>{if(!!q.lo!==low)return true;q.t+=dt/q.l;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=.96**f60;q.vy*=.97**f60;if(q.t>0&&vis(q.x,q.y)){g.globalAlpha=max(0,.5*(1-q.t));disk(q.x,q.y,q.r*(1+q.t*1.4),q.c);g.globalAlpha=1}return q.t<1};
  puffs=puffs.filter(haze(true)); // dust lies on the ground, behind everybody's legs
