@@ -158,7 +158,8 @@ const BASES={plating:['Hull Plate','Field Shell','Layered Plate'],boiler:['Cell 
 // the better grades are scarce at first: below this level most finds of a grade come out one lower
 const CALM={from:[0,0,5,10],odds:.75},modest=(r,l)=>r>1&&l<CALM.from[r]&&random()<CALM.odds?r-1:r;
 const RAR=[{n:'Salvage',c:'#45473f',g:'#b0ae9e',m:1,a:0},{n:'Machined',c:'#2c5069',g:'#84a5b5',m:1.1,a:1},{n:'Prototype',c:'#5c3f6b',g:'#a68bb3',m:1.22,a:2},{n:'One-off',c:'#86390f',g:'#d98a45',m:1.38,a:3}];
-const AFFIX={dmg:['damage',6,14],crit:['critical chance',3,7],hp:['health',6,14],regen:['energy recovery',12,30],spd:['move speed',3,7],demo:['block damage',20,50],leech:['of damage returned as health',1,3],skill:['skill damage',8,18],rate:['attack speed',5,11],scrap:['scrap found',15,40],gun:['gun damage',6,14],tear:['limb damage',10,25],guard:['of each hit soaked',2,5],reload:['reload speed',8,20]};
+// the damage lines are smaller (they were dmg 6-14, crit 3-7, skill 8-18, attack speed 5-11, gun 6-14), and gun damage no longer rolls: damage covers guns too, so the two stopped multiplying each other
+const AFFIX={dmg:['damage',4,9],crit:['critical chance',2,5],hp:['health',6,14],regen:['energy recovery',12,30],spd:['move speed',3,7],demo:['block damage',20,50],leech:['of damage returned as health',1,3],skill:['skill damage',5,12],rate:['attack speed',3,7],scrap:['scrap found',15,40],gun:['gun damage',6,14],tear:['limb damage',10,25],guard:['of each hit soaked',2,5],reload:['reload speed',8,20]};
 const UNIQ={
  foreman:{slot:'weapon',type:'hammer',name:"Foreman's Maul",uniq:'shrapnel',text:'Blocks you break throw shrapnel into nearby machines.'},
  governor:{slot:'boiler',name:'Governor Core',uniq:'refund',text:'Every kill returns 12 energy.'},
@@ -247,7 +248,7 @@ const STATS={
  hp:{name:'Health',own:14,pt:.04,text:'How much you can take'},
  en:{name:'Energy',own:3,pt:5,text:'Runs your skills. Refills faster too'},
  sta:{name:'Stamina',own:2,pt:5,text:'Swings, dodges and parries. Refills faster too'},
- dmg:{name:'Damage',own:.03,pt:.03,text:'Everything you hit with'},
+ dmg:{name:'Damage',own:.01,pt:.01,text:'Everything you hit with'}, // was .03 and .03: damage grew 3% a level for free and 3% a point on top of gear, so you outgrew the machines
  spd:{name:'Speed',own:.005,pt:.012,text:'Walking, swinging and shooting'},
  def:{name:'Defense',own:.01,pt:.025,text:'Damage that never gets through'},
  crit:{name:'Precision',own:0,pt:.015,text:'Chance to hit twice as hard. Weak spots hurt more'},
