@@ -203,7 +203,7 @@ function step(dt,w=due()){ // w = the world moves on this tick as well. In focus
   p.vx*=.84;p.vy*=.84;p.wk=m>.2?((p.wk+dt*(p.dash>0?10:hypot(p.ux,p.uy)*(p.run>0?.72:1)*(abs(mx)>abs(my)?.11:.1)*(cos(p.mA-(heroQ??p.face))<-.3?-1:1)))%STRIDE+STRIDE)%STRIDE||.001:0;
   if(sheltered(p)&&!S.E.some(e=>!e.dead&&e.st!=='idle'&&hypot(e.x-p.x,e.y-p.y)<150)){p.hp=min(D.hp,p.hp+D.hp*.25*dt);p.pr=min(D.pr,p.pr+40*dt);p.kits=D.kits}
   S.items=S.items.filter(i=>{const d=hypot(i.x-p.x,i.y-p.y);if(i.t>0){i.t-=dt;if(i.vx&&!solid(floor((i.x+i.vx*dt)/T),floor((i.y+i.vy*dt)/T))){i.x+=i.vx*dt;i.y+=i.vy*dt}return true}
-   if(i.k==='item'){if(d>13)return true;if(p.inv.length>=INV){if(!i.full){i.full=1;toast('Pack is full')}return true}p.inv.push(i.it);toast(i.it.name,'r'+i.it.rar);snd('gear');return false}
+   if(i.k==='item'){if(d>13)return true;return takeItem(i)} // what happens to it is in ui.js: the pack settings
    if(i.k==='tag'){if(d<44){const f=min(1,dt*9);i.x+=(p.x-i.x)*f;i.y+=(p.y-i.y)*f}if(d<9){tagUp();return false}return true}if(i.k==='heal'&&p.hp>=D.hp)return true;if(d<44){const f=min(1,dt*9);i.x+=(p.x-i.x)*f;i.y+=(p.y-i.y)*f}
    if(d<9){if(i.k==='scrap')p.scrap+=i.n;else p.hp=min(D.hp,p.hp+D.hp*.18);snd('coin');return false}return true});
  }

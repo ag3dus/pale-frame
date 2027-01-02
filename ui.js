@@ -112,8 +112,20 @@ const findIt=id=>[...S.p.inv,...Object.values(S.p.eq),...(S.shop||[])].find(i=>i
 const putPics=el=>el.querySelectorAll('canvas[data-g]').forEach(c=>{const it=findIt(c.dataset.g);if(!it)return;c.width=c.height=PW;c.getContext('2d').drawImage(itemPic(it),0,0)});
 function compare(it,k){const p=S.p,o=p.eq[k],f=()=>({'Damage a second':dps(),'Health':D.hp,'Energy':D.pr,'Energy a second':D.regen,'Critical %':D.crit*100,'Move speed':D.spd,'Limb damage %':D.tear*100,'Defense %':(1-D.guard)*100,'Skill damage %':D.skill*100}),H=p.hp,Q=p.pr,F=p.fist;p.fist=0;stats();const a=f();p.eq[k]=it;stats();const b=f();p.eq[k]=o;p.fist=F;stats();p.hp=H;p.pr=Q;
  const n_=v=>v.toFixed(v<20&&v%1?1:0),L=Object.keys(a).filter(k=>abs(a[k]-b[k])>.05);
- L.sort((p,q)=>abs(b[q]/(a[q]||1)-1)-abs(b[p]/(a[p]||1)-1)).length=min(L.length,4);
- return L.length?L.map(k=>`<div class="${b[k]>a[k]?'good':'bad'}"><span>${k}</span><s>${n_(a[k])}</s><b>${n_(b[k])}</b></div>`).join(''):'<p>No change to your main numbers.</p>'}
+ L.sort((p,q)=>abs(b[q]/(a[q]||1)-1)-abs(b[p]/(a[p]||1)-1));
+ const top=L.length?L.map(k=>`<div class="${b[k]>a[k]?'good':'bad'}"><span>${k}</span><s>${n_(a[k])}</s><b>${n_(b[k])}</b></div>`).join(''):'<p>No change to your main numbers.</p>';
+ return top+lineDiff(o,it)}
+// every line an item carries, by what it is: its extra lines, a rank of a skill, a class trait, a unique's rule. v = how much, t = the words on the card
+function linesOf(it){const m=new Map;if(!it)return m;
+ for(const[k,v]of it.aff||[])m.set('a:'+k,{v,t:`${v}% ${k==='leech'||k==='guard'?'':'more '}${AFFIX[k][0]}`.replace('more critical','added critical')});
+ if(it.plus&&SKILLS[it.plus])m.set('p:'+it.plus,{v:1,t:`+1 rank of ${SKILLS[it.plus].name}`});
+ const F=typeof traitOf==='function'&&traitOf(it);if(F)m.set('f:'+it.cls+it.slot,{v:F[2][it.rar],t:F[3](F[2][it.rar])});
+ if(it.text)m.set('u:'+(it.uniq||it.name),{v:null,t:it.text});return m}
+// what fitting it adds, loses and changes among those lines, so nothing you give up goes unseen
+function lineDiff(o,it){const A=linesOf(o),B=linesOf(it),out=[];
+ for(const[k,x]of B){const y=A.get(k);if(!y)out.push(`<div class="good ln"><span>${x.t}</span><s></s><b>Gained</b></div>`);else if(x.v!==y.v&&x.v!=null)out.push(`<div class="${x.v>y.v?'good':'bad'} ln"><span>${x.t}</span><s>${y.v}</s><b>${x.v}</b></div>`)}
+ for(const[k,y]of A)if(!B.has(k))out.push(`<div class="bad ln"><span>${y.t}</span><s></s><b>Lost</b></div>`);
+ return out.length?`<h4 class="lnh">Lines${o?'':' (the place is empty)'}</h4>${out.join('')}`:''}
 // What fitting something would do to the whole rig: every main number as a share of what it is now, added up. Under 0 = weaker than what is in that place
 function tally(it,k){const p=S.p,o=p.eq[k],H=p.hp,Q=p.pr,F=p.fist,f=()=>[[dps(),1],[D.hp/D.guard,1],[D.spd,1],[D.pr,.3],[D.regen,.3],[D.tear+1,.3],[D.skill,.4],[D.scrap,.2]];p.fist=0;stats();const a=f();p.eq[k]=it;stats();const b=f();p.eq[k]=o;p.fist=F;stats();p.hp=H;p.pr=Q;return a.reduce((n,[v,w],i)=>n+w*(b[i][0]-v)/(v||1),0)+fitWorth(it)-fitWorth(o||{})}
 // only against what is fitted: an empty place is no reason to throw something out. Uniques and anything you keep stay
@@ -121,6 +133,19 @@ const weaker=it=>{if(it.uniq||it.keep)return false;const l=sockets(it).filter(k=
 // everything in the pack goes, apart from what you marked to keep and what there is only one of. It asks once: allAsk = until when a second press counts as yes
 const spare=it=>!!(it.uniq||it.keep);let allAsk=0;
 const scrapWeak=()=>scrapThese(S.p.inv.filter(weaker)),scrapAll=()=>scrapThese(S.p.inv.filter(i=>!spare(i)));
+// ---- pack settings, kept on this device: cap = the pack holds 100 (0 = no limit), auto = anything weaker than what you wear turns to scrap as you pick it up ----
+const PSET='drysteam-1-pack';let packCfg={cap:1,auto:0};try{Object.assign(packCfg,JSON.parse(localStorage.getItem(PSET))||{})}catch{}
+const packApply=()=>{INV=packCfg.cap?100:Infinity};packApply();
+function setPack(k,v){packCfg[k]=v;try{localStorage.setItem(PSET,JSON.stringify(packCfg))}catch{}packApply()}
+const scrapOne=(it,why)=>{const n=forScrap(it);S.p.scrap+=n;snd('coin');toast(`${why}${it.name} scrapped for ${n}`);return n};
+// picking something up. True = it stays on the floor
+function takeItem(i){const p=S.p,it=i.it;
+ if(packCfg.auto&&weaker(it)){scrapOne(it,'');return false}
+ if(p.inv.length>=INV){const l=p.inv.filter(x=>!x.keep&&!x.uniq);if(!l.length){if(!i.full){i.full=1;toast('Pack is full')}return true}
+  let w=l[0];for(const x of l)if(worth(x)<worth(w))w=x; // the weakest: lowest level and grade, never a kept one or a unique
+  if(!it.uniq&&worth(it)<=worth(w)){scrapOne(it,'Pack full: ');return false}
+  p.inv=p.inv.filter(x=>x!==w);if(sel===w)sel=null;scrapOne(w,'Pack full: ')}
+ p.inv.push(it);toast(it.name,'r'+it.rar);snd('gear');return false}
 function scrapThese(l){const p=S.p;if(!l.length)return 0;const n=l.reduce((n,i)=>n+forScrap(i),0);p.inv=p.inv.filter(i=>!l.includes(i));p.scrap+=n;snd('coin');toast(`${l.length} scrapped for ${n}`);return l.length}
 const gunLine=w=>w.mag?`<li>${w.mag} round${w.mag>1?'s':''}, ${w.rl}s to reload${w.n?`, ${w.n} pellets a shot`:''}</li>`:'';
 // what an empty place is for
@@ -151,7 +176,7 @@ function rigStats(){const L=[['Damage a second',round(dps())],['Health',D.hp],['
 function allBtn(){const l=S.p.inv.filter(i=>!spare(i)),n=S.p.inv.length-l.length,on=performance.now()<allAsk;return`<button id="every" class="${on?'sure':''}" ${l.length?'':'disabled'}>${!l.length?'All of it is kept':on?`Sure? Scrap all ${l.length}`:`Scrap all, +${l.reduce((n,i)=>n+forScrap(i),0)}`}</button>${on&&n?`<small>${n} marked or unique ${n>1?'stay':'stays'}</small>`:''}`}
 function gearPage(b){const p=S.p;if(sel&&!whereIs(sel)&&!sockets(sel).includes(sock))sock=sockets(sel).includes(slotOn)?slotOn:bestSock(sel)||'';const G=new Map(p.inv.map(i=>[i,sockets(i).map(k=>tally(i,k))])),weak=new Set(p.inv.filter(weaker)),better=i=>G.get(i).some(v=>v>.001),w=sel&&whereIs(sel)?'eq':'inv',fits=i=>!slotOn||sockets(i).includes(slotOn);
  b.innerHTML=`<div class="gear"><div><div class="doll"><div class="side">${PLACES().l.map(place).join('')}</div><button id="turn" aria-label="Turn the rig"><canvas id="rigc"></canvas></button><div class="side">${PLACES().r.map(place).join('')}</div></div><div class="body">${['head','body','legs','back','plating','boiler','module'].map(place).join('')}</div>
-  <div class="hd"><h3>Pack</h3><b>${p.inv.length} of ${INV}</b>${p.inv.length?`<button id="weak" ${weak.size?'':'disabled'}>${weak.size?`Scrap ${weak.size} weaker, +${[...weak].reduce((n,i)=>n+forScrap(i),0)}`:'Nothing weaker in it'}</button>${allBtn()}`:''}</div>
+  <div class="hd"><h3>Pack</h3><b>${p.inv.length}${isFinite(INV)?` of ${INV}`:''}</b>${p.inv.length?`<button id="weak" ${weak.size?'':'disabled'}>${weak.size?`Scrap ${weak.size} weaker, +${[...weak].reduce((n,i)=>n+forScrap(i),0)}`:'Nothing weaker in it'}</button>${allBtn()}`:''}</div>
   <div class="pack">${sorted_(p.inv).map(i=>tile(i,{c:`${weak.has(i)?'low':better(i)?'up':''} ${fits(i)?'':'dim'}`})).join('')||'<p>Nothing yet. Pull arms off hurt machines, or open lockers.</p>'}</div></div>
   <div class="info">${detail(sel,w)||`${rigStats()}<div class="row"><button id="nums" class="quiet">${allNums?'Fewer numbers':'All numbers'}</button>${HANDS.some(k=>p.eq[k])?`<button id="strip" class="quiet" ${p.inv.length+HANDS.filter(k=>p.eq[k]).length>INV?'disabled':''}>Take every weapon off</button>`:''}${S.zone===TOWN?'<button id="tolook">Change your look</button>':''}</div>`}</div></div>`;
  const all=q=>b.querySelectorAll(q);

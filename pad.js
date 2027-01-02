@@ -22,7 +22,7 @@ try{const q=document.permissionsPolicy||document.featurePolicy;if(q?.features?.(
 const gpNames=()=>GPADS[gpKind];
 // everything on the screen that names a button changes when you pick the controller up or put it down
 const padxOn=()=>{const q=$('padx');if(q)q.style.display=panel==='gear'?'':'none'}; // only the gear page has something to take off
-function gpWords(){const N=gpNames();bindTab='';document.body.classList.toggle('pad',gpOn);$('padl').innerHTML=[[N[0],'choose'],[N[1],'back'],[N[4]+' '+N[5],'other pages'],[N[OFFBTN],'take off',1],[capped(sticks(1)),'scroll']].map(([a,b,o])=>`<span${o?' id="padx"':''}><b>${a}</b> ${b}</span>`).join('');padxOn();
+function gpWords(){const N=gpNames();bindTab='';document.body.classList.toggle('pad',gpOn);$('padl').innerHTML=[[N[0],'choose'],[N[1],'back'],[N[4]+' '+N[5],'other pages'],[N[OFFBTN],'fit / take off',1],[capped(sticks(1)),'scroll']].map(([a,b,o])=>`<span${o?' id="padx"':''}><b>${a}</b> ${b}</span>`).join('');padxOn();
  if(!S||!$('hud').classList.contains('on'))return;for(const k of['use','cutb','kn'])delete memo[k];buildBar();if(cut)cutWords();if(['menu','moves','skills','stats','help','keys'].includes(panel))render()}
 
 // ---- reading it ----
@@ -108,17 +108,22 @@ const gpTo_=q=>{q.focus({preventScroll:true});q.scrollIntoView({block:'nearest',
 function gpClose(l,r){const[x,y]=gpCtr(r);let b=null,m=1e9;for(const q of l){const[a,c]=gpCtr(q.getBoundingClientRect()),d=hypot(a-x,c-y);if(d<m){m=d;b=q}}return b}
 // where you start on a page, or carry on if what you were on is gone
 function gpHome(l){l=l.filter(gpInV);const f=$('pb').querySelector({look:'.lko.on',menu:'#mr',shop:'.it',gear:'.pack .tile',keys:'.kc',skills:'.nd.sel,.fc.sel',stats:'[data-st]'}[panel]||'button.go:not(:disabled)'),q=gpRect&&l.length?gpClose(l,gpRect):l.includes(f)?f:l[0];if(q)gpTo_(q);return q||null}
-function gpGo([dx,dy],l,c){if(!c){$('pb').scrollTop+=dy*110;return}if(c.type==='range'&&dx){c.value=+c.value+dx;c.dispatchEvent(new Event('input',{bubbles:true}));return}
+function gpGo([dx,dy],l,c){if(!c){$('pb').scrollTop+=dy*110;return}
+ // the stat page goes by the list, not by guesses from the screen: left and right step to the stat before or after (Damage, left = Stamina), up and down stay among the stats while there is one that way
+ if(panel==='stats'&&c.dataset.st){const L=l.filter(q=>q.dataset.st),i=L.indexOf(c);if(dx&&L.length>1){gpTo_(L[(i+dx+L.length)%L.length]);snd('blip',300);return}
+  if(dy){const[cx,cy]=gpCtr(c.getBoundingClientRect());let b=null,m=1e9;for(const q of L){if(q===c)continue;const[x,y]=gpCtr(q.getBoundingClientRect());if((y-cy)*dy<4)continue;const n=abs(y-cy)+abs(x-cx)*3;if(n<m){m=n;b=q}}if(b){gpTo_(b);snd('blip',300);return}}}if(c.type==='range'&&dx){c.value=+c.value+dx;c.dispatchEvent(new Event('input',{bubbles:true}));return}
  const r=c.getBoundingClientRect(),[cx,cy]=gpCtr(r);let b=null,m=1e9;const far=dy>0?r.bottom+innerHeight*.45:r.top-innerHeight*.45;for(const q of l){if(q===c)continue;const s=q.getBoundingClientRect();if(dy&&!gpInV(q)&&(dy>0?s.top>far:s.bottom<far))continue;const[x,y]=gpCtr(s),f=(x-cx)*dx+(y-cy)*dy,gap=dx?dx>0?s.left-r.right:r.left-s.right:dy>0?s.top-r.bottom:r.top-s.bottom;if(f<3||gap<-.5*min(dx?r.width:r.height,dx?s.width:s.height))continue;
   const off=dx?max(0,s.top-r.bottom,r.top-s.bottom)*3+abs(y-cy)*.4:max(0,s.left-r.right,r.left-s.right)*3+abs(x-cx)*.4,n=max(0,gap)+off;if(n<m){m=n;b=q}}
  if(b){gpTo_(b);snd('blip',300)}else if(dy)$('pb').scrollTop+=dy*110}
 function gpPress(c){if(c.type==='range')return;const k=handle(c),r=c.getBoundingClientRect(),b=$('pb'),f=q=>{const e=b.querySelector(q);if(!e||e.disabled)return false;gpTo_(e);return true};c.click();if(!panel)return;gpRect=r;if(panel==='skills'&&(k.startsWith('[data-n=')||k.startsWith('[data-b5=')||k.startsWith('[data-cls='))){f('.wys .go_')||f('#buy')||f('#cgo');return}if(panel==='skills'&&k==='#buy'){f('.wys .go_')||f('#buy')||f('.nd.sel');return}if(panel!=='gear'&&panel!=='shop')return;
- if(k.startsWith('[data-e=')&&sel){gpItem=k;gpTile=r;f('#deq')||f('#dby')||f('#duf')||f('#dsc')}
+ if(k.startsWith('[data-e=')&&sel){gpItem=k;gpTile=r;if(panel==='shop')f('#dby')||f('#dsc');else f(k)} // in your gear, A only opens the card and the cursor stays on the piece: the fit button does the fitting
  else if(k.startsWith('[data-s=')&&slotOn){gpItem=k;gpTile=r;f('.pack .tile:not(.dim)')}
  else if(['#deq','#duf','#dsc','#dby'].includes(k)){sel=null;slotOn='';render();const l=[...b.querySelectorAll('.pack .tile,.shop .it')];if(gpTile&&l.length)gpTo_(gpClose(l,gpTile))}}
 // straight off with what you wear, whether you are on it or have its card open. Then you stand on the empty place, ready for the next one
 const OFFBTN=2;
-function gpShed(c){const it=sel&&whereIs(sel)?sel:c?.dataset.e&&findIt(c.dataset.e),k=it&&quickOff(it),q=k&&$('pb').querySelector(`[data-s="${k}"]`)||it&&$('pb').querySelector(`.place [data-e="${it.id}"]`);if(q)gpTo_(q)}
+// the fit button (X on most pads): on something in your pack it goes on, on something you wear it comes off
+function gpFit(c,it){const r=c?.getBoundingClientRect?.()||gpTile;if(sel!==it&&c)c.click();const d=$('deq');if(!d||d.disabled){snd('blip',140);return}d.click();sel=null;slotOn='';render();const l=[...$('pb').querySelectorAll('.pack .tile')];if(r&&l.length)gpTo_(gpClose(l,r))}
+function gpShed(c){const it=sel&&whereIs(sel)?sel:c?.dataset.e&&findIt(c.dataset.e)||sel;if(it&&!whereIs(it)){gpFit(c?.dataset.e?c:null,it);return}const k=it&&quickOff(it),q=k&&$('pb').querySelector(`[data-s="${k}"]`)||it&&$('pb').querySelector(`.place [data-e="${it.id}"]`);if(q)gpTo_(q)}
 // one step back: out of the thing you picked, or out of the menu
 function gpBack(){if((panel==='gear'||panel==='shop')&&(sel||slotOn)){sel=null;slotOn='';render();const q=gpItem&&$('pb').querySelector(gpItem);if(q)gpTo_(q)}else if(picking&&$('cback'))$('cback').click();else if(panel==='skills'&&(document.activeElement?.id==='buy'||document.activeElement?.dataset.w)){const q=$('pb').querySelector('.nd.sel');if(q)gpTo_(q)}else if(tabOf(panel)==='menu'&&panel!=='menu')turnTo('menu');else closePanel()}
 function gpMenu(dt,hit,to){const b=$('pb'),tab=k=>{$('pt').querySelector(`[data-t="${k}"]`)?.click();gpRect=null;document.activeElement?.blur?.()};
