@@ -154,3 +154,8 @@ body:has(#card.on:not(.low)) #toasts{top:calc(max(20px,15vh) + 104px)}
 
 .trg{color:#e8c07a}
 .set{color:#9fc3a8}
+#tutbox,#tutask{position:fixed;left:50%;top:12px;transform:translateX(-50%);width:min(440px,92vw);background:rgba(20,20,17,.92);border:1px solid #5b5a4e;padding:10px 14px;z-index:40;color:#e9e6d8;font-size:14px}
+#tutask{top:30%}
+#tutbox b,#tutask b{display:block;font-size:16px;margin:2px 0 4px}#tutbox small{color:#a9a693}#tutbox p,#tutask p{margin:0 0 8px;line-height:1.35}
+#tutbox .tbar{height:4px;background:#34332c;margin:0 0 8px}#tutbox .tbar i{display:block;height:100%;background:#e8c07a}
+#tutbox .row,#tutask .row{display:flex;gap:8px}
