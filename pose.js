@@ -86,7 +86,9 @@ const mixV=(a,b,u)=>u===1?b.slice():a.map((v,i)=>v+(b[i]-v)*u);
 const sound_=(v,w)=>v.every(Number.isFinite)?v:v.map((n,i)=>Number.isFinite(n)?n:Number.isFinite(w?.[i])?w[i]:0),FEET0=[0,0,0,0];
 function whole(t,w){for(const k of['g','d','e','l','ld','b'])if(t[k])t[k]=sound_(t[k],w?.[k]);t.ft=sound_(FEET0.map((_,i)=>t.ft[i]),FEET0);if(!Number.isFinite(t.tk||0))t.tk=0;return t}
 // from one direction to another, the short way round. Straight opposites go out past the weapon side
-function turnV(a,b,u){let c=a[0]*b[0]+a[1]*b[1]+a[2]*b[2];if(c>.999)return b;if(c<-.94){const m=unit([a[0]+b[0],a[1]+b[1]+1,a[2]+b[2]]);return u<.5?turnV(a,m,u*2):turnV(m,b,u*2-1)}const w=Math.acos(c),s=sin(w);return mixV(a.map(v=>v*sin((1-u)*w)/s),b.map(v=>v*sin(u*w)/s),.5).map(v=>v*2)}
+// (straight up against straight down has no weapon side to go past: then it goes out sideways, and it never halves more than 6 times)
+const dotV=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+function turnV(a,b,u,d=0){let c=dotV(a,b);if(c>.999)return b;if(c<-.94&&d<6){let m=unit([a[0]+b[0],a[1]+b[1]+1,a[2]+b[2]]);if(!(abs(dotV(m,a))<.99&&abs(dotV(m,b))<.99))m=unit([a[0]+b[0]+1,a[1]+b[1],a[2]+b[2]]);return u<.5?turnV(a,m,u*2,d+1):turnV(m,b,u*2-1,d+1)}const w=Math.acos(clamp(c,-1,1)),s=sin(w);if(!(s>1e-4))return u<.5?a:b;return mixV(a.map(v=>v*sin((1-u)*w)/s),b.map(v=>v*sin(u*w)/s),.5).map(v=>v*2)}
 
 // ---- the view: how the body is drawn, and where a point in body space lands on the screen ----
 // hs = which hand is nearer to you from the side, M = -1 when the whole machine is mirrored (it aims left with its weapon still nearest to you)
