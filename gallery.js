@@ -76,7 +76,6 @@ const glColPic=()=>glPic('col',()=>glInk(22,92,b=>{b(GL_MB[0],2,2,18,5);b(GL_MB[
 const glBanPic=()=>glPic('ban',()=>glInk(28,92,b=>glCloth(b,13,5,88)));
 const glStampPic=()=>glPic('stamp',()=>glInk(40,96,b=>{const col=(x,y,w,h,r)=>{for(let i=0;i<w;i++)b(r[i<w*.2?0:i<w*.6?1:i<w*.85?2:3],x+i,y,1,h)};col(13,3,14,10,RAMP.rust);col(16,13,8,46,RAMP.rust);b(RAMP.haz[1],14,24,12,3);b(RAMP.haz[1],14,50,12,3);col(9,59,22,10,RAMP.slate);col(3,69,34,16,RAMP.slate);b(RAMP.slate[0],3,69,34,2);col(4,85,32,6,RAMP.red)}));
 const glSmallPic=()=>glPic('small',()=>glInk(18,26,b=>{b(RAMP.rust[1],6,2,6,13);b(RAMP.rust[0],6,2,2,13);b(RAMP.slate[1],3,14,12,6);b(RAMP.slate[0],3,14,12,2);b(RAMP.red[1],3,20,12,4)}));
-const glRiflePic=()=>glPic('rifle',()=>glInk(16,78,b=>{b(RAMP.slate[1],7,2,2,40);b(RAMP.slate[0],6,2,4,3);b(RAMP.dark[1],10,26,3,11);b(RAMP.bGreen[1],10,25,3,1);b(RAMP.rust[1],6,38,4,22);b(RAMP.rust[0],6,38,1,22);b(RAMP.slate[2],5,46,6,4);b(RAMP.rust[1],4,60,7,13);b(RAMP.rust[0],4,60,1,13);b(RAMP.rust[2],9,60,2,13);b(RAMP.pale[1],4,73,7,2)}));
 // a picture turned about its grip. x,y = the grip on the screen
 function glTurn(im,x,y,a,gx,gy){g.save();g.translate(round(x),round(y));g.rotate(a);g.drawImage(im,-gx,-gy);g.restore()}
 
@@ -141,7 +140,7 @@ for(const[k,n]of[['page','Page'],['page2','Second Page']])machine(k,{foe:{name:n
 machine('marks',{foe:{name:'Marksman',hp:42,dmg:19,spd:40,r:5,mass:1,xp:26,sight:250},look:GL_LOOK.marks,blows:['hay','cross'],heft:1.5,parts:glParts('Marksman',[.95,1,['crit',9],['crit',9],['spd',9],['rate',8]]),
  step(e,c){const{d,to,dt,chase,s,f,los}=c;
   if(e.glm==='aim'&&(e.st!=='crouch'||!glArms(e))){e.glm='';if(e.st==='crouch')e.st='walk'}
-  if(e.glm==='aim'){e.glt-=dt;if(e.glt>.25)e.dir=to;if(e.glt<=0){e.glm='';e.st='walk';e.glr=.8;e.wait=2.2;const a=e.dir;shot(e.x+cos(a)*14,e.y+sin(a)*14,a,330,min(c.pw,glCap()),1,{life:1.3,r:3});snd('rivet');snd('lance');fx.kick(a+PI,2)}return true}
+  if(e.glm==='aim'){e.glt-=dt;if(e.glt>.25)e.dir=to;if(e.glt<=0){e.glm='';e.st='walk';e.glr=.8;e.wait=2.2;const a=e.dir;shot(e.x+cos(a)*14,e.y+sin(a)*14,a,330,min(c.pw,glCap()),1,{life:1.3,r:3});e.glsh=S.time;snd('rivet');snd('lance');fx.kick(a+PI,2)}return true}
   if(e.st!=='walk'||!glArms(e))return false;
   if((e.glr||0)>0){e.glr-=dt;e.dir=turn(e,to);return true}
   if(d<72){const x=e.x,y=e.y;let a=to+PI+(e.glv||0);move(e,cos(a)*s*1.2,sin(a)*s*1.2,f.r);if(hypot(e.x-x,e.y-y)<s*.5){e.glv=(e.glv||0)+1.3}else if(d>60)e.glv=0;e.dir=a;glWalk(e,s*1.2);
@@ -277,10 +276,8 @@ function glLayer(L,vis){const D_=glS(),p=S.p;
   else L.push([m.y+14,()=>g.drawImage(glSmallPic(),round(m.x-9),round(m.y-24-h))])}
  for(const e of S.E){if(e.dead||!vis(e.x,e.y,120))continue;
   if(e.k==='clerk')glBossDraw(L,e);
-  else if(e.k==='marks'&&!lost(e,'R')){const aim=e.glm==='aim',sd=facing(e.dir)===2?(cos(e.dir)<0?-1:1):1;
-   if(aim){const k=clamp((GL.aim-e.glt)/.3,0,1),c=cos(e.dir),s=sin(e.dir),a=mix(0,e.dir+PI/2,k),X=e.x+c*6,Y=e.y-GUNZ-2+s*4;L.push([e.y+(s<-.3?-4:6),()=>{glTurn(glRiflePic(),X,Y,a,7,52);
-       if(e.glt<.45){const mx=X+sin(a)*50,my=Y-cos(a)*50,r=e.glt<.25?5:3;box('#fff6d8',mx-r,my,2*r+1,1);box('#fff6d8',mx,my-r,1,2*r+1);box('#ffffff',mx-1,my-1,3,3)}}])}
-   else L.push([e.y+6,()=>g.drawImage(glRiflePic(),round(e.x+sd*14-8),round(e.y+5-74))])}
+  // the Marksman's rifle is in its hands (rig.js, RIFLE). Here only the glint at the muzzle before it fires
+  else if(e.k==='marks'&&!lost(e,'R')&&e.glm==='aim'&&e.glt<.45){const r=e.glt<.25?5:3;L.push([e.y+30,()=>{const t=rigOf.get(e)?.tip;if(!t)return;const mx=round(t[0]),my=round(t[1]);box('#fff6d8',mx-r,my,2*r+1,1);box('#fff6d8',mx,my-r,1,2*r+1);box('#ffffff',mx-1,my-1,3,3)}])}
   else if(e.k==='bailiff'&&e.st==='wind'&&e.glm)L.push([-1e6,()=>{g.globalAlpha=.75;const u=clamp(1-e.tm/(e.tw||1),0,1);if(e.glm==='stab'){for(const k of[-8,8])for(let r=14;r<60;r+=7)box('#c2452a',e.x+cos(e.dir)*r-sin(e.dir)*k-1,e.y+sin(e.dir)*r+cos(e.dir)*k-1,3,3);glDots(e.x,e.y,e.dir,14,14+46*u,9)}else glArc(e.x,e.y,e.dir,1.6,44,u);g.globalAlpha=1}]);
   else if(glIsPage(e)&&e.glg>0)L.push([e.y+8,()=>{for(let k=-.8;k<=.8;k+=.16)box('#f1ead0',e.x+cos(e.dir+k)*13-1,e.y-14+sin(e.dir+k)*9-1,3,3)}]);
   if(e.glm==='jab')L.push([-1e6,()=>glArc(e.x,e.y,e.dir,1,30,clamp(1-e.glt/.6,0,1))]);
