@@ -13,5 +13,11 @@ function glyphPic(s,col){const id=s+col;let c=glyphs.get(id);if(c)return c;if(gl
 let nums=[];
 // numbers that would land on top of one another stack upward instead: w = how wide it is drawn, so long words like HEAD 2942 clear their neighbours too
 const numW=(s,big)=>(s.length*(/^([a-z]+ )?[\d!]+$/i.test(s)?8:6)+2)*(big?2:1);
-function addNum(x,y,s,c,big){if(nums.length>=60)return;s=String(s);const w=numW(s,big);for(let k=0;k<6&&nums.some(n=>n.t<.55&&abs(n.x-x)<(w+(n.w||20))/2&&abs(n.y-y)<(big||n.big?14:8));k++)y-=9;nums.push({x,y,s,c,big,t:0,w})}
-function drawNums(dt,ox,oy,zz){nums=nums.filter(n=>{n.t+=dt*1.5;if(n.t>=1)return false;if(n.t>.74&&(still||floor(n.t*26)%2))return true;const c=glyphPic(n.s,n.c),k=n.big&&n.t<.13?2:1,up=round(17*(1-(1-min(1,n.t*1.25))**2)),X=round((n.x-ox-VW/2)*(1+zz)+VW/2-c.width*k/2),Y=round((n.y-oy-up-VH/2)*(1+zz)+VH/2-4.5*k);out.drawImage(c,X*K,Y*K,c.width*k*K,c.height*k*K);return true})}
+const numUp=t=>round(17*(1-(1-min(1,t*1.25))**2));
+function numSpot(x,y,s,big){const w=numW(s,big),h0=big?15:10,hit=(X,Y)=>nums.some(n=>n.t<.74&&abs(n.x-X)<(w+(n.w||20))/2&&(h=>abs(n.y-numUp(n.t)-Y)<h||abs(n.y-Y)<h)(n.big?15:h0));
+ let X=x,Y=y,k=0;for(;k<12&&hit(X,Y);k++)Y-=5;if(!hit(X,Y))return[X,Y,w]; // stack up; a number never lands on one that is still rising
+ for(const d of[1,-1])for(let j=0;j<4;j++){X=x+d*(w/2+14);Y=y-j*10;if(!hit(X,Y))return[X,Y,w]} // then beside the stack
+ if(!big)return null; // no room: a plain number is left out rather than drawn over another
+ const keep=nums.filter(n=>!(n.t<.74&&abs(n.x-x)<(w+(n.w||20))/2&&(abs(n.y-numUp(n.t)-y)<15||abs(n.y-y)<15)));nums.length=0;nums.push(...keep);return[x,y,w]} // a big one clears its spot
+function addNum(x,y,s,c,big){if(nums.length>=60)return;s=String(s);const p=numSpot(x,y,s,big);if(p)nums.push({x:p[0],y:p[1],s,c,big,t:0,w:p[2]})}
+function drawNums(dt,ox,oy,zz){nums=nums.filter(n=>{n.t+=dt*1.5;if(n.t>=1)return false;if(n.t>.74&&(still||floor(n.t*26)%2))return true;const c=glyphPic(n.s,n.c),k=n.big&&n.t<.13?2:1,up=numUp(n.t),X=round((n.x-ox-VW/2)*(1+zz)+VW/2-c.width*k/2),Y=round((n.y-oy-up-VH/2)*(1+zz)+VH/2-4.5*k);out.drawImage(c,X*K,Y*K,c.width*k*K,c.height*k*K);return true})}
