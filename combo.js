@@ -30,7 +30,7 @@ function startMove(A,st,k,q){const p=S.p,bare=D.set==='fist',pw=k==='pow',m=pw?P
  let n=bare?m.sta:w.sta*(pw?POWER.sta:1);for(const B of D.arms)if(B!==A&&isMelee(B))n+=B.w.sta*(bare||B.i>1?.1:.2);exert(n*(q===2?BEAT.thrift:1));
  snd(bare?m.sta>8?'servo':'whip':pw||A.type==='hammer'?'servo':'swing');if(!S.said.fist&&bare)say('fist');if(!bare&&!S.said.combo&&q!==2&&p.fn>6)say('combo')}
 // how long this move takes with this arm, in seconds
-const lenOf=(A,m)=>(D.set==='fist'?m.end/ofHands(m,handRate):D.beat*(m.time||1))/(D.rate*(S.p.ov?1.3:1)*haste());
+const lenOf=(A,m)=>(D.set==='fist'?m.end/ofHands(m,handRate):D.beat*(m.time||1))/(D.rate*(S.p.ov?1.3:1)*haste()*(S.p.az>0&&typeof LAUNCH!=='undefined'?LAUNCH.fast:1)); // in the air (launch.js) you swing faster
 function stringStep(A,st,fire,dt){const p=S.p,bare=D.set==='fist';
  p.bf=max(0,(p.bf||0)-dt);p.prt=max(0,(p.prt||0)-dt);p.lt=p.dash>0?BEAT.lunge:max(0,(p.lt||0)-dt);
  if(p.fs&&st.sw<0){p.fs=0;endString()} // knocked out of it, or you dodged
