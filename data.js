@@ -17,7 +17,7 @@ const ZONES={
  yards:{name:'Relay Yards',job:'The quiet end of the line. Nobody has swept the ash out in years.',amb:'#10151a',dark:.52,
   floor:['#4f5049','#53544c','#4a4b45'],joint:'#37382f',hi:'#5f6057',ground:['#45443b','#4c4a40','#3c3b33'],
   rock:['#6a675a','#817d6d','#434137'],panel:['#8f8d80','#a8a595','#55544a','#77756a'],accent:'#8f6d33',
-  foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2,hound:2,headsman:1,shade:1},boss:'foreman',giant:'gantry',hard:{ramp:.8,chief:1.4,bite:.75},song:'one'},
+  foes:{tick:4,welder:4,riveter:3,kettle:1,breacher:1,longblade:2,hare:2,hound:2,headsman:1,shade:1},boss:'foreman',giant:'gantry',hard:{ramp:1,chief:1.4,bite:1},song:'one'},
  halls:{name:'Generator Halls',job:'Where the power is made. Half the roof is down and it is still spinning.',amb:'#0f0b09',dark:.68,
   floor:['#50473d','#554b40','#4a4239'],joint:'#352e26',hi:'#61574a',ground:['#463c32','#4e4338','#3b332a'],
   rock:['#6e5c4a','#85705a','#42372c'],panel:['#87796a','#a0917f','#4d443a','#6f6457'],accent:'#96622f',
@@ -292,7 +292,7 @@ const PARRY={win:.24,t:.5,cost:15,back:12,arc:1.75,stun:1.5,punish:1.5,boss:3,da
  beat:.5,reel:.55,           // seconds: your follow-through, and how long they are thrown open
  odds:.28,most:4,gap:2.6};   // impact frames: the chance on any one parry, never more than this many without, and the shortest wait between two
 // Power attack: both mouse buttons while you carry nothing that shoots. Everything multiplies the weapon's own numbers. hit = how far into the swing it lands, poise = from when a hit no longer stops it.
-const POWER={time:2.1,hit:.6,dmg:3.4,reach:1.28,arc:.75,step:2,sta:2,demo:2.6,kb:2.2,stun:.9,stop:1.9,poise:.24,moves:{spear:'lunge'}};
+const POWER={time:2.1,hit:.6,dmg:1.75,reach:1.28,arc:.75,step:2,sta:2,demo:2.6,kb:2.2,stun:.9,stop:1.9,poise:.24,moves:{spear:'lunge'}};
 // The Bulwark's shield: soak = share of a blow it stops, arc = how far round it reaches, hits = plain blows before it is knocked aside (a heavy one does it at once), mend = seconds of peace before it forgets them, open = how long it hangs aside, turn = how fast it can follow you round.
 const GAIT={hold:.13,turn:.1,swap:.6}; // seconds: how long a machine is still seen walking after a step, how long it has to face another way before its body turns, and the least time between two changes of whose turn it is to attack
 const SHIELD={soak:.7,arc:.9,hits:3,mend:3.5,open:1.7,turn:.028},SLABS={soak:[0,.5,.7,.85,.85],arc:1.15,hits:4,mend:4,open:2.1,turn:.024}; // a Bastion's four plates: soak = how much of a blow they eat with that many left
