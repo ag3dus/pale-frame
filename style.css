@@ -159,3 +159,4 @@ body:has(#card.on:not(.low)) #toasts{top:calc(max(20px,15vh) + 104px)}
 #tutbox b,#tutask b{display:block;font-size:16px;margin:2px 0 4px}#tutbox small{color:#a9a693}#tutbox p,#tutask p{margin:0 0 8px;line-height:1.35}
 #tutbox .tbar{height:4px;background:#34332c;margin:0 0 8px}#tutbox .tbar i{display:block;height:100%;background:#e8c07a}
 #tutbox .row,#tutask .row{display:flex;gap:8px}#tutask button:focus-visible,body.pad #tutask button:focus{outline:2px solid #f3e7c4;outline-offset:3px}
+body:has(#hud.cutting) #card{visibility:hidden} /* a stage or boss card never sits on top of the Cut prompt */
