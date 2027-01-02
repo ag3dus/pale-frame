@@ -37,7 +37,7 @@ function mkItem(lvl,luck=0,force){
  if(slot==='weapon'){it.type=pick(random()<.45?MELEE:GUNS);it.name=WEAPONS[it.type].name}else it.name=slot==='back'?'Outrigger':pick(BASES[slot]);
  if(slot==='module'&&!rar)it.rar=1;finish(it,RAR[it.rar].a);
  it.name=grade(it);return it}
-const grade=it=>[['Worn','Yard','Spare'],['Machined','Certified','Trued'],['Prototype','Test-bed','Unlisted'],['Oda\'s','Night Shift','Last-Run']][it.rar][it.id%3]+' '+it.name;
+const grade=it=>{const G=[['Worn','Yard','Spare'],['Machined','Certified','Trued'],['Prototype','Test-bed','Unlisted'],['Oda\'s','Night Shift','Last-Run']][it.rar],w=it.name.split(' ')[0];let i=it.id%3;if(G[i].split(' ').pop()===w)i=(i+1)%3;return G[i]+' '+it.name}; // never the same word twice, like Night Shift Shift Box
 // from = the bonuses to pick out of, or any of them
 function finish(it,n,from){const m=RAR[it.rar].m*pow(it.lvl)*rr(.94,1.08);it.val=round(it.slot==='weapon'?10*m:it.slot==='plating'?30*m:it.slot==='boiler'?(8+it.lvl*2)*RAR[it.rar].m:it.slot==='back'?min(60,18+8*it.rar+it.lvl):0);
  const ks=[...new Set((from?[...from]:Object.keys(AFFIX)).sort(()=>random()-.5))].slice(0,n);it.aff=ks.map(k=>k==='gun'?'dmg':k).filter((k,i,a)=>a.indexOf(k)===i).map(k=>[k,ri(AFFIX[k][1],AFFIX[k][2])])} // a gun damage roll becomes plain damage

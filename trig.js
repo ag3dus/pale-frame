@@ -36,7 +36,10 @@ const DROPS={floor:i=>min(3,min(2,floor(i/3))+(S.tier?1:0)),up:1.5};
 const canUp=it=>!!it&&!it.uniq&&it.rar<3&&!!RAR[it.rar+1],upCost=it=>round(worth(it)*(it.rar+1)*DROPS.up);
 const upBtn=it=>canUp(it)?`<button id="dup" ${S.p.scrap<upCost(it)?'disabled':''}>Upgrade for ${upCost(it)}</button>`:'';
 // one rarity up: it gains the lines that rarity has, and its main number grows with it
-function upgradeItem(it){if(!canUp(it))return it;const was=RAR[it.rar].m;it.rar++;if(it.val)it.val=round(it.val*RAR[it.rar].m/was);
+const GRADES=[['Worn','Yard','Spare'],['Machined','Certified','Trued'],['Prototype','Test-bed','Unlisted'],['Oda\'s','Night Shift','Last-Run']];
+// a piece that goes up a rarity gets that rarity's word too, so a Prototype is never called Worn
+const regrade=(it,r0)=>{const g=GRADES[r0]?.find(w=>it.name?.startsWith(w+' '));if(g){it.name=it.name.slice(g.length+1);it.name=grade(it)}};
+function upgradeItem(it){if(!canUp(it))return it;const was=RAR[it.rar].m,r0=it.rar;it.rar++;regrade(it,r0);if(it.val)it.val=round(it.val*RAR[it.rar].m/was);
  const base=it.from&&PARTS[it.slot]?1:0,want=TRIGS.plain[it.rar]+base,have=new Set(it.aff.map(a=>a[0]));for(const k of Object.keys(AFFIX).filter(k=>k!=='gun'&&!have.has(k)).sort(()=>random()-.5)){if(it.aff.length>=want)break;it.aff.push([k,ri(AFFIX[k][1],AFFIX[k][2])])}
  if(TRIGS.trig[it.rar]&&!it.trg?.length){const k=pick(Object.keys(TRIG));it.trg=[[k,ri(TRIG[k].r[0],TRIG[k].r[1])]]}return it}
 const stageNow=()=>max(0,WAY.indexOf(S.zone));
