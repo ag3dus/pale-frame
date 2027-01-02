@@ -73,7 +73,7 @@ function turnBeat(m){if(!m.heat&&heatNow()){let n=16-m.step;if(n*m.T<.9)n+=16;m.
 // ---- the other songs: oscillators with a chip's waves, steered 60 times a second ----
 let chipAc=null,waves={};const inked=new Map;
 // one round of a wave, taken apart into its overtones so that it never whistles
-function waveOf(w){if(chipAc!==ac){chipAc=ac;waves={}}if(waves[w])return waves[w];const N=160,re=new Float32Array(N),im=new Float32Array(N),d=+w.slice(1)/100||0;
+function waveOf(w){if(chipAc!==ac){chipAc=ac;waves={}}if(waves[w])return waves[w];const N=160,re=new Float32Array(N),im=new Float32Array(N),d=+w.slice(1)/100||0;if(w==='sin')im[1]=1;else
  for(let n=1;n<N;n++)if(w!=='tri')re[n]=2/(n*PI)*sin(n*PI*(d===.12?.125:d));else for(let i=0;i<256;i++){const q=i>>3,v=(q<16?15-q:q-16)/7.5-1;re[n]+=v*cos(2*PI*n*i/256)/128;im[n]+=v*sin(2*PI*n*i/256)/128}
  return waves[w]=ac.createPeriodicWave(re,im)}
 // noise from a shift register. n9 = nine thousand steps a second, z9 = the short loop, which rings
@@ -81,7 +81,7 @@ function noiseOf(w){if(chipAc!==ac){chipAc=ac;waves={}}if(waves[w])return waves[
 // a curve in steps of a sixtieth. g = how loud at the most: then it has 15 levels, like the real thing, and ends on nothing
 function inSteps(f,L,g){const n=max(1,ceil(L*60)),o=new Float32Array(n*4+1);for(let i=0;i<n;i++){const v=f(i/60);o.fill(g?round(clamp(v,0,1)*15)/15*g:v,i*4,i*4+4)}o[n*4]=g?0:o[n*4-1];return o}
 function strikeNote(m,k,t,n,L,v){if(!(v>.002))return;const id=k+n+'|'+L.toFixed(3)+'|'+v.toFixed(4);let Q=inked.get(id);
- if(!Q){if(inked.size>900)inked.clear();inked.set(id,Q=VOX[k](n,L,k).map(([w,g_,lev,f,x={}])=>{const d=x.d||L;return{w,x,d:ceil(d*60)/60,a:inSteps(lev,d,g_*v),f:f&&inSteps(f,d),lp:x.lp&&inSteps(x.lp,d)}}))}
+ if(!Q){if(inked.size>900)inked.clear();inked.set(id,Q=VOX[k](n,L,k).map(([w,g_,lev,f,x={}])=>{const d=x.d||L;const A=inSteps(lev,d,g_*v);if(x.soft)for(let i=0;i<x.soft&&i<A.length;i++)A[i]*=i/x.soft;return{w,x,d:ceil(d*60)/60,a:A,f:f&&inSteps(f,d),lp:x.lp&&inSteps(x.lp,d)}}))}
  for(const q of Q){const hiss_=/^[nz]/.test(q.w),s=hiss_?ac.createBufferSource():ac.createOscillator(),a=ac.createGain();if(hiss_){s.buffer=noiseOf(q.w);s.loop=true}else s.setPeriodicWave(waveOf(q.w))
   let from=s;const C=[[a.gain,q.a]];if(q.f)C.push([s.frequency,q.f]);if(q.lp||q.x.hp){const b=ac.createBiquadFilter();if(q.lp){b.type='lowpass';b.Q.value=q.x.q||1;C.push([b.frequency,q.lp])}else{b.type='highpass';b.frequency.value=q.x.hp}s.connect(b);from=b}
   from.connect(a).connect(DRUMS.has(k)?m.out:m.duck);hiss_?s.start(t,random()*.9):s.start(t);const o={t,d:q.d,c:0,nodes:[s],C,s};if(tapeMoves(t)){onReel(o);lay_(o,t)}else{for(const[p,A]of C)p.setValueCurveAtTime(A,t,q.d);s.stop(o.end=t+q.d)}onAir.push(o)}}
@@ -110,7 +110,7 @@ function songBar(m){const P=m.d.parts[m.part],was=m.part;m.ph++;if(++m.bar>=P.n)
 // All their parts share one round, so the next one takes over without anything starting over.
 // Nothing comes in at full strength in the middle of a bar, and nothing is cut off: every line has a fader. A fight swells up from the next beat on and is all there on the one of a bar,
 // tunes wait for a pair of bars to begin, more danger changes the part on a pair of bars too, and when nobody has been near for LINGER seconds, or at the end of a part, it all sinks back over some four seconds
-const LINGER=4,TUNES=new Set(['chime','blip','keys','glass','alarm','raid','croon','mist']);
+const LINGER=4,TUNES=new Set(['chime','blip','keys','glass','alarm','raid','croon','mist','sing','ride_','ep','bellp','blip2']);
 const fader=(a,b,n,w=0)=>({a,b,k:(b-a)/max(1,n-w),w}),fadeTo=(o,b,n)=>Object.assign(o,{b,k:(b-o.a)/n,w:0});  // a = how loud now, b = where it is going, k = how much a step, w = how many steps until it starts
 function allIn(m){m.mix=new Map(m.d.parts[m.part].t.map(q=>[q,fader(1,1,1)]));m.lift=m.part===m.d.fight[0]?fader(0,0,1):fader(1,1,1)}
 function swellTo(m,part){let n=16-m.step;if(n*m.T<.9)n+=16;const pair=n+(m.ph+(m.step+n)/16)%2*16;slide(m,part);const T_=m.d.parts[part].t;
@@ -125,7 +125,7 @@ function faders(m){const tick_=o=>{if(o.w)o.w--;else if(o.k){o.a+=o.k;if((o.b-o.
 function slide(m,part){const c=m.d.keep,q=m.ph%c;m.part=part;m.bar=c-q<4?q-c:q}
 function fightBeat(m){const h=heatNow(m.heat?LINGER:1.6),F=m.d.fight,one=!m.step;if(h>m.heat){if(!m.heat)swellTo(m,F[h]);else m.more=h;m.heat=h}else if(m.heat&&one&&(!h||!m.bar&&!heatNow())){m.heat=m.more=0;sinkTo(m,F[0])}
  if(m.more&&one&&m.ph%2===0){if(F.indexOf(m.part)<m.more){slide(m,F[m.more]);allIn(m)}m.more=0}}
-function songBeat(m,t){for(const q of m.mix?m.mix.keys():m.d.parts[m.part].t){const o=m.mix?.get(q),a=o?o.w?0:round(o.a*16)/16:1,l=a&&q.at[(m.ph*16+m.step)%q.n];if(l)for(const[,n,L,x,v]of l){const k=v||q.v;strikeNote(m,k,t,n,L*m.T,q.g*x*a*(m.d.vol||1));if(a>=.5&&(k==='kick'||k==='knock'||k==='boom')){const g_=m.duck.gain;g_.setValueAtTime(m.d.duck?1-(1-m.d.duck)*x:.42,t);g_.linearRampToValueAtTime(1,t+.15);if(m===song)thumps.push(t)}}}}
+function songBeat(m,t){for(const q of m.mix?m.mix.keys():m.d.parts[m.part].t){const o=m.mix?.get(q),a=o?o.w?0:round(o.a*16)/16:1,l=a&&q.at[(m.ph*16+m.step)%q.n];if(l)for(const[,n,L,x,v,o]of l){const k=v||q.v;strikeNote(m,k,o?t+o*m.T:t,n,L*m.T,q.g*x*a*(m.d.vol||1));if(a>=.5&&(k==='kick'||k==='knock'||k==='boom'||k==='sub')){const g_=m.duck.gain,lo=m.d.duck?1-(1-m.d.duck)*x:.42;if(m.d.smooth){g_.setTargetAtTime(lo,t,.005);g_.setTargetAtTime(1,t+.03,.045)}else{g_.setValueAtTime(lo,t);g_.linearRampToValueAtTime(1,t+.15)}if(m===song)thumps.push(t)}}}}
 function deckStep(m){if(m.d){if(m.d.fight&&m.step%(m.d.bpm<120?2:4)===0)fightBeat(m);if(m.due&&m.step%4===0){m.part=m.due;m.due='';m.bar=m.step=m.ph=0;strikeNote(m,'crash',m.t,0,1,.26)}songBeat(m,m.t)}else{mout=m.out;if(m.step%4===0)turnBeat(m);songStep({...m.L,a:round(m.lift.a*16)/16},m.bar,m.step,m.t);mout=null}
  if(m.lift)faders(m);
  m.t+=tapeMoves(m.t)?tapeLast(m.t,m.T):m.T;if(++m.step>15){m.step=0;m.d?songBar(m):turnBar(m,heatNow(m.heat?LINGER:1.6))}}

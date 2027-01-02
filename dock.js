@@ -320,7 +320,7 @@ function dkLayer(L,vis){const D=dkS(),p=S.p;
 
 // ---- the stage ----
 stage('dock',{name:'The Drydock',job:'The sea left first. The ships are still waiting for it.',amb:'#3a4450',dark:.2,floor:['#7f7e74','#8b8a80','#737268'],joint:'#55544c',hi:'#a3a295',ground:['#b9b6a8','#c4c1b3','#aeab9d'],rock:['#6f6f68','#8a897f','#45453f'],panel:['#7b7d76','#94968c','#4b4c47','#62645d'],accent:'#8f5140',
- foes:{diver:4,scaler:3,loader:2,winch:2,buoy:1,hound:1,tick:2},boss:'master',giant:'tern',hard:{ramp:2.5,chief:2.7,bite:1.22},deep:3,song:'three',look:{room:'slab',open:'ash',rock:'brick'},lamp:'240,230,200',
+ foes:{diver:4,scaler:3,loader:2,winch:2,buoy:1,hound:1,tick:2},boss:'master',giant:'tern',hard:{ramp:2.5,chief:2.7,bite:1.22},deep:3,song:'dock',look:{room:'slab',open:'ash',rock:'brick'},lamp:'240,230,200',
  radio:'That is the Drydock. The tide tables still print every morning, all zeroes. Stay out from under anything with a keel.',
  squads:[['diver','diver','scaler'],['loader','scaler','scaler'],['winch','diver','diver'],['buoy','diver','loader'],['winch','hound','hound'],['buoy','scaler','scaler','tick']],
  minis:{bosun:{k:'diver',n:'The Bosun',line:'It is calling a watch that never came on.',trick:'wave'},tally:{k:'loader',n:'Tally',line:'It has counted the cargo again. One short.',trick:'rush'}},

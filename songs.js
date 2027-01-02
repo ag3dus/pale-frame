@@ -65,8 +65,21 @@ const VOX={g1:growl,g2:growl,g3:growl,g4:growl,g5:growl,
  air:(n,L)=>{const l=t=>sin(PI*min(1,t/L))**1.5;return[['p12',.5,l,atKey(n)],['p12',.4,l,t=>hz(n)*1.006],['p25',.12,l,t=>hz(n+24)*(1+.004*sin(t*30))]]},
  theme:(n,L)=>{const l=t=>t>L-.03?.15:.42+.58*Math.exp(-t/.22);return[['p50',.5,l,atKey(n)],['p25',.42,l,t=>hz(n+7)*1.002],['p25',.36,l,t=>hz(n+12)*.998],['tri',.4,l,atKey(n-12)]]},
  far:(n,L)=>{const l=t=>min(1,t/.15)*(.5+.5*Math.exp(-t/.8));return[['p25',.4,l,atKey(n+12)],['p12',.34,l,t=>hz(n+19)*1.003],['p12',.3,l,t=>hz(n+24)*.997],['tri',.5,l,atKey(n)]]},
- riff:n=>{const l=t=>t<.034?1:.78*Math.exp(-(t-.034)/.13);return[['p25',.6,l,atKey(n),{d:.34}],['p50',.46,l,t=>hz(n+12)*1.002,{d:.34}],['p12',.2,ebb(.05),atKey(n+24),{d:.14}]]}};
-const DRUMS=new Set(['kick','smack','knock','boom','snare','crack','clap','hat','ride','tom','crash','rise','open']); // everything else makes room when the kick lands
+ riff:n=>{const l=t=>t<.034?1:.78*Math.exp(-(t-.034)/.13);return[['p25',.6,l,atKey(n),{d:.34}],['p50',.46,l,t=>hz(n+12)*1.002,{d:.34}],['p12',.2,ebb(.05),atKey(n+24),{d:.14}]]},
+ // the Drydock's and the Long Gallery's: a lead that sings and wavers once it is held, a broken chord struck short, and three little drums: a clave, a cracked knock and a click
+ // every note of these starts and ends on a short slope, so none of them clicks
+ sing:(n,L)=>{const f=t=>hz(n)*(1+(t>.18?.006*sin(t*34):0)),l=t=>t>L-.03?.1:.3+.7*Math.exp(-t/.5),s={soft:4};return[['p50',.6,l,f,s],['p25',.32,l,t=>f(t)*1.003,s],['p50',.22,l,t=>f(t)*2,s]]}, // a square, as the track's lead is, with its octave
+ hook:(n,L)=>{const E=L+.035,l=t=>t<L?.8+.2*Math.exp(-t/.04):.8*max(0,1-(t-L)/.035),x={d:E,lp:()=>hz(n)*1.8,q:-3,soft:4};return[['p50',.6,l,atKey(n),x],['p25',.5,l,atKey(n+12),x]]}, // the Drydock's riff: two octaves, held the whole note, then gone in 35 ms, and dark like the track's
+ ride_:(n,L)=>{const E=L+.025,l=t=>t<L?.6+.4*Math.exp(-t/.06):.6*max(0,1-(t-L)/.025),x={d:E,lp:()=>hz(n)*5,q:-3,soft:3};return[['p25',.55,l,atKey(n),x],['p50',.3,l,t=>hz(n)*1.003,x]]}, // the broken chord: every sixteenth held into the next
+ thick:(n,L)=>{const E=L+.03,l=t=>t<L?.85:.85*max(0,1-(t-L)/.03),x={d:E,lp:()=>1500,q:1,soft:3};return[['p12',.5,l,atKey(n),x],['p50',.5,l,t=>hz(n)*1.004,x],['tri',.6,l,atKey(n-12),{d:E,soft:3}]]}, // the Gallery's bass: bright, and never lets a sixteenth go quiet
+ ep:n=>{const l=t=>min(1,t/.008)*(.25+.75*Math.exp(-t/.16)),x={d:.3,soft:2};return[['p25',.5,l,atKey(n),x],['tri',.5,l,atKey(n),x],['p50',.16,t=>l(t)*Math.exp(-t/.05),atKey(n+12),x]]}, // the electric piano: round, with a little bite on top
+ bellp:n=>{const x={d:.5,soft:2};return[['p12',.36,ebb(.16),atKey(n),x],['tri',.5,ebb(.24),atKey(n),{d:.6,soft:2}]]},
+ sub:()=>[['sin',1,t=>t<.03?1:Math.exp(-(t-.03)/.11),t=>45*(1+2.6*Math.exp(-t/.018)),{d:.38,soft:1}],['sin',.35,t=>Math.exp(-t/.025),t=>90*(1+1.5*Math.exp(-t/.012)),{d:.08,soft:1}]],   // a punchy thud: a pure tone that drops from about 160 to 45 hertz in a few hundredths, with nothing sharp on top
+ blip2:n=>{const x={d:.1,soft:2};return[['p25',.5,ebb(.05),atKey(n),x],['p12',.22,ebb(.04),atKey(n-12),x]]},
+ clave:()=>[['tri',.9,ebb(.03),atKey(91),{d:.09}],['p50',.3,ebb(.02),atKey(103),{d:.05}]],
+ rim:()=>[['z9',.6,ebb(.035),,{d:.1,hp:1800}],['p25',.28,ebb(.025),t=>330*(1-t*2),{d:.06}]],
+ click:()=>[['n16',.9,ebb(.006),,{d:.025,hp:8000}],['p12',.25,ebb(.008),atKey(96),{d:.02}]]};
+const DRUMS=new Set(['kick','smack','knock','boom','snare','crack','clap','hat','ride','tom','crash','rise','open','clave','rim','click','sub']); // everything else makes room when the kick lands
 
 // ---- "dirtbeat": the title. 178 beats a minute, D minor, in rounds of sixteen bars: eight on D, four on A sharp, four on C ----
 const DIRT=(()=>{const say=[[0,14.5,'g1'],[16,14.5,'g2'],[32,12.5,'g3'],[48,6.5,'g4'],[56,6.5,'g5']],talk=(...r)=>r.flatMap((up,i)=>say.map(([s,L,v])=>[i*64+s,26+up,L,1,v]));
@@ -136,4 +149,38 @@ const CITY=(()=>{const F1=29,low=(up,r=F1)=>[[0,r,8],[8,r,4],[12,r,4],[16,r,6],[
   croon:{n:16,t:[bassd,kick2,snare,hats,off,horn(4,[0,1,2]),croon(.34,[[0,0],[0,0],[1,0],[0,0],[0,12],[0,12],[1,12],[0,12]])]},
   raid2:{n:8,t:[bass,kick2,snare,hats,off,raid,pad]},
   top:{n:16,t:[bassT,kick2,snare,hats,off,horn(16,[4,5,6,8,9,10,12,13,14]),beeps,croon(.34,[[0,12],[2,12],[0,0],[0,0],[1,0],[0,0],[0,12],[1,12]])]}}}})();
-const SONGS={title:DIRT,giant:BIG,town:AIKMS,two:EVILEY,three:ANOTHER,city:CITY};
+// ---- "drydock": the Drydock. 100 beats a minute, a bass that walks down D, C sharp, C, B and starts over, a broken chord over it in sixteenths, and a line that climbs into every bar ----
+// A note can start between two sixteenths: its sixth number is how far past the step it waits, in sixteenths. The climbs in the lead are played like that, the way they are in the track
+const notesAt=(l,k=1)=>l.map(([s,n,L,x=1])=>[floor(s),n,L,x*k,undefined,s-floor(s)]);          // notes written at any step, even between two
+const DRYDOCK=(()=>{const R=[50,49,48,47],four=f=>R.flatMap((r,b)=>f(b*16,r,b));
+ const bass=track('hook',.45,4,four((s,r)=>[0,2,4,6,9,10,12,14].map(q=>[s+q,r,q===9?.75:1,1]))),held=track('hook',.4,4,four((s,r)=>[[s,r,16,1]]));  // the riff, D3 and D4 as the MIDI has it
+ const kick=track('sub',.7,1,hitsOf('x...x...x...x...')),snare=track('snare',.5,1,hitsOf('....x.......x...')),hats=track('hat',.22,1,hitsOf('x5x5x5x5x5x5x5x5'));
+ const UP=[[62,57],[61,57],[60,57],[59,56]],broken=(v,g,L)=>track(v,g,4,UP.flatMap(([a,b],k)=>[53,53,a,b,65,65,a+12,b+12,53,53,a,b,65,65,a+12,b+12].map((n,i)=>[k*16+i,n,L,i%2?.8:1])));
+ const arp=broken('ride_',.45,1),arpL=arp;
+ const climb=[[0,62,1.25],[1.29,65,.75],[2,69,.75],[2.83,71,.5],[3.29,72,4.5],[8,62,1.25],[9.29,65,.75],[10,69,.75],[10.79,71,3.25],[14,69,2]];       // the lead sounds an octave under where the MIDI writes it
+ const bars4=[climb,[[0,62,1.25],[1.29,65,.75],[2,67,.75],[2.83,68,.5],[3.29,69,4.5],[8,62,1.25],[9.29,65,.75],[10,67,.75],[10.83,68,.5],[11.29,69,2.5],[14,65,2]],
+  [[0,64,2],[2,65,.25],[2.29,67,1],[3.17,68,.75],[4,69,4],[8,64,2],[10,65,.5],[10.29,67,.75],[11.17,68,.75],[12,69,2.5],[14.29,67,1.5]],
+  [[0,65,2],[2,67,.75],[2.83,68,.5],[3.29,69,4.75],[8,65,2],[10,67,.75],[10.83,68,.5],[11.29,69,2.75],[14,67,2]]].flatMap((b,k)=>b.map(([s,n,L])=>[k*16+s,n,L]));
+ const leadA=track('sing',.55,1,notesAt(climb)),lead=track('sing',.55,4,notesAt(bars4)),high=track('sing',.32,4,notesAt([[0,77,15],[15,79,1],[16,76,4],[20,74,8],[28,72,4],[32,81,8],[40,77,4],[44,76,4],[48,79,8],[56,76,4],[60,74,4]]));
+ return{bpm:100,vol:1.15,smooth:1,first:'calm',keep:4,fight:['calm','lead','drive','peak'],next:{calm:'calm',lead:'drive',drive:'swell',swell:'peak',peak:'bare',bare:'lift',lift:'drive'},parts:{
+  calm:{n:4,t:[kick,bass]},lead:{n:8,t:[kick,snare,bass,arp,leadA]},drive:{n:8,t:[kick,snare,hats,bass,arp,lead]},swell:{n:4,t:[kick,snare,hats,held,arpL,lead]},
+  peak:{n:8,t:[kick,snare,hats,held,arpL,lead,high]},bare:{n:4,t:[snare,hats,bass,arp,high]},lift:{n:4,t:[kick,snare,hats,bass,arp,high]}}}})();
+// ---- "gallery": the Long Gallery. 90 beats a minute in G minor, a bass that ticks on every sixteenth and drops to F sharp every other bar, a clave, a click and a cracked little knock, and a slow tune on top ----
+const GALLERY=(()=>{const tick_=(r,bars=1)=>Array.from({length:bars*16},(_,i)=>[i,r[floor(i/16)],i%2?1:.25,i%2?1:.6]);  // as the MIDI has it: a short dead note, then a held one, so the bass pulses
+ const bass=track('thick',.38,1,tick_([43])),bass2=track('thick',.38,2,tick_([43,42],2));
+ const kick=track('sub',.75,2,hitsOf('x.....x...x..x.. x..x.x....x..x.x')),snare=track('snare',.46,1,hitsOf('....x.......x...')),hats=track('hat',.12,1,hitsOf('x8x8x8x8x8x8x8x8'));
+ const clave=track('clave',.3,2,hitsOf('..x........x..x. ......x....x..x.')),rim=track('rim',.34,1,hitsOf('.x......x.......')),click=track('click',.3,2,hitsOf('...x...x.......x .......x.......x'));
+ const drums=[kick,snare,clave,rim,click];
+ const keys_=track('ep',.3,2,[[55,58,62,58],[55,57,61,57]].flatMap((c,b)=>Array.from({length:16},(_,i)=>[b*16+i,c[i%4],.5,i%4?.75:1])));  // the electric piano, where the MIDI writes it
+ const pl=[[[0,67],[1,69],[2,70],[4,74],[6,70],[7,67],[8,67],[10,67],[11,69],[12,67],[14,67]],[[0,67],[1,69],[2,70],[4,73],[6,67],[7,62],[8,69],[10,69],[11,69],[12,69],[14,69]]];
+ const pluck2=(up,from=0,bars=2)=>notesAt(pl.flatMap((b,k)=>b.flatMap(([s,n])=>[[from*16+k*16+s,n,.5,1],...up?[[from*16+k*16+s+.5,n+12,.25,.7]]:[]]))); // a second voice an octave over it, half a sixteenth late
+ const glass=track('bellp',.3,2,pluck2(0)),glassUp=track('bellp',.3,2,pluck2(1));
+ const tune=[[0,70,5],[5,72,1],[6,74,6],[12,79,3],[15,77,1],[16,73,3],[19,72,5],[24,70,3.25],[27.25,72,4.75],[32,70,3],[35,69,2],[37,70,2],[39,74,2],[41,67,2],[43,69,2],[45,70,3],[48,69,3],[51,67,2],[53,70,2],[55,73,2],[57,67,2],[59,69,2],[61,70,3]];
+ const over=[[0,79,5],[5,81,1],[6,82,6],[12,84,3],[15,82,1],[16,81,3],[19,77,5],[24,74,3.25],[27.25,75,4.75],[32,74,3],[35,72,2],[37,74,2],[39,77,2],[41,70,2],[43,72,2],[45,74,3],[48,74,3],[51,72,2],[53,74,2],[55,77,2],[57,75,2],[59,77,2],[61,79,3]];
+ const melody=track('sing',.22,4,notesAt(tune)),harmony=track('sing',.13,4,notesAt(over));
+ const rise=track('blip2',.34,4,notesAt(Array.from({length:20},(_,i)=>[48+11+i*.25,70,.25,.16+.82*i/19])));                  // A sharp in thirty-seconds, swelling into the next part
+ // the tune plays bare once, then again with the harmony over it
+ return{bpm:90,vol:1.1,duck:.7,smooth:1,first:'calm',keep:4,fight:['calm','lead','keys','peak'],next:{calm:'calm',lead:'keys',keys:'climb',climb:'peak',peak:'peak2',peak2:'tail',tail:'lead'},parts:{
+  calm:{n:8,t:[kick,bass]},lead:{n:8,t:[...drums,hats,bass,keys_]},keys:{n:8,t:[...drums,hats,bass,keys_,glass]},climb:{n:8,t:[...drums,bass2,glassUp,rise]},
+  peak:{n:4,t:[...drums,bass2,melody]},peak2:{n:4,t:[...drums,bass2,melody,harmony,glass]},tail:{n:8,t:[...drums,hats,bass]}}}})();
+const SONGS={title:DIRT,giant:BIG,town:AIKMS,two:EVILEY,three:ANOTHER,city:CITY,dock:DRYDOCK,gallery:GALLERY};
