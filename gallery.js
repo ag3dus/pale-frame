@@ -262,9 +262,10 @@ function glLayer(L,vis){const D_=glS(),p=S.p;
  // statues and columns: the foot is the block you see on the floor, the rest stands over it
  for(const s of S.st||[]){if(s.k!=='glplinth'&&s.k!=='glcol')continue;const wide=s.k==='glplinth'?2:1,x=(s.x+wide/2)*T,y=(s.y+1)*T;if(!vis(x,y-60,90)||!solid(s.x,s.y)||wide>1&&!solid(s.x+1,s.y))continue;
   const im=wide>1?glStatPic(s.v%7):glColPic(),oy=wide>1?139:90;L.push([y-1,()=>{const hid=o=>abs(o.x-x)<im.width/2+6&&o.y<y-4&&o.y>y-oy,behind=hid(p)||S.E.some(o=>!o.dead&&hid(o));g.globalAlpha=behind?.45:1;g.drawImage(im,round(x-im.width/2),y-oy);g.globalAlpha=1}])}
- // the two walls
- if(vis(55.5*T,23*T,400))L.push([28*T-24,()=>glWall(glStatues(),38*T,28*T)]);
- if(vis(129*T,19*T,300))L.push([22*T-24,()=>glWall(glSeats(),129*T-217,22*T)]);
+ // the two walls, only on the stage's own map: the first part is laid out fresh and has no hall of statues and no court for them to stand in
+ const own=typeof spLast!=='function'||spLast();
+ if(own&&vis(55.5*T,23*T,400))L.push([28*T-24,()=>glWall(glStatues(),38*T,28*T)]);
+ if(own&&vis(129*T,19*T,300))L.push([22*T-24,()=>glWall(glSeats(),129*T-217,22*T)]);
  // banners in the Clerk's hall
  if(vis((AR.x+AR.w/2)*T,(AR.y+3)*T,260))L.push([(AR.y+2)*T-2,()=>{for(const k of[4,8,15,19])g.drawImage(glBanPic(),(AR.x+k)*T-14,(AR.y+2)*T-60)}]);
  for(const s of S.st||[])if(s.k==='glban'&&vis(s.x*T,s.y*T,100))L.push([s.y*T,()=>g.drawImage(glBanPic(),s.x*T-6,s.y*T-90)]);
