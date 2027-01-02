@@ -81,7 +81,12 @@ function dulled(e,d){const R=FOES[e.k].giant?HARD.heave:HARD.brace;e.sore=(e.sor
 // a bigger machine has a longer bar: elite x1.8, the heavy ones (Bulwark, Bastion, Breacher, Mule) x1.5. Bosses have none yet
 const SG={light:.2,fin:.5,beat:1.5,parry:.45,other:.1,otherHeavy:.35,wait:2,drain:.8,open:1.5,dmg:1.5,finDmg:2};
 const sgSize=e=>(e.el?1.8:1)*(FOES[e.k].mass>=2.4?1.5:1),sgNow=e=>max(0,(e.sg||0)-max(0,S.time-(e.sgT||0)-SG.wait)*SG.drain),sgOpen=e=>S.time<(e.sgO||0);
-function sgAdd(e,n){const f=FOES[e.k];if(f.boss||f.giant||f.piece||f.post||e.dead)return;e.sg=sgNow(e)+n/sgSize(e);e.sgT=S.time;if(e.sg>=1){e.sg=0;e.sgO=S.time+SG.open;e.stun=max(e.stun||0,SG.open);fx.num(e.x,e.y-52,'Staggered','#f0d48a');fx.shake(3);snd('clank')}}
+function sgAdd(e,n){const f=FOES[e.k];if(f.boss||f.giant||f.piece||f.post||e.dead)return;e.sg=sgNow(e)+n/sgSize(e);e.sgT=S.time;if(e.sg>=1){e.sg=0;e.sgO=S.time+SG.open;e.stun=max(e.stun||0,SG.open);fx.num(e.x,e.y-52,'Staggered','#f0d48a');fx.shake(3);snd('clank');heatUp(HEATM.stag)}}
+// HEAT: one meter for every class, filled by playing well. Full, you hit 1+max times as hard (x3). The rest of it is in heat.js
+// beat = an on-beat melee hit, off = any other melee hit, stag = breaking a stagger, parry, cut = a Cut, cls = your class's own move (hot reload, Payback, a charge going off, a blindside, a new gear), hit = what getting hurt takes off, whiff = a swing that hits nothing, wait = seconds without landing anything before it drains, drain = a second
+const HEATM={max:2,beat:.06,off:.01,stag:.15,parry:.12,cut:.2,cls:.1,hit:.3,whiff:.03,wait:4,drain:.12};
+function heatUp(n){const p=S?.p;if(!p||p.over)return;p.hm=clamp((p.hm||0)+n,0,1);if(n>0)p.hmT=S.time}
+const heatK=()=>1+HEATM.max*(S.p.hm||0);
 const CUTWIN=1.5; // seconds a machine knocked into the Cut window stays open and can't be finished by anything but a Cut
 function hurtFoe(e,d,o={}){if(e.dead||e.husk||e.st==='under'||e.lie>0||e.ally>0&&(o.from===S.p||o.me)||FOES[e.k].giant)return 0;const f=FOES[e.k],d0=d;
  const Wd=o.from&&!o.env&&!o.sky?wardOf(e):null;if(Wd&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))<Wd.arc){const x=e.x+cos(e.dir)*10,y=e.y+sin(e.dir)*10;e.sh=(S.time<e.shT?e.sh:0)+(o.heavy||o.fin?9:o.from===S.p?1:.5);e.shT=S.time+Wd.mend;
@@ -91,9 +96,10 @@ function hurtFoe(e,d,o={}){if(e.dead||e.husk||e.st==='under'||e.lie>0||e.ally>0&
  if(e.fed>0&&!o.env){d*=RIVAL.conductor.tie.soak;if(!o.quiet&&!(e.sayT>S.time)){e.sayT=S.time+.9;fx.num(e.x,e.y-46,'Linked','#ffb27a')}} // a Conductor is holding it up
  if(!o.env&&o.from===S.p&&!f.boss&&e.st==='rest')d*=PACE.punish; // caught recovering from its own attack
  if(e.op>0&&!o.env)d*=PARRY.punish; // thrown open by a parry
- const[ck,say_]=edgeFor(e,o);d*=ck;if(say_&&!(e.sayT>S.time)){e.sayT=S.time+.5;fx.num(e.x,e.y-46,say_,'#e8b45a')}
+ const[ck,say_]=edgeFor(e,o);d*=ck;if(ck>1&&isA('ghost')&&o.from===S.p)heatUp(HEATM.cls); // a blindside is the Ghost's heatif(say_&&!(e.sayT>S.time)){e.sayT=S.time+.5;fx.num(e.x,e.y-46,say_,'#e8b45a')}
  const sp=o.tear===.1?null:f.piece?sectSpot(e):spotOf(e,o);if(sp){d*=sp.m*(sp.tag?D.spot:1);if(sp.slow)e.slw=1.6}if(dbg.kill&&!o.env)d=e.hp+1;
  const c=!o.env&&random()<D.crit;if(c)d*=2;d*=rr(.92,1.08);if(e.el&&D.uniq.names&&!o.env)d*=1.3;if(S.p.sal>S.time&&o.from===S.p&&!o.env&&!o.quiet&&!o.again){d*=1.6;S.p.sal=0;fx.num(S.p.x,S.p.y-58,'Returned','#e9e6d8')}if(D.uniq.tally&&o.from===S.p&&!o.env&&!o.quiet&&!o.again)d*=countUp(S.p);if(D.uniq.quorum&&o.from===S.p&&!o.env)d*=1+.06*min(8,S.E.filter(q=>q!==e&&!q.dead&&!(q.ally>0)&&hypot(q.x-S.p.x,q.y-S.p.y)<130).length);if((f.boss&&!f.piece||e.whole)&&!dbg.kill)d=dulled(e,d);
+ if(o.from===S.p&&!o.env)d*=heatK(); // heat
  if(sgOpen(e)&&o.from===S.p&&!o.env)d*=o.fin?SG.finDmg:SG.dmg; // staggered: it takes more, a finisher most
  // the Cut window: a blow that would kill a machine before it ever got low leaves it open instead, staggered, at 15% (a boss at 6%). Once it is in the window, anything that takes it under 5% finishes it
  if(!o.env&&!dbg.kill&&LIMBS(e)&&!f.piece&&!f.post&&!e.whole&&!e.dog){const W=f.boss?.08:.35;if(e.hp>e.mx*W&&e.hp-d<=0&&!e.cutP){d=max(0,e.hp-e.mx*(f.boss?.06:.15));e.cutP=1;e.cutT=S.time+CUTWIN;e.brink=1;e.stun=max(e.stun,f.boss?.6:CUTWIN);if(!o.quiet)fx.num(e.x,e.y-46,'Open','#ffd9a0')}
@@ -102,6 +108,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.husk||e.st==='under'||e.lie>0||e.ally>0&
  if(o.from&&o.kb){const a=atan2(e.y-o.from.y,e.x-o.from.x);e.vx+=cos(a)*o.kb/f.mass;e.vy+=sin(a)*o.kb/f.mass}
  if(!f.boss&&!e.brink&&LIMBS(e)&&e.hp>0&&e.hp<e.mx*.35){e.brink=1;e.stun=max(e.stun,.6)} // nearly dead: it staggers and lies open
  if(o.stun&&!f.boss)e.stun=max(e.stun,o.stun/(e.el?2:1));
+ if(o.from===S.p&&o.sg!=null&&!o.quiet)heatUp(S.p.cq===2?HEATM.beat:HEATM.off);
  if(o.from===S.p&&!o.env&&!o.quiet&&e.hp>0&&!sgOpen(e))sgAdd(e,o.sg??(o.heavy?SG.otherHeavy:SG.other));
  if(e.st==='idle'&&!f.post)wake(e,o.quietly);if(e.mini&&e.stun>.5&&!e.brink)e.stun=.5;
  if(!o.quiet){if(!o.tick)fx.hit(e,d,c,sp?.tag);else{e.tkD=(e.tkD||0)+d;e.tkN=(e.tkN||0)+1;if(e.tkN>4||e.hp<=0||S.time>(e.tkT||0)+.5){fx.hit(e,e.tkD,0);e.tkD=e.tkN=0}e.tkT=S.time}if(sp?.tag==='Head')snd('crack');e.hc=S.time;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],c?4:2);wound(e,d,o);if(e.dead)return d}

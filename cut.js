@@ -45,7 +45,7 @@ function endCut(){const c=cut,e=c.e,p=S.p,n=c.lines.length,a=atan2(e.y-p.y,e.x-p
  p.torn=(p.torn||0)+1;job('limbs');fx.num(e.x,e.y-44,n+(n===1?' cut':' cuts'),'#e8b45a',1);
  if(c.got){coreUp();p.hp=min(D.hp,p.hp+D.hp*.12);p.pr=min(D.pr,p.pr+25);fx.num(p.x,p.y-26,'Core taken','#ffb35c');fx.ring(p.x,p.y,22,'#ffb35c')}
  if(n>=3&&!FOES[e.k].boss)dropPart(e,pick(['arm','head','leg','body']),min(3,(e.el?1:0)+(n>=9?1:0)+(random()<.2?1:0)),a);
- e.hp=0;kill(e,{from:p,sliced:n})}
+ e.hp=0;kill(e,{from:p,sliced:n});heatUp(HEATM.cut)}
 
 function drawCut(){const c=cut,o=c.o,k_=1.5/sqrt(max(1,c.lines.length)),j=still?0:sin(clock*90)*.3;g.save();
  for(const q of c.pieces){let x=0,y=0;c.lines.forEach((l,i)=>{const s=min(4.5,c.age[i]*22+c.age[i]*.9)*q.dir[i]*k_;x+=l.x*s;y+=l.y*s});g.drawImage(q.im,round((o.x+q.x+x+j)*2)/2,round((o.y+q.y+y)*2)/2)}
