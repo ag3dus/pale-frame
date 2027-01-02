@@ -30,16 +30,19 @@ function tutBox(){const d=document.createElement('div');d.id='tutbox';document.b
 function tutDraw(){const d=$('tutbox');if(!d||!tut)return;const s=TUT[tut.i];if(!s){d.innerHTML=`<b>Training done</b><p>That's every move. Leave whenever you're ready.</p><div class="row"><button id="tutleave" class="go">Leave training</button></div>`;return}
  d.innerHTML=`<small>${tut.i+1} of ${TUT.length}</small><b>${s.t}</b><p>${s.d}</p><div class="tbar"><i style="width:${round(100*min(1,tut.n/s.n))}%"></i></div><div class="row"><button id="tutskip">Skip this step</button><button id="tutleave">Leave training</button></div>`}
 function tutClear(){for(const e of tut.ms)e.dead=1;S.E=S.E.filter(e=>!e.dead);tut.ms=[]}
-function tutSpawn(){const s=TUT[tut.i];if(!s)return;if(s.gun&&!D.arms.some(A=>A.w.kind==='gun')){tutNext(1);return}tutClear();if(!s.spawn)return;const p=S.p,x=p.x+40,y=p.y;
+function tutSpawn(){const s=TUT[tut.i];if(!s)return;if(s.gun&&!D.arms.some(A=>A.w.kind==='gun')){tutNext(1);return}tutClear();if(!s.spawn)return;const p=S.p,[x,y]=tutSpot(s.spawn==='big'?14:6);
  const mk=(k,hp,calm)=>{const e=foe(k,x,y,1,'','');e.tut=calm===2?'weak':calm?'dummy':'spar';if(hp){e.hp=e.mx=hp}S.E.push(e);wake(e);tut.ms.push(e);return e};
  if(s.spawn==='dummy')mk('welder',99999,1);else if(s.spawn==='spar')mk('welder',99999,0);else if(s.spawn==='weak')mk('welder',0,2);else if(s.spawn==='big')mk('breacher',99999,1)}
+// where a machine goes: 40 px from you on whichever side has open floor inside the room, so one never lands in the wall when you stand against it
+function tutSpot(r){const p=S.p,R=S.rooms[0],ok=(x,y)=>R&&x>(R.x+1)*T+r&&x<(R.x+R.w-1)*T-r&&y>(R.y+1)*T+r&&y<(R.y+R.h-1)*T-r&&!blocked(x,y,r);
+ for(const[dx,dy]of[[40,0],[-40,0],[0,40],[0,-40],[28,28],[-28,28],[28,-28],[-28,-28]])if(ok(p.x+dx,p.y+dy))return[p.x+dx,p.y+dy];const c=R?mid(R):{x:p.x+40,y:p.y};return[c.x,c.y]}
 function tutNext(skip){tut.i++;tut.n=0;if(!skip){snd('coin');fx.num(S.p.x,S.p.y-50,'Done','#f0d48a')}tutClear();tutSpawn();tutDraw()}
 function tutGot(k,n=1){if(!tut||!inTut())return;const s=TUT[tut.i];if(!s||s.k!==k)return;tut.n+=n;tutDraw();if(tut.n>=s.n)setTimeout(()=>tut&&TUT[tut.i]===s&&tutNext(),450)}
 // the checks
 {const f=step;step=function(dt){const p=S.p,x0=p.x,y0=p.y,d0=p.dash>0;const r=f.apply(this,arguments);if(!inTut()||!tut)return r;
  p.hp=max(p.hp,D.hp*.35);p.kits=max(p.kits,1);{const b=$('tutbox');if(b)b.style.visibility=cut?'hidden':'visible'}tutGot('move',hypot(p.x-x0,p.y-y0));if(p.dash>0&&!d0)tutGot('dash');
  for(const e of tut.ms){if(e.dead)continue;if(e.tut==='weak')e.stun=max(e.stun||0,.3);if(e.tut==='dummy'){e.stun=max(e.stun||0,.3);if(!e.air&&FOES[e.k].mass<=LAUNCH.small&&e.hp<e.mx*.5)e.hp=e.mx}else if(e.tut==='spar'){e.bite=1;e.hp=max(e.hp,e.mx*.5)}}
- if(tut.ms.length&&tut.ms.every(e=>e.dead)&&TUT[tut.i]?.spawn&&TUT[tut.i].k!=='cut')tutSpawn();return r}}
+ if(tut.ms.length&&tut.ms.every(e=>e.dead)&&TUT[tut.i]?.spawn&&(TUT[tut.i].k!=='cut'||tut.n<TUT[tut.i].n&&!cut))tutSpawn();return r}}
 {const f=hurtFoe;hurtFoe=function(e,d,o={}){const p=S.p,r=f.apply(this,arguments);if(inTut()&&tut&&o.from===p&&!o.env&&e.tut&&r!==0){const fn=p.fn;
  if(p.az>0&&e.air)tutGot('air');else if(!o.sk&&(p.pw||p.mv==='smash')){if(tut.hf!==fn){tut.hf=fn;tutGot('heavy')}}else if(!o.sk&&p.mv){if(tut.lf!==fn){tut.lf=fn;tutGot('light');if(p.cq===2)tutGot('beat')}}}return r}}
 {const f=parryBlow;parryBlow=function(e){const r=f.apply(this,arguments);tutGot('parry');return r}}
