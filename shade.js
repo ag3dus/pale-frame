@@ -20,6 +20,7 @@ function lightsFor(x,y,self){const L=[],add=(lx,ly,r,I,c,z=.5,a=1)=>{if(trueTone
  for(const s of S.shots)add(s.x,s.y-GUNZ,34,.9,[1.3,.85,.5]);
  for(const o of S.props)if(!o.done)add(o.x,o.y-8,o.k==='depot'?80:46,.7,[.8,1.1,.85]);
  if(!self){const p=S.p,a=abs(angDiff(atan2(y-p.y,x-p.x),p.face)),u=clamp((.8-a)/.45,0,1);add(p.x,p.y-12,90+100*u,.55+.7*u,[1.02,1,.94],.4)}
+ else add(x,y-10,190,1.25,[1.02,1,.94],.4); // your own headlamp spills back on you from just above and in front, as strongly as it lights a machine right in front of you, so your mech isn't left dim beside them
  return L.sort((a,b)=>b.w-a.w).slice(0,4)}
 // The shadow on the floor is the machine's own outline laid down away from the light, so it can't be in a different pose.
 // Seen from the front or back, one foot is nearer than the other: each leg's shadow starts at its own foot and joins the body's at the hip.
