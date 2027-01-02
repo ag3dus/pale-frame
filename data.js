@@ -207,7 +207,7 @@ const CLASSES={
   start:[['weapon2','weapon','smg'],['head','head','riveter'],['body','body','riveter'],['legs','leg','riveter']]},
  blade:{name:'Duelist',role:'Melee',c:'#d8d2bb',skills:['dashcut','hurlblade','whirl','over'],perks:['ripost','bleeder','longarm'],m:{melee:1.2,gun:.8},
   play:'Stay close, stay on the beat, never stop cutting.',up:'20% more melee damage',down:'20% less gun damage',
-  rule:['Fury','Every swing that lands builds it, and one on the beat builds it twice as fast. Each point makes you 3% faster and 2% stronger. When it is full, finishers heal you. Stop hitting and it goes.'],
+  rule:['Fury','Fury is your heat. The fuller it is, the faster you swing, up to 30% faster. When it is full, finishers heal you.'],
   start:[['weapon','weapon','blade'],['weapon2','weapon','blade'],['head','head','longblade'],['body','body','longblade'],['legs','leg','longblade']]},
  tank:{name:'Juggernaut',role:'Tank',c:'#b07a45',skills:['drop','rush','haul','digin'],perks:['plate','grudge','immov'],m:{hp:1.35,guard:.85,spd:.9},
   play:'Take it, then give it back.',up:'35% more health, 15% less damage, and no hit stops your swing',down:'10% slower',
@@ -223,7 +223,7 @@ const CLASSES={
   start:[['weapon','weapon','knife'],['weapon2','weapon','needle'],['head','head','shade'],['body','body','shade'],['legs','leg','shade']]},
  runner:{name:'Runner',role:'Speedster',c:'#d9785a',skills:['skip','pinball','trail','slip'],perks:['feet','wind','driveby'],m:{hp:.88,spd:1.15,roll:.5},
   play:'Never stand still. Speed is your armor, your battery and your weapon.',up:'15% faster, dodges cost half and have no wait between them',down:'12% less health',
-  rule:['Momentum','Moving and hitting take you up three gears, standing still drops you out of them. First: swinging no longer slows you down. Second: your dodge cuts. Third: every hit lands twice. Dodge a blow at the last moment and you jump a gear, and that machine lies open.'],
+  rule:['Momentum','Moving and hitting take you up three gears, standing still drops you out of them. First: swinging no longer slows you down. Second: your dodge cuts. Third: every hit lands twice. Dodge a blow at the last moment and you jump a gear, and that machine lies open. Every new gear feeds your heat.'],
   start:[['weapon','weapon','blade'],['weapon2','weapon','smg'],['head','head','hare'],['body','body','hare'],['legs','leg','hare']]}};
 // How the class rules work out. hot: where the bright mark sits on the reload bar, how wide it is, what it is worth. fury: what a point gives, how long it holds. pay: share of a hit you keep, what it is worth going back, the most you can hold (of your health)
 // bolt: a Conductor's right button. Three to a string: one from each hand, then a fat one from both, or all three from the free hand when the other holds something. every = seconds to the next, wind = the hand going back first, dmg + up for each point in Arc, jump = how many more it reaches, fall = what is left after a jump, gain = energy back, slow = how you walk meanwhile

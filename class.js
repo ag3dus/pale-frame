@@ -23,13 +23,13 @@ function classStats(){const p=S.p,m=CLASSES[p.cls]?.m||{};D.gunK=m.gun||1;D.melK
 function tuned(w){const gun=w.kind==='gun';if(isA('gunner')&&gun){const s=rank('steady'),b=rank('barrel');return{...w,slow:w.slow+(1-w.slow)*.55,sta:w.sta*.75*(1-.18*s),rec:w.rec*(1-.2*s),life:w.life*(1+.15*b),pc:b?(w.pc||1)+b:w.pc}}
  if(isA('blade')&&!gun&&rank('longarm'))return{...w,reach:w.reach*(1+.06*rank('longarm'))};return w}
 const haste=()=>isA('blade')?1+RULES.fury.rate*floor(S.p.fury||0):1;                          // how much faster you swing and shoot
-const zest=()=>{const p=S.p;return isA('blade')?1+RULES.fury.dmg*floor(p.fury||0):isA('runner')?1+RULES.mom.dmg*(p.mom||0):1}; // how much harder you hit
+const zest=()=>1; // how much harder you hit: Fury and Momentum used to add damage here; heat does that for every class now (heat.js)
 const legsK=()=>{const p=S.p;return(isA('runner')?1+(RULES.mom.spd+.05*rank('wind'))*(p.mom||0):1)*(p.dig>0?went('digin','fort')?.75:.45:1)*(p.dump>0&&went('dump','belt')?.5:1)*(shieldE?.75:1)*(doing?.slow||1)*(p.ct>0&&BOLTC(p)?(p.ck==='boltS'?RULES.rapid:p.ck==='boltP'?RULES.power:RULES.bolt).slow:1)}; // how much faster you walk
 
 // ---- the rules, tick by tick ----
 const RUNOUT={dump(p){for(const A of D.arms)if(A.w.mag){const st=armState(A.i);st.rl=0;st.am=A.w.mag;st.sw=-1}snd('mag')},dig(p){digOut(p)},burn(){},amb(){},egT(){}};
 function classStep(dt,m){const p=S.p;for(const k in RUNOUT)if(p[k]>0&&(p[k]-=dt)<=0){p[k]=0;RUNOUT[k](p)}
- if(p.fury>0&&(!isA('blade')||(p.fuT-=dt)<=0))p.fury=max(0,p.fury-dt*6);
+ if(isA('blade')){const F=RULES.fury,was=p.fury||0;p.fury=(p.hm||0)*F.max;if(was<F.max-.01&&p.fury>=F.max-.01){fx.ring(p.x,p.y,26,'#ffb35c');snd('full')}}else p.fury=0; // a Duelist's Fury is its heat
  if(p.pay>0&&(!isA('tank')||(p.paT-=dt)<=0))p.pay=max(0,p.pay-dt*D.hp*.06);
  if(isA('runner'))momStep(dt,m);else p.mom=p.gr=0;
  if(isA('mage')){if(!sparking())p.spool=max(0,(p.spool||0)-dt*.9);if(truce()||chat||p.over)p.gath=0;const K_=S.E.find(e=>e.kept&&!e.dead);if(K_&&hypot(K_.x-p.x,K_.y-p.y)>290){const b=p.face+PI,x=p.x+cos(b)*26,y=p.y+sin(b)*22;if(!blocked(x,y,FOES[K_.k].r)){K_.x=x;K_.y=y;fx.puff(x,y-8,5)}}}
@@ -51,8 +51,8 @@ function edgeFor(e,o){const p=S.p,own=o.me||o.from===p;if(o.env||o.quiet||!own||
  if(isA('blade')&&o.from===p&&!o.sk&&['ctr','dash','lunge','counter'].includes(p.mv))k*=1+.2*rank('ripost');
  return[k,say]}
 function landed(e,d,o){const p=S.p,own=o.me||o.from===p;if(o.env||o.quiet||!own)return;const hand=!o.sk,melee=hand&&o.from===p,id=(p.fn||0)+(hand?0:.5)+(p.casts||0)*1e5;
- if(isA('blade')&&o.from===p){const F=RULES.fury;p.fuT=F.hold;if(p.fuN!==id){p.fuN=id;const was=p.fury||0;p.fury=min(F.max,was+(melee&&p.cq===2?2:1));if(was<F.max&&p.fury>=F.max){fx.ring(p.x,p.y,26,'#ffb35c');snd('full')}
-   if(melee&&o.fin&&was>=F.max)p.hp=min(D.hp,p.hp+D.hp*F.heal)}if(melee&&o.fin&&rank('bleeder')&&!e.dead){e.wd=2.5;e.wdD=max(e.wdD||0,d*.15*rank('bleeder')/2.5)}}
+ if(isA('blade')&&o.from===p){const F=RULES.fury;if(p.fuN!==id){p.fuN=id;
+   if(melee&&o.fin&&(p.hm||0)>=.999)p.hp=min(D.hp,p.hp+D.hp*F.heal)}if(melee&&o.fin&&rank('bleeder')&&!e.dead){e.wd=2.5;e.wdD=max(e.wdD||0,d*.15*rank('bleeder')/2.5)}}
  if(isA('tank')&&melee&&p.pay>1)payBack(e);
  wayLanded(e,d,o,melee);paidBack(e,o,melee,id);
  if(isA('runner')&&!o.echo){shiftUp(RULES.mom.hit);if(e.hp<=0){if(p.slip>0&&went('slip','red'))p.slip=min(p.slipM||9,p.slip+1)}else if(momGear()>2&&d>0)devs().push({k:'again',own:1,e,x:e.x,y:e.y,t:.13,d:d*RULES.mom.echo})}

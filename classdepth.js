@@ -35,9 +35,9 @@ Object.assign(UPGRADES,{
  hunker:{cls:'gunner',name:'Hunker Down',lvl:2,text:r=>`Stand still for half a second: you take ${8*r}% less and your rounds hit ${6*r}% harder until you move`},
  rollload:{cls:'gunner',name:'Roll Reload',lvl:3,text:r=>`A dodge puts ${['a third of','two thirds of','all of'][r-1]||'all of'} a magazine back in every gun`},
  final:{cls:'gunner',name:'Last Round',lvl:4,text:r=>`The last round in a magazine hits ${pc_(1.6+.3*r)} and knocks the machine off its feet`},
- measure:{cls:'blade',name:'Measure',lvl:1,text:r=>`Every parry gives you ${2*r} Fury`},
+ measure:{cls:'blade',name:'Measure',lvl:1,text:r=>`Every parry adds ${4*r}% more heat`},
  footwork:{cls:'blade',name:'Footwork',lvl:2,text:r=>`Dodge past a machine and you cut it on the way for ${pc_(.6+.3*r)}`},
- chainkill:{cls:'blade',name:'Chain Kills',lvl:3,text:r=>`Every machine you scrap gives back ${10*r} stamina, and Fury holds ${r} second${r>1?'s':''} longer`},
+ chainkill:{cls:'blade',name:'Chain Kills',lvl:3,text:r=>`Every machine you scrap gives back ${10*r} stamina, and your heat holds ${r} second${r>1?'s':''} longer before it drains`},
  sore:{cls:'blade',name:'Sore Loser',lvl:4,text:r=>`Get hit and your next swing in the next 1.5 seconds hits ${pc_(1.3+.2*r)}`},
  spikes:{cls:'tank',name:'Spiked Plate',lvl:1,text:r=>`A machine that hits you up close takes ${20*r}% of it back`},
  stomp:{cls:'tank',name:'Heavy Feet',lvl:2,text:r=>`Sprint into a machine and you knock it aside for ${pc_(.4+.2*r)} and a stun`},
@@ -174,10 +174,10 @@ let cvEchoes=[];
   if(rank('laststand')&&p.hp<D.hp*.3&&lost_>0)p.pay=min(D.hp*RULES.pay.cap,(p.pay||0)+lost_*RULES.pay.take)}
  return r}}
 // ---- parries, dodges, reloads, kills, broken blocks ----
-{const cg=caught;caught=function(x,y,e,kind){const r=cg.apply(this,arguments),p=S.p;if(isA('blade')&&rank('measure')){p.fury=min(RULES.fury.max,(p.fury||0)+2*rank('measure'));p.fuT=RULES.fury.hold}return r}}
+{const cg=caught;caught=function(x,y,e,kind){const r=cg.apply(this,arguments),p=S.p;if(isA('blade')&&rank('measure'))heatUp(.04*rank('measure'));return r}}
 {const hr=hotReload;hotReload=function(st,A){const was=st.hot,r=hr.apply(this,arguments),p=S.p;if(rank('brass')&&st.hot>0&&!(was>0)){const R=36+4*rank('brass'),n=powNow(p)*(.5+.25*rank('brass'));for(const e of S.E)if(mean(e)&&gapTo(e,p)<R)hurtFoe(e,n,{from:p,sk:1,steam:1,kb:60});fx.ring(p.x,p.y,R,'#ffb35c');fx.sparks(p.x,p.y,-PI/2,10);snd('zap')}return r}}
 {const ks=kill;kill=function(e,o){const p=S.p,pz=e.pz;const r=ks.apply(this,arguments);if(!o||o.from!==p&&!o.me)return r;
- if(isA('blade')&&rank('chainkill')){p.sta=min(D.sta,(p.sta??D.sta)+10*rank('chainkill'));p.fuT=(p.fuT||0)+rank('chainkill')}
+ if(isA('blade')&&rank('chainkill')){p.sta=min(D.sta,(p.sta??D.sta)+10*rank('chainkill'));if(p.hm>0)p.hmT=max(p.hmT||0,S.time)+rank('chainkill')}
  if(isA('ghost')){if(rank('vanish')&&(o.un||p.cvX)){const R=60+20*rank('vanish');for(const q of S.E)if(!q.dead&&gapTo(q,e)<R)q.lost_=max(q.lost_||0,1+.5*rank('vanish'));fx.puff(p.x,p.y-10,8)}
   if(pz&&rank('badblood'))for(const q of S.E)if(!q.dead&&q!==e&&gapTo(q,e)<50){q.wd=3;q.wdD=max(q.wdD||0,e.mx*.04);q.pz=1}}
  return r}}
