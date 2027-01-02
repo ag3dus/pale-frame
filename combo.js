@@ -38,8 +38,8 @@ function stringStep(A,st,fire,dt){const p=S.p,bare=D.set==='fist';
  const ok=fresh()&&!(p.kt>0)&&!(p.par>0)&&!(p.dash>0)&&!(p.fx>0)&&!locked();
  if(st.sw<0){if(p.mv&&(p.tc+=dt)>BEAT.end)endString();if(ok){if(p.mv&&p.nx)startMove(A,st,p.nx,p.nq);else if(charged()&&!p.pw){chargeDone=1;startMove(A,st,opens().both,0)}else if(fire&&want.hit>0&&!p.mv){const k=side();startMove(A,st,bothDown()?opens().both:opener(p,k),0)}}if(st.sw<0)return}
  // the second button goes down while the arm is still going back: it becomes the big one
- if(!p.pw&&p.mv!=='smash'&&!st.lg&&st.sw<hitOf(A,p)*.6&&(bothDown()||charged())){if(charged())chargeDone=1;const u=st.sw/hitOf(A,p);startMove(A,st,opens().both,0);st.sw=u*.3*hitOf(A,p)}
- const m=moveNow(p);if(!m){st.sw=-1;endString();return}const h=hitOf(A,p),len=lenOf(A,m);st.sw+=dt/len;p.tc=(st.sw-h)*len;
+ if(!p.pw&&p.mv!=='smash'&&!st.lg&&st.sw<hitOf(A,p)*.76&&(bothDown()||charged())){if(charged())chargeDone=1;const u=st.sw/hitOf(A,p);startMove(A,st,opens().both,0);st.sw=u*.3*hitOf(A,p)}
+ const m=moveNow(p);if(!m){st.sw=-1;endString();return}const h=hitOf(A,p),len=lenOf(A,m);if(!(chargeAt&&!chargeDone&&down.l&&!p.pw&&p.mv!=='smash'&&!st.lg&&st.sw>=h*.7))st.sw+=dt/len; // still holding: the quick hit waits just before it steps in, until you let go (it lands) or the hold turns it into the heavy. So a held press always becomes the heavy, at the same moment, whatever the weaponp.tc=(st.sw-h)*len;
  if(st.sw>h*(bare?.72:.76)&&!st.lg){st.lg=1;stepIn(bare?m.step:A.w.step*(m.step||1))}
  if((p.pw||p.mv==='smash')&&!p.cue&&st.sw>h*.7){p.cue=1;snd('peak')}
  if(st.sw>h&&!st.hit){st.hit=1;bare?landIt(m,p.cq):strike(A,st)}else if(!bare&&st.hit){carryOn(A,st,h);chew(m,st,h,A)}
