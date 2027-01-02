@@ -1,0 +1,11 @@
+{
+  "name": "chair-nine",
+  "private": true,
+  "description": "Chair Nine. The game itself needs nothing installed: this file is only for the test harness in tools/harness.",
+  "scripts": {
+    "play": "node tools/harness/play"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}
