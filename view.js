@@ -285,7 +285,8 @@ function drawFoe(e){const f=FOES[e.k];if(f.piece)return;if(f.giant){GIANTS[e.k].
  if(e.beams)for(const[a,L]of e.beams)drawBearing(e.x,e.y-GUNZ,a,L);
  if((e.k==='breacher'||e.k==='foreman')&&freeze<=0&&!bare&&['run','slam','aim'].includes(e.st)&&R?.sh&&random()<cutDt*30){const[a,b]=R.sh[random()<.5?0:1];puffs.push({x:x+a-cos(e.dir)*f.r*.4,y:Y+b-3,vx:-cos(e.dir)*24+rr(-5,5),vy:-rr(16,34),t:0,l:rr(.35,.7),r:rr(1.2,f.boss?3.4:2.2),c:'#6b6960'})} // hot air off the vents behind its shoulders
  const ty=Y-(M?mechOf(e).h+2:(bk.z+(meat?bk.top:bk.kind==='mule'?20:12))*(bk.k||1));crestOf.set(e,ty);if(e.stun>0||e.st==='daze')for(let k=0;k<3;k++)if(random()<.4)box(k?'#d9a24a':'#f1ead0',x+rr(-f.r,f.r),ty+rr(8,22),1,2);
- if(!f.boss&&e.hp<e.mx&&S.time-(e.hc??-9)<2.5&&!hidden(e)){const w=e.el?22:16;box(LINE,e.x-w/2-1,ty+1,w+2,4);box(e.el?ELITE[e.el].col:'#b5432f',e.x-w/2,ty+2,ceil(w*e.hp/e.mx),2)}}
+ if(!f.boss&&e.hp<e.mx&&S.time-(e.hc??-9)<2.5&&!hidden(e)){const w=e.el?22:16;box(LINE,e.x-w/2-1,ty+1,w+2,4);box(e.el?ELITE[e.el].col:'#b5432f',e.x-w/2,ty+2,ceil(w*e.hp/e.mx),2)}
+ if(!f.boss&&!hidden(e)&&(sgOpen(e)||sgNow(e)>0)){const w=e.el?22:16,u=sgOpen(e)?1:sgNow(e);box(LINE,e.x-w/2-1,ty+5,w+2,3);box(sgOpen(e)?(floor(S.time*10)%2?'#fff3c4':'#f0d48a'):'#c9a95c',e.x-w/2,ty+6,ceil(w*u),1)}} // the stagger bar: gold, and it flashes while the machine is staggered
 // a dead machine keeps its feet for a moment, topples, and stays on the floor as wreckage
 let wrecks=[];
 // The ones on four legs roll over on their side, a tick on its back: that is worked out in beasts.js, so their picture is not turned

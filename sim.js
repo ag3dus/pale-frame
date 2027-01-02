@@ -76,6 +76,12 @@ function hurtHero(d,fx_,fy,soft,by,blast){const p=S.p;if(p.over)return;if(by&&do
 const struck=(s,e)=>{if(!FOES[e.k].piece&&!e.hi)return mean(e)&&hypot(s.x-e.x,s.y-e.y)<s.r+FOES[e.k].r+1;if(!aimable(e))return false;const[w,a,b]=e.box,z=s.z??GUNZ;return abs(s.x-e.x)<w+s.r-2&&abs(s.y-e.y)<(FOES[e.k].foot?.[1]||0)+9&&-z>a-3&&-z<b+3};
 // a boss braces: what it lost in the last seconds makes the next blows bite less, so one good burst can't empty it. A steady fight never notices
 function dulled(e,d){const R=FOES[e.k].giant?HARD.heave:HARD.brace;e.sore=(e.sore||0)*Math.exp(((e.soreT??S.time)-S.time)/R.hold);e.soreT=S.time;d/=1+max(0,e.sore-R.free)*R.bite;e.sore+=d/e.mx;return d}
+// STAGGER: every machine has a bar your hits fill. Full, it staggers for SG.open seconds and takes more damage, finishers most of all. It drains when you stop hitting.
+// light = what one normal hit of the main arm fills, fin = a finisher, power move or hammer, beat = times this on the beat, parry = a parry, other = a hit from anything else of yours (shots, skills), heavy other = a heavy one
+// a bigger machine has a longer bar: elite x1.8, the heavy ones (Bulwark, Bastion, Breacher, Mule) x1.5. Bosses have none yet
+const SG={light:.2,fin:.5,beat:1.5,parry:.45,other:.1,otherHeavy:.35,wait:2,drain:.8,open:1.5,dmg:1.5,finDmg:2};
+const sgSize=e=>(e.el?1.8:1)*(FOES[e.k].mass>=2.4?1.5:1),sgNow=e=>max(0,(e.sg||0)-max(0,S.time-(e.sgT||0)-SG.wait)*SG.drain),sgOpen=e=>S.time<(e.sgO||0);
+function sgAdd(e,n){const f=FOES[e.k];if(f.boss||f.giant||f.piece||f.post||e.dead)return;e.sg=sgNow(e)+n/sgSize(e);e.sgT=S.time;if(e.sg>=1){e.sg=0;e.sgO=S.time+SG.open;e.stun=max(e.stun||0,SG.open);fx.num(e.x,e.y-52,'Staggered','#f0d48a');fx.shake(3);snd('clank')}}
 const CUTWIN=1.5; // seconds a machine knocked into the Cut window stays open and can't be finished by anything but a Cut
 function hurtFoe(e,d,o={}){if(e.dead||e.husk||e.st==='under'||e.lie>0||e.ally>0&&(o.from===S.p||o.me)||FOES[e.k].giant)return 0;const f=FOES[e.k],d0=d;
  const Wd=o.from&&!o.env&&!o.sky?wardOf(e):null;if(Wd&&abs(angDiff(atan2(o.from.y-e.y,o.from.x-e.x),e.dir))<Wd.arc){const x=e.x+cos(e.dir)*10,y=e.y+sin(e.dir)*10;e.sh=(S.time<e.shT?e.sh:0)+(o.heavy||o.fin?9:o.from===S.p?1:.5);e.shT=S.time+Wd.mend;
@@ -88,6 +94,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.husk||e.st==='under'||e.lie>0||e.ally>0&
  const[ck,say_]=edgeFor(e,o);d*=ck;if(say_&&!(e.sayT>S.time)){e.sayT=S.time+.5;fx.num(e.x,e.y-46,say_,'#e8b45a')}
  const sp=o.tear===.1?null:f.piece?sectSpot(e):spotOf(e,o);if(sp){d*=sp.m*(sp.tag?D.spot:1);if(sp.slow)e.slw=1.6}if(dbg.kill&&!o.env)d=e.hp+1;
  const c=!o.env&&random()<D.crit;if(c)d*=2;d*=rr(.92,1.08);if(e.el&&D.uniq.names&&!o.env)d*=1.3;if(S.p.sal>S.time&&o.from===S.p&&!o.env&&!o.quiet&&!o.again){d*=1.6;S.p.sal=0;fx.num(S.p.x,S.p.y-58,'Returned','#e9e6d8')}if(D.uniq.tally&&o.from===S.p&&!o.env&&!o.quiet&&!o.again)d*=countUp(S.p);if(D.uniq.quorum&&o.from===S.p&&!o.env)d*=1+.06*min(8,S.E.filter(q=>q!==e&&!q.dead&&!(q.ally>0)&&hypot(q.x-S.p.x,q.y-S.p.y)<130).length);if((f.boss&&!f.piece||e.whole)&&!dbg.kill)d=dulled(e,d);
+ if(sgOpen(e)&&o.from===S.p&&!o.env)d*=o.fin?SG.finDmg:SG.dmg; // staggered: it takes more, a finisher most
  // the Cut window: a blow that would kill a machine before it ever got low leaves it open instead, staggered, at 15% (a boss at 6%). Once it is in the window, anything that takes it under 5% finishes it
  if(!o.env&&!dbg.kill&&LIMBS(e)&&!f.piece&&!f.post&&!e.whole&&!e.dog){const W=f.boss?.08:.35;if(e.hp>e.mx*W&&e.hp-d<=0&&!e.cutP){d=max(0,e.hp-e.mx*(f.boss?.06:.15));e.cutP=1;e.cutT=S.time+CUTWIN;e.brink=1;e.stun=max(e.stun,f.boss?.6:CUTWIN);if(!o.quiet)fx.num(e.x,e.y-46,'Open','#ffd9a0')}
   else if(e.hp<=e.mx*W){if(S.time<(e.cutT||0))d=min(d,max(0,e.hp-e.mx*.05));else if(e.hp-d<e.mx*.05)d=max(d,e.hp+1)}} // for those seconds follow-up hits can't finish it, so there is time to Cut
@@ -95,6 +102,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.husk||e.st==='under'||e.lie>0||e.ally>0&
  if(o.from&&o.kb){const a=atan2(e.y-o.from.y,e.x-o.from.x);e.vx+=cos(a)*o.kb/f.mass;e.vy+=sin(a)*o.kb/f.mass}
  if(!f.boss&&!e.brink&&LIMBS(e)&&e.hp>0&&e.hp<e.mx*.35){e.brink=1;e.stun=max(e.stun,.6)} // nearly dead: it staggers and lies open
  if(o.stun&&!f.boss)e.stun=max(e.stun,o.stun/(e.el?2:1));
+ if(o.from===S.p&&!o.env&&!o.quiet&&e.hp>0&&!sgOpen(e))sgAdd(e,o.sg??(o.heavy?SG.otherHeavy:SG.other));
  if(e.st==='idle'&&!f.post)wake(e,o.quietly);if(e.mini&&e.stun>.5&&!e.brink)e.stun=.5;
  if(!o.quiet){if(!o.tick)fx.hit(e,d,c,sp?.tag);else{e.tkD=(e.tkD||0)+d;e.tkN=(e.tkN||0)+1;if(e.tkN>4||e.hp<=0||S.time>(e.tkT||0)+.5){fx.hit(e,e.tkD,0);e.tkD=e.tkN=0}e.tkT=S.time}if(sp?.tag==='Head')snd('crack');e.hc=S.time;fx.bits(e.x,e.y-4,['#a3a59b','#565950'],c?4:2);wound(e,d,o);if(e.dead)return d}
  else if((e.acc=(e.acc||0)+d)>e.mx*.08||e.hp<=0){fx.num(e.x,e.y-14,round(e.acc),'#d8f4ff');e.acc=0}

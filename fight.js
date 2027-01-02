@@ -27,7 +27,7 @@ function caught(x,y,e,kind){const p=S.p,a=atan2(y-p.y,x-p.x),n=impDue(kind)?2:ki
  fx.punch([.02,.045,.1][n]);fx.kick(a+PI,[2,5,8][n]);if(n)fx.shake([0,3,7][n]);snd(['ping','parry','clash'][n]);return n}
 // a blow met by the guard
 function parryBlow(e){if(FOES[e.k].giant){const[x,y]=e.at_||[e.x,e.y];caught(x,y,e,(e.pos||0)+1>=PARRY.boss?'break':'blow');e.gl=0;GIANTS[e.k].parried(e);return}const p=S.p,f=FOES[e.k],a=atan2(e.y-p.y,e.x-p.x);e.rs=sideOn(e);const n=caught(e.x,e.y,e,f.boss&&(e.pos||0)+1>=PARRY.boss?'break':'blow'),v=f.boss?45:170/f.mass;e.vx+=cos(a)*v;e.vy+=sin(a)*v;e.hitT=0;e.cq=0;e.gl=0;e.rk=PARRY.reel;if(!f.boss)move(e,cos(a)*4,sin(a)*4,f.r,f.fly);move(p,-cos(a)*2,-sin(a)*2,4.5);
- if(!f.boss){e.stun=D.open/(e.el?1.5:1);e.op=e.stun+.3;e.st='walk';e.wait=max(e.wait,.7);fx.num(e.x,min(e.y,p.y)-38,'Parried','#e9e6d8');return}
+ if(!f.boss){sgAdd(e,SG.parry);e.stun=max(e.stun||0,D.open/(e.el?1.5:1));e.op=e.stun+.3;e.st='walk';e.wait=max(e.wait,.7);fx.num(e.x,min(e.y,p.y)-38,'Parried','#e9e6d8');return}
  e.lock=0;e.aimed=0;e.n=0;e.pos=(e.pos||0)+1;if(e.pos>=PARRY.boss){e.pos=0;e.st='daze';e.tm=PARRY.daze;e.op=PARRY.daze;fx.shake(8);snd('growl');toast(f.name+' is off balance. Get in there','boss')}
  else{e.st='rest';e.tm=1.2;e.op=1;fx.num(e.x,e.y-52,`Parry ${e.pos} of ${PARRY.boss}`,'#e9e6d8')}}
 // a round met by the guard flies back at whoever is nearest its line
