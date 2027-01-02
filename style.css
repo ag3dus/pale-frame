@@ -153,3 +153,4 @@ body:has(#card.on:not(.low)) #toasts{top:calc(max(20px,15vh) + 104px)}
 #heat{margin-top:5px;line-height:1.15;color:#c9c6b4;font-weight:700}#heat .bar{height:4px;margin-top:4px}#heat .bar b{background:#a2452c;box-shadow:none;transition:width .15s}#heat.lit{color:#ffb27a}#heat.lit .bar b{background:#ff7a3a}
 
 .trg{color:#e8c07a}
+.set{color:#9fc3a8}

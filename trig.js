@@ -9,7 +9,7 @@ const TRIG={
  slip:{r:[8,20],t:v=>`Dodging through a hit gives ${v}% heat`}};
 const TRIGS={plain:[0,1,1,2],trig:[0,0,1,1],shockR:40};
 {const f=finish;finish=function(it,n,from){const std=!it.uniq&&n===RAR[it.rar]?.a;if(std)arguments[1]=TRIGS.plain[it.rar];const r=f.apply(this,arguments);if(std&&TRIGS.trig[it.rar]){const k=pick(Object.keys(TRIG));it.trg=[[k,ri(TRIG[k].r[0],TRIG[k].r[1])]]}return r}}
-const trigOf=k=>D.trg?.[k]||0,trigLi=it=>(it.trg||[]).map(([k,v])=>`<li class="trg">${TRIG[k]?.t(v)||''}</li>`).join('');
+const trigOf=k=>D.trg?.[k]||0;let trigLi=it=>(it.trg||[]).map(([k,v])=>`<li class="trg">${TRIG[k]?.t(v)||''}</li>`).join('');
 // worn triggers add up like any other line
 {const f=stats;stats=function(){const r=f.apply(this,arguments),t={};for(const k in S.p.eq){const it=S.p.eq[k];for(const[a,v]of it?.trg||[])t[a]=(t[a]||0)+v}D.trg=t;return r}}
 {const f=linesOf;linesOf=function(it){const m=f.apply(this,arguments);for(const[k,v]of it?.trg||[])if(TRIG[k])m.set('t:'+k,{v,t:TRIG[k].t(v)});return m}}
@@ -23,3 +23,10 @@ const trigOf=k=>D.trg?.[k]||0,trigLi=it=>(it.trg||[]).map(([k,v])=>`<li class="t
 {const f=slipped;slipped=function(){const p=S.p,v=trigOf('slip');if(v&&S.time-(p.slT||-9)>.5){p.slT=S.time;heatUp(v/100)}return f.apply(this,arguments)}}
 // an on-beat finisher: a chance to launch what it hits
 {const f=strike;strike=function(A,st){const p=S.p,C=!p.pw&&moveNow(p),go=A&&A.w&&A.w.kind!=='gun'&&(A.i===0||A===D.lead)&&C&&C.name&&p.cq===2&&!(p.az>0);const r=f.apply(this,arguments);const v=go?trigOf('lift'):0;if(v&&st?.blow&&!st.blow.lifted&&random()<v/100){st.blow.lifted=1;for(const e of st.blow.got)if(canLaunch(e))launch(e)}return r}}
+// ===== SET BONUSES: wear parts of the same machine (arms, head, legs, body) and its trigger switches on: 2 parts for the small one, 4 for the big one =====
+const MSETS={k2:1,k4:2.5,of:{bulwark:'shock',bastion:'shock',breacher:'shock',mule:'shock',foreman:'shock',welder:'mend',conductor:'mend',governor:'mend',deepwell:'mend',headsman:'lift',mower:'lift',longblade:'lift',twinblade:'lift',hare:'slip',whitehare:'slip',shade:'slip',hound:'slip',tick:'slip',drone:'slip',riveter:'cut'},at:{shock:60,mend:2,lift:20,slip:8,cut:10}};
+const setName=b=>(HEADS[b]||BODIES[b]||LEGS[b]||ARMS[b])?.name.replace(/'s$/,'').split(' ')[0].replace(/'s$/,'')||b,setVal=(b,n)=>{const k=MSETS.of[b];return k&&n>=2?round(MSETS.at[k]*(n>=4?MSETS.k4:MSETS.k2)):0};
+const setCount=()=>{const c={};for(const k in S.p.eq){const it=S.p.eq[k];if(it?.from&&PARTS[it.slot]){const b=baseOf(it.from);c[b]=(c[b]||0)+1}}return c};
+{const f=stats;stats=function(){const r=f.apply(this,arguments),c=setCount();D.sets=c;for(const b in c){const v=setVal(b,c[b]);if(v){const k=MSETS.of[b];D.trg[k]=(D.trg[k]||0)+v}}return r}}
+const setLi=it=>{if(!it?.from||!PARTS[it.slot])return'';const b=baseOf(it.from),k=MSETS.of[b];if(!k)return'';const n=D.sets?.[b]||0,T=TRIG[k].t;return`<li class="set">${setName(b)} set, ${n} worn. 2 parts: ${T(setVal(b,2))}. 4 parts: ${T(setVal(b,4))}</li>`};
+{const f=trigLi;trigLi=it=>f(it)+setLi(it)}
