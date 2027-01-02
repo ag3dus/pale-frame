@@ -143,7 +143,7 @@ const FIST={
  slam:{name:'Ground Slam',four:'Four Fist Slam',back:'both',arm:'both',at:.47,end:1.08,dmg:2.4,kb:130,stun:.7,reach:20,slam:27,step:60,stop:.11,shake:6,sta:5.5,big:1,fin:1,demo:3},
  lunge:{arm:'R',at:.2,end:.6,dmg:1.5,kb:95,stun:.32,reach:22,arc:.45,step:230,stop:.07,shake:2.6,sta:3.5,big:1,l:'hook',r:'upper',w:'slam'},
  counter:{pose:'cross',back:'R',arm:'R',at:.17,end:.54,dmg:1.9,kb:90,stun:.5,reach:22,arc:.5,step:140,stop:.1,shake:3.4,sta:1.5,big:1,l:'hook',r:'hay',w:'slam'},
- smash:{name:'Ground Slam',four:'Four Fist Slam',back:'both',pose:'slam',arm:'both',at:.95,end:1.62,dmg:3.9,kb:190,stun:1,reach:20,slam:32,step:90,stop:.15,shake:8,sta:10,big:1,fin:1,demo:4}};
+ smash:{name:'Ground Slam',four:'Four Fist Slam',back:'both',pose:'slam',arm:'both',at:.95,end:1.62,dmg:2,kb:190,stun:1,reach:20,slam:32,step:90,stop:.15,shake:8,sta:10,big:1,fin:1,demo:4}};
 SETS.fist=FIST;
 // The beat, for hands and weapons alike: seconds around the moment a hit lands. A click from early before it to clean after it is on the beat. After slow it is a pause, after end the string is over.
 // bonus = extra damage on the beat, gain = more for every hit in a row on it (up to heat of them), thrift = what it costs in stamina. lunge, counter = how long after a dodge or a parry the first hit is a special one.
