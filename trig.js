@@ -30,3 +30,15 @@ const setCount=()=>{const c={};for(const k in S.p.eq){const it=S.p.eq[k];if(it?.
 {const f=stats;stats=function(){const r=f.apply(this,arguments),c=setCount();D.sets=c;for(const b in c){const v=setVal(b,c[b]);if(v){const k=MSETS.of[b];D.trg[k]=(D.trg[k]||0)+v}}return r}}
 const setLi=it=>{if(!it?.from||!PARTS[it.slot])return'';const b=baseOf(it.from),k=MSETS.of[b];if(!k)return'';const n=D.sets?.[b]||0,T=TRIG[k].t;return`<li class="set">${setName(b)} set, ${n} worn. 2 parts: ${T(setVal(b,2))}. 4 parts: ${T(setVal(b,4))}</li>`};
 {const f=trigLi;trigLi=it=>f(it)+setLi(it)}
+// ===== DROPS: fewer, better, and scrap buys upgrades =====
+// floor: by stage, the worst rarity that drops (first three stages anything, then no Salvage, then Prototype and up; New Game+ one better). up = scrap to raise a piece one rarity, times its worth
+const DROPS={floor:i=>min(3,min(2,floor(i/3))+(S.tier?1:0)),up:1.5};
+const canUp=it=>!!it&&!it.uniq&&it.rar<3&&!!RAR[it.rar+1],upCost=it=>round(worth(it)*(it.rar+1)*DROPS.up);
+const upBtn=it=>canUp(it)?`<button id="dup" ${S.p.scrap<upCost(it)?'disabled':''}>Upgrade for ${upCost(it)}</button>`:'';
+// one rarity up: it gains the lines that rarity has, and its main number grows with it
+function upgradeItem(it){if(!canUp(it))return it;const was=RAR[it.rar].m;it.rar++;if(it.val)it.val=round(it.val*RAR[it.rar].m/was);
+ const base=it.from&&PARTS[it.slot]?1:0,want=TRIGS.plain[it.rar]+base,have=new Set(it.aff.map(a=>a[0]));for(const k of Object.keys(AFFIX).filter(k=>k!=='gun'&&!have.has(k)).sort(()=>random()-.5)){if(it.aff.length>=want)break;it.aff.push([k,ri(AFFIX[k][1],AFFIX[k][2])])}
+ if(TRIGS.trig[it.rar]&&!it.trg?.length){const k=pick(Object.keys(TRIG));it.trg=[[k,ri(TRIG[k].r[0],TRIG[k].r[1])]]}return it}
+const stageNow=()=>max(0,WAY.indexOf(S.zone));
+{const f=mkItem;mkItem=function(lvl,luck,force){const it=f.apply(this,arguments);if(!force&&it&&!it.uniq)while(it.rar<DROPS.floor(stageNow())&&canUp(it))upgradeItem(it);return it}}
+{const f=mkPart;mkPart=function(){const it=f.apply(this,arguments);while(it&&it.rar<DROPS.floor(stageNow())&&canUp(it))upgradeItem(it);return it}}
