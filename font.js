@@ -11,5 +11,7 @@ function glyphPic(s,col){const id=s+col;let c=glyphs.get(id);if(c)return c;if(gl
  c=mk(x,9);const q=c.getContext('2d');q.fillStyle='#0b0c08';for(const[a,b]of dots)q.fillRect(a-1,b-1,3,3);const top_=litUp(col);for(const[a,b]of dots){q.fillStyle=b<5?top_:col;q.fillRect(a,b,1,1)}glyphs.set(id,c);return c}
 // They jump up in whole pixels, hang there and blink out. A big one lands at double size for a moment.
 let nums=[];
-function addNum(x,y,s,c,big){if(nums.length>=60)return;s=String(s);for(let k=0;k<4&&nums.some(n=>n.t<.55&&abs(n.x-x)<20&&abs(n.y-y)<8);k++)y-=9;nums.push({x,y,s,c,big,t:0})}
+// numbers that would land on top of one another stack upward instead: w = how wide it is drawn, so long words like HEAD 2942 clear their neighbours too
+const numW=(s,big)=>(s.length*(/^([a-z]+ )?[\d!]+$/i.test(s)?8:6)+2)*(big?2:1);
+function addNum(x,y,s,c,big){if(nums.length>=60)return;s=String(s);const w=numW(s,big);for(let k=0;k<6&&nums.some(n=>n.t<.55&&abs(n.x-x)<(w+(n.w||20))/2&&abs(n.y-y)<(big||n.big?14:8));k++)y-=9;nums.push({x,y,s,c,big,t:0,w})}
 function drawNums(dt,ox,oy,zz){nums=nums.filter(n=>{n.t+=dt*1.5;if(n.t>=1)return false;if(n.t>.74&&(still||floor(n.t*26)%2))return true;const c=glyphPic(n.s,n.c),k=n.big&&n.t<.13?2:1,up=round(17*(1-(1-min(1,n.t*1.25))**2)),X=round((n.x-ox-VW/2)*(1+zz)+VW/2-c.width*k/2),Y=round((n.y-oy-up-VH/2)*(1+zz)+VH/2-4.5*k);out.drawImage(c,X*K,Y*K,c.width*k*K,c.height*k*K);return true})}
