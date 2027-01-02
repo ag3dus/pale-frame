@@ -65,7 +65,8 @@ const point=e=>{if(gpOn)return;aim.x=e.clientX/innerWidth*VW;aim.y=e.clientY/inn
 // Every way of pressing (the mouse, a key, a thumb, a controller) signs in and out under its own name. What that means is worked out again every frame, so a button that is up can never keep swinging.
 const down={l:0,r:0},holds={l:new Set,r:new Set};
 function grip(){down.l=holds.l.size;down.r=holds.r.size;const has=g=>!!D.arms&&D.arms.some(A=>(A.w.kind==='gun')===g),m=has(false),g=has(true);held=!!(down.l&&m||down.r&&!g&&!(S&&isA('mage')));held2=!!(down.r&&g||down.l&&!m);return{m,g}}
-function press(k,on,by){on?holds[k].add(by):holds[k].delete(by);const{m,g}=grip();if(!on||!D.w)return;if(k==='r'&&isA('mage')){want.bolt=.35;if(g)want.shot=.35;return}if(k==='r'?g:!m){want.shot=.35;want.hot=1}else{want.hit=.35;want.tap=want.side=k}}
+function press(k,on,by){on?holds[k].add(by):holds[k].delete(by);const{m,g}=grip();if(k==='l'){if(on&&holds.l.size===1){chargeAt=performance.now();chargeDone=0}else if(!holds.l.size)chargeAt=0} // hold to charge (combo.js)
+ if(!on||!D.w)return;if(k==='r'&&isA('mage')){want.bolt=.35;if(g)want.shot=.35;return}if(k==='r'?g:!m){want.shot=.35;want.hot=1}else{want.hit=.35;want.tap=want.side=k}}
 function letGo(){holds.l.clear();holds.r.clear();grip()}
 // A browser only says "pointer down" for the first mouse button. Press or let go of another one while it is held and all you get is a move, and not every browser sends that, so read the whole set from every mouse event there is.
 let btns=0;

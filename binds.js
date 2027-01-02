@@ -6,7 +6,7 @@ const ACTS={
  up:{n:'Walk up',k:['KeyW','ArrowUp']},down:{n:'Walk down',k:['KeyS','ArrowDown']},left:{n:'Walk left',k:['KeyA','ArrowLeft']},right:{n:'Walk right',k:['KeyD','ArrowRight']},
  dash:{n:'Dodge',t:'Keep holding to sprint',tp:'Nothing can hit you through most of it',k:['Space'],b:'b1'},
  run:{n:'Sprint',tp:'Once to start, again to stop',k:['ShiftLeft','ShiftRight'],b:'b10'},
- hit:{n:'Melee',t:'Hold to keep swinging',k:['Mouse0','KeyJ'],b:'b5'},
+ hit:{n:'Melee',t:'Tap for a quick hit, hold for a heavy one',k:['Mouse0','KeyJ'],b:'b5'},
  shot:{n:'Shoot',t:'Without a gun it is the other half of your combos',k:['Mouse2','KeyL'],b:'b7'},
  par:{n:'Parry and guard',t:'Press to parry blows, rounds and waves. Hold to guard',k:['KeyC','KeyV','Mouse1'],b:'b4'},
  foc:{n:'Focus',t:'Everything slows down except you',k:['KeyZ'],b:'m1'},

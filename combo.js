@@ -2,6 +2,9 @@
 // The moves and what they lead to are SETS and FIST in data.js, their poses are in pose.js and fists.js. One melee hand leads, the others land with it.
 // p.mv = the move you are in, p.tc = seconds since it landed (before that it is minus), p.nx = what your click picked to come next, p.nq = how good that click was: 0 early, 1 late, 2 on the beat.
 const OPEN={fist:{l:'jab',r:'cross',dash:'lunge',ctr:'counter',both:'smash'},any:{l:'a',r:'h',dash:'dash',ctr:'ctr',both:'pow'}};
+// HOLD TO CHARGE: tap melee for a quick hit, hold it CHARGE.t seconds for the heavy one (the power move). Holding no longer keeps swinging by itself
+const CHARGE={t:.3};let chargeAt=0,chargeDone=0; // when the melee button went down, and whether this press has had its heavy
+const charged=()=>!!chargeAt&&!chargeDone&&!!down.l&&(performance.now()-chargeAt)/1000>=CHARGE.t;
 const setNow=()=>SETS[D.set]||SETS.blade,opens=()=>OPEN[D.set]||OPEN.any;
 const moveNow=(p=S.p)=>p.pw&&p.mv==='pow'?POWER:setNow()[p.mv]; // the move under way, or the last one while the string is still open
 const endString=()=>{const p=S.p;p.mv='';p.nx='';p.tc=9;p.heat=0};
@@ -33,9 +36,9 @@ function stringStep(A,st,fire,dt){const p=S.p,bare=D.set==='fist';
  if(p.fs&&st.sw<0){p.fs=0;endString()} // knocked out of it, or you dodged
  if(want.tap){const k=want.tap;want.tap='';tapped(k)}
  const ok=fresh()&&!(p.kt>0)&&!(p.par>0)&&!(p.dash>0)&&!(p.fx>0)&&!locked();
- if(st.sw<0){if(p.mv&&(p.tc+=dt)>BEAT.end)endString();if(ok){if(p.mv&&p.nx)startMove(A,st,p.nx,p.nq);else if(fire&&(!p.mv||held&&!p.nx)){const k=side(),m=p.mv&&moveNow(p);startMove(A,st,bothDown()?opens().both:m&&m[k]||opener(p,k),0)}}if(st.sw<0)return}
+ if(st.sw<0){if(p.mv&&(p.tc+=dt)>BEAT.end)endString();if(ok){if(p.mv&&p.nx)startMove(A,st,p.nx,p.nq);else if(charged()&&!p.pw){chargeDone=1;startMove(A,st,opens().both,0)}else if(fire&&want.hit>0&&!p.mv){const k=side();startMove(A,st,bothDown()?opens().both:opener(p,k),0)}}if(st.sw<0)return}
  // the second button goes down while the arm is still going back: it becomes the big one
- if(!p.pw&&p.mv!=='smash'&&!st.lg&&st.sw<hitOf(A,p)*.6&&bothDown()){const u=st.sw/hitOf(A,p);startMove(A,st,opens().both,0);st.sw=u*.3*hitOf(A,p)}
+ if(!p.pw&&p.mv!=='smash'&&!st.lg&&st.sw<hitOf(A,p)*.6&&(bothDown()||charged())){if(charged())chargeDone=1;const u=st.sw/hitOf(A,p);startMove(A,st,opens().both,0);st.sw=u*.3*hitOf(A,p)}
  const m=moveNow(p);if(!m){st.sw=-1;endString();return}const h=hitOf(A,p),len=lenOf(A,m);st.sw+=dt/len;p.tc=(st.sw-h)*len;
  if(st.sw>h*(bare?.72:.76)&&!st.lg){st.lg=1;stepIn(bare?m.step:A.w.step*(m.step||1))}
  if((p.pw||p.mv==='smash')&&!p.cue&&st.sw>h*.7){p.cue=1;snd('peak')}
