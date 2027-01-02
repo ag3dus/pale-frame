@@ -151,3 +151,5 @@ body:has(#card.on:not(.low)) #toasts{top:calc(max(20px,15vh) + 104px)}
 @media(pointer:coarse) and (orientation:landscape){#who{display:none}#card{padding-top:38px}#card h2{font-size:28px}#card p{margin-top:8px;font-size:var(--t)}#toasts{width:300px}body:has(#card.on:not(.low)) #toasts{top:120px}}
 .cmp .lnh{margin:10px 0 2px;font-size:var(--t);color:var(--soft);font-weight:normal}.cmp .ln span{white-space:normal}
 #heat{margin-top:5px;line-height:1.15;color:#c9c6b4;font-weight:700}#heat .bar{height:4px;margin-top:4px}#heat .bar b{background:#a2452c;box-shadow:none;transition:width .15s}#heat.lit{color:#ffb27a}#heat.lit .bar b{background:#ff7a3a}
+
+.trg{color:#e8c07a}
