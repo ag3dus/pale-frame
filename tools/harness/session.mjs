@@ -149,7 +149,8 @@ async function gotoCheck(name, cls) {
   await page.evaluate(() => { newGame(); save(); begin(); askClass(); });
   await tick(2);
   if (name === 'new' && !cls) return;
-  await page.evaluate(c => { pickClass(c); picking = false; buildBar(); closePanel(); }, cls || 'blade');
+  // the training room offer pauses a first run: a checkpoint is never a first run, so it isn't offered
+  await page.evaluate(c => { try { localStorage.setItem('chair-nine-training', '1'); } catch {} pickClass(c); picking = false; buildBar(); closePanel(); }, cls || 'blade');
   if (name !== 'new') await page.evaluate(z => { if (z === TOWN) { S.next = { z: WAY[0] }; S.zone = TOWN; buildTown(); stats(); enterZone(); } else if (z !== S.zone) { dbgToggle(true); dbjJump(z, 0); } dbgToggle(false); }, name);
   await tick(2);
 }
