@@ -96,7 +96,7 @@ function hurtFoe(e,d,o={}){if(e.dead||e.husk||e.st==='under'||e.lie>0||e.ally>0&
  if(e.fed>0&&!o.env){d*=RIVAL.conductor.tie.soak;if(!o.quiet&&!(e.sayT>S.time)){e.sayT=S.time+.9;fx.num(e.x,e.y-46,'Linked','#ffb27a')}} // a Conductor is holding it up
  if(!o.env&&o.from===S.p&&!f.boss&&e.st==='rest')d*=PACE.punish; // caught recovering from its own attack
  if(e.op>0&&!o.env)d*=PARRY.punish; // thrown open by a parry
- const[ck,say_]=edgeFor(e,o);d*=ck;if(ck>1&&isA('ghost')&&o.from===S.p)heatUp(HEATM.cls); // a blindside is the Ghost's heatif(say_&&!(e.sayT>S.time)){e.sayT=S.time+.5;fx.num(e.x,e.y-46,say_,'#e8b45a')}
+ const[ck,say_]=edgeFor(e,o);d*=ck;if(ck>1&&isA('ghost')&&o.from===S.p)heatUp(HEATM.cls);if(say_&&!(e.sayT>S.time)){e.sayT=S.time+.5;fx.num(e.x,e.y-46,say_,'#e8b45a')} // a blindside is the Ghost's heat
  const sp=o.tear===.1?null:f.piece?sectSpot(e):spotOf(e,o);if(sp){d*=sp.m*(sp.tag?D.spot:1);if(sp.slow)e.slw=1.6}if(dbg.kill&&!o.env)d=e.hp+1;
  const c=!o.env&&random()<D.crit;if(c)d*=2;d*=rr(.92,1.08);if(e.el&&D.uniq.names&&!o.env)d*=1.3;if(S.p.sal>S.time&&o.from===S.p&&!o.env&&!o.quiet&&!o.again){d*=1.6;S.p.sal=0;fx.num(S.p.x,S.p.y-58,'Returned','#e9e6d8')}if(D.uniq.tally&&o.from===S.p&&!o.env&&!o.quiet&&!o.again)d*=countUp(S.p);if(D.uniq.quorum&&o.from===S.p&&!o.env)d*=1+.06*min(8,S.E.filter(q=>q!==e&&!q.dead&&!(q.ally>0)&&hypot(q.x-S.p.x,q.y-S.p.y)<130).length);if((f.boss&&!f.piece||e.whole)&&!dbg.kill)d=dulled(e,d);
  if(o.from===S.p&&!o.env)d*=heatK(); // heat
